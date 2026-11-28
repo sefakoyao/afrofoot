@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – shirt numbers after the paperwork (branch `phase2/shirt-paperwork`, release 0.85.0, migration 0079)
+- **My profile → Shirt number:** a player asks for a number only after signing their contract (signed by them and not ended) and agreeing to the current code of conduct. Until then the card lists what is missing, with links to the contract and the code of conduct, instead of the number form.
+- The database checks it too (`request_shirt_number`), so a request sent any other way is refused. A new code of conduct version asks again. Coaches and admins can still give a number directly.
+
 ## Unreleased – merge accounts setup script (branch `phase2/merge-setup`, release 0.84.1, no new migration)
 - **Fix:** Merge accounts said "needs migration 0078" when 0078 was installed but the earlier merge updates (0065, 0067) were not. It now says which part is missing.
 - **`supabase/paste/merge-0065-0067-0078.sql`:** one script that installs 0065, 0067 and 0078 together on a database that has none of them (safe to run more than once).

@@ -3198,7 +3198,12 @@
     "r_setSaved": "The club's numbers are saved.",
     "r_setInvalid": "Write numbers 1–99 as ranges or single numbers, e.g. 1-39.",
     "r_notInSet": "That number is not one of the club's numbers.",
-    "coachLead": "Shirt numbers of the teams you coach this season: approve or decline the players' requests, free a number, and see who wears which."
+    "coachLead": "Shirt numbers of the teams you coach this season: approve or decline the players' requests, free a number, and see who wears which.",
+    "paperTitle": "Before you can ask for a shirt number:",
+    "paperContract": "Sign your player contract",
+    "paperContractHint": "(no contract yet? Ask the club to send it)",
+    "paperConduct": "Agree to the code of conduct",
+    "r_paperwork": "Sign your contract and agree to the code of conduct first, then ask for a shirt number."
   },
   "opp": {
     "title": "Opponents",

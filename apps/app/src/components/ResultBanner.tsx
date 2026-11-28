@@ -60,7 +60,7 @@ const KEYS = {
   },
   shirt: {
     ok: ['r_requested', 'r_withdrawn', 'r_approved', 'r_declined', 'r_released', 'r_setSaved'],
-    err: ['r_pick', 'r_taken', 'r_notAllowed', 'r_error', 'r_gone', 'r_notInSet', 'r_setInvalid'],
+    err: ['r_paperwork', 'r_pick', 'r_taken', 'r_notAllowed', 'r_error', 'r_gone', 'r_notInSet', 'r_setInvalid'],
   },
   fin: {
     ok: ['r_budgetSaved', 'r_expenseAdded', 'r_expenseDeleted'],

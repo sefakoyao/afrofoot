@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requestShirt, withdrawShirt } from '@/app/actions/shirts';
 import { ResultBanner } from '@/components/ResultBanner';
@@ -20,6 +21,9 @@ export async function MyShirtNumber({ db, playerId, result, back = '/me/profile'
   const { data: reqRows } = await db.from('jersey_requests').select('id, team_season_id, player_id, number, note, status, decision_note, created_at, decided_at')
     .eq('player_id', playerId).in('team_season_id', teams.map((x) => x.team_season_id)).order('created_at', { ascending: false });
   const reqs = (reqRows ?? []) as ShirtRequest[];
+  // 0079: a number is asked for only after the contract is signed and the code of conduct agreed (none missing where 0079 is not installed)
+  const paper = await db.rpc('my_shirt_paperwork');
+  const missing = paper.error ? [] : ((paper.data as string[] | null) ?? []);
   const grids = await Promise.all(teams.map((x) => shirtNumbers(db, x.team_season_id)));
   const labels = {
     free: t('free'), taken: (name: string) => t('takenBy', { name }), yours: t('yours'), requested: (n: number) => t('requestedN', { count: n }),
@@ -54,7 +58,15 @@ export async function MyShirtNumber({ db, playerId, result, back = '/me/profile'
                 {last.status === 'approved' ? t('wasApproved', { number: last.number }) : t('wasDeclined', { number: last.number })}{last.status === 'declined' && !last.decision_note && grids[i]!.find((n) => n.number === last.number)?.free === false ? ` ${t('givenOther')}` : ''}{last.decision_note ? <> · <bdi>{last.decision_note}</bdi></> : null}
               </p>
             ) : null}
-            <details open={!team.jersey_number && !open ? true : undefined} className="rounded-card bg-surface p-3">
+            {missing.length ? (
+              <div className="grid gap-2 rounded-card border-2 border-gold bg-gold/15 p-4 text-sm" data-shirt-paperwork>
+                <p className="font-semibold">{t('paperTitle')}</p>
+                <ul className="grid gap-2">
+                  {missing.includes('contract') ? <li><Link href="/me/membership#contract" className="font-bold text-pitch underline underline-offset-2" data-paper="contract">{t('paperContract')}</Link> <span className="text-muted">{t('paperContractHint')}</span></li> : null}
+                  {missing.includes('conduct') ? <li><Link href="/me/conduct" className="font-bold text-pitch underline underline-offset-2" data-paper="conduct">{t('paperConduct')}</Link></li> : null}
+                </ul>
+              </div>
+            ) : <details open={!team.jersey_number && !open ? true : undefined} className="rounded-card bg-surface p-3">
               <summary className="cursor-pointer font-semibold">{open ? t('changeRequest') : team.jersey_number ? t('askOther') : t('askTitle')}</summary>
               <form action={requestShirt} className="mt-3 grid gap-3" data-shirt-form>
                 <input type="hidden" name="team_season_id" value={team.team_season_id} /><input type="hidden" name="back" value={back} />
@@ -65,7 +77,7 @@ export async function MyShirtNumber({ db, playerId, result, back = '/me/profile'
                 <button className="min-h-11 justify-self-start rounded-full bg-accent px-6 font-display font-bold text-on-accent hover:brightness-110" data-shirt-request-btn>{t('send')}</button>
                 <p className="text-xs text-muted">{t('sendHint')}</p>
               </form>
-            </details>
+            </details>}
           </div>
         );
       })}

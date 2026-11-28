@@ -3198,7 +3198,12 @@
     "r_setSaved": "Les numéros du club sont enregistrés.",
     "r_setInvalid": "Écrivez des numéros de 1 à 99 en plages ou seuls, p. ex. 1-39.",
     "r_notInSet": "Ce numéro ne fait pas partie des numéros du club.",
-    "coachLead": "Les numéros de maillot des équipes que vous entraînez cette saison : acceptez ou refusez les demandes des joueurs, libérez un numéro et voyez qui porte quel numéro."
+    "coachLead": "Les numéros de maillot des équipes que vous entraînez cette saison : acceptez ou refusez les demandes des joueurs, libérez un numéro et voyez qui porte quel numéro.",
+    "paperTitle": "Avant de pouvoir demander un numéro de maillot :",
+    "paperContract": "Signez votre contrat de joueur",
+    "paperContractHint": "(pas encore de contrat ? Demandez au club de l'envoyer)",
+    "paperConduct": "Acceptez le code de conduite",
+    "r_paperwork": "Signez d'abord votre contrat et acceptez le code de conduite, puis demandez un numéro de maillot."
   },
   "opp": {
     "title": "Adversaires",

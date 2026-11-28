@@ -3198,7 +3198,12 @@
     "r_setSaved": "Seuran numerot tallennettu.",
     "r_setInvalid": "Kirjoita numerot 1–99 väleinä tai yksittäin, esim. 1-39.",
     "r_notInSet": "Numero ei kuulu seuran numeroihin.",
-    "coachLead": "Valmentamiesi joukkueiden pelinumerot tällä kaudella: hyväksy tai hylkää pelaajien pyynnöt, vapauta numero ja katso, kuka pelaa millä numerolla."
+    "coachLead": "Valmentamiesi joukkueiden pelinumerot tällä kaudella: hyväksy tai hylkää pelaajien pyynnöt, vapauta numero ja katso, kuka pelaa millä numerolla.",
+    "paperTitle": "Ennen kuin voit pyytää pelinumeroa:",
+    "paperContract": "Allekirjoita pelaajasopimuksesi",
+    "paperContractHint": "(ei vielä sopimusta? Pyydä seuraa lähettämään se)",
+    "paperConduct": "Hyväksy toimintaohjeet",
+    "r_paperwork": "Allekirjoita ensin sopimuksesi ja hyväksy toimintaohjeet, sitten pyydä pelinumeroa."
   },
   "opp": {
     "title": "Vastustajat",

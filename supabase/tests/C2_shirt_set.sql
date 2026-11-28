@@ -20,6 +20,12 @@ insert into team_players (team_season_id, player_id, jersey_number) values
  ('ff400000-0000-0000-0000-000000000001', 'ff500000-0000-0000-0000-000000000003', null), ('ff400000-0000-0000-0000-000000000001', 'ff500000-0000-0000-0000-000000000004', 77);
 insert into staff_members (id, profile_id, first_name, last_name, type) values ('ff600000-0000-0000-0000-000000000002', 'ff000000-0000-0000-0000-000000000002', 'Ss', 'Coach', 'head_coach');
 insert into team_staff (team_season_id, staff_id) values ('ff400000-0000-0000-0000-000000000001', 'ff600000-0000-0000-0000-000000000002');
+-- 0079: asking for a number needs a signed contract and the current code of conduct; these players have both
+alter table player_contracts disable trigger user;
+insert into player_contracts (player_id, title, years, starts_on, ends_on, body, status, sent_at, body_sha256, player_signed_at, player_signed_name, club_signed_at, club_signed_name)
+select id, 'Paperwork', 1, current_date - 10, current_date + 300, repeat('Agreement text. ', 5), 'active', now(), repeat('0', 64), now(), first_name || ' ' || last_name, now(), 'Club' from players where id in (select id from players where id::text like 'ff5%');
+alter table player_contracts enable trigger user;
+insert into conduct_consents (version_id, profile_id) select v.id, p.profile_id from conduct_versions v cross join players p where v.is_current and p.id in (select id from players where id::text like 'ff5%') on conflict do nothing;
 
 select t.login('ff000000-0000-0000-0000-000000000003');
 select t.check('no list: 1–99 count', (select count(*) from shirt_numbers('ff400000-0000-0000-0000-000000000001')) = 99);
