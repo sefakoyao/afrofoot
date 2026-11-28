@@ -6,6 +6,7 @@ import { ResultBanner } from '@/components/ResultBanner';
 import { requireArea } from '@/lib/auth';
 import { CONTRACT_DEFAULTS, CONTRACT_STATUSES, STATUS_BADGE, defaultStart, readContracts, loadContractSettings, shownStatus, type ContractStatus } from '@/lib/contracts';
 import { dateFormats } from '@/lib/format';
+import { contractReach, mergeHref } from '@/lib/contract-reach';
 import { getSupabase } from '@/lib/supabase/server';
 import { helsinkiToday } from '@/lib/time';
 
@@ -43,6 +44,8 @@ export default async function ContractsPage({ searchParams }: { searchParams: Pr
   const list = (rows as unknown as Row[] | null) ?? [];
   // 0068: under 18 (signed as a minor, or under 18 today by the birth date): a parent or guardian signs too
   const minors = new Set(supabase ? (((await supabase.rpc('minor_players')).data as string[] | null) ?? []) : []);
+  // 0.84.0: drafts and sent contracts whose player cannot see them (never signed in), or with a same-name account
+  const reach = supabase ? await contractReach(supabase, list.filter((c) => c.status === 'draft' || c.status === 'sent').map((c) => c.player_id)) : new Map();
   const under18 = (c: Row) => !!c.is_minor || minors.has(c.player_id);
   const n = (s: ContractStatus) => (all ?? []).filter((r) => r.status === s).length;
   const teamList = ((teams as unknown as { id: string; teams: { name: string }; seasons: { name: string } }[] | null) ?? []);
@@ -93,6 +96,8 @@ export default async function ContractsPage({ searchParams }: { searchParams: Pr
                     <span className="text-xs text-muted" data-row-when>{when}</span>
                   </span>
                   <span className="flex flex-wrap items-center gap-2">
+                    {reach.get(c.player_id)?.never && (c.status === 'draft' || c.status === 'sent') ? <span className="whitespace-nowrap rounded-full bg-danger/10 px-2 py-0.5 text-xs font-bold text-danger" data-never-signed-in>{t('reachBadge')}</span> : null}
+                    {reach.get(c.player_id)?.twin && reach.get(c.player_id)?.profile && (c.status === 'draft' || c.status === 'sent') ? <Link href={mergeHref(reach.get(c.player_id)!.twin!, reach.get(c.player_id)!.profile!)} className="whitespace-nowrap rounded-full border border-danger/50 px-2 py-0.5 text-xs font-bold text-danger hover:bg-danger/10" data-same-name>{t('reachTwinBadge')}</Link> : null}
                     {under18(c) ? <span className="whitespace-nowrap rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink-950" data-under-18>{t('under18')}</span> : null}
                     <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_BADGE[st]}`}>{t(`st_${st}`)}</span>
                     <Link href={`/admin/contracts/${c.id}${c.status === 'player_signed' ? '#countersign' : ''}`} className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-bold ${c.status === 'player_signed' ? 'bg-accent text-on-accent hover:brightness-110' : 'border-2 border-fg hover:bg-fg hover:text-raised'}`} data-open>

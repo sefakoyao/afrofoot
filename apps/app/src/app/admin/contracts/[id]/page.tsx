@@ -11,6 +11,7 @@ import { ResultBanner } from '@/components/ResultBanner';
 import { requireArea } from '@/lib/auth';
 import { contractColumns, readContracts, STATUS_BADGE, loadContractSettings, blanksIn, hasBlanks, shownStatus, type Contract } from '@/lib/contracts';
 import { dateFormats } from '@/lib/format';
+import { contractReach, mergeHref } from '@/lib/contract-reach';
 import { getSupabase } from '@/lib/supabase/server';
 import { helsinkiToday } from '@/lib/time';
 
@@ -38,6 +39,8 @@ export default async function ContractPage({ params, searchParams }: { params: P
   // 0068: a player under 18 signs together with a parent or guardian; countersigning waits for them
   const minorNow = ((await supabase.rpc('minor_players')).data as string[] | null ?? []).includes(c.player_id);
   const under18 = !!c.is_minor || (minorNow && ['draft', 'sent'].includes(c.status));
+  // 0.84.0: a contract the player cannot see (the account was never signed in to), and a same-name account to merge with
+  const reach = ['draft', 'sent'].includes(c.status) ? (await contractReach(supabase, [c.player_id])).get(c.player_id) : undefined;
   const guardianMissing = c.status === 'player_signed' && !!c.is_minor && !c.guardian_signed_at;
   const d = (iso: string) => fmt.date.format(new Date(`${iso}T12:00:00Z`));
   const blanks = hasBlanks(c.body);
@@ -67,6 +70,13 @@ export default async function ContractPage({ params, searchParams }: { params: P
         <p className="rounded-card bg-gold p-4 text-sm font-semibold text-ink-950" data-minor-flag>
           {c.is_minor && c.guardian_signed_at ? t('minorSignedBy', { name: c.guardian_signed_name ?? '', relation: relationLabel(trel, c.guardian_relation).toLowerCase() }) : t('minorAdmin')}
         </p>
+      ) : null}
+
+      {reach?.never || reach?.twin ? (
+        <div className="grid gap-2 rounded-card border-2 border-danger/40 bg-danger/5 p-4 text-sm" role="note" data-reach-warning>
+          {reach.never ? <p className="font-semibold" data-never-signed-in>{t('reachNever', { name: `${c.players.first_name} ${c.players.last_name}`.trim() })}</p> : null}
+          {reach.twin && reach.profile ? <p data-same-name>{t('reachTwin')} <Link href={mergeHref(reach.twin, reach.profile)} className="font-bold text-pitch underline underline-offset-2" data-merge-link>{t('reachMerge')}</Link></p> : null}
+        </div>
       ) : null}
 
       {c.status === 'draft' ? (

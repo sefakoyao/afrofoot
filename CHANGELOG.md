@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – merge accounts with the same name; contract warnings (branch `phase2/merge-by-name`, release 0.84.0, migration 0078)
+- **Admin → People → Merge accounts:** two accounts of one person that share no email or phone but have the same name (spaces and letter case ignored) can now be merged, after confirming with the person that both are theirs. Such pairs are listed under "Possible duplicates" as "Same name". The database re-checks the names; the merge log records "name: …".
+- **Contracts move with a merge**, also sent and signed ones (before, a sent contract stopped the merge). Their text, dates and signatures stay as they were; the contract lock is lifted only inside the merge, for admins.
+- **Admin → Contracts:** drafts and sent contracts whose player has never signed in with that account are marked "Never signed in" (the player cannot see the contract), and a "Same name: merge" link opens the comparison with the other account. The contract page says the same with a link.
+- The merge page keeps by default the account that has been signed in to.
+
 ## Unreleased – players can sign their contract on a database without the under-18 update (branch `phase2/sign-fallback`, release 0.83.3, no database change)
 - **Fix:** players with a saved birth date were stopped with "Tell us whether you are under 18" when signing, because the live database does not have the under-18 contracts update (migration 0068) and the signing step asked it for the player's age. The app now works the age out from the saved birth date: adults sign as before.
 - **Under 18 on such a database:** instead of a form that cannot be saved, the contract page says the club must finish a setup step first (a parent or guardian signature needs migration 0068). Their contract waits.
