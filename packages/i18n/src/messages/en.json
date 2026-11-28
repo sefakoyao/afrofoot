@@ -4046,6 +4046,25 @@
     "close": "Close",
     "placedN": "On the pitch ({n}): their outlook",
     "opponentHalf": "Opponent's half",
-    "backupShort": "+ B{n}"
+    "backupShort": "+ B{n}",
+    "detailsFor": "Details of {name}",
+    "cardOutlook": "Outlook for the season",
+    "cardTraining": "Training (12 months)",
+    "cardPalloliitto": "Palloliitto",
+    "attSessions": "{n}% of {sessions} sessions",
+    "noData": "No data yet",
+    "cardFit": "Fit for {role} (place {n})",
+    "cardNoFit": "Not for this position (or leaving).",
+    "cardStarterAt": "Starter at {role}, place {place}",
+    "cardBackupAt": "Back-up {n} at {role}, place {place}",
+    "cardNotPlaced": "Not on the pitch yet. Place them at the chosen position:",
+    "cardRemove": "Take off the pitch",
+    "cardNote": "Note for this plan",
+    "cardNoteHint": "e.g. wants more playing time; studies abroad in spring",
+    "cardPrivate": "Only admins and the team's coaches see this card.",
+    "one_GK": "Goalkeeper",
+    "one_DF": "Defender",
+    "one_MF": "Midfielder",
+    "one_FW": "Forward"
   }
 }

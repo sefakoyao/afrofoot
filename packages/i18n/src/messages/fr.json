@@ -4046,6 +4046,25 @@
     "close": "Fermer",
     "placedN": "Sur le terrain ({n}) : leur situation",
     "opponentHalf": "Moitié adverse",
-    "backupShort": "+ R{n}"
+    "backupShort": "+ R{n}",
+    "detailsFor": "Détails de {name}",
+    "cardOutlook": "Situation pour la saison",
+    "cardTraining": "Entraînements (12 mois)",
+    "cardPalloliitto": "Palloliitto",
+    "attSessions": "{n} % de {sessions} séances",
+    "noData": "Pas encore de données",
+    "cardFit": "Adéquation : {role} (poste {n})",
+    "cardNoFit": "Pas pour ce poste (ou départ).",
+    "cardStarterAt": "Titulaire : {role}, poste {place}",
+    "cardBackupAt": "Remplaçant {n} : {role}, poste {place}",
+    "cardNotPlaced": "Pas encore sur le terrain. Placer au poste choisi :",
+    "cardRemove": "Retirer du terrain",
+    "cardNote": "Note pour ce plan",
+    "cardNoteHint": "ex. veut plus de temps de jeu ; études à l’étranger au printemps",
+    "cardPrivate": "Seuls les administrateurs et les entraîneurs de l’équipe voient cette fiche.",
+    "one_GK": "Gardien",
+    "one_DF": "Défenseur",
+    "one_MF": "Milieu",
+    "one_FW": "Attaquant"
   }
 }
