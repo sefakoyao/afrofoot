@@ -42,6 +42,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     { href: '/admin/content/poster', label: tc('navPoster'), group: tc('navGroup'), icon: 'image' },
     { href: '/admin/content/announce', label: tc('navAnnounce'), group: tc('navGroup'), icon: 'user' },
     { href: '/admin/content/social', label: tc('navSocial'), group: tc('navGroup'), icon: 'share' },
+    { href: '/admin/content/preview', label: tc('navPreview'), group: tc('navGroup'), icon: 'image' },
     { href: '/admin/finance', label: tm('navOverview'), group: finance, exact: true, icon: 'chart', groupIcon: 'euro' },
     { href: '/admin/finance/balances', label: tm('navBalances'), group: finance, icon: 'scale' },
     { href: '/admin/invoices', label: t('navInvoices'), group: finance, icon: 'receipt' },

@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – junior pages, preview for admins (branch `phase2/juniors-preview`, release 0.86.0, migration 0080)
+- **Website → Juniors (preview only):** the new junior section from the Myllypuro project plan: girls and boys aged 6–9 from April 2027, the group at a glance (ages, place, times, planned fees, languages), why Afro Foot Club, girls and boys together, child safety, how it starts (registration, free trials in March, training from April), helping as a coach or parent, three partner packages, and parents' questions. In en/fi/fr/ar. The plan's internal parts (budget, paid roles, risks, targets, board decisions) are not on the website.
+- **Not public:** visitors still see the current short juniors page. Admins open the new section from **Admin → Website → Preview pages** (a preview pass valid 8 hours, Next.js draft mode, a "Preview" banner with Leave preview, never indexed).
+
 ## Unreleased – shirt numbers after the paperwork (branch `phase2/shirt-paperwork`, release 0.85.0, migration 0079)
 - **My profile → Shirt number:** a player asks for a number only after signing their contract (signed by them and not ended) and agreeing to the current code of conduct. Until then the card lists what is missing, with links to the contract and the code of conduct, instead of the number form.
 - The database checks it too (`request_shirt_number`), so a request sent any other way is refused. A new code of conduct version asks again. Coaches and admins can still give a number directly.
