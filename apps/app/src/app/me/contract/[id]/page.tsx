@@ -14,6 +14,7 @@ import { contractColumns, readContracts, STATUS_BADGE, shownStatus, type Contrac
 import { dateFormats } from '@/lib/format';
 import { getSupabase } from '@/lib/supabase/server';
 import { helsinkiToday } from '@/lib/time';
+import { isMinorOn } from '@/lib/paperwork';
 import { relationLabel } from '@/lib/relations';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,9 +41,11 @@ export default async function MyContractPage({ params, searchParams }: { params:
   const dob = c.status === 'sent' ? ((await supabase.from('players').select('date_of_birth').eq('id', c.player_id).maybeSingle()).data?.date_of_birth as string | null | undefined) ?? null : null;
   const needBirth = c.status === 'sent' && !dob;
   const minorRpc = c.status === 'sent' && dob ? await supabase.rpc('my_minor_status') : null;
-  const minor = c.status !== 'sent' ? false : !dob ? null : minorRpc?.error ? false : (minorRpc?.data as boolean | null);
+  const minor = c.status !== 'sent' ? false : !dob ? null : minorRpc?.error ? isMinorOn(dob, helsinkiToday()) : (minorRpc?.data as boolean | null);
   // the saved birth date behind "under 18", so a player can spot a wrong one and ask an admin to correct it
   const birth = minor ? dob : null;
+  // under 18 but the database cannot keep a guardian's signature yet (migration 0068): no form to fill in for nothing
+  const minorNotReady = !!minorRpc?.error && minor === true;
   // prefill from the emergency contact when it is a parent or guardian
   const { data: priv } = c.status === 'sent' && minor !== false
     ? await supabase.from('player_private').select('emergency_name, emergency_phone, emergency_relation').eq('player_id', c.player_id).maybeSingle()
@@ -78,7 +81,8 @@ export default async function MyContractPage({ params, searchParams }: { params:
               <BirthDateForm labels={await birthLabels()} max={maxBirthDate()} />
             </div>
           ) : null}
-          {needBirth ? null : <form action={signContract} className="mt-3 grid gap-4">
+          {minorNotReady ? <p className="mt-3 rounded-card border-2 border-gold bg-surface p-4 font-semibold" data-minor-not-ready>{t('r_minorNotReady')}</p> : null}
+          {needBirth || minorNotReady ? null : <form action={signContract} className="mt-3 grid gap-4">
             <input type="hidden" name="id" value={c.id} />
             <SignaturePreview label={t('typeName')} hint={t('typeNameHint', { name: fullName || '–' })} previewLabel={t('sigPreview')} placeholder={t('sigPreviewEmpty')} />
             {minor === null ? (

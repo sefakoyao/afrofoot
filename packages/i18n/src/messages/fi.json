@@ -2231,7 +2231,8 @@
     "rowOpen": "Avaa",
     "minorBirth": "Tallennettu syntymäaikasi on {date}. Jos se on väärin, ota yhteys seuraan ennen allekirjoitusta.",
     "birthFirst": "Ennen allekirjoitusta: syötä syntymäaikasi. Se ratkaisee, allekirjoittaako huoltaja sopimuksen kanssasi.",
-    "r_birth": "Syötä syntymäaikasi ennen sopimuksen allekirjoittamista."
+    "r_birth": "Syötä syntymäaikasi ennen sopimuksen allekirjoittamista.",
+    "r_minorNotReady": "Seuran on tehtävä yksi asetus ennen kuin alle 18-vuotiaat voivat allekirjoittaa huoltajan kanssa. Ota yhteys seuraan; sopimuksesi odottaa."
   },
   "match": {
     "title": "Ottelupäivä",
