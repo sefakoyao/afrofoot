@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – two-step sign-in page fits small phones (branch `phase2/mfa-layout`, release 0.83.1, no database change)
+- **Fix:** on small phones the code box was wider than the screen and pushed the text and the Confirm button past the card. The card now always fits the screen and the code box shrinks with it (the same for the other signed-out pages' card).
+- **Layout:** centred heading with the email, numbered steps (1–3) with the QR code in step 2, a larger centred code box, a full-width Confirm button, and the explanation and Sign out under a divider.
+
 ## Unreleased – sign players in and add attendees (branch `phase2/event-attendees`, release 0.83.0, migration 0077)
 - **Admin and Coach → Events:** the reply list of a training or game has **In / Out** for every player, so staff answer for players who cannot use the app (also after the start; players still cannot change their reply once it starts).
 - **Add an attendee:** a try-out or join applicant or a walk-in by name (a guest of that event, signed in, shown under "Signed in" and counted as "+n guests"), or a club player who was not invited (an ordinary reply, signed in). × takes a guest off.
