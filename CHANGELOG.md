@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – sign players in and add attendees (branch `phase2/event-attendees`, release 0.83.0, migration 0077)
+- **Admin and Coach → Events:** the reply list of a training or game has **In / Out** for every player, so staff answer for players who cannot use the app (also after the start; players still cannot change their reply once it starts).
+- **Add an attendee:** a try-out or join applicant or a walk-in by name (a guest of that event, signed in, shown under "Signed in" and counted as "+n guests"), or a club player who was not invited (an ordinary reply, signed in). × takes a guest off.
+- Admins for every team, coaches for their own teams; players never see guests; guests are audited without their names.
+- **Migration 0077 (run it once in the SQL Editor):** `event_guests` with RLS for admins and the team's coaches, `app.guest_team`, audit. 18 new database tests. Answering for players needed no change (0029 already lets staff correct replies).
+
 ## Unreleased – squad planner: place menus, role colours (branch `phase2/squad-menus`, release 0.82.1, no database change)
 - **Menu on each place:** tap a position marker to choose the Starter, Back-up 1 and Back-up 2 from lists (players who fit the place first, ranked; then other players; "Nobody" empties it). Escape or × closes it. Dragging and tap-to-place still work.
 - **One place per player:** a placed player leaves the player list, the menus and the suggestions; placing them elsewhere moves them; emptying a spot brings them back. Their outlook stays editable under "On the pitch".

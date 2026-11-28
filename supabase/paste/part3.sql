@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -5551,6 +5551,55 @@ grant execute on function public.save_squad_plan(uuid, int, text, jsonb, jsonb, 
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.82.0','feature','Squad planner',
   'Plan next season''s squad: a formation with a starter and two back-ups per position, every player''s outlook (confirmed, likely, unsure, leaving; a signed contract counts as confirmed), try-out and join applicants as targets, the gaps per position, suggested players with the reasons, warnings and an analysis by the assistant. For admins and the team''s coaches.','2026-11-27')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000077_event_guests.sql =====
+-- 0077 Guests at trainings and games (Admin and Coach → Events). Release 0.83.0.
+-- Admins (and the team's coaches) add people who are not club players yet to a training or a game: a try-out or join
+-- applicant, or a walk-in typed by name. They count as signed in and can be marked present like players.
+-- (Club players who were not invited are added as ordinary replies, and admins already answer for players who cannot
+-- sign in themselves: guard_event_reply, migration 0029.) Players never see the guests. Safe to run more than once.
+
+create table if not exists event_guests (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid references training_sessions(id) on delete cascade,
+  match_id uuid references matches(id) on delete cascade,
+  tryout_id uuid references tryout_requests(id) on delete cascade,
+  enrolment_id uuid,                                               -- player_enrolments (0015), when installed
+  name text not null check (char_length(btrim(name)) between 2 and 120),
+  availability response_status not null default 'yes',
+  attendance attendance_status,
+  note text check (char_length(note) <= 300),
+  added_by uuid references profiles(id) on delete set null default auth.uid(),
+  created_at timestamptz not null default now(),
+  check ((session_id is null) <> (match_id is null)),
+  check (tryout_id is null or enrolment_id is null)
+);
+create unique index if not exists event_guests_one_tryout on event_guests (coalesce(session_id, match_id), tryout_id) where tryout_id is not null;
+create unique index if not exists event_guests_one_enrolment on event_guests (coalesce(session_id, match_id), enrolment_id) where enrolment_id is not null;
+create index if not exists event_guests_session on event_guests (session_id) where session_id is not null;
+create index if not exists event_guests_match on event_guests (match_id) where match_id is not null;
+
+-- the team of the guest's training or game
+create or replace function app.guest_team(p_session uuid, p_match uuid) returns uuid language sql stable security definer set search_path = public as $$
+  select coalesce((select team_season_id from training_sessions where id = p_session), (select team_season_id from matches where id = p_match))
+$$;
+revoke all on function app.guest_team(uuid, uuid) from public, anon;
+grant execute on function app.guest_team(uuid, uuid) to authenticated;
+
+alter table event_guests enable row level security;
+revoke all on event_guests from anon;
+drop policy if exists guests_staff on event_guests;
+create policy guests_staff on event_guests for all to authenticated
+  using (app.is_admin() or app.coaches_ts(app.guest_team(session_id, match_id)))
+  with check (app.is_admin() or app.coaches_ts(app.guest_team(session_id, match_id)));
+drop trigger if exists audit on event_guests;
+create trigger audit after insert or update or delete on event_guests for each row execute function app.audit('redact');
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.83.0','feature','Sign players in and add attendees',
+  'On Events, admins and the team''s coaches sign players in or out for them (for example a player who cannot use the app) and add attendees by hand: club players who were not invited, try-out or join applicants, or a walk-in by name.','2026-11-28')
 on conflict (version) do nothing;
 
 
