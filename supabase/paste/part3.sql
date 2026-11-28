@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -5858,6 +5858,51 @@ grant execute on function public.request_shirt_number(uuid, int, text) to authen
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.85.0','feature','Shirt numbers after the paperwork',
   'Players ask for a shirt number only after signing their contract and agreeing to the code of conduct. The Shirt number card says what is missing, with links; coaches and admins can still give a number directly.','2026-11-29')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000080_site_previews.sql =====
+-- 0080 Website previews for admins (Admin → Website → Preview pages). Release 0.86.0.
+-- Pages that are not public yet (first: the junior section) are shown on the website only in preview mode. An admin
+-- asks the app for a preview pass (public.create_site_preview); the website checks it once (public.site_preview_ok)
+-- and switches on Next.js draft mode for that browser. A pass is random, stored only as its SHA-256 fingerprint, works
+-- for 8 hours and may be checked by anyone holding it (the website has no sign-in). Safe to run more than once.
+
+create table if not exists site_previews (
+  token_hash text primary key check (token_hash ~ '^[0-9a-f]{64}$'),
+  created_by uuid references profiles(id) on delete cascade default auth.uid(),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '8 hours'
+);
+alter table site_previews enable row level security;
+revoke all on site_previews from anon, authenticated;
+-- no policies: only the two functions below read or write it
+drop trigger if exists audit on site_previews;
+create trigger audit after insert or update or delete on site_previews for each row execute function app.audit();
+
+-- a new pass for the signed-in admin (two-step sign-in required, as everywhere in admin); old passes are cleared
+create or replace function public.create_site_preview() returns text language plpgsql volatile security definer set search_path = public as $$
+declare v_token text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+begin
+  if not app.is_admin() then raise exception 'admins only' using errcode = '42501'; end if;
+  delete from site_previews where expires_at < now();
+  insert into site_previews (token_hash) values (encode(sha256(convert_to(v_token, 'UTF8')), 'hex'));
+  return v_token;
+end $$;
+revoke all on function public.create_site_preview() from public, anon;
+grant execute on function public.create_site_preview() to authenticated;
+
+-- for the website: is this pass valid now
+create or replace function public.site_preview_ok(p_token text) returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(p_token ~ '^[0-9a-f]{64}$', false) and exists (
+    select 1 from site_previews where token_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex') and expires_at > now())
+$$;
+revoke all on function public.site_preview_ok(text) from public;
+grant execute on function public.site_preview_ok(text) to anon, authenticated;
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.86.0','feature','Junior pages (preview for admins)',
+  'The new junior section of the website (Afro Foot Club Juniors, Myllypuro, girls and boys aged 6–9) is ready to review. It is not public yet: admins open it from Admin → Website → Preview pages.','2026-11-29')
 on conflict (version) do nothing;
 
 
