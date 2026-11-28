@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useMemo, useState, type DragEvent } from 'react';
+import { useActionState, useEffect, useMemo, useState, type DragEvent, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { analysePlan, saveSquadPlan, type AnalysisState, type SaveState } from '@/app/actions/squad';
 import type { Formation, Line, Plan, PoolEntry, Status } from '@/lib/squad-plan';
@@ -12,6 +12,38 @@ const DEPTH_SWATCH = ['bg-ink-950', 'bg-gold', 'bg-white border border-line'] as
 const DOT: Record<Outlook, string> = { confirmed: 'bg-accent ring-1 ring-white', likely: 'bg-gold ring-1 ring-ink-950/40', unsure: 'bg-muted', leaving: 'bg-danger', target: 'bg-ink-950 ring-1 ring-white' };
 const LEVEL: Record<'ok' | 'warn' | 'gap', string> = { ok: 'bg-accent/15 text-pitch', warn: 'bg-gold text-ink-950', gap: 'bg-danger/10 text-danger' };
 const surname = (n: string) => n.split(' ').slice(-1)[0] ?? n;
+/** Formations are drawn for a whole pitch (goalkeeper 92, forwards 16); the planner keeps the team in its own half. */
+const ownHalf = (y: number, role: string) => (role === 'GK' ? 91.5 : 54 + ((Math.min(Math.max(y, 14), 80) - 14) / 66) * 25);
+
+/**
+ * Every line of a football pitch, in metres (68 × 105, IFAB): touch and goal lines, halfway line, centre circle and
+ * spot, penalty areas with their spots and arcs, goal areas, goals and corner arcs. Drawn over the stripes.
+ */
+function PitchLines() {
+  const L = { fill: 'none', stroke: 'rgba(255,255,255,0.75)', strokeWidth: 2, vectorEffect: 'non-scaling-stroke' as const };
+  const arc = Math.sqrt(9.15 ** 2 - 5.5 ** 2);   // where the penalty arc meets the penalty area
+  return (
+    <svg aria-hidden viewBox="0 0 68 105" preserveAspectRatio="none" overflow="visible" className="absolute inset-0 size-full" data-pitch-lines>
+      <rect x="0.6" y="0.6" width="66.8" height="103.8" {...L} />
+      <line x1="0.6" y1="52.5" x2="67.4" y2="52.5" {...L} />
+      <circle cx="34" cy="52.5" r="9.15" {...L} /><circle cx="34" cy="52.5" r="0.45" fill="rgba(255,255,255,0.85)" />
+      {[0, 1].map((end) => {
+        const y = (v: number) => (end ? 105 - v : v);
+        return (
+          <g key={end}>
+            <rect x="13.84" y={end ? 105 - 16.5 : 0.6} width="40.32" height={16.5 - (end ? 0.6 : 0)} {...L} />
+            <rect x="24.84" y={end ? 105 - 5.5 : 0.6} width="18.32" height={5.5 - (end ? 0.6 : 0)} {...L} />
+            <rect x="30.34" y={end ? 104.4 : -1.4} width="7.32" height="2" fill="rgba(255,255,255,0.35)" stroke="rgba(255,255,255,0.75)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <circle cx="34" cy={y(11)} r="0.45" fill="rgba(255,255,255,0.85)" />
+            <path d={`M ${34 - arc} ${y(16.5)} A 9.15 9.15 0 0 ${end ? 1 : 0} ${34 + arc} ${y(16.5)}`} {...L} />
+            <path d={`M 0.6 ${y(1.6)} A 1 1 0 0 ${end ? 1 : 0} 1.6 ${y(0.6)}`} {...L} />
+            <path d={`M 66.4 ${y(0.6)} A 1 1 0 0 ${end ? 1 : 0} 67.4 ${y(1.6)}`} {...L} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 type Board = Record<number, (string | null)[]>;
 
 /**
@@ -35,6 +67,8 @@ export function SquadPlanner({ teamId, teamName, year, formations, pool, plan, c
   const [picked, setPicked] = useState<string | null>(null);        // a pool player chosen to place by tapping
   const [place, setPlace] = useState<number>(1);                     // the place whose suggestions are shown
   const [menu, setMenu] = useState<number | null>(null);             // the place whose menu (starter, back-ups) is open
+  const [card, setCard] = useState<string | null>(null);             // the player whose card is open
+  useEffect(() => { if (card === null) return; const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setCard(null); }; window.addEventListener('keydown', esc); return () => window.removeEventListener('keydown', esc); }, [card]);
   useEffect(() => { if (menu === null) return; const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(null); }; window.addEventListener('keydown', esc); return () => window.removeEventListener('keydown', esc); }, [menu]);
   const [filter, setFilter] = useState<{ line: Line | ''; outlook: Outlook | ''; q: string; scope: 'team' | 'all' }>({ line: '', outlook: '', q: '', scope: 'team' });
   const [dirty, setDirty] = useState(false);
@@ -106,7 +140,7 @@ export function SquadPlanner({ teamId, teamName, year, formations, pool, plan, c
       <span draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', p.key)} title={`${p.name} · ${t(`o_${o}`)}`}
         className={`flex min-w-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold shadow ${DEPTH_STYLE[depth]}`} data-cell={`${slot}-${depth + 1}`} data-key={p.key} data-depth={depth + 1}>
         <span aria-hidden className={`size-2 shrink-0 rounded-full ${DOT[o]}`} />
-        <bdi className="truncate">{surname(p.name)}</bdi>
+        <button type="button" onClick={(e) => { e.stopPropagation(); setCard(p.key); }} className="min-w-0 truncate text-start hover:underline" aria-label={t('detailsFor', { name: p.name })} data-open-card={p.key}><bdi>{surname(p.name)}</bdi></button>
         <button type="button" onClick={(e) => { e.stopPropagation(); remove(slot, depth); }} aria-label={t('remove', { name: p.name })} className="ms-0.5 opacity-60 hover:opacity-100">×</button>
       </span>
     );
@@ -121,15 +155,15 @@ export function SquadPlanner({ teamId, teamName, year, formations, pool, plan, c
     const label = (p: PoolEntry) => `${p.name}${p.kind !== 'player' ? ` (${t('o_target')})` : ''} · ${t(`o_${outlookOf(p, st)}`)}`;
     const side = x < 30 ? 'start-0' : x > 70 ? 'end-0' : 'left-1/2 -translate-x-1/2';
     return (
-      <div role="dialog" aria-label={t('placeLabel', { role: t(`line_${role}`), n: slot })} className={`absolute z-30 grid w-64 gap-2 rounded-card border border-line bg-raised p-3 text-start text-fg shadow-2xl ${side} ${y > 55 ? 'bottom-full mb-2' : 'top-full mt-2'}`} data-place-menu={slot}>
-        <div className="flex items-center justify-between gap-2"><p className="font-display font-extrabold">{t('line_' + role as 'line_GK')} · {slot}</p>
-          <button type="button" onClick={() => setMenu(null)} aria-label={t('close')} className="grid size-7 place-items-center rounded-full hover:bg-surface" data-menu-close>×</button></div>
+      <div role="dialog" aria-label={t('placeLabel', { role: t(`line_${role}`), n: slot })} className={`absolute z-30 grid w-72 max-w-[85vw] grid-cols-[minmax(0,1fr)] gap-2 rounded-card border border-line bg-raised p-3 text-start text-fg shadow-2xl ${side} ${y > 55 ? 'bottom-full mb-2' : 'top-full mt-2'}`} data-place-menu={slot}>
+        <div className="flex min-w-0 items-center justify-between gap-2"><p className="min-w-0 truncate font-display font-extrabold">{t('line_' + role as 'line_GK')} · {slot}</p>
+          <button type="button" onClick={() => setMenu(null)} aria-label={t('close')} className="grid size-7 shrink-0 place-items-center rounded-full border border-line hover:bg-surface" data-menu-close>×</button></div>
         {[0, 1, 2].map((d) => {
           const cur = cells[d] ? byKey.get(cells[d]!) : undefined;
           return (
-            <label key={d} className="grid gap-1 text-xs font-bold">
+            <label key={d} className="grid min-w-0 gap-1 text-xs font-bold">
               <span className="inline-flex items-center gap-1.5"><span aria-hidden className={`h-3 w-5 rounded-full ${DEPTH_SWATCH[d]}`} />{d ? t('backupLabel', { n: d }) : t('starterLabel')}</span>
-              <select value={cells[d] ?? ''} onChange={(e) => choose(slot, d, e.target.value)} className="min-h-9 rounded-control border border-line bg-raised px-2 text-sm font-normal" data-menu-select={d + 1}>
+              <select value={cells[d] ?? ''} onChange={(e) => choose(slot, d, e.target.value)} className="block min-h-9 w-full min-w-0 truncate rounded-control border border-line bg-raised px-2 text-sm font-normal" data-menu-select={d + 1}>
                 <option value="">{t('nobody')}</option>
                 {cur ? <option value={cur.key}>{label(cur)}</option> : null}
                 {fits.length ? <optgroup label={t('fitsHere')}>{fits.map((p) => <option key={p.key} value={p.key}>{label(p)}</option>)}</optgroup> : null}
@@ -138,6 +172,81 @@ export function SquadPlanner({ teamId, teamName, year, formations, pool, plan, c
             </label>
           );
         })}
+      </div>
+    );
+  };
+
+  // where a player stands on the pitch (place and depth), if anywhere
+  const spotOf = (key: string) => { for (const [slot, c] of Object.entries(board)) { const d = c.indexOf(key); if (d >= 0) return { slot: Number(slot), depth: d }; } return null; };
+  const setNote = (key: string, note: string, p: PoolEntry) => {
+    setStatuses((s) => ({ ...s, [key]: { status: s[key]?.status ?? (p.contractConfirmed ? 'confirmed' : 'unsure'), note: note.slice(0, 300) } })); touch();
+  };
+  const playerCard = () => {
+    const p = card ? byKey.get(card) : undefined;
+    if (!p) return null;
+    const o = outlookOf(p, st), spot = spotOf(p.key);
+    const slot = spot?.slot ?? place, role = form.slots.find((x) => x.slot === slot)?.role ?? placeRole;
+    const f = fit(p, role, o);
+    const fact = (label: string, value: ReactNode) => <div className="rounded-control bg-surface p-2.5"><dt className="text-[11px] font-bold uppercase tracking-wider text-muted">{label}</dt><dd className="mt-0.5 font-bold">{value}</dd></div>;
+    return (
+      <div className="fixed inset-0 z-[70] grid place-items-center p-4" data-player-card={p.key}>
+        <button type="button" aria-label={t('close')} onClick={() => setCard(null)} className="absolute inset-0 bg-ink-950/50" tabIndex={-1} />
+        <div role="dialog" aria-modal="true" aria-labelledby="card-h" className="relative grid max-h-[90vh] w-full max-w-md grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto rounded-card bg-raised p-5 shadow-2xl">
+          <div className="flex items-start gap-3">
+            <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-ink-950 font-display text-sm font-black text-white">{p.name.split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase()}</span>
+            <div className="min-w-0 flex-1">
+              <h3 id="card-h" className="font-display text-xl font-extrabold leading-tight"><bdi>{p.name}</bdi></h3>
+              <p className="mt-0.5 flex flex-wrap gap-1.5 text-xs">
+                <span className="rounded-full bg-fg/10 px-2 py-0.5 font-bold">{p.line ? t(`one_${p.line}`) : '–'}{p.second ? ` / ${t(`one_${p.second}`)}` : ''}</span>
+                {p.age != null ? <span className="rounded-full bg-fg/10 px-2 py-0.5 font-bold">{t('ageN', { n: p.age })}</span> : null}
+                {p.kind !== 'player' ? <span className="rounded-full bg-ink-950 px-2 py-0.5 font-bold text-white">{t(`k_${p.kind}`)}{p.previousTeam ? ` · ${p.previousTeam}` : ''}</span> : null}
+              </p>
+            </div>
+            <button type="button" onClick={() => setCard(null)} aria-label={t('close')} className="grid size-8 shrink-0 place-items-center rounded-full border border-line hover:bg-surface" data-card-close>×</button>
+          </div>
+
+          <div className="grid gap-1.5">
+            <p className="text-xs font-black uppercase tracking-widest text-muted">{t('cardOutlook')}</p>
+            {p.kind !== 'player' ? <p className="text-sm font-semibold"><span aria-hidden className={`me-1.5 inline-block size-2.5 rounded-full ${DOT.target}`} />{t('o_target')}</p>
+              : p.contractConfirmed ? <p className="text-sm font-semibold text-pitch"><span aria-hidden className={`me-1.5 inline-block size-2.5 rounded-full ${DOT.confirmed}`} />{t('o_confirmed')} · {t('contractEnds', { date: p.contract?.endsOn ?? '' })}</p>
+              : (
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('outlookFor', { name: p.name })}>
+                  {(['confirmed', 'likely', 'unsure', 'leaving'] as const).map((x) => (
+                    <button key={x} type="button" onClick={() => setOutlook(p.key, x)} aria-pressed={o === x} className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-bold ${o === x ? 'border-fg bg-fg text-white' : 'border-line hover:border-fg'}`} data-card-outlook={x}>
+                      <span aria-hidden className={`size-2 rounded-full ${DOT[x]}`} />{t(`o_${x}`)}</button>
+                  ))}
+                </div>
+              )}
+            {p.kind === 'player' && p.contract && !p.contractConfirmed ? <p className="text-xs text-muted">{t('contractEnds', { date: p.contract.endsOn })}</p> : null}
+          </div>
+
+          <dl className="grid grid-cols-2 gap-2 text-sm">
+            {fact(t('cardTraining'), p.attendance ? t('attSessions', { n: p.attendance.rate, sessions: p.attendance.sessions }) : t('noData'))}
+            {fact(t('cardPalloliitto'), p.games || p.goals ? t('gamesN', { n: p.games, goals: p.goals }) : t('noData'))}
+          </dl>
+
+          <div className="grid gap-1.5 rounded-control border border-line p-3" data-card-fit>
+            <p className="flex items-center justify-between gap-2 text-sm font-bold">{t('cardFit', { role: t(`line_${role}`), n: slot })}<span className="rounded-full bg-accent/15 px-2 text-xs font-black text-pitch">{f ? f.score : '–'}</span></p>
+            <p className="text-xs text-muted">{f ? f.reasons.map((r) => t(r.key as 'r_main', { v: r.value ?? '' })).join(' · ') : t('cardNoFit')}</p>
+          </div>
+
+          <div className="grid gap-2" data-card-spot>
+            <p className="text-sm font-semibold">{spot ? t(spot.depth ? 'cardBackupAt' : 'cardStarterAt', { n: spot.depth, role: t(`line_${role}`), place: slot }) : t('cardNotPlaced')}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {[0, 1, 2].map((d) => (
+                <button key={d} type="button" disabled={spot?.slot === slot && spot.depth === d} onClick={() => put(p.key, slot, d)} className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-bold hover:border-accent disabled:opacity-40" data-card-place={d + 1}>
+                  <span aria-hidden className={`h-2.5 w-4 rounded-full ${DEPTH_SWATCH[d]}`} />{d ? t('backupLabel', { n: d }) : t('starterLabel')}{spot ? null : ` · ${t(`short_${role}`)} ${slot}`}</button>
+              ))}
+              {spot ? <button type="button" onClick={() => { remove(spot.slot, spot.depth); }} className="min-h-8 rounded-full border border-danger px-3 text-xs font-bold text-danger hover:bg-danger/10" data-card-remove>{t('cardRemove')}</button> : null}
+            </div>
+          </div>
+
+          {p.kind === 'player' ? (
+            <label className="grid gap-1 text-sm font-semibold">{t('cardNote')}
+              <textarea value={statuses[p.key]?.note ?? ''} onChange={(e) => setNote(p.key, e.target.value, p)} maxLength={300} rows={2} placeholder={t('cardNoteHint')} className="rounded-control border border-line bg-raised p-2 font-normal" data-card-note /></label>
+          ) : null}
+          <p className="text-[11px] text-muted">{t('cardPrivate')}</p>
+        </div>
       </div>
     );
   };
@@ -153,23 +262,24 @@ export function SquadPlanner({ teamId, teamName, year, formations, pool, plan, c
           </select>
         </div>
         {picked ? <p role="status" className="rounded-card bg-accent/15 p-2 text-sm font-semibold text-pitch">{t('pickHint', { name: byKey.get(picked)?.name ?? '' })}</p> : null}
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-[42rem] rounded-card border-4 border-white/70 shadow-inner" dir="ltr"
-          style={{ background: 'repeating-linear-gradient(0deg, #2f8f22 0 10%, #349a26 10% 20%)' }} data-pitch>
-          <div aria-hidden className="absolute inset-x-[18%] top-0 h-[14%] border-2 border-t-0 border-white/50" /><div aria-hidden className="absolute inset-x-[18%] bottom-0 h-[14%] border-2 border-b-0 border-white/50" />
-          <div aria-hidden className="absolute inset-x-0 top-1/2 border-t-2 border-white/50" /><div aria-hidden className="absolute left-1/2 top-1/2 size-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/50" />
-          {form.slots.map((s) => {
+        <div className="relative mx-auto aspect-[68/105] w-full max-w-[40rem] rounded-card shadow-inner" dir="ltr"
+          style={{ background: 'repeating-linear-gradient(0deg, #2f8f22 0 7.1428%, #349a26 7.1428% 14.2857%)' }} data-pitch>
+          <PitchLines />
+          <span aria-hidden className="absolute left-1/2 top-[27%] -translate-x-1/2 rounded-full bg-black/25 px-3 py-0.5 text-[11px] font-bold uppercase tracking-widest text-white/80">{t('opponentHalf')}</span>
+          {form.slots.map((raw) => {
+            const s = { ...raw, y: ownHalf(raw.y, raw.role) };
             const cells = cellsOf(s.slot), starter = cells[0];
             const weak = !starter || ['unsure', 'leaving', 'target'].includes(starter ? outlookOf(starter, st) : 'unsure');
             return (
-              <div key={s.slot} className="absolute flex w-[23%] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5" style={{ left: `${s.x}%`, top: `${s.y}%`, zIndex: menu === s.slot ? 40 : undefined }} data-place={s.slot}>
+              <div key={s.slot} className="absolute flex w-[19%] -translate-x-1/2 -translate-y-[30%] flex-col items-center gap-0.5" style={{ left: `${s.x}%`, top: `${s.y}%`, zIndex: menu === s.slot ? 40 : undefined }} data-place={s.slot}>
                 <button type="button" onClick={() => { if (picked) put(picked, s.slot, 0); else { setPlace(s.slot); setMenu(menu === s.slot ? null : s.slot); } }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => drop(e, s.slot, 0)} aria-expanded={menu === s.slot}
-                  className={`grid size-11 place-items-center rounded-full border-2 font-display text-xs font-black shadow-lg sm:size-12 ${place === s.slot ? 'border-gold ring-4 ring-gold/40' : 'border-white'} ${starter ? 'bg-ink-950 text-white' : weak ? 'border-dashed bg-white/20 text-white' : ''}`}
+                  className={`grid size-10 place-items-center rounded-full border-2 font-display text-xs font-black shadow-lg sm:size-11 ${place === s.slot ? 'border-gold ring-4 ring-gold/40' : 'border-white'} ${starter ? 'bg-ink-950 text-white' : weak ? 'border-dashed bg-white/20 text-white' : ''}`}
                   aria-label={t('placeLabel', { role: t(`line_${s.role}`), n: s.slot })} data-place-button={s.slot}>{t(`short_${s.role}`)}</button>
                 {starter ? chip(starter, s.slot, 0) : <span className="rounded-full bg-black/40 px-2 text-[10px] font-bold text-white">{t('empty')}</span>}
-                <div className="flex w-full flex-col items-center gap-0.5">
-                  {[1, 2].map((d) => cells[d] ? <div key={d} className="max-w-full">{chip(cells[d]!, s.slot, d)}</div> : (
+                <div className="flex w-full justify-center gap-0.5">
+                  {[1, 2].map((d) => cells[d] ? <div key={d} className="min-w-0 max-w-[50%] [&>span]:pe-1.5">{chip(cells[d]!, s.slot, d)}</div> : (
                     <button key={d} type="button" onClick={() => { if (picked) put(picked, s.slot, d); else { setPlace(s.slot); setMenu(s.slot); } }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => drop(e, s.slot, d)}
-                      className="rounded-full border border-dashed border-white/60 px-2 text-[10px] font-semibold text-white/80 hover:bg-white/10" data-backup-slot={`${s.slot}-${d + 1}`}>{t('backupN', { n: d })}</button>
+                      className="rounded-full border border-dashed border-white/60 px-1.5 text-[10px] font-semibold text-white/80 hover:bg-white/10" data-backup-slot={`${s.slot}-${d + 1}`} title={t('backupN', { n: d })}>{t('backupShort', { n: d })}</button>
                   ))}
                 </div>
                 {menu === s.slot ? placeMenu(s.slot, s.role, s.x, s.y) : null}
@@ -253,6 +363,7 @@ export function SquadPlanner({ teamId, teamName, year, formations, pool, plan, c
                     <bdi className="truncate font-bold">{p.name}</bdi>
                   </button>
                   <span className="shrink-0 rounded-full bg-fg/10 px-1.5 text-[10px] font-black">{p.line ?? '–'}{p.second ? `/${p.second}` : ''}</span>
+                  <button type="button" onClick={() => setCard(p.key)} aria-label={t('detailsFor', { name: p.name })} className="grid size-7 shrink-0 place-items-center rounded-full border border-line text-xs font-black hover:border-accent" data-open-card={p.key}>i</button>
                 </div>
                 <p className="flex flex-wrap gap-x-2 text-[11px] text-muted">
                   {p.age != null ? <span>{t('ageN', { n: p.age })}</span> : null}
@@ -277,7 +388,7 @@ export function SquadPlanner({ teamId, teamName, year, formations, pool, plan, c
             <ul className="mt-2 grid gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
               {[...onBoard].map((k) => byKey.get(k)).filter((p): p is PoolEntry => !!p).sort((a, b) => a.name.localeCompare(b.name)).map((p) => (
                 <li key={p.key} className="flex items-center gap-2 text-sm" data-placed-entry={p.key}>
-                  <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${DOT[outlookOf(p, st)]}`} /><bdi className="min-w-0 flex-1 truncate font-semibold">{p.name}</bdi>
+                  <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${DOT[outlookOf(p, st)]}`} /><button type="button" onClick={() => setCard(p.key)} className="min-w-0 flex-1 truncate text-start font-semibold hover:underline" data-open-card={p.key}><bdi>{p.name}</bdi></button>
                   {p.kind === 'player' && !p.contractConfirmed ? (
                     <select value={statuses[p.key]?.status ?? ''} onChange={(e) => setOutlook(p.key, e.target.value as Status | '')} aria-label={t('outlookFor', { name: p.name })} className="min-h-8 rounded-full border border-line bg-raised px-2 text-xs" data-outlook={p.key}>
                       <option value="">{t('o_unset')}</option>{(['confirmed', 'likely', 'unsure', 'leaving'] as const).map((x) => <option key={x} value={x}>{t(`o_${x}`)}</option>)}
@@ -309,6 +420,7 @@ export function SquadPlanner({ teamId, teamName, year, formations, pool, plan, c
           </div>
         ) : null}
       </section>
+      {playerCard()}
     </div>
   );
 }

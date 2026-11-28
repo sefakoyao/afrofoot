@@ -4044,6 +4044,27 @@
     "fitsHere": "مناسب لهذا المركز",
     "otherPlayers": "لاعبون آخرون",
     "close": "إغلاق",
-    "placedN": "في الملعب ({n}): وضعهم"
+    "placedN": "في الملعب ({n}): وضعهم",
+    "opponentHalf": "نصف الخصم",
+    "backupShort": "+ ح{n}",
+    "detailsFor": "تفاصيل {name}",
+    "cardOutlook": "الوضع للموسم",
+    "cardTraining": "التدريبات (12 شهرًا)",
+    "cardPalloliitto": "Palloliitto",
+    "attSessions": "{n}% من {sessions} حصة",
+    "noData": "لا بيانات بعد",
+    "cardFit": "الملاءمة لـ {role} (مركز {n})",
+    "cardNoFit": "ليس لهذا المركز (أو مغادر).",
+    "cardStarterAt": "أساسي في {role}، مركز {place}",
+    "cardBackupAt": "احتياطي {n} في {role}، مركز {place}",
+    "cardNotPlaced": "ليس في الملعب بعد. ضعه في المركز المختار:",
+    "cardRemove": "إزالة من الملعب",
+    "cardNote": "ملاحظة لهذه الخطة",
+    "cardNoteHint": "مثال: يريد وقت لعب أكثر؛ يدرس في الخارج في الربيع",
+    "cardPrivate": "يرى هذه البطاقة المشرفون ومدربو الفريق فقط.",
+    "one_GK": "حارس مرمى",
+    "one_DF": "مدافع",
+    "one_MF": "لاعب وسط",
+    "one_FW": "مهاجم"
   }
 }

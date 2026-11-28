@@ -4044,6 +4044,27 @@
     "fitsHere": "Sopii tälle paikalle",
     "otherPlayers": "Muut pelaajat",
     "close": "Sulje",
-    "placedN": "Kentällä ({n}): heidän tilanteensa"
+    "placedN": "Kentällä ({n}): heidän tilanteensa",
+    "opponentHalf": "Vastustajan puolisko",
+    "backupShort": "+ V{n}",
+    "detailsFor": "Pelaajan {name} tiedot",
+    "cardOutlook": "Tilanne kaudelle",
+    "cardTraining": "Treenit (12 kk)",
+    "cardPalloliitto": "Palloliitto",
+    "attSessions": "{n} % / {sessions} treeniä",
+    "noData": "Ei vielä tietoja",
+    "cardFit": "Sopivuus: {role} (paikka {n})",
+    "cardNoFit": "Ei tälle paikalle (tai lähdössä).",
+    "cardStarterAt": "Avaus: {role}, paikka {place}",
+    "cardBackupAt": "Varalla {n}: {role}, paikka {place}",
+    "cardNotPlaced": "Ei vielä kentällä. Laita valitulle paikalle:",
+    "cardRemove": "Poista kentältä",
+    "cardNote": "Muistiinpano tähän suunnitelmaan",
+    "cardNoteHint": "esim. haluaa lisää peliaikaa; opiskelee keväällä ulkomailla",
+    "cardPrivate": "Vain ylläpitäjät ja joukkueen valmentajat näkevät tämän kortin.",
+    "one_GK": "Maalivahti",
+    "one_DF": "Puolustaja",
+    "one_MF": "Keskikenttäpelaaja",
+    "one_FW": "Hyökkääjä"
   }
 }
