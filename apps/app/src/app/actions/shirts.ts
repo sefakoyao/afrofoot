@@ -37,7 +37,7 @@ export async function requestShirt(fd: FormData): Promise<void> {
   const supabase = await db(fd);
   const { error } = await supabase.rpc('request_shirt_number', { p_ts: p.data.team_season_id, p_number: p.data.number, p_note: p.data.note || null });
   if (error) logRefusal('request', error);
-  if (error) back(fd, error.code === '23505' ? 'r_taken' : error.code === '42501' ? 'r_notAllowed' : error.code === '22023' ? 'r_notInSet' : 'r_error');
+  if (error) back(fd, /paperwork/.test(error.message ?? '') ? 'r_paperwork' : error.code === '23505' ? 'r_taken' : error.code === '42501' ? 'r_notAllowed' : error.code === '22023' ? 'r_notInSet' : 'r_error');
   refresh(); back(fd, 'r_requested');
 }
 

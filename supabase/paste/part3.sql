@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -5801,6 +5801,63 @@ end $$;
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.84.0','feature','Merge accounts with the same name; contract warnings',
   'Admin → People → Merge accounts also merges two accounts of one person that share no email or phone but have the same name, after you confirm it is the same person. Contracts move with the merge, also sent and signed ones. Admin → Contracts warns when a sent contract''s player has never signed in with that account, and points to another account with the same name.','2026-11-28')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000079_shirt_paperwork.sql =====
+-- 0079 Shirt numbers need the paperwork first (My profile → Shirt number). Release 0.85.0.
+-- A player asks for a shirt number only once they have signed their contract (signed by them: waiting for the club's
+-- countersignature or active, and not ended) and agreed to the current code of conduct. Coaches and admins can still
+-- give a number directly. Where contracts (0030) or the code of conduct (0028) are not installed, that check is skipped.
+-- Safe to run more than once.
+
+-- what the player still has to do before asking for a number: 'contract', 'conduct' (empty when nothing)
+create or replace function app.shirt_paperwork_missing(p_player uuid) returns text[] language plpgsql stable security definer set search_path = public as $$
+declare v_profile uuid; out text[] := '{}'; v boolean;
+begin
+  select profile_id into v_profile from players where id = p_player;
+  if to_regclass('public.player_contracts') is not null then
+    execute $q$select exists (select 1 from player_contracts where player_id = $1 and status in ('player_signed', 'active') and ends_on >= current_date)$q$ into v using p_player;
+    if not v then out := array_append(out, 'contract'); end if;
+  end if;
+  if to_regclass('public.conduct_versions') is not null and to_regclass('public.conduct_consents') is not null then
+    execute $q$select not exists (select 1 from conduct_versions where is_current)
+                   or exists (select 1 from conduct_consents c join conduct_versions v on v.id = c.version_id where v.is_current and c.profile_id = $1)$q$ into v using v_profile;
+    if not v then out := array_append(out, 'conduct'); end if;
+  end if;
+  return out;
+end $$;
+revoke all on function app.shirt_paperwork_missing(uuid) from public, anon;
+
+-- for the player's own page: what is missing for me
+create or replace function public.my_shirt_paperwork() returns text[] language sql stable security definer set search_path = public as $$
+  select case when app.my_player_id() is null then '{}'::text[] else app.shirt_paperwork_missing(app.my_player_id()) end
+$$;
+revoke all on function public.my_shirt_paperwork() from public, anon;
+grant execute on function public.my_shirt_paperwork() to authenticated;
+
+create or replace function public.request_shirt_number(p_ts uuid, p_number int, p_note text default null) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare v_player uuid := app.my_player_id(); v_id uuid; v_missing text[];
+begin
+  if v_player is null or not app.is_active() then raise exception 'members only' using errcode = '42501'; end if;
+  if not exists (select 1 from team_players where team_season_id = p_ts and player_id = v_player and left_on is null) then raise exception 'not your team' using errcode = '42501'; end if;
+  -- 0079: the contract and the code of conduct come first
+  v_missing := app.shirt_paperwork_missing(v_player);
+  if 'contract' = any (v_missing) then raise exception 'paperwork: sign your contract before asking for a shirt number' using errcode = '42501'; end if;
+  if 'conduct' = any (v_missing) then raise exception 'paperwork: agree to the code of conduct before asking for a shirt number' using errcode = '42501'; end if;
+  if p_number is null or not (p_number = any (app.shirt_set())) then raise exception 'not one of the club''s numbers' using errcode = '22023'; end if;
+  if exists (select 1 from team_players where team_season_id = p_ts and jersey_number = p_number and left_on is null) then raise exception 'number taken' using errcode = '23505'; end if;
+  update jersey_requests set status = 'withdrawn', decided_at = now() where team_season_id = p_ts and player_id = v_player and status = 'pending';
+  insert into jersey_requests (team_season_id, player_id, number, note) values (p_ts, v_player, p_number, nullif(trim(p_note), '')) returning id into v_id;
+  return v_id;
+end $$;
+revoke all on function public.request_shirt_number(uuid, int, text) from public, anon;
+grant execute on function public.request_shirt_number(uuid, int, text) to authenticated;
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.85.0','feature','Shirt numbers after the paperwork',
+  'Players ask for a shirt number only after signing their contract and agreeing to the code of conduct. The Shirt number card says what is missing, with links; coaches and admins can still give a number directly.','2026-11-29')
 on conflict (version) do nothing;
 
 

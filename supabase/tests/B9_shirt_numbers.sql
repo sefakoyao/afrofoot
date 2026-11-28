@@ -22,6 +22,12 @@ insert into team_players (team_season_id, player_id, jersey_number) values
  ('fe400000-0000-0000-0000-000000000002', 'fe500000-0000-0000-0000-000000000005', null);
 insert into staff_members (id, profile_id, first_name, last_name, type) values ('fe600000-0000-0000-0000-000000000002', 'fe000000-0000-0000-0000-000000000002', 'Sn', 'Coach', 'head_coach');
 insert into team_staff (team_season_id, staff_id) values ('fe400000-0000-0000-0000-000000000001', 'fe600000-0000-0000-0000-000000000002');
+-- 0079: asking for a number needs a signed contract and the current code of conduct; these players have both
+alter table player_contracts disable trigger user;
+insert into player_contracts (player_id, title, years, starts_on, ends_on, body, status, sent_at, body_sha256, player_signed_at, player_signed_name, club_signed_at, club_signed_name)
+select id, 'Paperwork', 1, current_date - 10, current_date + 300, repeat('Agreement text. ', 5), 'active', now(), repeat('0', 64), now(), first_name || ' ' || last_name, now(), 'Club' from players where id in (select id from players where id::text like 'fe5%');
+alter table player_contracts enable trigger user;
+insert into conduct_consents (version_id, profile_id) select v.id, p.profile_id from conduct_versions v cross join players p where v.is_current and p.id in (select id from players where id::text like 'fe5%') on conflict do nothing;
 
 select t.login('fe000000-0000-0000-0000-000000000003');
 select t.check('a player sees 99 numbers of their team, 98 free, 7 worn by Efua', (select count(*) || '/' || count(*) filter (where free) || '/' || max(player_name) filter (where number = 7) from shirt_numbers('fe400000-0000-0000-0000-000000000001')) = '99/98/Efua Two');

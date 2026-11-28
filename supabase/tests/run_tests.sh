@@ -61,3 +61,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/D9_admin_mfa.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/E1_squad_planner.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/E2_event_guests.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/E3_merge_by_name.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/E4_shirt_paperwork.sql
