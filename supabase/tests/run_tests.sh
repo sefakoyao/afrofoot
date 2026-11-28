@@ -59,3 +59,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/D7_birth_date.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/D8_publish_posters.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/D9_admin_mfa.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/E1_squad_planner.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/E2_event_guests.sql

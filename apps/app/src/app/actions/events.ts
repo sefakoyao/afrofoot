@@ -129,3 +129,67 @@ export async function setEventStatus(fd: FormData): Promise<void> {
   refresh();
   back(fd, status.data === 'cancelled' ? 'e_cancelled' : 'e_restored');
 }
+
+// ---------- attendees: answer for a player, add attendees by hand (migration 0077) ----------
+const sport = z.object({ kind: z.enum(['training', 'game']), event: uuid });
+const tableFor = (kind: 'training' | 'game') => (kind === 'training' ? { table: 'session_attendance', col: 'session_id', guest: 'session_id' } as const : { table: 'match_availability', col: 'match_id', guest: 'match_id' } as const);
+
+/**
+ * An admin or the team's coach signs a player in or out for them (a player who cannot use the app), also after the
+ * start. A player who was not invited gets a reply row. RLS decides who may (admin_all, the team's coaches); the database
+ * keeps the answer time (guard_event_reply, 0029).
+ */
+export async function answerFor(fd: FormData): Promise<void> {
+  await requireMember();
+  const p = sport.extend({ player: uuid, availability: z.enum(['yes', 'no', 'pending']) }).safeParse(Object.fromEntries(['kind', 'event', 'player', 'availability'].map((k) => [k, fd.get(k)])));
+  if (!p.success) back(fd, 'e_invalid');
+  const supabase = await getSupabase();
+  if (!supabase) back(fd, 'e_error');
+  const { table, col } = tableFor(p.data.kind);
+  const { data, error } = await supabase.from(table).upsert({ [col]: p.data.event, player_id: p.data.player, availability: p.data.availability }, { onConflict: `${col},player_id` }).select('player_id');
+  if (error || !data?.length) { console.error('[events] answer refused', { code: error?.code, message: error?.message }); back(fd, 'e_notYours'); }
+  refresh();
+  back(fd, p.data.availability === 'yes' ? 'e_signedIn' : p.data.availability === 'no' ? 'e_signedOut' : 'e_replyCleared');
+}
+
+/**
+ * Add an attendee by hand: a club player who was not invited (an ordinary reply, signed in), a try-out or join applicant,
+ * or a walk-in by name (a guest of this event, migration 0077).
+ */
+export async function addAttendee(fd: FormData): Promise<void> {
+  await requireMember();
+  const p = sport.extend({ who: z.string().max(60), name: z.string().trim().max(120) }).safeParse(Object.fromEntries(['kind', 'event', 'who', 'name'].map((k) => [k, String(fd.get(k) ?? '')])));
+  if (!p.success) back(fd, 'e_invalid');
+  const supabase = await getSupabase();
+  if (!supabase) back(fd, 'e_error');
+  const { table, col, guest } = tableFor(p.data.kind);
+  const [kind, id] = p.data.who.split(':') as [string, string | undefined];
+  let error: { code?: string; message?: string } | null = null;
+  if (kind === 'p' && id && uuid.safeParse(id).success) {
+    ({ error } = await supabase.from(table).upsert({ [col]: p.data.event, player_id: id, availability: 'yes' }, { onConflict: `${col},player_id` }));
+  } else if ((kind === 'tryout' || kind === 'enrolment') && id && uuid.safeParse(id).success) {
+    // the applicant's name from the requests the staff may read (no contact details are copied)
+    const { data: reqs } = await supabase.rpc('coach_requests', { p_all: true });
+    const r = ((reqs ?? []) as { kind: string; id: string; first_name: string; last_name: string }[]).find((x) => x.kind === kind && x.id === id);
+    if (!r) back(fd, 'e_invalid');
+    ({ error } = await supabase.from('event_guests').insert({ [guest]: p.data.event, [kind === 'tryout' ? 'tryout_id' : 'enrolment_id']: id, name: `${r!.first_name} ${r!.last_name}`.trim() }));
+  } else if (kind === 'name' && p.data.name.length >= 2) {
+    ({ error } = await supabase.from('event_guests').insert({ [guest]: p.data.event, name: p.data.name }));
+  } else back(fd, 'e_attendeeMissing');
+  if (error) { console.error('[events] attendee refused', { code: error.code, message: error.message }); back(fd, error.code === '23505' ? 'e_attendeeTwice' : error.code === '42P01' ? 'e_notInstalled' : 'e_notYours'); }
+  refresh();
+  back(fd, 'e_attendeeAdded');
+}
+
+/** Take a guest off a training or game. */
+export async function removeGuest(fd: FormData): Promise<void> {
+  await requireMember();
+  const id = uuid.safeParse(fd.get('guest'));
+  if (!id.success) back(fd, 'e_invalid');
+  const supabase = await getSupabase();
+  if (!supabase) back(fd, 'e_error');
+  const { data, error } = await supabase.from('event_guests').delete().eq('id', id.data).select('id');
+  if (error || !data?.length) back(fd, 'e_notYours');
+  refresh();
+  back(fd, 'e_guestRemoved');
+}
