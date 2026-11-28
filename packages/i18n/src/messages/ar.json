@@ -4044,6 +4044,8 @@
     "fitsHere": "مناسب لهذا المركز",
     "otherPlayers": "لاعبون آخرون",
     "close": "إغلاق",
-    "placedN": "في الملعب ({n}): وضعهم"
+    "placedN": "في الملعب ({n}): وضعهم",
+    "opponentHalf": "نصف الخصم",
+    "backupShort": "+ ح{n}"
   }
 }

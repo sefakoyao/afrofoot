@@ -12,6 +12,38 @@ const DEPTH_SWATCH = ['bg-ink-950', 'bg-gold', 'bg-white border border-line'] as
 const DOT: Record<Outlook, string> = { confirmed: 'bg-accent ring-1 ring-white', likely: 'bg-gold ring-1 ring-ink-950/40', unsure: 'bg-muted', leaving: 'bg-danger', target: 'bg-ink-950 ring-1 ring-white' };
 const LEVEL: Record<'ok' | 'warn' | 'gap', string> = { ok: 'bg-accent/15 text-pitch', warn: 'bg-gold text-ink-950', gap: 'bg-danger/10 text-danger' };
 const surname = (n: string) => n.split(' ').slice(-1)[0] ?? n;
+/** Formations are drawn for a whole pitch (goalkeeper 92, forwards 16); the planner keeps the team in its own half. */
+const ownHalf = (y: number, role: string) => (role === 'GK' ? 91.5 : 54 + ((Math.min(Math.max(y, 14), 80) - 14) / 66) * 25);
+
+/**
+ * Every line of a football pitch, in metres (68 × 105, IFAB): touch and goal lines, halfway line, centre circle and
+ * spot, penalty areas with their spots and arcs, goal areas, goals and corner arcs. Drawn over the stripes.
+ */
+function PitchLines() {
+  const L = { fill: 'none', stroke: 'rgba(255,255,255,0.75)', strokeWidth: 2, vectorEffect: 'non-scaling-stroke' as const };
+  const arc = Math.sqrt(9.15 ** 2 - 5.5 ** 2);   // where the penalty arc meets the penalty area
+  return (
+    <svg aria-hidden viewBox="0 0 68 105" preserveAspectRatio="none" overflow="visible" className="absolute inset-0 size-full" data-pitch-lines>
+      <rect x="0.6" y="0.6" width="66.8" height="103.8" {...L} />
+      <line x1="0.6" y1="52.5" x2="67.4" y2="52.5" {...L} />
+      <circle cx="34" cy="52.5" r="9.15" {...L} /><circle cx="34" cy="52.5" r="0.45" fill="rgba(255,255,255,0.85)" />
+      {[0, 1].map((end) => {
+        const y = (v: number) => (end ? 105 - v : v);
+        return (
+          <g key={end}>
+            <rect x="13.84" y={end ? 105 - 16.5 : 0.6} width="40.32" height={16.5 - (end ? 0.6 : 0)} {...L} />
+            <rect x="24.84" y={end ? 105 - 5.5 : 0.6} width="18.32" height={5.5 - (end ? 0.6 : 0)} {...L} />
+            <rect x="30.34" y={end ? 104.4 : -1.4} width="7.32" height="2" fill="rgba(255,255,255,0.35)" stroke="rgba(255,255,255,0.75)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <circle cx="34" cy={y(11)} r="0.45" fill="rgba(255,255,255,0.85)" />
+            <path d={`M ${34 - arc} ${y(16.5)} A 9.15 9.15 0 0 ${end ? 1 : 0} ${34 + arc} ${y(16.5)}`} {...L} />
+            <path d={`M 0.6 ${y(1.6)} A 1 1 0 0 ${end ? 1 : 0} 1.6 ${y(0.6)}`} {...L} />
+            <path d={`M 66.4 ${y(0.6)} A 1 1 0 0 ${end ? 1 : 0} 67.4 ${y(1.6)}`} {...L} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 type Board = Record<number, (string | null)[]>;
 
 /**
@@ -121,15 +153,15 @@ export function SquadPlanner({ teamId, teamName, year, formations, pool, plan, c
     const label = (p: PoolEntry) => `${p.name}${p.kind !== 'player' ? ` (${t('o_target')})` : ''} · ${t(`o_${outlookOf(p, st)}`)}`;
     const side = x < 30 ? 'start-0' : x > 70 ? 'end-0' : 'left-1/2 -translate-x-1/2';
     return (
-      <div role="dialog" aria-label={t('placeLabel', { role: t(`line_${role}`), n: slot })} className={`absolute z-30 grid w-64 gap-2 rounded-card border border-line bg-raised p-3 text-start text-fg shadow-2xl ${side} ${y > 55 ? 'bottom-full mb-2' : 'top-full mt-2'}`} data-place-menu={slot}>
-        <div className="flex items-center justify-between gap-2"><p className="font-display font-extrabold">{t('line_' + role as 'line_GK')} · {slot}</p>
-          <button type="button" onClick={() => setMenu(null)} aria-label={t('close')} className="grid size-7 place-items-center rounded-full hover:bg-surface" data-menu-close>×</button></div>
+      <div role="dialog" aria-label={t('placeLabel', { role: t(`line_${role}`), n: slot })} className={`absolute z-30 grid w-72 max-w-[85vw] grid-cols-[minmax(0,1fr)] gap-2 rounded-card border border-line bg-raised p-3 text-start text-fg shadow-2xl ${side} ${y > 55 ? 'bottom-full mb-2' : 'top-full mt-2'}`} data-place-menu={slot}>
+        <div className="flex min-w-0 items-center justify-between gap-2"><p className="min-w-0 truncate font-display font-extrabold">{t('line_' + role as 'line_GK')} · {slot}</p>
+          <button type="button" onClick={() => setMenu(null)} aria-label={t('close')} className="grid size-7 shrink-0 place-items-center rounded-full border border-line hover:bg-surface" data-menu-close>×</button></div>
         {[0, 1, 2].map((d) => {
           const cur = cells[d] ? byKey.get(cells[d]!) : undefined;
           return (
-            <label key={d} className="grid gap-1 text-xs font-bold">
+            <label key={d} className="grid min-w-0 gap-1 text-xs font-bold">
               <span className="inline-flex items-center gap-1.5"><span aria-hidden className={`h-3 w-5 rounded-full ${DEPTH_SWATCH[d]}`} />{d ? t('backupLabel', { n: d }) : t('starterLabel')}</span>
-              <select value={cells[d] ?? ''} onChange={(e) => choose(slot, d, e.target.value)} className="min-h-9 rounded-control border border-line bg-raised px-2 text-sm font-normal" data-menu-select={d + 1}>
+              <select value={cells[d] ?? ''} onChange={(e) => choose(slot, d, e.target.value)} className="block min-h-9 w-full min-w-0 truncate rounded-control border border-line bg-raised px-2 text-sm font-normal" data-menu-select={d + 1}>
                 <option value="">{t('nobody')}</option>
                 {cur ? <option value={cur.key}>{label(cur)}</option> : null}
                 {fits.length ? <optgroup label={t('fitsHere')}>{fits.map((p) => <option key={p.key} value={p.key}>{label(p)}</option>)}</optgroup> : null}
@@ -153,23 +185,24 @@ export function SquadPlanner({ teamId, teamName, year, formations, pool, plan, c
           </select>
         </div>
         {picked ? <p role="status" className="rounded-card bg-accent/15 p-2 text-sm font-semibold text-pitch">{t('pickHint', { name: byKey.get(picked)?.name ?? '' })}</p> : null}
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-[42rem] rounded-card border-4 border-white/70 shadow-inner" dir="ltr"
-          style={{ background: 'repeating-linear-gradient(0deg, #2f8f22 0 10%, #349a26 10% 20%)' }} data-pitch>
-          <div aria-hidden className="absolute inset-x-[18%] top-0 h-[14%] border-2 border-t-0 border-white/50" /><div aria-hidden className="absolute inset-x-[18%] bottom-0 h-[14%] border-2 border-b-0 border-white/50" />
-          <div aria-hidden className="absolute inset-x-0 top-1/2 border-t-2 border-white/50" /><div aria-hidden className="absolute left-1/2 top-1/2 size-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/50" />
-          {form.slots.map((s) => {
+        <div className="relative mx-auto aspect-[68/105] w-full max-w-[40rem] rounded-card shadow-inner" dir="ltr"
+          style={{ background: 'repeating-linear-gradient(0deg, #2f8f22 0 7.1428%, #349a26 7.1428% 14.2857%)' }} data-pitch>
+          <PitchLines />
+          <span aria-hidden className="absolute left-1/2 top-[27%] -translate-x-1/2 rounded-full bg-black/25 px-3 py-0.5 text-[11px] font-bold uppercase tracking-widest text-white/80">{t('opponentHalf')}</span>
+          {form.slots.map((raw) => {
+            const s = { ...raw, y: ownHalf(raw.y, raw.role) };
             const cells = cellsOf(s.slot), starter = cells[0];
             const weak = !starter || ['unsure', 'leaving', 'target'].includes(starter ? outlookOf(starter, st) : 'unsure');
             return (
-              <div key={s.slot} className="absolute flex w-[23%] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5" style={{ left: `${s.x}%`, top: `${s.y}%`, zIndex: menu === s.slot ? 40 : undefined }} data-place={s.slot}>
+              <div key={s.slot} className="absolute flex w-[19%] -translate-x-1/2 -translate-y-[30%] flex-col items-center gap-0.5" style={{ left: `${s.x}%`, top: `${s.y}%`, zIndex: menu === s.slot ? 40 : undefined }} data-place={s.slot}>
                 <button type="button" onClick={() => { if (picked) put(picked, s.slot, 0); else { setPlace(s.slot); setMenu(menu === s.slot ? null : s.slot); } }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => drop(e, s.slot, 0)} aria-expanded={menu === s.slot}
-                  className={`grid size-11 place-items-center rounded-full border-2 font-display text-xs font-black shadow-lg sm:size-12 ${place === s.slot ? 'border-gold ring-4 ring-gold/40' : 'border-white'} ${starter ? 'bg-ink-950 text-white' : weak ? 'border-dashed bg-white/20 text-white' : ''}`}
+                  className={`grid size-10 place-items-center rounded-full border-2 font-display text-xs font-black shadow-lg sm:size-11 ${place === s.slot ? 'border-gold ring-4 ring-gold/40' : 'border-white'} ${starter ? 'bg-ink-950 text-white' : weak ? 'border-dashed bg-white/20 text-white' : ''}`}
                   aria-label={t('placeLabel', { role: t(`line_${s.role}`), n: s.slot })} data-place-button={s.slot}>{t(`short_${s.role}`)}</button>
                 {starter ? chip(starter, s.slot, 0) : <span className="rounded-full bg-black/40 px-2 text-[10px] font-bold text-white">{t('empty')}</span>}
-                <div className="flex w-full flex-col items-center gap-0.5">
-                  {[1, 2].map((d) => cells[d] ? <div key={d} className="max-w-full">{chip(cells[d]!, s.slot, d)}</div> : (
+                <div className="flex w-full justify-center gap-0.5">
+                  {[1, 2].map((d) => cells[d] ? <div key={d} className="min-w-0 max-w-[50%] [&>span]:pe-1.5">{chip(cells[d]!, s.slot, d)}</div> : (
                     <button key={d} type="button" onClick={() => { if (picked) put(picked, s.slot, d); else { setPlace(s.slot); setMenu(s.slot); } }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => drop(e, s.slot, d)}
-                      className="rounded-full border border-dashed border-white/60 px-2 text-[10px] font-semibold text-white/80 hover:bg-white/10" data-backup-slot={`${s.slot}-${d + 1}`}>{t('backupN', { n: d })}</button>
+                      className="rounded-full border border-dashed border-white/60 px-1.5 text-[10px] font-semibold text-white/80 hover:bg-white/10" data-backup-slot={`${s.slot}-${d + 1}`} title={t('backupN', { n: d })}>{t('backupShort', { n: d })}</button>
                   ))}
                 </div>
                 {menu === s.slot ? placeMenu(s.slot, s.role, s.x, s.y) : null}

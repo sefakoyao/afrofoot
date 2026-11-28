@@ -4044,6 +4044,8 @@
     "fitsHere": "Sopii tälle paikalle",
     "otherPlayers": "Muut pelaajat",
     "close": "Sulje",
-    "placedN": "Kentällä ({n}): heidän tilanteensa"
+    "placedN": "Kentällä ({n}): heidän tilanteensa",
+    "opponentHalf": "Vastustajan puolisko",
+    "backupShort": "+ V{n}"
   }
 }

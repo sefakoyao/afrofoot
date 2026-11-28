@@ -4044,6 +4044,8 @@
     "fitsHere": "Fits this position",
     "otherPlayers": "Other players",
     "close": "Close",
-    "placedN": "On the pitch ({n}): their outlook"
+    "placedN": "On the pitch ({n}): their outlook",
+    "opponentHalf": "Opponent's half",
+    "backupShort": "+ B{n}"
   }
 }

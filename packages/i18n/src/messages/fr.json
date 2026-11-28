@@ -4044,6 +4044,8 @@
     "fitsHere": "Adapté à ce poste",
     "otherPlayers": "Autres joueurs",
     "close": "Fermer",
-    "placedN": "Sur le terrain ({n}) : leur situation"
+    "placedN": "Sur le terrain ({n}) : leur situation",
+    "opponentHalf": "Moitié adverse",
+    "backupShort": "+ R{n}"
   }
 }
