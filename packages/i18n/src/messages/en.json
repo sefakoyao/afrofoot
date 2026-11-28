@@ -2231,7 +2231,8 @@
     "rowOpen": "Open",
     "minorBirth": "Your saved birth date is {date}. If that is wrong, contact the club before you sign.",
     "birthFirst": "Before you sign: enter your birth date. It decides whether a parent or guardian signs this contract with you.",
-    "r_birth": "Enter your birth date before you sign the contract."
+    "r_birth": "Enter your birth date before you sign the contract.",
+    "r_minorNotReady": "The club must finish one setup step before players under 18 can sign with a parent or guardian. Please contact the club; your contract will wait."
   },
   "match": {
     "title": "Match day",

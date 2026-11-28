@@ -6,7 +6,9 @@ import { z } from 'zod';
 import { requireArea } from '@/lib/auth';
 import { buildContract } from '@/lib/auto-contracts';
 import { defaultEnd, hasBlanks, maxEnd } from '@/lib/contracts';
+import { isMinorOn } from '@/lib/paperwork';
 import { getSupabase } from '@/lib/supabase/server';
+import { helsinkiToday } from '@/lib/time';
 
 /**
  * Player contracts (migration 0030). Admin steps run as the admin (RLS admin_all; app.guard_contract enforces the status
@@ -143,7 +145,7 @@ const guardianSchema = z.object({
 }).refine((g) => g.guardian_sign.replace(/\s+/g, ' ').toLowerCase() === g.guardian_name.replace(/\s+/g, ' ').toLowerCase(), { message: 'r_guardianSign' });
 
 export async function signContract(fd: FormData): Promise<void> {
-  await requireArea('me');
+  const member = await requireArea('me');
   const id = String(fd.get('id') ?? '');
   if (!uuid.safeParse(id).success) go('/me/membership', 'r_gone', '#contract');
   const back = `/me/contract/${id}`;
@@ -152,11 +154,24 @@ export async function signContract(fd: FormData): Promise<void> {
   if (!name.success) go(back, 'r_name');
   const supabase = await getSupabase();
   if (!supabase) go(back, 'r_error');
-  // under 18? the birth date decides; when it is not known, the player's own answer on the form
-  const { data: known } = await supabase.rpc('my_minor_status');
+  // under 18? the saved birth date decides (it must be saved first, migration 0073). The database says it (0068); a
+  // database without 0068 cannot answer, so the app works it out from the birth date itself.
+  const { data: me } = await supabase.from('players').select('date_of_birth').eq('profile_id', member.id).maybeSingle();
+  const dob = (me?.date_of_birth as string | null | undefined) ?? null;
+  const status = await supabase.rpc('my_minor_status');
+  const legacy = !!status.error;                           // no under-18 contracts in this database (migration 0068)
+  const known: boolean | null = legacy ? (dob ? isMinorOn(dob, helsinkiToday()) : null) : (status.data as boolean | null);
   const said = fd.get('minor');
+  if (known === null && !dob && said !== 'yes' && said !== 'no') go(back, legacy ? 'r_birth' : 'r_minorAnswer');
   const minor = known === true || (known === null && said === 'yes');
-  if (known === null && said !== 'yes' && said !== 'no') go(back, 'r_minorAnswer');
+  // a minor needs the parent or guardian signature, which only a database with 0068 can keep: never sign alone
+  if (legacy && minor) go(back, 'r_minorNotReady');
+  if (legacy) {
+    const { error } = await supabase.rpc('sign_contract', { p_id: id, p_name: name.data });
+    if (error) go(back, /birth date/i.test(error.message ?? '') ? 'r_birth' : errKey(error));
+    refresh();
+    go('/me/membership', 'r_signed', '#contract');
+  }
   let g: z.infer<typeof guardianSchema> | null = null;
   if (minor) {
     const p = guardianSchema.safeParse(Object.fromEntries(['guardian_name', 'guardian_relation', 'guardian_phone', 'guardian_email', 'guardian_sign'].map((k) => [k, fd.get(k) ?? ''])));

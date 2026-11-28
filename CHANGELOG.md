@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – players can sign their contract on a database without the under-18 update (branch `phase2/sign-fallback`, release 0.83.3, no database change)
+- **Fix:** players with a saved birth date were stopped with "Tell us whether you are under 18" when signing, because the live database does not have the under-18 contracts update (migration 0068) and the signing step asked it for the player's age. The app now works the age out from the saved birth date: adults sign as before.
+- **Under 18 on such a database:** instead of a form that cannot be saved, the contract page says the club must finish a setup step first (a parent or guardian signature needs migration 0068). Their contract waits.
+
 ## Unreleased – squad planner: full pitch, own half, player card (branch `phase2/squad-pitch`, release 0.83.2, no database change)
 - **Full pitch** in real proportions (68 × 105 m): touch and goal lines, halfway line, centre circle and spot, penalty and goal areas, goals, penalty spots and arcs, corner arcs.
 - **The team in its own half:** every formation is drawn in the bottom half, evenly spaced from the halfway line to the goalkeeper; the top half is marked "Opponent's half". Back-ups sit side by side (+ B1 / + B2) under the starter.

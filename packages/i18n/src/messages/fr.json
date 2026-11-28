@@ -2231,7 +2231,8 @@
     "rowOpen": "Ouvrir",
     "minorBirth": "Votre date de naissance enregistrée est le {date}. Si elle est fausse, contactez le club avant de signer.",
     "birthFirst": "Avant de signer : saisissez votre date de naissance. Elle détermine si un parent ou tuteur signe ce contrat avec vous.",
-    "r_birth": "Saisissez votre date de naissance avant de signer le contrat."
+    "r_birth": "Saisissez votre date de naissance avant de signer le contrat.",
+    "r_minorNotReady": "Le club doit terminer une étape de configuration avant que les joueurs de moins de 18 ans puissent signer avec un parent ou tuteur. Contactez le club ; votre contrat vous attend."
   },
   "match": {
     "title": "Jour de match",
