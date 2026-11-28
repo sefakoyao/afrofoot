@@ -3634,7 +3634,8 @@
     "sameNameWarn": "Ces comptes ne partagent ni e-mail ni numéro de téléphone, seulement le nom. Fusionnez-les uniquement si vous avez vérifié auprès de la personne que les deux sont à elle (par exemple un joueur ajouté à la main avant son inscription).",
     "confirmName": "J'ai vérifié auprès de la personne que les deux comptes sont à elle.",
     "m_notReady": "La fusion de comptes par nom nécessite une mise à jour de la base de données (migration 0078). Demandez à l'administrateur du site de l'exécuter.",
-    "m_contracts": "Les deux comptes ont un contrat en cours pour les mêmes dates. Annulez-en un d'abord, puis fusionnez."
+    "m_contracts": "Les deux comptes ont un contrat en cours pour les mêmes dates. Annulez-en un d'abord, puis fusionnez.",
+    "m_setup": "Les outils de fusion de comptes ne sont pas entièrement installés dans la base de données (migrations 0065 et 0067). Demandez à l'administrateur du site de les exécuter."
   },
   "creq": {
     "nav": "Candidats",

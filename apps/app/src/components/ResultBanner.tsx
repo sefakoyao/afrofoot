@@ -72,7 +72,7 @@ const KEYS = {
   },
   merge: {
     ok: ['m_merged', 'm_deleted'],
-    err: ['m_notReady', 'm_contracts', 'm_invalid', 'm_confirm', 'm_confirmDelete', 'm_hasHistory', 'm_selfDelete', 'm_notShared', 'm_notAllowed', 'm_adminOnlySuper', 'm_self', 'm_gone', 'm_error'],
+    err: ['m_notReady', 'm_setup', 'm_contracts', 'm_invalid', 'm_confirm', 'm_confirmDelete', 'm_hasHistory', 'm_selfDelete', 'm_notShared', 'm_notAllowed', 'm_adminOnlySuper', 'm_self', 'm_gone', 'm_error'],
   },
   quizAdmin: {
     ok: ['r_added', 'r_saved', 'r_deleted'],
