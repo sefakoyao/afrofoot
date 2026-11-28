@@ -3634,7 +3634,8 @@
     "sameNameWarn": "Näillä tileillä ei ole yhteistä sähköpostia tai puhelinnumeroa, vain nimi. Yhdistä ne vain, jos olet varmistanut henkilöltä, että molemmat ovat hänen (esim. käsin lisätty pelaaja, joka rekisteröityi myöhemmin).",
     "confirmName": "Olen varmistanut henkilöltä, että molemmat tilit ovat hänen.",
     "m_notReady": "Tilien yhdistäminen nimen perusteella vaatii tietokantapäivityksen (migraatio 0078). Pyydä ylläpitäjää ajamaan se.",
-    "m_contracts": "Molemmilla tileillä on voimassa oleva sopimus samoille päiville. Peru toinen ensin ja yhdistä sitten."
+    "m_contracts": "Molemmilla tileillä on voimassa oleva sopimus samoille päiville. Peru toinen ensin ja yhdistä sitten.",
+    "m_setup": "Tilien yhdistämisen työkalut eivät ole kokonaan asennettuina tietokantaan (migraatiot 0065 ja 0067). Pyydä ylläpitäjää ajamaan ne."
   },
   "creq": {
     "nav": "Hakijat",

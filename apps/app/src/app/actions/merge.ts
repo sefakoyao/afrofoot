@@ -36,7 +36,8 @@ export async function mergeAccounts(fd: FormData): Promise<void> {
   if (error) {
     console.error('[merge] refused', { code: error.code, message: error.message });
     const m = error.message ?? '';
-    go(sameName && (error.code === 'PGRST202' || error.code === '42883') ? 'm_notReady' : /sent contract|already has a contract/i.test(m) ? 'm_contracts' : /share no email/.test(m) ? 'm_notShared' : /super administrator/.test(m) ? 'm_adminOnlySuper' : /own account/.test(m) ? 'm_self'
+    // PGRST202: no merge_accounts(…, p_same_name) at all (0078 not run); 42883/42P01 inside: an earlier part (0065/0067) is missing
+    go(sameName && error.code === 'PGRST202' ? 'm_notReady' : error.code === '42883' || error.code === '42P01' ? 'm_setup' : /sent contract|already has a contract/i.test(m) ? 'm_contracts' : /share no email/.test(m) ? 'm_notShared' : /super administrator/.test(m) ? 'm_adminOnlySuper' : /own account/.test(m) ? 'm_self'
       : error.code === 'P0002' ? 'm_gone' : error.code === '42501' ? 'm_notAllowed' : 'm_error', pair);
   }
   revalidatePath('/admin', 'layout');

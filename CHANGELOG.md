@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – merge accounts setup script (branch `phase2/merge-setup`, release 0.84.1, no new migration)
+- **Fix:** Merge accounts said "needs migration 0078" when 0078 was installed but the earlier merge updates (0065, 0067) were not. It now says which part is missing.
+- **`supabase/paste/merge-0065-0067-0078.sql`:** one script that installs 0065, 0067 and 0078 together on a database that has none of them (safe to run more than once).
+
 ## Unreleased – merge accounts with the same name; contract warnings (branch `phase2/merge-by-name`, release 0.84.0, migration 0078)
 - **Admin → People → Merge accounts:** two accounts of one person that share no email or phone but have the same name (spaces and letter case ignored) can now be merged, after confirming with the person that both are theirs. Such pairs are listed under "Possible duplicates" as "Same name". The database re-checks the names; the merge log records "name: …".
 - **Contracts move with a merge**, also sent and signed ones (before, a sent contract stopped the merge). Their text, dates and signatures stay as they were; the contract lock is lifted only inside the merge, for admins.
