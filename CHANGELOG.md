@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – squad planner: full pitch, own half, player card (branch `phase2/squad-pitch`, release 0.83.2, no database change)
+- **Full pitch** in real proportions (68 × 105 m): touch and goal lines, halfway line, centre circle and spot, penalty and goal areas, goals, penalty spots and arcs, corner arcs.
+- **The team in its own half:** every formation is drawn in the bottom half, evenly spaced from the halfway line to the goalkeeper; the top half is marked "Opponent's half". Back-ups sit side by side (+ B1 / + B2) under the starter.
+- **Position menu** stays inside its box (long names shortened) and opens into the empty half.
+- **Player card:** click a name on the pitch, the ⓘ in the list or a name under "On the pitch": positions, age, applicant and previous club, outlook (changeable; contract shown), training attendance and Palloliitto numbers, fit for the position with the reasons, where they stand with buttons to move them or take them off, and a note for the plan (saved with it). Only admins and the team's coaches see it.
+
 ## Unreleased – two-step sign-in page fits small phones (branch `phase2/mfa-layout`, release 0.83.1, no database change)
 - **Fix:** on small phones the code box was wider than the screen and pushed the text and the Confirm button past the card. The card now always fits the screen and the code box shrinks with it (the same for the other signed-out pages' card).
 - **Layout:** centred heading with the email, numbered steps (1–3) with the QR code in step 2, a larger centred code box, a full-width Confirm button, and the explanation and Sign out under a divider.
