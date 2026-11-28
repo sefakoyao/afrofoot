@@ -6,6 +6,7 @@ import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
 import { deleteAccount, mergeAccounts } from '@/app/actions/merge';
 import { ResultBanner } from '@/components/ResultBanner';
 import { requireArea } from '@/lib/auth';
+import { personName } from '@/lib/contract-reach';
 import { getSupabase } from '@/lib/supabase/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -58,13 +59,20 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
   ]);
   const accounts = (all ?? []) as Account[];
   const byId = new Map(accounts.map((a) => [a.id, a]));
-  const dupes = ((pairs ?? []) as { a: string; b: string; shared: string }[]).filter((p) => byId.has(p.a) && byId.has(p.b));
+  const contactDupes = ((pairs ?? []) as { a: string; b: string; shared: string }[]).filter((p) => byId.has(p.a) && byId.has(p.b));
+  // 0078: accounts with the same name but no shared email or phone (e.g. a player added by hand who signed up later)
+  const seen = new Set(contactDupes.map((p) => [p.a, p.b].sort().join(':')));
+  const byName = new Map<string, Account[]>();
+  for (const x of accounts) { const k = personName(x.first_name, x.last_name); if (k) byName.set(k, [...(byName.get(k) ?? []), x]); }
+  const nameDupes = [...byName.values()].filter((g) => g.length > 1 && g.length <= 4).flatMap((g) => g.flatMap((x, i) => g.slice(i + 1).map((y) => ({ a: x.id, b: y.id, shared: '' }))))
+    .filter((p) => !seen.has([p.a, p.b].sort().join(':')));
+  const dupes = [...contactDupes, ...nameDupes];
   const a = byId.get(UUID.test(one(sp.a)) ? one(sp.a) : ''), b = byId.get(UUID.test(one(sp.b)) ? one(sp.b) : '');
   const kept = byId.get(one(sp.kept));
   const admins = ['super_admin', 'club_admin'];
 
   // the comparison: which one to keep by default — not my own account to remove, then active, then the older one
-  let cmp: null | { left: Account; right: Account; fl: Awaited<ReturnType<typeof footprint>>; fr: Awaited<ReturnType<typeof footprint>>; shared: string | null; keepDefault: string; blocked: string | null; deletable: Account[] } = null;
+  let cmp: null | { left: Account; right: Account; fl: Awaited<ReturnType<typeof footprint>>; fr: Awaited<ReturnType<typeof footprint>>; shared: string | null; sameName: boolean; keepDefault: string; blocked: string | null; deletable: Account[] } = null;
   if (a && b && a.id !== b.id) {
     const [fl, fr, da, db] = await Promise.all([footprint(supabase, a.id), footprint(supabase, b.id),
       supabase.rpc('account_deletable', { p_profile: a.id }), supabase.rpc('account_deletable', { p_profile: b.id })]);
@@ -73,12 +81,13 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
     const deletable = [canDelete(a, da.data) ? a : null, canDelete(b, db.data) ? b : null].filter((x): x is Account => !!x);
     const dupe = dupes.find((p) => (p.a === a.id && p.b === b.id) || (p.a === b.id && p.b === a.id));
     const shared = dupe?.shared ?? contacts(a).find((c) => contacts(b).includes(c)) ?? null;
-    // default: my own account, then an active one, then the one with more history (player record, teams, games, invoices), then the older
+    // default: my own account, then an active one, then one that has been signed in to, then the one with more history (player record, teams, games, invoices), then the older
     const weight = (f: Awaited<ReturnType<typeof footprint>>) => (f.player ? 3 : 0) + (f.coach ? 3 : 0) + Math.min(2, (f.teams + f.games + f.trainings + f.invoices + f.contracts) / 10);
-    const score = (x: Account, f: Awaited<ReturnType<typeof footprint>>) => (x.id === me.id ? 100 : 0) + (x.status === 'active' ? 10 : 0) + weight(f) - Date.parse(x.created_at) / 1e14;
+    const score = (x: Account, f: Awaited<ReturnType<typeof footprint>>) => (x.id === me.id ? 100 : 0) + (x.status === 'active' ? 10 : 0) + (f.lastSignIn ? 6 : 0) + weight(f) - Date.parse(x.created_at) / 1e14;
     const keepDefault = score(a, fl) >= score(b, fr) ? a.id : b.id;
-    const blocked = !shared ? 'notShared' : (admins.includes(a.role) || admins.includes(b.role)) && me.role !== 'super_admin' ? 'adminOnlySuper' : null;
-    cmp = { left: a, right: b, fl, fr, shared, keepDefault, blocked, deletable };
+    const sameName = !shared && !!personName(a.first_name, a.last_name) && personName(a.first_name, a.last_name) === personName(b.first_name, b.last_name);
+    const blocked = !shared && !sameName ? 'notShared' : (admins.includes(a.role) || admins.includes(b.role)) && me.role !== 'super_admin' ? 'adminOnlySuper' : null;
+    cmp = { left: a, right: b, fl, fr, shared, sameName, keepDefault, blocked, deletable };
   }
 
   const select = 'min-h-11 w-full min-w-0 rounded-control border border-line bg-raised px-3';
@@ -124,6 +133,7 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
         <section className="rounded-card border-2 border-accent bg-raised p-5 sm:p-6" aria-labelledby="cmp-h" data-merge-compare>
           <h2 id="cmp-h" className="font-display text-xl font-extrabold">{t('compareTitle')}</h2>
           <p className="mt-1 text-sm text-muted">{cmp.shared ? t('sharedLine', { shared: cmp.shared }) : null} {t('chooseKeep')}</p>
+          {cmp.sameName ? <p className="mt-3 rounded-card border-2 border-gold bg-gold/15 p-3 text-sm font-semibold" data-same-name-warning>{t('sameNameWarn')}</p> : null}
           <form action={mergeAccounts} className="mt-4 grid gap-4">
             <div className="grid gap-3 md:grid-cols-2">
               {card(cmp.left, cmp.fl, cmp.keepDefault === cmp.left.id, cmp.left.id === me.id, cmp.right.id === me.id)}
@@ -131,6 +141,7 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
             </div>
             {/* the pair; the server removes the one not chosen to keep */}
             <input type="hidden" name="a" value={cmp.left.id} /><input type="hidden" name="b" value={cmp.right.id} />
+            {cmp.sameName ? <input type="hidden" name="same_name" value="1" /> : null}
             <div className="rounded-card bg-surface p-4 text-sm">
               <p className="font-semibold">{t('whatHappens')}</p>
               <ul className="mt-2 list-disc space-y-1 ps-5">
@@ -139,7 +150,7 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
             </div>
             {cmp.blocked ? <p role="alert" className="rounded-card bg-danger/10 p-3 font-semibold text-danger" data-merge-blocked>{t(`m_${cmp.blocked}` as never)}</p> : (
               <>
-                <label className="flex items-start gap-3 text-sm font-semibold"><input type="checkbox" name="confirm" required className="mt-0.5 size-5 accent-accent" data-merge-confirm />{t('confirm')}</label>
+                <label className="flex items-start gap-3 text-sm font-semibold"><input type="checkbox" name="confirm" required className="mt-0.5 size-5 accent-accent" data-merge-confirm />{t(cmp.sameName ? 'confirmName' : 'confirm')}</label>
                 <button className="min-h-11 justify-self-start rounded-full bg-accent px-6 font-display font-bold text-on-accent hover:brightness-110" data-merge-submit>{t('mergeBtn')}</button>
               </>
             )}
@@ -170,7 +181,7 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
               <li key={`${p.a}${p.b}`} className="flex flex-wrap items-center justify-between gap-3 py-3" data-duplicate={`${p.a}:${p.b}`}>
                 <span className="min-w-0">
                   <span className="font-semibold"><bdi>{name(x)}</bdi> · <bdi>{name(y)}</bdi></span>
-                  <span className="block text-sm text-muted" dir="auto">{t('sharedLine', { shared: p.shared })}</span>
+                  <span className="block text-sm text-muted" dir="auto">{p.shared ? t('sharedLine', { shared: p.shared }) : t('sameNameLine')}</span>
                 </span>
                 <Link href={`/admin/members/merge?a=${p.a}&b=${p.b}#cmp-h`} className="inline-flex min-h-10 items-center rounded-full border-2 border-fg px-4 text-sm font-bold hover:border-accent" data-compare>{t('compare')}</Link>
               </li>); })}

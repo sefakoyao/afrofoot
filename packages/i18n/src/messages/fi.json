@@ -2232,7 +2232,12 @@
     "minorBirth": "Tallennettu syntymäaikasi on {date}. Jos se on väärin, ota yhteys seuraan ennen allekirjoitusta.",
     "birthFirst": "Ennen allekirjoitusta: syötä syntymäaikasi. Se ratkaisee, allekirjoittaako huoltaja sopimuksen kanssasi.",
     "r_birth": "Syötä syntymäaikasi ennen sopimuksen allekirjoittamista.",
-    "r_minorNotReady": "Seuran on tehtävä yksi asetus ennen kuin alle 18-vuotiaat voivat allekirjoittaa huoltajan kanssa. Ota yhteys seuraan; sopimuksesi odottaa."
+    "r_minorNotReady": "Seuran on tehtävä yksi asetus ennen kuin alle 18-vuotiaat voivat allekirjoittaa huoltajan kanssa. Ota yhteys seuraan; sopimuksesi odottaa.",
+    "reachNever": "{name} ei ole koskaan kirjautunut tällä tilillä, joten hän ei näe tätä sopimusta. Tarkista, että tämä on tili, jota hän käyttää.",
+    "reachTwin": "Toisella tilillä on sama nimi. Jos kyseessä on sama henkilö, yhdistä tilit: sopimus siirtyy tilille, jolla hän kirjautuu.",
+    "reachMerge": "Vertaa ja yhdistä →",
+    "reachBadge": "Ei koskaan kirjautunut",
+    "reachTwinBadge": "Sama nimi: yhdistä"
   },
   "match": {
     "title": "Ottelupäivä",
@@ -3570,8 +3575,8 @@
     "back": "← Jäsenet",
     "lead": "Yksi henkilö, kaksi tiliä – esimerkiksi rekisteröitynyt kerran sähköpostilla ja kerran puhelinnumerolla. Vertaa tilejä, valitse säilytettävä ja yhdistä: joukkueet, pelit, harjoitukset, laskut, sopimukset ja suostumukset siirtyvät sille, ja toinen kirjautuminen poistetaan.",
     "dupTitle": "Mahdolliset kaksoistilit ({count})",
-    "dupLead": "Tilit, joilla on sama sähköpostiosoite tai puhelinnumero (tilillä tai pelaajan yhteystiedoissa).",
-    "dupNone": "Millään tileillä ei ole samaa sähköpostia tai puhelinnumeroa.",
+    "dupLead": "Tilit, joilla on sama sähköposti tai puhelinnumero (tilillä tai pelaajan yhteystiedoissa) tai sama nimi.",
+    "dupNone": "Millään tileillä ei ole yhteistä sähköpostia, puhelinnumeroa tai nimeä.",
     "sharedLine": "Molemmilla on {shared}.",
     "compare": "Vertaa",
     "compareTitle": "Vertaa ja yhdistä",
@@ -3600,7 +3605,7 @@
     "confirm": "Olen tarkistanut, että molemmat tilit kuuluvat samalle henkilölle.",
     "mergeBtn": "Yhdistä tilit",
     "pickTitle": "Valitse kaksi tiliä",
-    "pickLead": "Eikö tili ole yllä? Valitse mitkä tahansa kaksi tiliä. Ne voi yhdistää vain, jos niillä on sama sähköposti tai puhelinnumero; muuten lisää ensin sama puhelinnumero molemmille (Jäsenet).",
+    "pickLead": "Eikö tiliä ole yllä? Valitse mitkä tahansa kaksi tiliä. Ne voi yhdistää, jos niillä on sama sähköposti, puhelinnumero tai nimi.",
     "pickFirst": "Ensimmäinen tili",
     "pickSecond": "Toinen tili",
     "pickNone": "Valitse…",
@@ -3610,7 +3615,7 @@
     "m_merged": "Tilit yhdistetty.",
     "m_invalid": "Valitse kaksi eri tiliä ja säilytettävä tili.",
     "m_confirm": "Vahvista rastilla, että molemmat tilit kuuluvat samalle henkilölle.",
-    "m_notShared": "Tileillä ei ole samaa sähköpostia tai puhelinnumeroa, joten niitä ei voi yhdistää.",
+    "m_notShared": "Näillä tileillä ei ole yhteistä sähköpostia, puhelinnumeroa tai nimeä, joten niitä ei voi yhdistää.",
     "m_notAllowed": "Sinulla ei ole oikeutta yhdistää näitä tilejä.",
     "m_adminOnlySuper": "Vain pääylläpitäjä voi yhdistää ylläpitäjän tilin.",
     "m_self": "Et voi poistaa omaa tiliäsi yhdistämällä; säilytä se.",
@@ -3624,7 +3629,12 @@
     "m_deleted": "Tili poistettu.",
     "m_confirmDelete": "Vahvista rastilla, että tili on kaksoistili.",
     "m_hasHistory": "Tilillä on historiaa (joukkueita, pelejä, laskuja…), joten sitä ei voi poistaa. Yhdistä se.",
-    "m_selfDelete": "Et voi poistaa omaa tiliäsi."
+    "m_selfDelete": "Et voi poistaa omaa tiliäsi.",
+    "sameNameLine": "Sama nimi, ei yhteistä sähköpostia tai puhelinta.",
+    "sameNameWarn": "Näillä tileillä ei ole yhteistä sähköpostia tai puhelinnumeroa, vain nimi. Yhdistä ne vain, jos olet varmistanut henkilöltä, että molemmat ovat hänen (esim. käsin lisätty pelaaja, joka rekisteröityi myöhemmin).",
+    "confirmName": "Olen varmistanut henkilöltä, että molemmat tilit ovat hänen.",
+    "m_notReady": "Tilien yhdistäminen nimen perusteella vaatii tietokantapäivityksen (migraatio 0078). Pyydä ylläpitäjää ajamaan se.",
+    "m_contracts": "Molemmilla tileillä on voimassa oleva sopimus samoille päiville. Peru toinen ensin ja yhdistä sitten."
   },
   "creq": {
     "nav": "Hakijat",

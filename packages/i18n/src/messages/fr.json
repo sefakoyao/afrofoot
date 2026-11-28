@@ -2232,7 +2232,12 @@
     "minorBirth": "Votre date de naissance enregistrée est le {date}. Si elle est fausse, contactez le club avant de signer.",
     "birthFirst": "Avant de signer : saisissez votre date de naissance. Elle détermine si un parent ou tuteur signe ce contrat avec vous.",
     "r_birth": "Saisissez votre date de naissance avant de signer le contrat.",
-    "r_minorNotReady": "Le club doit terminer une étape de configuration avant que les joueurs de moins de 18 ans puissent signer avec un parent ou tuteur. Contactez le club ; votre contrat vous attend."
+    "r_minorNotReady": "Le club doit terminer une étape de configuration avant que les joueurs de moins de 18 ans puissent signer avec un parent ou tuteur. Contactez le club ; votre contrat vous attend.",
+    "reachNever": "{name} ne s'est jamais connecté avec ce compte : il ne peut donc pas voir ce contrat. Vérifiez que c'est bien le compte qu'il utilise.",
+    "reachTwin": "Un autre compte porte le même nom. S'il s'agit de la même personne, fusionnez les deux comptes : le contrat passe sur le compte avec lequel elle se connecte.",
+    "reachMerge": "Comparer et fusionner →",
+    "reachBadge": "Jamais connecté",
+    "reachTwinBadge": "Même nom : fusionner"
   },
   "match": {
     "title": "Jour de match",
@@ -3570,8 +3575,8 @@
     "back": "← Membres",
     "lead": "Une personne, deux comptes – par exemple inscrite une fois avec un e-mail et une fois avec un numéro de téléphone. Comparez les deux, choisissez celui à garder et fusionnez : équipes, matchs, entraînements, factures, contrats et consentements y sont transférés, et l'autre connexion est supprimée.",
     "dupTitle": "Doublons possibles ({count})",
-    "dupLead": "Comptes qui partagent une adresse e-mail ou un numéro de téléphone (sur le compte ou dans les coordonnées du joueur).",
-    "dupNone": "Aucun compte ne partage d'e-mail ni de numéro de téléphone.",
+    "dupLead": "Comptes qui partagent une adresse e-mail ou un numéro de téléphone (sur le compte ou dans les coordonnées du joueur), ou qui ont le même nom.",
+    "dupNone": "Aucun compte ne partage d'e-mail, de numéro de téléphone ou de nom.",
     "sharedLine": "Les deux ont {shared}.",
     "compare": "Comparer",
     "compareTitle": "Comparer et fusionner",
@@ -3600,7 +3605,7 @@
     "confirm": "J'ai vérifié que les deux comptes appartiennent à la même personne.",
     "mergeBtn": "Fusionner les comptes",
     "pickTitle": "Choisir deux comptes",
-    "pickLead": "Absent de la liste ci-dessus ? Choisissez deux comptes. Ils ne peuvent être fusionnés que s'ils partagent un e-mail ou un numéro de téléphone ; sinon, ajoutez d'abord le même numéro aux deux (Membres).",
+    "pickLead": "Pas dans la liste ci-dessus ? Choisissez deux comptes. Ils peuvent être fusionnés s'ils partagent un e-mail ou un numéro de téléphone, ou ont le même nom.",
     "pickFirst": "Premier compte",
     "pickSecond": "Second compte",
     "pickNone": "Choisir…",
@@ -3610,7 +3615,7 @@
     "m_merged": "Comptes fusionnés.",
     "m_invalid": "Choisissez deux comptes différents et celui à garder.",
     "m_confirm": "Cochez la case pour confirmer que les deux comptes appartiennent à la même personne.",
-    "m_notShared": "Ces comptes ne partagent ni e-mail ni numéro de téléphone : impossible de les fusionner.",
+    "m_notShared": "Ces comptes ne partagent ni e-mail, ni numéro de téléphone, ni nom : ils ne peuvent pas être fusionnés.",
     "m_notAllowed": "Vous n'avez pas le droit de fusionner ces comptes.",
     "m_adminOnlySuper": "Seul un super administrateur peut fusionner le compte d'un administrateur.",
     "m_self": "Vous ne pouvez pas supprimer votre propre compte par fusion ; gardez-le.",
@@ -3624,7 +3629,12 @@
     "m_deleted": "Compte supprimé.",
     "m_confirmDelete": "Cochez la case pour confirmer que le compte est un doublon.",
     "m_hasHistory": "Ce compte a un historique (équipes, matchs, factures…) : il ne peut pas être supprimé. Fusionnez-le.",
-    "m_selfDelete": "Vous ne pouvez pas supprimer votre propre compte."
+    "m_selfDelete": "Vous ne pouvez pas supprimer votre propre compte.",
+    "sameNameLine": "Même nom, aucun e-mail ni téléphone en commun.",
+    "sameNameWarn": "Ces comptes ne partagent ni e-mail ni numéro de téléphone, seulement le nom. Fusionnez-les uniquement si vous avez vérifié auprès de la personne que les deux sont à elle (par exemple un joueur ajouté à la main avant son inscription).",
+    "confirmName": "J'ai vérifié auprès de la personne que les deux comptes sont à elle.",
+    "m_notReady": "La fusion de comptes par nom nécessite une mise à jour de la base de données (migration 0078). Demandez à l'administrateur du site de l'exécuter.",
+    "m_contracts": "Les deux comptes ont un contrat en cours pour les mêmes dates. Annulez-en un d'abord, puis fusionnez."
   },
   "creq": {
     "nav": "Candidats",

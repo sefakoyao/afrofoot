@@ -2232,7 +2232,12 @@
     "minorBirth": "Your saved birth date is {date}. If that is wrong, contact the club before you sign.",
     "birthFirst": "Before you sign: enter your birth date. It decides whether a parent or guardian signs this contract with you.",
     "r_birth": "Enter your birth date before you sign the contract.",
-    "r_minorNotReady": "The club must finish one setup step before players under 18 can sign with a parent or guardian. Please contact the club; your contract will wait."
+    "r_minorNotReady": "The club must finish one setup step before players under 18 can sign with a parent or guardian. Please contact the club; your contract will wait.",
+    "reachNever": "{name} has never signed in with this account, so they cannot see this contract. Check that it is the account they use.",
+    "reachTwin": "Another account has the same name. If it is the same person, merge the two accounts: the contract moves to the account they sign in with.",
+    "reachMerge": "Compare and merge →",
+    "reachBadge": "Never signed in",
+    "reachTwinBadge": "Same name: merge"
   },
   "match": {
     "title": "Match day",
@@ -3570,8 +3575,8 @@
     "back": "← Members",
     "lead": "One person, two accounts – for example signed up once with an email and once with a phone number. Compare the two, choose the one to keep, and merge: teams, games, trainings, invoices, contracts and consents all move to it, and the other login is removed.",
     "dupTitle": "Possible duplicates ({count})",
-    "dupLead": "Accounts that share an email address or a phone number (on the account or in the player's contact details).",
-    "dupNone": "No accounts share an email or phone number.",
+    "dupLead": "Accounts that share an email address or a phone number (on the account or in the player's contact details), or have the same name.",
+    "dupNone": "No accounts share an email, phone number or name.",
     "sharedLine": "Both have {shared}.",
     "compare": "Compare",
     "compareTitle": "Compare and merge",
@@ -3600,7 +3605,7 @@
     "confirm": "I have checked that both accounts belong to the same person.",
     "mergeBtn": "Merge accounts",
     "pickTitle": "Choose two accounts",
-    "pickLead": "Not in the list above? Pick any two accounts. They can only be merged if they share an email or phone number; if not, add the same phone number to both first (Members).",
+    "pickLead": "Not in the list above? Pick any two accounts. They can be merged if they share an email or phone number, or have the same name.",
     "pickFirst": "First account",
     "pickSecond": "Second account",
     "pickNone": "Choose…",
@@ -3610,7 +3615,7 @@
     "m_merged": "Accounts merged.",
     "m_invalid": "Choose two different accounts and the one to keep.",
     "m_confirm": "Tick the box to confirm both accounts belong to the same person.",
-    "m_notShared": "These accounts share no email or phone number, so they cannot be merged.",
+    "m_notShared": "These accounts share no email, phone number or name, so they cannot be merged.",
     "m_notAllowed": "You are not allowed to merge these accounts.",
     "m_adminOnlySuper": "Only a super administrator can merge an administrator's account.",
     "m_self": "You cannot merge away your own account; keep it instead.",
@@ -3624,7 +3629,12 @@
     "m_deleted": "Account deleted.",
     "m_confirmDelete": "Tick the box to confirm the account is a duplicate.",
     "m_hasHistory": "This account has history (teams, games, invoices…), so it cannot be deleted. Merge it instead.",
-    "m_selfDelete": "You cannot delete your own account."
+    "m_selfDelete": "You cannot delete your own account.",
+    "sameNameLine": "Same name, no shared email or phone.",
+    "sameNameWarn": "These accounts share no email or phone number, only the name. Merge them only if you have checked with the person that both are theirs (for example a player added by hand before they signed up).",
+    "confirmName": "I have checked with the person that both accounts are theirs.",
+    "m_notReady": "Merging accounts by name needs a database update (migration 0078). Ask the site administrator to run it.",
+    "m_contracts": "Both accounts have a live contract for the same dates. Cancel one of them first, then merge."
   },
   "creq": {
     "nav": "Applicants",
