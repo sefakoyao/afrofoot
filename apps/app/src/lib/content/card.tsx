@@ -18,7 +18,7 @@ export function cardImage(input: { title: string; kind?: string; score?: string;
         </div>
         <div style={{ display: 'flex', flex: 1, flexDirection: 'column', justifyContent: 'center', padding: '0 72px' }}>
           {score ? <div style={{ display: 'flex', fontSize: 220, fontWeight: 900, color: '#EDF70F', lineHeight: 1 }}>{score}</div> : null}
-          <div style={{ display: 'flex', fontSize: title.length > 60 ? 64 : 84, fontWeight: 900, lineHeight: 1.1, marginTop: score ? 32 : 0 }}>{title}</div>
+          <div style={{ display: 'flex', fontSize: input.tall ? (title.length > 60 ? 84 : 112) : title.length > 60 ? 64 : 84, fontWeight: 900, lineHeight: 1.1, marginTop: score ? 32 : 0 }}>{title}</div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 72px 56px', fontSize: 34, color: '#bdbdbd' }}>
           <span>www.afrofoot.club</span><span>#afrofootclub</span>

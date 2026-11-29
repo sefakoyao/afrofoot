@@ -40,8 +40,8 @@ const KEYS = {
     err: ['r_invalid', 'r_error', 'r_dates', 'r_blanks', 'r_refilledBlanks', 'r_overlap', 'r_notAllowed', 'r_name', 'r_tick', 'r_gone', 'r_noPlayer', 'r_reason', 'r_minorAnswer', 'r_guardian', 'r_guardianName', 'r_guardianRelation', 'r_guardianPhone', 'r_guardianEmail', 'r_guardianSign', 'r_guardianSelf', 'r_birth', 'r_minorNotReady'],
   },
   social: {
-    ok: ['s_settingsSaved', 's_posted', 's_retrying', 's_cancelled'],
-    err: ['s_invalid', 's_error', 's_notAllowed', 's_noService', 's_failed', 's_busy'],
+    ok: ['s_settingsSaved', 's_posted', 's_retrying', 's_cancelled', 's_marked'],
+    err: ['s_link', 's_manualNotReady', 's_invalid', 's_error', 's_notAllowed', 's_noService', 's_failed', 's_busy'],
   },
   req: {
     ok: ['r_saved'],

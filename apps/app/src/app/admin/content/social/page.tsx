@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
-import { cancelPost, postNow, retryPost, saveSocialSettings } from '@/app/actions/social';
+import { cancelPost, markPosted, postNow, retryPost, saveSocialSettings } from '@/app/actions/social';
+import { CopyButton } from '@/components/CopyButton';
 import { ResultBanner } from '@/components/ResultBanner';
 import { requireArea } from '@/lib/auth';
 import { checkLinkedIn, linkedinConfig } from '@/lib/social/linkedin';
@@ -79,7 +80,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </>
           ) : notConnected(li.error), li.ok)}
           {card('x', xa.ok ? connected(`@${xa.username}`) : notConnected(xa.error), xa.ok)}
-          {card('tiktok', <p className="text-muted">{t('tiktokLater')}</p>, false)}
+          {card('tiktok', <p className="text-muted" data-tiktok-manual>{t('tiktokManual')}</p>, false)}
         </ul>
         <p className={`flex items-start gap-2 text-sm ${jobReady ? '' : 'text-danger'}`} data-job={jobReady ? 'ready' : 'missing'}>{dot(jobReady)}<span>{jobReady ? t('jobReady') : t('jobMissing')}</span></p>
         <p className="text-xs text-muted">{t('setupHint')}</p>
@@ -97,11 +98,35 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                 <li key={p.id} className="grid gap-2 rounded-card border border-line bg-raised p-4" data-social-post={p.id} data-status={p.status} data-platform={p.platform}>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${PF[p.platform]}`}>{t(`pf_${p.platform}`)}</span>
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${CHIP[p.status] ?? ''}`}>{p.status === 'waiting' && (p.platform === 'tiktok' || !on[p.platform]) ? t('st_waitingConnection') : t(`st_${p.status}` as 'st_posted')}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${CHIP[p.status] ?? ''}`}>{p.status === 'waiting' && p.platform === 'tiktok' ? t('st_byHand') : p.status === 'waiting' && !on[p.platform] ? t('st_waitingConnection') : t(`st_${p.status}` as 'st_posted')}</span>
                     <span className="text-sm text-muted">{p.status === 'posted' ? when(p.posted_at) : when(p.post_at)}</span>
                   </div>
                   <p className="font-bold">{p.news_posts?.title}</p>
                   <p className="line-clamp-3 whitespace-pre-line text-sm text-muted" dir="auto">{p.caption}</p>
+                  {open && p.platform === 'tiktok' ? (
+                    // 0081: TikTok by hand until it is connected: the tall picture, the caption, TikTok, then mark as posted
+                    <div className="grid gap-3 rounded-card border-2 border-ink-950 bg-surface p-3 sm:grid-cols-[8rem_minmax(0,1fr)]" data-tiktok-helper>
+                      <a href={`/api/social/image/${p.id}?tall=1`} target="_blank" rel="noopener" className="block">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={`/api/social/image/${p.id}?tall=1`} alt="" loading="lazy" className="aspect-[9/16] w-32 rounded-control border border-line object-cover" />
+                      </a>
+                      <div className="grid content-start gap-2 text-sm">
+                        <p className="font-semibold">{t('tkHow')}</p>
+                        <ol className="grid list-decimal gap-1 ps-5 text-muted"><li>{t('tk1')}</li><li>{t('tk2')}</li><li>{t('tk3')}</li><li>{t('tk4')}</li></ol>
+                        <div className="flex flex-wrap gap-2">
+                          <a href={`/api/social/image/${p.id}?tall=1&download=1`} className={btn} data-tiktok-download>{t('tkDownload')}</a>
+                          <CopyButton value={p.caption} label={t('tkCaption')} />
+                          <a href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener" className={btn} data-tiktok-open>{t('tkOpen')} ↗</a>
+                        </div>
+                        <form action={markPosted} className="flex flex-wrap items-end gap-2" data-tiktok-mark>
+                          <input type="hidden" name="id" value={p.id} />
+                          <label className="grid min-w-0 flex-1 basis-56 gap-1 font-semibold">{t('tkLink')}
+                            <input name="url" type="url" inputMode="url" dir="ltr" maxLength={500} placeholder="https://www.tiktok.com/@afrofootclub/…" className="min-h-10 w-full rounded-control border border-line bg-raised px-3 font-normal" /></label>
+                          <button className="min-h-10 rounded-full bg-accent px-4 font-bold text-on-accent hover:brightness-110" data-tiktok-posted>{t('tkMark')}</button>
+                        </form>
+                      </div>
+                    </div>
+                  ) : null}
                   {p.status === 'failed' && p.error ? <p className="rounded-card bg-danger/10 p-2 text-sm text-danger" data-error>{t('why', { reason: p.error })}</p> : null}
                   <div className="flex flex-wrap gap-2">
                     {p.external_url ? <a href={p.external_url} target="_blank" rel="noreferrer" className={btn} data-view>{t('view')}</a> : null}

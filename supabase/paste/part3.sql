@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -5903,6 +5903,58 @@ grant execute on function public.site_preview_ok(text) to anon, authenticated;
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.86.0','feature','Junior pages (preview for admins)',
   'The new junior section of the website (Afro Foot Club Juniors, Myllypuro, girls and boys aged 6–9) is ready to review. It is not public yet: admins open it from Admin → Website → Preview pages.','2026-11-29')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000081_social_manual.sql =====
+-- 0081 Post to TikTok by hand (Admin → Website → Social media). Release 0.87.0.
+-- TikTok has no automatic connection yet (it needs TikTok's review of the club's developer app). Until then an admin
+-- posts by hand with the helper on each TikTok post (the picture to download, the caption to copy) and marks it as posted,
+-- optionally with the link to the TikTok post. Only waiting, scheduled or failed posts; admins only (two-step sign-in).
+-- Any platform may be marked this way (e.g. a post made by hand on Facebook). Safe to run more than once.
+
+create or replace function app.guard_social_post() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  -- 0081: an admin marks a post as posted by hand (public.mark_social_posted, for this transaction only)
+  if auth.uid() is null or (coalesce(current_setting('app.social_manual', true), '') = 'on' and app.is_admin()) then
+    if tg_op = 'INSERT' or new.updated_at is not distinct from old.updated_at then new.updated_at := now(); end if;
+    return new;
+  end if;
+  if tg_op = 'INSERT' then
+    if new.status not in ('waiting', 'scheduled') or new.external_url is not null or new.external_id is not null or new.posted_at is not null or new.attempts <> 0 then
+      raise exception 'A new social post starts as waiting' using errcode = '42501';
+    end if;
+    return new;
+  end if;
+  if old.status in ('posting', 'posted') then
+    raise exception 'This post is being sent or has been sent' using errcode = '42501';
+  end if;
+  if (new.status not in ('waiting', 'scheduled', 'cancelled') and not (new.status = 'failed' and old.status = 'failed')) or (new.external_url, new.external_id, new.posted_at, new.attempts) is distinct from (old.external_url, old.external_id, old.posted_at, old.attempts) then
+    raise exception 'Only the app marks a post as sent' using errcode = '42501';
+  end if;
+  if old.status = 'failed' and new.status in ('waiting', 'scheduled') then new.error := null; end if;   -- Retry
+  new.updated_at := now();
+  return new;
+end $$;
+
+create or replace function public.mark_social_posted(p_id uuid, p_url text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_url text := nullif(btrim(coalesce(p_url, '')), '');
+begin
+  if not app.is_admin() then raise exception 'admins only' using errcode = '42501'; end if;
+  if v_url is not null and (v_url !~ '^https://[^\s]+$' or char_length(v_url) > 500) then raise exception 'link: an https address' using errcode = '22023'; end if;
+  perform set_config('app.social_manual', 'on', true);
+  update social_posts set status = 'posted', posted_at = now(), external_url = v_url, error = null
+   where id = p_id and status in ('waiting', 'scheduled', 'failed');
+  if not found then perform set_config('app.social_manual', 'off', true); raise exception 'not an open post' using errcode = 'P0002'; end if;
+  perform set_config('app.social_manual', 'off', true);
+end $$;
+revoke all on function public.mark_social_posted(uuid, text) from public, anon;
+grant execute on function public.mark_social_posted(uuid, text) to authenticated;
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.87.0','feature','Post to TikTok by hand',
+  'Admin → Website → Social media: each TikTok post has a helper with the tall picture to download, the caption to copy and a link to TikTok; mark it as posted afterwards, with the link to the post. Automatic TikTok posting follows once TikTok approves the club''s app.','2026-11-29')
 on conflict (version) do nothing;
 
 

@@ -10,11 +10,13 @@ import { serviceClient } from '@/lib/supabase/service';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const id = z.string().uuid().safeParse((await params).id);
   const db = serviceClient();
   if (!id.success || !db) return new Response('Not found', { status: 404 });
-  const img = await postImage(db, id.data);
+  // ?tall=1: 1080 × 1920 for TikTok (0081); a published poster stays as it is
+  const tall = new URL(req.url).searchParams.get('tall') === '1';
+  const img = await postImage(db, id.data, { tall });
   if (!img) return new Response('Not found', { status: 404 });
-  return new Response(new Uint8Array(img.jpeg), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600' } });
+  return new Response(new Uint8Array(img.jpeg), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600', ...(new URL(req.url).searchParams.get('download') === '1' ? { 'Content-Disposition': `attachment; filename="afrofoot-${tall ? 'tiktok' : 'post'}-${id.data.slice(0, 8)}.jpg"` } : {}) } });
 }
