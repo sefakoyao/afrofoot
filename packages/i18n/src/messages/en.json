@@ -3856,7 +3856,7 @@
     "pf_tiktok": "TikTok",
     "connectedTo": "Connected:",
     "missing": "Not connected: the server setting {names} is missing (Vercel, app project).",
-    "noInstagram": "No Instagram professional account is linked to the club's Facebook Page.",
+    "noInstagram": "Meta reports no Instagram professional account for this Page. Check in Graph API Explorer (Page token, query me?fields=instagram_business_account): the token needs instagram_basic and instagram_content_publish, and Instagram must be a Business or Creator account linked to this Page. Or set META_IG_USER_ID on Vercel.",
     "auto": "Post automatically",
     "jobReady": "The 10-minute job is set up: due posts go out within 10 minutes.",
     "jobMissing": "The 10-minute job is not set up yet: posts only go out once a day, or with Post now. See the setup guide (docs/RUNNING.md §3ab).",

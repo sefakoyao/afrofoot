@@ -3856,7 +3856,7 @@
     "pf_tiktok": "TikTok",
     "connectedTo": "Yhdistetty:",
     "missing": "Ei yhdistetty: palvelinasetus {names} puuttuu (Vercel, app-projekti).",
-    "noInstagram": "Seuran Facebook-sivuun ei ole liitetty Instagramin ammattilaistiliä.",
+    "noInstagram": "Meta ei löydä tälle sivulle Instagram-ammattitiliä. Tarkista Graph API Explorerissa (sivun tunnus, kysely me?fields=instagram_business_account): tunnuksella on oltava instagram_basic ja instagram_content_publish, ja Instagramin on oltava tälle sivulle linkitetty yritys- tai sisällöntuottajatili. Tai aseta META_IG_USER_ID Verceliin.",
     "auto": "Julkaise automaattisesti",
     "jobReady": "10 minuutin ajo on käytössä: julkaisut lähtevät 10 minuutin sisällä.",
     "jobMissing": "10 minuutin ajoa ei ole vielä otettu käyttöön: julkaisut lähtevät vain kerran päivässä tai Julkaise nyt -napilla. Katso ohje (docs/RUNNING.md §3ab).",
