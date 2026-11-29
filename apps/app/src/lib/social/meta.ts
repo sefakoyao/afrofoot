@@ -36,30 +36,54 @@ async function graph<T>(path: string, params: Record<string, string> = {}, metho
   return json;
 }
 
-type PageInfo = { name?: string; link?: string; instagram_business_account?: { id: string; username?: string } };
+type IgRef = { id: string; username?: string };
+type PageInfo = { name?: string; link?: string; instagram_business_account?: IgRef; connected_instagram_account?: IgRef };
 export type Connection = {
   facebook: { ok: boolean; name?: string; link?: string; error?: string };
   instagram: { ok: boolean; username?: string; error?: string };
 };
 
+/**
+ * The club's Instagram professional account as Meta reports it for the Page: instagram_business_account (linked as the
+ * Page's business account) or connected_instagram_account (linked in the Page's settings). Meta leaves both out when the
+ * token lacks instagram_basic, so the Page's own token is tried too.
+ */
+const IG_FIELDS = 'instagram_business_account{id,username},connected_instagram_account{id,username}';
+async function pageInstagram(pageId: string, info?: PageInfo): Promise<IgRef | undefined> {
+  const found = (p?: PageInfo) => p?.instagram_business_account ?? p?.connected_instagram_account;
+  if (found(info)) return found(info);
+  const pt = await pageToken();
+  if (!pt) return undefined;
+  const p = await graph<PageInfo>(pageId, { fields: IG_FIELDS }, 'GET', pt).catch(() => undefined);
+  return found(p);
+}
+
 /** For Admin → Website → Social media: which Page and Instagram account the key reaches, or why not. */
 export async function checkConnection(): Promise<Connection> {
-  const { pageId, token } = metaConfig();
+  const { pageId, token, igUserId } = metaConfig();
   if (!pageId || !token) {
     const missing = [!pageId && 'META_PAGE_ID', !token && 'META_PAGE_ACCESS_TOKEN'].filter(Boolean).join(', ');
     return { facebook: { ok: false, error: `missing:${missing}` }, instagram: { ok: false, error: `missing:${missing}` } };
   }
+  let p: PageInfo;
   try {
-    const p = await graph<PageInfo>(pageId, { fields: 'name,link,instagram_business_account{id,username}' });
-    const ig = p.instagram_business_account;
-    return {
-      facebook: { ok: true, name: p.name, link: p.link },
-      instagram: ig ? { ok: true, username: ig.username } : { ok: false, error: 'noInstagram' },
-    };
+    p = await graph<PageInfo>(pageId, { fields: `name,link,${IG_FIELDS}` });
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'error';
     return { facebook: { ok: false, error: msg }, instagram: { ok: false, error: msg } };
   }
+  const facebook = { ok: true, name: p.name, link: p.link };
+  // META_IG_USER_ID set on Vercel: that account, checked directly (Meta's reason when it is not reachable)
+  if (igUserId) {
+    try {
+      const ig = await graph<IgRef>(igUserId, { fields: 'id,username' });
+      return { facebook, instagram: { ok: true, username: ig.username ?? ig.id } };
+    } catch (e) {
+      return { facebook, instagram: { ok: false, error: e instanceof Error ? e.message : 'error' } };
+    }
+  }
+  const ig = await pageInstagram(pageId, p).catch(() => undefined);
+  return { facebook, instagram: ig ? { ok: true, username: ig.username ?? ig.id } : { ok: false, error: 'noInstagram' } };
 }
 
 export type { Posted };
@@ -88,9 +112,9 @@ async function igUser(): Promise<string> {
   const { pageId, igUserId } = metaConfig();
   if (igUserId) return igUserId;
   if (!pageId) throw new SocialError('META_PAGE_ID is not set');
-  const p = await graph<PageInfo>(pageId, { fields: 'instagram_business_account' });
-  if (!p.instagram_business_account?.id) throw new SocialError('No Instagram professional account is linked to the Facebook Page');
-  return p.instagram_business_account.id;
+  const ig = await pageInstagram(pageId, await graph<PageInfo>(pageId, { fields: IG_FIELDS }));
+  if (!ig?.id) throw new SocialError('No Instagram professional account is linked to the Facebook Page');
+  return ig.id;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

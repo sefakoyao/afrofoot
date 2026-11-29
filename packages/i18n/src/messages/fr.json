@@ -3856,7 +3856,7 @@
     "pf_tiktok": "TikTok",
     "connectedTo": "Connecté :",
     "missing": "Non connecté : le paramètre serveur {names} manque (Vercel, projet app).",
-    "noInstagram": "Aucun compte Instagram professionnel n'est lié à la page Facebook du club.",
+    "noInstagram": "Meta ne trouve aucun compte Instagram professionnel pour cette Page. Vérifiez dans Graph API Explorer (jeton de Page, requête me?fields=instagram_business_account) : le jeton doit avoir instagram_basic et instagram_content_publish, et Instagram doit être un compte Entreprise ou Créateur lié à cette Page. Ou définissez META_IG_USER_ID sur Vercel.",
     "auto": "Publier automatiquement",
     "jobReady": "La tâche des 10 minutes est en place : les publications partent dans les 10 minutes.",
     "jobMissing": "La tâche des 10 minutes n'est pas encore en place : les publications ne partent qu'une fois par jour, ou avec Publier maintenant. Voir le guide (docs/RUNNING.md §3ab).",

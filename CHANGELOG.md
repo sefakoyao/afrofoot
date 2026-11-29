@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Instagram found more reliably (branch `phase2/instagram-check`, release 0.87.1, no database change)
+- **Fix:** Instagram showed "No Instagram professional account is linked" although it was linked to the Page. The app now reads both ways Meta reports the account (as the Page's business account, or as connected in the Page settings), retries with the Page's own token (Meta hides the account from a token without instagram_basic), and uses `META_IG_USER_ID` when it is set on Vercel, showing Meta's reason if that account cannot be reached.
+- The "not linked" message now says how to check it in Graph API Explorer.
+
 ## Unreleased – post to TikTok by hand (branch `phase2/tiktok-helper`, release 0.87.0, migration 0081)
 - **Admin → Website → Social media:** each waiting TikTok post shows a helper: the tall picture (1080 × 1920) to download, the caption to copy, a link to TikTok, and "Mark as posted" with the link to the TikTok post. Automatic TikTok posting follows once TikTok approves the club's developer app.
 - The database lets only admins mark a post as posted by hand (`mark_social_posted`, https links only); the app's own lock on sent posts stays.
