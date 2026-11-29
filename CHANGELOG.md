@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – post to TikTok by hand (branch `phase2/tiktok-helper`, release 0.87.0, migration 0081)
+- **Admin → Website → Social media:** each waiting TikTok post shows a helper: the tall picture (1080 × 1920) to download, the caption to copy, a link to TikTok, and "Mark as posted" with the link to the TikTok post. Automatic TikTok posting follows once TikTok approves the club's developer app.
+- The database lets only admins mark a post as posted by hand (`mark_social_posted`, https links only); the app's own lock on sent posts stays.
+- The tall branded picture uses a larger headline.
+
 ## Unreleased – junior pages, preview for admins (branch `phase2/juniors-preview`, release 0.86.0, migration 0080)
 - **Website → Juniors (preview only):** the new junior section from the Myllypuro project plan: girls and boys aged 6–9 from April 2027, the group at a glance (ages, place, times, planned fees, languages), why Afro Foot Club, girls and boys together, child safety, how it starts (registration, free trials in March, training from April), helping as a coach or parent, three partner packages, and parents' questions. In en/fi/fr/ar. The plan's internal parts (budget, paid roles, risks, targets, board decisions) are not on the website.
 - **Not public:** visitors still see the current short juniors page. Admins open the new section from **Admin → Website → Preview pages** (a preview pass valid 8 hours, Next.js draft mode, a "Preview" banner with Leave preview, never indexed).

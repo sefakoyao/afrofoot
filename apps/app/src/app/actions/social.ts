@@ -63,3 +63,18 @@ export async function cancelPost(fd: FormData): Promise<void> {
   if (error || !data?.length) go('s_invalid');
   done('s_cancelled');
 }
+
+/** 0081: a post made by hand (TikTok, until it is connected) is marked as posted, with the link to it if given. */
+export async function markPosted(fd: FormData): Promise<void> {
+  const id = uuid.safeParse(fd.get('id'));
+  const url = z.union([z.literal(''), z.string().trim().url().max(500).refine((u) => u.startsWith('https://'))]).safeParse(String(fd.get('url') ?? '').trim());
+  if (!id.success) go('s_invalid');
+  if (!url.success) go('s_link');
+  const supabase = await admin();
+  const { error } = await supabase.rpc('mark_social_posted', { p_id: id.data!, p_url: url.data || null });
+  if (error) {
+    console.error('[social] mark posted refused', { code: error.code, message: error.message });
+    go(error.code === 'PGRST202' || error.code === '42883' ? 's_manualNotReady' : error.code === '22023' ? 's_link' : 's_invalid');
+  }
+  done('s_marked');
+}

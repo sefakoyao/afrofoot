@@ -11,7 +11,7 @@ import { cardImage } from '@/lib/content/card';
  */
 type Row = { status: string; image_path?: string | null; news_posts: { title: string; status: string } | null; article_suggestions: { kind: string; facts: Record<string, unknown> } | null };
 
-export async function postImage(db: SupabaseClient, id: string): Promise<{ jpeg: Buffer; title: string } | null> {
+export async function postImage(db: SupabaseClient, id: string, opts: { tall?: boolean } = {}): Promise<{ jpeg: Buffer; title: string } | null> {
   const first = await db.from('social_posts').select('status, image_path, news_posts(title, status), article_suggestions(kind, facts)').eq('id', id).maybeSingle();
   const { data } = first.error?.code === '42703' ? await db.from('social_posts').select('status, news_posts(title, status), article_suggestions(kind, facts)').eq('id', id).maybeSingle() : first;   // before 0074
   const row = data as unknown as Row | null;
@@ -25,7 +25,7 @@ export async function postImage(db: SupabaseClient, id: string): Promise<{ jpeg:
   const t = await getTranslations({ locale: 'en', namespace: 'content' });
   const kind = s ? t(`kind_${s.kind}` as 'kind_event') : '';
   const score = s?.kind === 'match_report' && s.facts.goals_for != null ? `${s.facts.goals_for}–${s.facts.goals_against}` : '';
-  const png = Buffer.from(await cardImage({ title: row.news_posts.title, kind, score }).arrayBuffer());
+  const png = Buffer.from(await cardImage({ title: row.news_posts.title, kind, score, tall: opts.tall }).arrayBuffer());
   const jpeg = await sharp(png).flatten({ background: '#0b0b0b' }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
   return { jpeg, title: row.news_posts.title };
 }
