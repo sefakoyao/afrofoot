@@ -157,7 +157,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           {result ? <p role={result === 'p_uploaded' || result === 'p_removed' ? 'status' : 'alert'} className={`w-full rounded-card p-3 text-sm font-semibold ${result === 'p_uploaded' || result === 'p_removed' ? 'bg-accent/15 text-pitch' : 'bg-danger/10 text-danger'}`} data-upload-result>{tp(result as 'p_uploaded')}</p> : null}
           <PosterPreview formId="announce-form" initial={q.toString()} alt={t('previewAlt')} download={t('download')} loading={t('loading')} story={format === 'story'} endpoint="/api/content/announce" />
           <p className="max-w-xl rounded-card bg-gold p-2 text-center text-xs font-semibold text-ink-950" data-sample-note>{t('sampleNote')}</p>
-          {pub.allowed ? <PublishPanel key={q.toString()} formId="announce-form" source="announce" defaults={defaults} platforms={pub.platforms} labels={pub.labels} siteUrl={pub.siteUrl} sample={isSample} /> : null}
+          {pub.allowed ? <PublishPanel key={`${isSample}|${defaults.title}|${defaults.text}`} formId="announce-form" source="announce" defaults={defaults} platforms={pub.platforms} labels={pub.labels} siteUrl={pub.siteUrl} sample={isSample} /> : null}
           {kind === 'tryout' ? (
             <div className="grid w-full gap-2 border-t border-line pt-4" data-tryout-upload>
               <h2 className="font-display text-lg font-extrabold">{t('tUploadTitle')}</h2>

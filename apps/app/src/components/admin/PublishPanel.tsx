@@ -1,6 +1,7 @@
 'use client';
 
-import { type FormEvent, startTransition, useActionState, useState } from 'react';
+import { type FormEvent, startTransition, useActionState, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { publishPoster, type PublishState } from '@/app/actions/publish';
 
 type Platform = { id: string; label: string; on: boolean };
@@ -17,6 +18,24 @@ export function PublishPanel({ formId, source, defaults, platforms, labels, site
 }) {
   const [state, action, pending] = useActionState<PublishState, FormData>(publishPoster, { status: 'idle' });
   const [when, setWhen] = useState<'now' | 'later'>('now');
+  // The poster form changes the preview without a page load; whether a real player or game is chosen, and the suggested
+  // title and text, come from the server, so they are asked for again after each change (the page is not reloaded).
+  const router = useRouter();
+  useEffect(() => {
+    const poster = document.getElementById(formId) as HTMLFormElement | null;
+    if (!poster) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onChange = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        const q = new URLSearchParams();
+        for (const [k, v] of new FormData(poster)) if (typeof v === 'string' && v !== '') q.set(k, v);
+        startTransition(() => router.replace(`?${q}`, { scroll: false }));
+      }, 400);
+    };
+    poster.addEventListener('change', onChange);
+    return () => { poster.removeEventListener('change', onChange); if (timer) clearTimeout(timer); };
+  }, [formId, router]);
   // submitted by hand (not as a form action) so the choices stay in the form when publishing fails and is tried again
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

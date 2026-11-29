@@ -169,7 +169,7 @@ export async function PosterView({ sp, scope }: { sp: Record<string, string | st
             <PosterPreview formId="poster-form" initial={q.toString()} alt={t('previewAlt')} download={t('download')} loading={t('loading')} story={format === 'story'} />
             {match === SAMPLE_MATCH ? <p className="max-w-xl rounded-card bg-gold p-2 text-center text-xs font-semibold text-ink-950" data-sample-note>{t('sampleNote')}</p> : null}
             <p className="max-w-xl text-center text-xs text-muted">{t('namesNote')}</p>
-            {pub.allowed ? <PublishPanel key={q.toString()} formId="poster-form" source="xi" platforms={pub.platforms} labels={pub.labels} siteUrl={pub.siteUrl} sample={match === SAMPLE_MATCH}
+            {pub.allowed ? <PublishPanel key={`${match}|${format}`} formId="poster-form" source="xi" platforms={pub.platforms} labels={pub.labels} siteUrl={pub.siteUrl} sample={match === SAMPLE_MATCH}
               defaults={(() => { const g = games.find((x) => x.id === match); if (!g) return { title: 'Matchday', text: '' };
                 const when = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Helsinki' }).format(new Date(g.kickoff));
                 return { title: `Matchday: ${g.homeAway === 'away' ? `${g.opponent} vs ${g.team}` : `${g.team} vs ${g.opponent}`}`, text: `Kick-off ${when}. Here is our starting XI – come and support us!` }; })()} /> : null}
