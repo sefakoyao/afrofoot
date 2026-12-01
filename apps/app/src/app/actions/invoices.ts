@@ -275,7 +275,6 @@ const groupSchema = z.object({
   description: z.string().trim().min(3, 'r_pastDueText').max(200, 'r_pastDueText'),
   amount: z.string().trim().regex(/^\d{1,4}([.,]\d{1,2})?$/, 'r_pastDueAmount'),
   due_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'r_date'),
-  count: z.coerce.number().int().min(0),
 });
 
 /**
@@ -284,7 +283,7 @@ const groupSchema = z.object({
  * (someone joined, was invoiced or approved meanwhile), nothing is created and the new preview is shown.
  */
 export async function createGroupInvoices(fd: FormData): Promise<void> {
-  const raw = Object.fromEntries(['description', 'amount', 'due_on', 'count'].map((k) => [k, String(fd.get(k) ?? '')]));
+  const raw = Object.fromEntries(['description', 'amount', 'due_on'].map((k) => [k, String(fd.get(k) ?? '')]));
   const keep = new URLSearchParams({ description: raw.description ?? '', amount: raw.amount ?? '', due_on: raw.due_on ?? '', preview: '1' });
   const to = (result: string, extra: Record<string, string> = {}): never => redirect(`/admin/invoices/group?${new URLSearchParams({ ...Object.fromEntries(keep), result, ...extra })}#preview`);
   const p = groupSchema.safeParse(raw);
@@ -295,10 +294,15 @@ export async function createGroupInvoices(fd: FormData): Promise<void> {
   const { supabase } = await admin(fd);
   const { groupPreview } = await import('@/lib/group-invoice');
   const preview = await groupPreview(supabase, p.data!.due_on);
-  if (preview.included.length !== p.data!.count) to('r_groupChanged');
-  if (!preview.included.length) to('r_groupEmpty');
+  // the list shown in the preview must still be the list now; only the ticked players of it are invoiced
+  const ids = (k: string) => fd.getAll(k).map(String).filter((v) => z.string().uuid().safeParse(v).success);
+  const listed = new Set(ids('listed')), ticked = new Set(ids('player'));
+  const now = new Set(preview.included.map((x) => x.playerId));
+  if (listed.size !== now.size || [...listed].some((x) => !now.has(x)) || [...ticked].some((x) => !listed.has(x))) to('r_groupChanged');
+  const chosen = preview.included.filter((x) => ticked.has(x.playerId));
+  if (!chosen.length) to('r_groupEmpty');
   let made = 0, failed = 0;
-  for (const pl of preview.included) {
+  for (const pl of chosen) {
     const { error } = await supabase.rpc('create_balance_invoices', { p_player: pl.playerId, p_due: p.data!.due_on, p_items: [{ season_id: preview.seasonId ?? '', description: p.data!.description, amount_cents: cents }] });
     if (error) { failed++; console.error('[invoices] group invoice refused', { player: pl.playerId, code: error.code, message: error.message }); } else made++;
   }

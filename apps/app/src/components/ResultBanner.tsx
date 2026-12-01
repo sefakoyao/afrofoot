@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
  * Only listed keys are shown, so an unknown or forged value shows nothing.
  */
 const KEYS = {
+  precs: { ok: ['pr_archived', 'pr_restored', 'pr_deleted'], err: ['pr_invalid', 'pr_confirm', 'pr_error', 'pr_notReady', 'pr_hasHistory', 'pr_hasAccount', 'pr_notAllowed'] },
   content: { ok: [], err: ['r_error', 'r_notReady'] },
   teams: {
     ok: ['r_seasonCreated', 'r_currentSet', 'r_teamCreated', 'r_playerAdded', 'r_playersAdded', 'r_objectivesSaved', 'r_teamUpdated', 'r_saved', 'r_playerRemoved', 'r_coachAdded', 'r_coachRemoved'],
