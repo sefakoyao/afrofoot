@@ -6,7 +6,7 @@ export function pick(t: (key: string) => string, keys: readonly string[]): Recor
 export const FORM_KEYS = [
   'none', 'position_gk', 'position_df', 'position_mf', 'position_fw', 'tr_first', 'tr_last', 'tr_dob', 'tr_pos', 'tr_prev', 'tr_url', 'tr_url_h',
   'tr_email', 'tr_phone', 'tr_g', 'tr_gn', 'tr_gp', 'tr_msg', 'tr_consent', 'tr_send', 'tr_ok', 'tr_req', 'tr_e_req', 'tr_e_mail', 'tr_e_url', 'tr_e_age',
-  'tr_e_g', 'tr_e_c', 'ph_hint', 'ph_err', 'ph_zero', 'dp_open', 'dp_today', 'dp_clear', 'dp_prev', 'dp_next', 'dp_month', 'dp_year', 'dp_close',
+  'tr_e_g', 'tr_e_c', 'tr_visa_h', 'tr_visa', 'tr_fi', 'tr_e_fi', 'ph_hint', 'ph_err', 'ph_zero', 'dp_open', 'dp_today', 'dp_clear', 'dp_prev', 'dp_next', 'dp_month', 'dp_year', 'dp_close',
   'en_s1', 'en_s2', 'en_s3', 'en_s4', 'en_nat', 'en_addr', 'en_city', 'en_plan', 'en_terms', 'en_priv', 'priv_read', 'en_photo', 'en_pub', 'en_next', 'en_back',
   'en_submit', 'en_done_h', 'en_done', 'en_sum', 'en_e_plan', 'en_e_terms', 'en_step', 'per_m', 'per_q', 'per_y', 'm_mp', 'm_wire', 'm_inv', 'pay_method',
   'rc_title', 'rc_ask', 'rc_new', 'rc_lead', 'rc_wrong', 'rc_missing', 'rc_expired', 'rc_fast', 'rc_unavailable',

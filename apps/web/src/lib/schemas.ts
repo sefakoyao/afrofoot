@@ -57,6 +57,8 @@ export const tryoutSchema = z.object({
   first_name: required(80), last_name: required(80), dob, email, phone, position,
   previous_team: optional(120), palloliitto_url: palloliittoUrl,
   guardian_name: optional(120), guardian_phone: optionalPhone, message: optional(2000),
+  // only players who live in Finland can come to a tryout (the club cannot help with visas, migration 0082)
+  lives_in_finland: z.literal('on', { errorMap: () => ({ message: 'tr_e_fi' }) }),
   consent: z.literal('on', { errorMap: () => ({ message: 'tr_e_c' }) }),
   locale,
 }).refine(needGuardian, { message: 'tr_e_g' });

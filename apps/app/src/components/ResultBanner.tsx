@@ -44,8 +44,8 @@ const KEYS = {
     err: ['s_link', 's_manualNotReady', 's_invalid', 's_error', 's_notAllowed', 's_noService', 's_failed', 's_busy'],
   },
   req: {
-    ok: ['r_saved'],
-    err: ['r_invalid', 'r_error', 'r_gone'],
+    ok: ['a_emailed', 'a_chatKept', 'r_saved'],
+    err: ['a_errBody', 'a_errSubject', 'a_notReady', 'a_noEmail', 'r_notAllowed', 'r_invalid', 'r_error', 'r_gone'],
   },
   signin: {
     ok: ['r_passwordSent', 'r_confirmationSent', 'r_alreadyConfirmed', 'r_exempted'],

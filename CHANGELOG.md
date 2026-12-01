@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – reply to try-out applicants; tryouts only for players living in Finland (branch `phase2/applicant-messages`, release 0.88.0, migration 0082)
+- **Admin → Requests → Tryouts → Reply:** email an applicant from the app with a ready text in their language (Invitation with date, time and place; Waiting list; Not this time; Welcome with the sign-up link; or your own), edited before sending. It goes out from the club's address through the email outbox (0048, Resend). **Open WhatsApp** opens a chat with the applicant's number and the same message.
+- **History** on each applicant: every email (with its sending status) and WhatsApp chat started from the app, with the time and the admin. Writing to a new applicant sets it to "In review".
+- **Website try-out form:** a yellow note that tryouts are only for players who already live in Finland and that the club cannot help with visas, and a required "I live in Finland" box (checked by the website and the database). Admins see the answer, and a warning when the phone number is not Finnish.
+
 ## Unreleased – Publish follows the chosen player or game (branch `phase2/publish-sample`, release 0.87.2, no database change)
 - **Fix:** on Player announcement (and Matchday poster), Publish kept saying "Choose a real player or game" after a real player was chosen, because the preview changes without a page load and Publish only knew the choice the page was opened with. Publish now updates after every change in the poster form: the publish form appears for a real player or game, with the suggested title and text for that player or game (and the note comes back for the sample).
 
