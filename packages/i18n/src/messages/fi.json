@@ -2104,7 +2104,7 @@
     "grWhy_exempt": "Vapautettu maksuista {detail} asti",
     "grWhy_already": "Jo laskutettu tältä kuulta ({detail})",
     "grConfirm": "Olen tarkistanut listan: luo {count, plural, one {# lasku} other {# laskua}}.",
-    "grNote": "Jokainen pelaaja saa oman laskun numerolla, viitteellä ja PDF:llä sovellukseen kohtaan Jäsenyys, ja voi maksaa sen siellä tai verkkosivuilla. Maksamattomat laskut estävät kirjautumisen eräpäivän jälkeen, kuten muutkin maksut.",
+    "grNote": "Jokainen pelaaja saa oman laskun numerolla, viitteellä ja PDF:llä sovellukseen kohtaan Jäsenyys sekä siitä sähköpostin, ja muistutukset 3 päivää ennen eräpäivää, eräpäivänä ja sitä seuraavana päivänä. Maksamattomat laskut estävät kirjautumisen eräpäivän jälkeen, kuten muutkin maksut.",
     "grCreate": "Luo {count, plural, one {# lasku} other {# laskua}} ({total})",
     "grCreated": "{count, plural, one {# lasku luotu.} other {# laskua luotu.}} Ne näkyvät alla.",
     "grPartly": "{n} laskua luotu, {f} epäonnistui. Avaa esikatselu uudelleen: jo laskutetut ohitetaan, joten voit yrittää loppuja uudelleen.",

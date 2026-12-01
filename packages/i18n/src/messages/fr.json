@@ -2104,7 +2104,7 @@
     "grWhy_exempt": "Exonéré jusqu’au {detail}",
     "grWhy_already": "Déjà facturé ce mois ({detail})",
     "grConfirm": "J’ai vérifié la liste : créer {count, plural, one {# facture} other {# factures}}.",
-    "grNote": "Chaque joueur reçoit sa propre facture avec numéro, référence et PDF, dans l’application sous Adhésion, et peut la payer là ou sur le site. Les factures impayées bloquent la connexion après l’échéance, comme les autres cotisations.",
+    "grNote": "Chaque joueur reçoit sa propre facture avec numéro, référence et PDF, dans l’application sous Adhésion, et un e-mail, avec des rappels 3 jours avant l’échéance, le jour même et le lendemain. Les factures impayées bloquent la connexion après l’échéance, comme les autres cotisations.",
     "grCreate": "Créer {count, plural, one {# facture} other {# factures}} ({total})",
     "grCreated": "{count, plural, one {# facture créée.} other {# factures créées.}} Elles sont listées ci-dessous.",
     "grPartly": "{n} factures créées, {f} en échec. Rouvrez l’aperçu : les joueurs déjà facturés sont ignorés, vous pouvez réessayer pour les autres.",

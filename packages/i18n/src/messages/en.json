@@ -2104,7 +2104,7 @@
     "grWhy_exempt": "Exempt from fees until {detail}",
     "grWhy_already": "Already invoiced this month ({detail})",
     "grConfirm": "I have checked the list: create {count, plural, one {# invoice} other {# invoices}}.",
-    "grNote": "Each player gets their own invoice with a number, reference and PDF, in the app under Membership, and can pay it there or on the website. Unpaid invoices block sign-in after the due date, as for other fees.",
+    "grNote": "Each player gets their own invoice with a number, reference and PDF, in the app under Membership, and an email about it, with reminders 3 days before the due date, on the due day and the day after. Unpaid invoices block sign-in after the due date, as for other fees.",
     "grCreate": "Create {count, plural, one {# invoice} other {# invoices}} ({total})",
     "grCreated": "{count, plural, one {# invoice created.} other {# invoices created.}} They are listed below.",
     "grPartly": "{n} invoices created, {f} failed. Open the preview again: the players already invoiced are skipped, so you can retry the rest.",

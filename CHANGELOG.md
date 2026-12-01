@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – invoice emails and reminders (branch `phase2/invoice-emails`, release 0.90.0, migration 0083)
+- **New invoice email:** when an invoice is created (by hand, automatic invoicing, a balance invoice or Invoice a group), the player gets an email in their language with the title, amount, due date and invoice number, and a "Pay in the app" button.
+- **Reminders while unpaid** (the amount still owed): 3 days before the due date, on the due day ("from tomorrow sign-in is paused"), and the day after (with the link to pay on the website's Membership page, where paying stays possible). Queued by a daily job at 08:15 Helsinki time; each email at most once per invoice.
+- Only to approved accounts with an email address, never to players exempt from fees; sent whatever the reply-reminder setting. Needs the club's email sending (0048) and the Resend key.
+
 ## Unreleased – invoice a group (branch `phase2/group-invoice`, release 0.89.0, no database change)
 - **Admin → Invoices → Invoice a group:** the same invoice (text, amount, due date) for every player on a current team list whose app account is approved, e.g. "Membership fee – December 2026", €20, due 10 December. Defaults to next month's fee due on the 10th.
 - **Preview first:** who gets an invoice (with the total) and who is skipped and why: no app account, account not approved, exempt from fees on the due date, or already invoiced for that month. A skipped player with the same name as one on the list is flagged as a possible duplicate (link to Merge accounts).
