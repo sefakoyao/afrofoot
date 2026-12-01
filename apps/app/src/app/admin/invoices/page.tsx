@@ -116,7 +116,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         <h1 className="font-display text-2xl font-extrabold">{t('title')}</h1>
         <p className="mt-1 text-muted">{t('lead')}</p>
       </header>
-      {result === 'r_ran' || result === 'r_startSet' ? <p role="status" className="rounded-card bg-accent/15 p-3 font-semibold text-pitch">{t(result, { count: Number(sp.n) || 0 })}</p> : <ResultBanner ns="inv" result={sp.result} />}
+      {result === 'r_groupCreated' ? <p role="status" className="rounded-card bg-accent/15 p-3 font-semibold text-pitch" data-group-created>{t('grCreated', { count: Number(sp.n) || 0 })}</p> : result === 'r_ran' || result === 'r_startSet' ? <p role="status" className="rounded-card bg-accent/15 p-3 font-semibold text-pitch">{t(result, { count: Number(sp.n) || 0 })}</p> : <ResultBanner ns="inv" result={sp.result} />}
 
       {/* 1. status */}
       <section className={`rounded-card border-2 p-6 ${ready ? 'border-line bg-raised' : 'border-danger/40 bg-danger/5'}`} aria-labelledby="auto-h">
@@ -147,6 +147,11 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       </section>
 
       {/* 2. invoices: search, filters, totals, paging */}
+      {/* the same invoice for a whole group (e.g. a month's membership fee): preview first */}
+      <a href="/admin/invoices/group" className="flex flex-wrap items-center justify-between gap-3 rounded-card border-2 border-accent bg-raised p-5 hover:bg-accent/5" data-group-link>
+        <span><b className="block font-display text-xl font-extrabold">+ {t('grTitle')}</b><span className="text-sm text-muted">{t('grLinkLead')}</span></span>
+        <span className="font-display font-bold text-pitch">{t('grOpen')} →</span>
+      </a>
       {/* 0055: balance invoices typed in by hand, one invoice per row */}
       <section id="balance" className="scroll-mt-4 rounded-card border border-line bg-raised p-6" aria-labelledby="bal-h" data-balance-invoices>
         <details open={!!balanceFor || undefined}>
