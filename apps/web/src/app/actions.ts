@@ -52,7 +52,15 @@ export async function submitContact(_: FormState, fd: FormData): Promise<FormSta
 export async function submitTryout(_: FormState, fd: FormData): Promise<FormState> {
   const p = parse(tryoutSchema, text(fd));
   if ('state' in p) return p.state;
-  const { dob, consent: _c, ...d } = p.data;
+  const { dob, consent: _c, lives_in_finland: _f, ...d } = p.data;
+  const row = { ...d, date_of_birth: dob, lives_in_finland: true };
+  // before migration 0082 the column is missing: the answer was still checked above
+  const db = getPublicClient();
+  if (db) {
+    const { error } = await db.from('tryout_requests').insert(row);
+    if (!error || error.code === '23505') return { status: 'ok' };
+    if (error.code !== 'PGRST204' && error.code !== '42703') return bad('ct_err');
+  }
   return insert('tryout_requests', { ...d, date_of_birth: dob }, 'ct_err');
 }
 

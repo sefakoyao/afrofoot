@@ -1,0 +1,68 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { emailApplicant, whatsappApplicant } from '@/app/actions/applicants';
+
+type Template = 'invite' | 'waitlist' | 'decline' | 'welcome' | 'custom';
+type Texts = Record<Template, { subject: string; body: string }>;
+type Labels = Record<'title' | 'lead' | 'template' | 'date' | 'time' | 'place' | 'subject' | 'body' | 'email' | 'whatsapp' | 'whatsappHint' | 'noPhone' | 'lang' | Template, string>;
+
+/**
+ * Reply to a try-out applicant (migration 0082): a ready text in the applicant's language, filled with their first name
+ * and (for an invitation) the date, time and place; edit it, then send it by email or open WhatsApp with it. Changing the
+ * ready text or the invitation details writes the text again.
+ */
+export function ApplicantReply({ id, firstName, phone, texts, intl, langName, tryoutOn, appLink, back, labels }: {
+  id: string; firstName: string; phone: string | null; texts: Texts; intl: string; langName: string; tryoutOn: string | null; appLink: string; back: string; labels: Labels;
+}) {
+  const [template, setTemplate] = useState<Template>('invite');
+  const [date, setDate] = useState(tryoutOn ?? '');
+  const [time, setTime] = useState('');
+  const [place, setPlace] = useState('');
+  const fill = (s: string) => {
+    const d = date ? new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`)) : '…';
+    return s.replaceAll('{name}', firstName).replaceAll('{date}', d).replaceAll('{time}', time || '…').replaceAll('{place}', place || '…').replaceAll('{app}', appLink);
+  };
+  const ready = useMemo(() => ({ subject: fill(texts[template].subject), body: fill(texts[template].body) }), [template, date, time, place]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [subject, setSubject] = useState(ready.subject);
+  const [body, setBody] = useState(ready.body);
+  const [seen, setSeen] = useState(ready);
+  if (seen !== ready) { setSeen(ready); setSubject(ready.subject); setBody(ready.body); }
+  const digits = (phone ?? '').replace(/[^\d]/g, '');
+  const wa = digits.length >= 7 ? `https://wa.me/${digits}?text=${encodeURIComponent(body)}` : null;
+  const field = 'min-h-10 w-full min-w-0 rounded-control border border-line bg-raised px-3 font-normal';
+  return (
+    <form action={emailApplicant} className="grid gap-3 rounded-control border-2 border-accent/50 bg-raised p-3" data-applicant-reply>
+      <input type="hidden" name="id" value={id} /><input type="hidden" name="back" value={back} /><input type="hidden" name="template" value={template} />
+      <div>
+        <p className="font-display font-extrabold">{labels.title}</p>
+        <p className="text-xs text-muted">{labels.lead} <span className="font-semibold">{labels.lang}: {langName}</span></p>
+      </div>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={labels.template}>
+        {(['invite', 'waitlist', 'decline', 'welcome', 'custom'] as const).map((k) => (
+          <label key={k} className="inline-flex min-h-9 cursor-pointer items-center rounded-full border-2 border-line px-3 text-sm font-bold has-[:checked]:border-accent has-[:checked]:bg-accent/10">
+            <input type="radio" name="tpl" value={k} checked={template === k} onChange={() => setTemplate(k)} className="sr-only" data-reply-template={k} />{labels[k]}
+          </label>
+        ))}
+      </div>
+      {template === 'invite' ? (
+        <div className="grid gap-2 sm:grid-cols-3">
+          <label className="grid gap-1 text-xs font-semibold">{labels.date}<input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} data-reply-date /></label>
+          <label className="grid gap-1 text-xs font-semibold">{labels.time}<input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={field} data-reply-time /></label>
+          <label className="grid gap-1 text-xs font-semibold">{labels.place}<input value={place} maxLength={120} onChange={(e) => setPlace(e.target.value)} placeholder="Myllypuro, Pallomylly" className={field} data-reply-place /></label>
+        </div>
+      ) : null}
+      <label className="grid gap-1 text-sm font-semibold">{labels.subject}
+        <input name="subject" value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} className={field} dir="auto" data-reply-subject /></label>
+      <label className="grid gap-1 text-sm font-semibold">{labels.body}
+        <textarea name="body" value={body} rows={8} maxLength={4000} required onChange={(e) => setBody(e.target.value)} className={`${field} py-2`} dir="auto" data-reply-body /></label>
+      <div className="flex flex-wrap items-center gap-2">
+        <button className="min-h-10 rounded-full bg-accent px-5 font-display font-bold text-on-accent hover:brightness-110" data-reply-email>{labels.email}</button>
+        {wa ? (
+          <button formAction={whatsappApplicant} onClick={() => window.open(wa, '_blank', 'noopener')} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#25D366] px-5 font-display font-bold text-black hover:brightness-105" data-reply-whatsapp>{labels.whatsapp}</button>
+        ) : <span className="text-xs text-muted">{labels.noPhone}</span>}
+      </div>
+      {wa ? <p className="text-xs text-muted">{labels.whatsappHint}</p> : null}
+    </form>
+  );
+}

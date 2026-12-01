@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { updateRequest } from '@/app/actions/requests';
+import { ApplicantReply } from '@/components/admin/ApplicantReply';
 import { ResultBanner } from '@/components/ResultBanner';
+import { applicantHistory, replyTexts } from '@/lib/applicants';
+import { LOCALE_LABELS, isLocale } from '@afrofoot/i18n';
+import { appUrl } from '@/lib/social/publish';
 import { requireArea } from '@/lib/auth';
 import { dateFormats, isolate } from '@/lib/format';
 import { KINDS, STATUSES, loadRequests, type Kind, type Request } from '@/lib/requests';
@@ -31,6 +35,12 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   const all = one(sp.show) === 'all';
   const openId = one(sp.open);
   const rows = supabase ? await loadRequests(supabase, kind ? [kind] : KINDS, !all) : [];
+  // try-out applicants (0082): the history of emails and WhatsApp chats, and the ready texts in each applicant's language
+  const tryouts = rows.filter((r) => r.kind === 'tryout');
+  const history = supabase ? await applicantHistory(supabase, tryouts.map((r) => r.id)) : null;
+  const langs = [...new Set(tryouts.map((r) => (r.locale && isLocale(r.locale) ? r.locale : 'en')))];
+  const texts = Object.fromEntries(await Promise.all(langs.map(async (l) => [l, await replyTexts(l)] as const)));
+  const replyLabels = Object.fromEntries((['title', 'lead', 'template', 'date', 'time', 'place', 'subject', 'body', 'email', 'whatsapp', 'whatsappHint', 'noPhone', 'lang', 'invite', 'waitlist', 'decline', 'welcome', 'custom'] as const).map((k) => [k, t(`a_${k}` as 'a_title')])) as Parameters<typeof ApplicantReply>[0]['labels'];
   const counts = Object.fromEntries(KINDS.map((k) => [k, rows.filter((r) => r.kind === k && r.status === 'new').length])) as Record<Kind, number>;
   const href = (k?: Kind, show = all) => `/admin/requests?${new URLSearchParams({ ...(k ? { kind: k } : {}), ...(show ? { show: 'all' } : {}) })}`;
   const back = href(kind, all);
@@ -89,6 +99,8 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                     <Fact k="f_player">{r.player_name}</Fact>
                     <Fact k="f_reference">{r.reference}</Fact>
                     <Fact k="f_language">{r.locale ? r.locale.toUpperCase() : null}</Fact>
+                    {r.kind === 'tryout' ? <Fact k="f_finland">{r.lives_in_finland === true ? t('yes') : r.lives_in_finland === false ? t('no') : t('notAsked')}</Fact> : null}
+                    {r.kind === 'tryout' && r.phone && !/^\+?358/.test(r.phone.replace(/[\s()-]/g, '')) ? <div className="sm:col-span-2 lg:col-span-3"><p className="rounded-control bg-gold p-2 text-xs font-semibold text-ink-950" data-foreign-phone>{t('foreignPhone')}</p></div> : null}
                   </dl>
                   {r.message ? <p className="whitespace-pre-line rounded-control bg-surface p-3 text-sm" dir="auto">{r.message}</p> : null}
                   <form action={updateRequest} className="grid gap-3 rounded-control bg-surface p-3 sm:grid-cols-2 sm:items-end">
@@ -105,6 +117,37 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                     ) : null}
                     <button className="min-h-10 justify-self-start rounded-full bg-accent px-5 font-display font-bold text-on-accent hover:brightness-110" data-save>{t('save')}</button>
                   </form>
+                  {r.kind === 'tryout' ? (() => {
+                    const l = r.locale && isLocale(r.locale) ? r.locale : 'en';
+                    const sent = history?.get(r.id) ?? [];
+                    return (
+                      <>
+                        {history === null ? <p className="rounded-control bg-gold p-3 text-sm font-semibold text-ink-950" data-reply-not-ready>{t('a_notReady')}</p> : (
+                          <ApplicantReply id={r.id} firstName={r.name.split(' ')[0] ?? r.name} phone={r.phone} texts={texts[l]!.texts} intl={texts[l]!.intl} langName={LOCALE_LABELS[l].native}
+                            tryoutOn={r.tryout_on ?? null} appLink={`${appUrl()}/signup`} back={back} labels={replyLabels} />
+                        )}
+                        <section className="grid gap-2" aria-label={t('a_history')} data-applicant-history>
+                          <p className="text-sm font-semibold">{t('a_history')}</p>
+                          {sent.length ? (
+                            <ol className="grid gap-2">
+                              {sent.map((m) => (
+                                <li key={m.id} className="grid gap-1 rounded-control border border-line bg-surface p-3 text-sm" data-sent={m.channel}>
+                                  <span className="flex flex-wrap items-center gap-2">
+                                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${m.channel === 'whatsapp' ? 'bg-[#25D366] text-black' : 'bg-ink-950 text-white'}`}>{t(m.channel === 'whatsapp' ? 'a_chWhatsapp' : 'a_chEmail')}</span>
+                                    <span className="text-xs font-semibold">{t(`a_${m.template}` as 'a_invite')}</span>
+                                    {m.channel === 'email' ? <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${m.status === 'failed' || m.status === 'expired' ? 'bg-danger/15 text-danger' : m.status === 'sent' || m.status === 'delivered' ? 'bg-accent/20 text-pitch' : 'bg-line text-muted'}`} data-email-status={m.status ?? 'unknown'}>{t(`a_st_${m.status ?? 'queued'}` as 'a_st_queued')}</span> : null}
+                                    <span className="ms-auto text-xs text-muted">{fmt.dateTime.format(new Date(m.at))}{m.by ? ` · ${m.by}` : ''}</span>
+                                  </span>
+                                  {m.subject ? <b dir="auto">{m.subject}</b> : null}
+                                  <details><summary className="cursor-pointer text-xs text-muted">{t('a_showText')}</summary><p className="mt-1 whitespace-pre-line text-sm" dir="auto">{m.body}</p></details>
+                                </li>
+                              ))}
+                            </ol>
+                          ) : <p className="text-sm text-muted">{t('a_none')}</p>}
+                        </section>
+                      </>
+                    );
+                  })() : null}
                 </div>
               </details>
             </li>

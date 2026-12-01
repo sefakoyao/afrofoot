@@ -28,6 +28,8 @@ export interface Request {
   guardian?: string | null; message?: string | null; topic?: string; plan?: string | null; payment_method?: string | null;
   player_name?: string | null; address?: string | null; nationality?: string | null; note?: string | null; tryout_on?: string | null;
   invoice_number?: string | null; reference?: string | null; locale?: string | null;
+  /** try-outs (0082): the applicant confirmed they live in Finland; null for older requests */
+  lives_in_finland?: boolean | null;
 }
 
 const TABLE: Record<Kind, string> = { tryout: 'tryout_requests', enrolment: 'player_enrolments', invoice: 'invoice_requests', message: 'contact_messages' };
@@ -49,7 +51,11 @@ export async function loadRequests(db: SupabaseClient, kinds: readonly Kind[], o
     return x;
   };
   const [tr, en, inv, msg] = await Promise.all([
-    kinds.includes('tryout') ? q('tryout', 'id, created_at, status, first_name, last_name, email, phone, date_of_birth, position, previous_team, palloliitto_url, guardian_name, guardian_phone, message, internal_note, tryout_on, locale') : null,
+    kinds.includes('tryout') ? (async () => {
+      const cols = 'id, created_at, status, first_name, last_name, email, phone, date_of_birth, position, previous_team, palloliitto_url, guardian_name, guardian_phone, message, internal_note, tryout_on, locale';
+      const r = await q('tryout', `${cols}, lives_in_finland`);
+      return r.error?.code === '42703' ? q('tryout', cols) : r;   // before migration 0082
+    })() : null,
     kinds.includes('enrolment') ? q('enrolment', 'id, created_at, status, first_name, last_name, email, phone, date_of_birth, position, nationality, address, city, previous_team, palloliitto_url, guardian_name, guardian_phone, payment_method, internal_note, locale, membership_plans(name)') : null,
     kinds.includes('invoice') ? q('invoice', 'id, created_at, status, full_name, email, phone, player_name, address, postal_code, city, reference_note, invoice_number, locale, membership_plans(name)') : null,
     kinds.includes('message') ? q('message', 'id, created_at, status, name, email, topic, message') : null,
@@ -59,6 +65,7 @@ export async function loadRequests(db: SupabaseClient, kinds: readonly Kind[], o
     kind: 'tryout', id: r.id as string, created_at: r.created_at as string, status: r.status as string, name: `${r.first_name} ${r.last_name}`, email: r.email as string,
     phone: s(r.phone), position: s(r.position), age: age(s(r.date_of_birth)), previous_team: s(r.previous_team), palloliitto_url: s(r.palloliitto_url),
     guardian: [s(r.guardian_name), s(r.guardian_phone)].filter(Boolean).join(' · ') || null, message: s(r.message), note: s(r.internal_note), tryout_on: s(r.tryout_on), locale: s(r.locale),
+    lives_in_finland: typeof r.lives_in_finland === 'boolean' ? r.lives_in_finland : null,
   });
   for (const r of ((en?.data ?? []) as unknown as Row[])) out.push({
     kind: 'enrolment', id: r.id as string, created_at: r.created_at as string, status: r.status as string, name: `${r.first_name} ${r.last_name}`, email: r.email as string,
