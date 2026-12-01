@@ -268,3 +268,41 @@ export async function createBalanceInvoices(fd: FormData): Promise<void> {
   url.searchParams.set('player', player.data); url.searchParams.set('result', 'r_balanceCreated'); url.searchParams.set('n', String((data as string[] | null)?.length ?? items.length));
   redirect(url.pathname + url.search + '#list-h');
 }
+
+// ---------- invoice a group (Admin → Invoices → Invoice a group) ----------
+
+const groupSchema = z.object({
+  description: z.string().trim().min(3, 'r_pastDueText').max(200, 'r_pastDueText'),
+  amount: z.string().trim().regex(/^\d{1,4}([.,]\d{1,2})?$/, 'r_pastDueAmount'),
+  due_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'r_date'),
+  count: z.coerce.number().int().min(0),
+});
+
+/**
+ * One invoice for each player of the preview (lib/group-invoice.ts), through public.create_balance_invoices (0055):
+ * each gets its own number, reference and PDF. The list is worked out again here; if it changed since the preview
+ * (someone joined, was invoiced or approved meanwhile), nothing is created and the new preview is shown.
+ */
+export async function createGroupInvoices(fd: FormData): Promise<void> {
+  const raw = Object.fromEntries(['description', 'amount', 'due_on', 'count'].map((k) => [k, String(fd.get(k) ?? '')]));
+  const keep = new URLSearchParams({ description: raw.description ?? '', amount: raw.amount ?? '', due_on: raw.due_on ?? '', preview: '1' });
+  const to = (result: string, extra: Record<string, string> = {}): never => redirect(`/admin/invoices/group?${new URLSearchParams({ ...Object.fromEntries(keep), result, ...extra })}#preview`);
+  const p = groupSchema.safeParse(raw);
+  if (!p.success) to(p.error.issues[0]?.message ?? 'r_invalid');
+  if (fd.get('confirm') !== 'on') to('r_groupConfirm');
+  const cents = Math.round(Number(p.data!.amount.replace(',', '.')) * 100);
+  if (!(cents >= 1 && cents <= 500000)) to('r_pastDueAmount');
+  const { supabase } = await admin(fd);
+  const { groupPreview } = await import('@/lib/group-invoice');
+  const preview = await groupPreview(supabase, p.data!.due_on);
+  if (preview.included.length !== p.data!.count) to('r_groupChanged');
+  if (!preview.included.length) to('r_groupEmpty');
+  let made = 0, failed = 0;
+  for (const pl of preview.included) {
+    const { error } = await supabase.rpc('create_balance_invoices', { p_player: pl.playerId, p_due: p.data!.due_on, p_items: [{ season_id: preview.seasonId ?? '', description: p.data!.description, amount_cents: cents }] });
+    if (error) { failed++; console.error('[invoices] group invoice refused', { player: pl.playerId, code: error.code, message: error.message }); } else made++;
+  }
+  revalidatePath('/admin', 'layout'); revalidatePath('/me', 'layout');
+  if (failed) to('r_groupPartly', { n: String(made), f: String(failed) });
+  redirect(`/admin/invoices?${new URLSearchParams({ month: p.data!.due_on.slice(0, 7), result: 'r_groupCreated', n: String(made) })}#list-h`);
+}

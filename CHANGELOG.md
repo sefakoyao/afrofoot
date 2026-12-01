@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – invoice a group (branch `phase2/group-invoice`, release 0.89.0, no database change)
+- **Admin → Invoices → Invoice a group:** the same invoice (text, amount, due date) for every player on a current team list whose app account is approved, e.g. "Membership fee – December 2026", €20, due 10 December. Defaults to next month's fee due on the 10th.
+- **Preview first:** who gets an invoice (with the total) and who is skipped and why: no app account, account not approved, exempt from fees on the due date, or already invoiced for that month. A skipped player with the same name as one on the list is flagged as a possible duplicate (link to Merge accounts).
+- **Then create**, after ticking that the list was checked: each player gets their own invoice (number, reference, PDF) through the existing balance invoices (0055). If the list changed since the preview, nothing is created and the new list is shown; running it again never invoices anyone twice for the same month.
+
 ## Unreleased – reply to try-out applicants; tryouts only for players living in Finland (branch `phase2/applicant-messages`, release 0.88.0, migration 0082)
 - **Admin → Requests → Tryouts → Reply:** email an applicant from the app with a ready text in their language (Invitation with date, time and place; Waiting list; Not this time; Welcome with the sign-up link; or your own), edited before sending. It goes out from the club's address through the email outbox (0048, Resend). **Open WhatsApp** opens a chat with the applicant's number and the same message.
 - **History** on each applicant: every email (with its sending status) and WhatsApp chat started from the app, with the time and the admin. Writing to a new applicant sets it to "In review".
