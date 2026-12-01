@@ -66,3 +66,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/E5_site_previews.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/E6_social_manual.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/E7_applicant_messages.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/E8_invoice_emails.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/E9_player_records.sql

@@ -28,6 +28,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     { href: '/admin/signin-help', label: t('navSigninHelp'), group: people, icon: 'key' },
     { href: '/admin/members/permissions', label: tp('nav'), group: people, icon: 'team' },
     { href: '/admin/members/merge', label: tg('navMerge'), badge: duplicates, group: people, icon: 'merge' },
+    { href: '/admin/members/players', label: tg('navPlayerRecords'), group: people, icon: 'users' },
     { href: '/admin/contracts', label: t('navContracts'), badge: toCountersign, group: people, icon: 'contract' },
     { href: '/admin/teams', label: t('navTeams'), group: teamsGroup, icon: 'team', groupIcon: 'ball' },
     { href: '/admin/events', label: t('navEvents'), group: teamsGroup, icon: 'calendar' },

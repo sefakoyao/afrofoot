@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { createGroupInvoices } from '@/app/actions/invoices';
+import { GroupInvoiceCreate } from '@/components/admin/GroupInvoiceCreate';
 import { ResultBanner } from '@/components/ResultBanner';
 import { requireArea } from '@/lib/auth';
 import { dateFormats, isolate } from '@/lib/format';
@@ -62,24 +62,12 @@ export default async function GroupInvoicePage({ searchParams }: { searchParams:
 
       {preview ? (
         <section id="preview" className="grid scroll-mt-4 gap-4 rounded-card border-2 border-accent bg-raised p-5" aria-labelledby="gp-h" data-group-result>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="gp-h" className="font-display text-xl font-extrabold">{t('grIncluded', { count: preview.included.length })}</h2>
-              <p className="text-sm text-muted">{isolate(description)} · {eur(cents)} · {t('grDueOn', { date: day(due) })}</p>
-            </div>
-            <p className="rounded-card bg-surface px-4 py-2 text-end"><span className="block text-xs text-muted">{t('grTotal')}</span><b className="font-display text-2xl" data-group-total>{eur(cents * preview.included.length)}</b></p>
+          <div>
+            <h2 id="gp-h" className="font-display text-xl font-extrabold">{t('grPreviewTitle')}</h2>
+            <p className="text-sm text-muted">{isolate(description)} · {eur(cents)} · {t('grDueOn', { date: day(due) })}</p>
+            <p className="mt-1 text-xs text-muted">{t('grTickHint')}</p>
           </div>
-          {preview.included.length ? (
-            <ol className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3" data-group-included>
-              {preview.included.map((p, i) => (
-                <li key={p.playerId} className="flex items-baseline gap-2 rounded-control bg-surface px-3 py-2 text-sm" data-group-player={p.playerId}>
-                  <span className="w-6 shrink-0 text-end text-xs text-muted tabular-nums">{i + 1}</span>
-                  <bdi className="font-semibold">{p.name}</bdi><span className="truncate text-xs text-muted">{p.teams.join(', ')}</span>
-                </li>
-              ))}
-            </ol>
-          ) : <p className="text-muted">{t('grNone')}</p>}
-
+          {!preview.included.length ? <p className="font-semibold" data-group-head>{t('grIncluded', { count: 0 })}</p> : null}
           {preview.skipped.length ? (
             <details className="rounded-card border border-line p-3" data-group-skipped>
               <summary className="cursor-pointer font-semibold">{t('grSkipped', { count: preview.skipped.length })}</summary>
@@ -95,17 +83,14 @@ export default async function GroupInvoicePage({ searchParams }: { searchParams:
               </ul>
             </details>
           ) : null}
-
           {preview.included.length ? (
-            <form action={createGroupInvoices} className="grid gap-3 border-t border-line pt-4" data-group-create>
-              <input type="hidden" name="description" value={description} /><input type="hidden" name="amount" value={amount} />
-              <input type="hidden" name="due_on" value={due} /><input type="hidden" name="count" value={preview.included.length} />
-              <input type="hidden" name="back" value={`/admin/invoices/group?${new URLSearchParams({ description, amount, due_on: due, preview: '1' })}#preview`} />
-              <label className="flex items-start gap-3 text-sm font-semibold"><input type="checkbox" name="confirm" required className="mt-0.5 size-5 accent-accent" data-group-confirm />{t('grConfirm', { count: preview.included.length })}</label>
-              <p className="text-xs text-muted">{t('grNote')}</p>
-              <button className="min-h-11 justify-self-start rounded-full bg-accent px-6 font-display font-bold text-on-accent hover:brightness-110" data-group-submit>{t('grCreate', { count: preview.included.length, total: eur(cents * preview.included.length) })}</button>
-            </form>
-          ) : null}
+            <GroupInvoiceCreate players={preview.included} description={description} amount={amount} due={due} cents={cents} intl="en-GB"
+              labels={{ confirm: t.raw('grConfirmRaw') as string, note: t('grNote'), create: t.raw('grCreateRaw') as string, left: t.raw('grLeftOut') as string, all: t('grAll'), none: t('grNoneTick'), head: t.raw('grHeadRaw') as string, total: t('grTotal') }} />
+          ) : <p className="text-muted">{t('grNone')}</p>}
+
+
+
+
         </section>
       ) : null}
     </div>

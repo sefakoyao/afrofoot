@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -6177,6 +6177,77 @@ end $$;
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.90.0','feature','Invoice emails and reminders',
   'Players get an email when an invoice is created, and reminders while it is unpaid: 3 days before the due date, on the due day, and the day after (with the link to pay on the website, where paying stays possible while sign-in is paused). In the player''s language; each at most once per invoice.','2026-12-01')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000084_player_records.sql =====
+-- 0084 Player records: archive or delete duplicates and test players (Admin → People → Player records). Release 0.91.0.
+--  * Archive: the record leaves every current team list (left today) and becomes inactive; its history stays (games,
+--    invoices, contracts…). Archived players are no longer on lists, so they get no group invoices, reminders or
+--    line-ups. Restore makes the record active again (add it back to a team on the team page).
+--  * Delete: only a record without an app account (use Merge accounts or Delete account for those) and without history:
+--    no answered replies, games, statistics, invoices, memberships, contracts, shirt requests, tasks or Palloliitto link.
+--    Its team-list rows, unanswered replies and private details go with it.
+-- Admins only; every change is in the audit trail. Needs 0067 (app.has_rows). Safe to run more than once.
+
+-- what a player record has that must not be lost (team lists and unanswered replies are not history)
+create or replace function app.player_has_history(p_player uuid) returns boolean language plpgsql stable security definer set search_path = public as $$
+declare pl uuid[] := array[p_player];
+begin
+  return app.has_rows('match_availability', 'player_id', pl, 'availability::text <> ''pending''')
+    or app.has_rows('session_attendance', 'player_id', pl, 'availability::text <> ''pending'' or attendance is not null')
+    or app.has_rows('match_squad', 'player_id', pl) or app.has_rows('match_player_stats', 'player_id', pl)
+    or app.has_rows('match_events', 'player_id', pl) or app.has_rows('match_events', 'assist_player_id', pl) or app.has_rows('match_events', 'player_out_id', pl)
+    or app.has_rows('payments', 'player_id', pl) or app.has_rows('memberships', 'player_id', pl) or app.has_rows('player_contracts', 'player_id', pl)
+    or app.has_rows('jersey_requests', 'player_id', pl) or app.has_rows('event_tasks', 'player_id', pl) or app.has_rows('federation_players', 'player_id', pl);
+end $$;
+revoke all on function app.player_has_history(uuid) from public, anon, authenticated;
+
+-- for the page: the records that can be deleted (no account, no history)
+create or replace function public.deletable_players() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from players where app.is_admin() and profile_id is null and not app.player_has_history(id)
+$$;
+revoke all on function public.deletable_players() from public, anon;
+grant execute on function public.deletable_players() to authenticated;
+
+create or replace function public.archive_player(p_player uuid, p_archive boolean default true) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_today date := (now() at time zone 'Europe/Helsinki')::date;
+begin
+  if not app.is_admin() then raise exception 'admins only' using errcode = '42501'; end if;
+  if not exists (select 1 from players where id = p_player) then raise exception 'player not found' using errcode = 'P0002'; end if;
+  if p_archive then
+    update team_players set left_on = greatest(v_today, coalesce(joined_on, v_today)) where player_id = p_player and left_on is null;
+    update players set status = 'inactive', updated_at = now() where id = p_player;
+  else
+    update players set status = 'active', updated_at = now() where id = p_player;
+  end if;
+end $$;
+revoke all on function public.archive_player(uuid, boolean) from public, anon;
+grant execute on function public.archive_player(uuid, boolean) to authenticated;
+
+create or replace function public.delete_player_record(p_player uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare r players;
+begin
+  if not app.is_admin() then raise exception 'admins only' using errcode = '42501'; end if;
+  select * into r from players where id = p_player for update;
+  if r.id is null then raise exception 'player not found' using errcode = 'P0002'; end if;
+  if r.profile_id is not null then raise exception 'the player has an app account: merge or delete the account instead' using errcode = '42501'; end if;
+  if app.player_has_history(p_player) then raise exception 'the player has history: archive it instead' using errcode = '23503'; end if;
+  delete from match_availability where player_id = p_player;
+  delete from session_attendance where player_id = p_player;
+  delete from team_players where player_id = p_player;
+  delete from player_private where player_id = p_player;
+  if to_regclass('public.player_medical') is not null then execute 'delete from player_medical where player_id = $1' using p_player; end if;
+  delete from players where id = p_player;
+end $$;
+revoke all on function public.delete_player_record(uuid) from public, anon;
+grant execute on function public.delete_player_record(uuid) to authenticated;
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.91.0','feature','Player records; leave players out of a group invoice',
+  'Admin → People → Player records lists every player record (with or without an app account) and flags duplicates: archive a record (off every team list, history kept) or delete one without an account and without history. Invoice a group: untick players (e.g. test players) to leave them out.','2026-12-01')
 on conflict (version) do nothing;
 
 

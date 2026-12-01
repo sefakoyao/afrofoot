@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – player records; leave players out of a group invoice (branch `phase2/player-records`, release 0.91.0, migration 0084)
+- **Invoice a group:** every player in the preview has a tick box; untick one (e.g. a test player) to leave them out. The heading, total and button follow the ticks; the server invoices only the ticked players and still refuses if the list changed since the preview.
+- **Admin → People → Player records:** every player record, with or without an app account, with views Active, Possible duplicates (the same name twice), No app account and Archived, and a search.
+  - **Archive:** the record leaves every current team list and becomes inactive; its history (games, invoices, contracts) stays. Archived players get no group invoices, reminders or line-ups. **Restore** makes it active again.
+  - **Delete:** only for a record without an app account and without history (its team-list rows and private details go too). Records with an account: Merge accounts (offered when both same-name records have an account) or Delete account.
+
 ## Unreleased – invoice emails and reminders (branch `phase2/invoice-emails`, release 0.90.0, migration 0083)
 - **New invoice email:** when an invoice is created (by hand, automatic invoicing, a balance invoice or Invoice a group), the player gets an email in their language with the title, amount, due date and invoice number, and a "Pay in the app" button.
 - **Reminders while unpaid** (the amount still owed): 3 days before the due date, on the due day ("from tomorrow sign-in is paused"), and the day after (with the link to pay on the website's Membership page, where paying stays possible). Queued by a daily job at 08:15 Helsinki time; each email at most once per invoice.
