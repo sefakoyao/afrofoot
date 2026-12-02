@@ -30,6 +30,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     ...defaults,
     openGraph: og,
     metadataBase: new URL(SITE_URL),
+    // the club's Facebook app (public id): <meta property="fb:app_id">, which Facebook's link checker asks for
+    facebook: { appId: process.env.NEXT_PUBLIC_FB_APP_ID || '1167800902567286' },
     title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
     applicationName: SITE_NAME,
     icons: { icon: '/icon.png', apple: '/icon.png' },
