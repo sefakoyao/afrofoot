@@ -5,6 +5,7 @@ import { FifaBadge } from '@afrofoot/ui/fifa-badge';
 import { ProtectedEmail } from '@afrofoot/ui/protected-email';
 import { CRAFTED_BY, releaseLabel, yearNow } from '@afrofoot/ui/release';
 import { Link } from '@/i18n/routing';
+import { SOCIAL_LINKS, socialName } from '@/lib/seo';
 
 // The footer lists every page, so nothing is more than one click away even though the header groups them.
 const LINKS = [['/team', 'au_m'], ['/women', 'au_w'], ['/juniors', 'au_j'], ['/calendar', 'n_cal'], ['/news', 'n_news'], ['/sponsors', 'n_sp'], ['/join', 'n_join'], ['/membership', 'n_mem'], ['/contact', 'n_contact']] as const;
@@ -28,6 +29,11 @@ export async function Footer() {
           <div>
             <h4 className="font-display font-bold text-accent">{t('ft_c')}</h4>
             <p className="mt-2 text-white/80"><ProtectedEmail code={encodeEmail(CLUB_EMAIL)} fallback={t('mail_js')} className="hover:text-accent" /><br /><a href="tel:+358504773030" className="hover:text-accent" dir="ltr">+358 50 477 3030</a></p>
+            {SOCIAL_LINKS.length ? (
+              <p className="mt-3 flex flex-wrap gap-2" data-social-links>
+                {SOCIAL_LINKS.map((u) => <a key={u} href={u} target="_blank" rel="noopener me" className="rounded-full border border-white/30 px-3 py-1 text-sm font-semibold text-white/90 hover:border-accent hover:text-accent">{socialName(u)}</a>)}
+              </p>
+            ) : null}
           </div>
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-4 gap-y-1">
             {LINKS.map(([href, k]) => <Link key={href} href={href} className="text-white/80 hover:text-accent">{t(k)}</Link>)}
