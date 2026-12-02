@@ -5,6 +5,8 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 
 ## Unreleased – Google Search Console verification (branch `phase2/google-verify`, release 0.91.3, no database change)
 - `apps/web/public/google046237173f44938a.html`: Google's verification file for the URL-prefix property https://www.afrofoot.club/ (HTML file method). Keep it: Google checks it again from time to time.
+## Unreleased – Facebook app id on the website (branch `phase2/fb-app-id`, release 0.91.2, no database change)
+- Every page has `<meta property="fb:app_id">` with the club's Facebook app (public id 1167800902567286, or `NEXT_PUBLIC_FB_APP_ID`), which Facebook's sharing debugger asks for.
 
 ## Unreleased – website speed and SEO (branch `phase2/seo-speed`, release 0.91.1, no database change)
 - **Faster News on phones:** news covers and published posters from Supabase Storage now go through Next's image optimiser (resized for the screen, AVIF/WebP; e.g. a 190 KB poster becomes about 15 KB), the blurred backdrop is a tiny copy, and the first card loads at once. Lighthouse on a phone (local build): News 78 → 95, largest content 5.8 s → 2.9 s. Article pages use the optimiser too.
