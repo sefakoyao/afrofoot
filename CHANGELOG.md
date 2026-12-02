@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Google Search Console verification (branch `phase2/google-verify`, release 0.91.3, no database change)
+- `apps/web/public/google046237173f44938a.html`: Google's verification file for the URL-prefix property https://www.afrofoot.club/ (HTML file method). Keep it: Google checks it again from time to time.
+
 ## Unreleased – website speed and SEO (branch `phase2/seo-speed`, release 0.91.1, no database change)
 - **Faster News on phones:** news covers and published posters from Supabase Storage now go through Next's image optimiser (resized for the screen, AVIF/WebP; e.g. a 190 KB poster becomes about 15 KB), the blurred backdrop is a tiny copy, and the first card loads at once. Lighthouse on a phone (local build): News 78 → 95, largest content 5.8 s → 2.9 s. Article pages use the optimiser too.
 - **No layout shift on the home page:** the club fonts no longer swap in late (display "optional" with metric-matched fallbacks), so the hero buttons stay put (layout shift 0.129 → 0).
