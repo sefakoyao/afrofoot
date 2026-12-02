@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – website speed and SEO (branch `phase2/seo-speed`, release 0.91.1, no database change)
+- **Faster News on phones:** news covers and published posters from Supabase Storage now go through Next's image optimiser (resized for the screen, AVIF/WebP; e.g. a 190 KB poster becomes about 15 KB), the blurred backdrop is a tiny copy, and the first card loads at once. Lighthouse on a phone (local build): News 78 → 95, largest content 5.8 s → 2.9 s. Article pages use the optimiser too.
+- **No layout shift on the home page:** the club fonts no longer swap in late (display "optional" with metric-matched fallbacks), so the hero buttons stay put (layout shift 0.129 → 0).
+- **Social media profiles:** links in the footer and `sameAs` in the club's structured data, so search engines connect the site with the club's profiles. Facebook now; more without a code change in `NEXT_PUBLIC_SOCIAL_LINKS` (comma-separated https links, website project on Vercel).
+
 ## Unreleased – player records; leave players out of a group invoice (branch `phase2/player-records`, release 0.91.0, migration 0084)
 - **Invoice a group:** every player in the preview has a tick box; untick one (e.g. a test player) to leave them out. The heading, total and button follow the ticks; the server invoices only the ticked players and still refuses if the list changed since the preview.
 - **Admin → People → Player records:** every player record, with or without an app account, with views Active, Possible duplicates (the same name twice), No app account and Archived, and a search.

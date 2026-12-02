@@ -8,9 +8,18 @@ const release = (JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'u
 const commit = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7);
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+
+// Pictures from Supabase Storage (news covers, published posters) go through Next's image optimiser: resized for the
+// screen and sent as AVIF/WebP. The project's own host (from the environment) and the live project's host.
+const storageHosts = [...new Set([process.env.NEXT_PUBLIC_SUPABASE_URL, 'https://yqbacmdohjtmcqekmkgh.supabase.co']
+  .filter((u): u is string => !!u).map((u) => new URL(u)))];
 const config: NextConfig = {
   transpilePackages: ['@afrofoot/ui', '@afrofoot/db', '@afrofoot/i18n', '@afrofoot/federation'],
   poweredByHeader: false,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    remotePatterns: storageHosts.map((u) => ({ protocol: u.protocol.replace(':', '') as 'http' | 'https', hostname: u.hostname, port: u.port, pathname: '/storage/v1/object/public/**' })),
+  },
   env: { NEXT_PUBLIC_RELEASE: release, NEXT_PUBLIC_COMMIT: commit },
   // Old WordPress addresses (afrofoot.club until 2026), still linked from Facebook and search results.
   async redirects() {

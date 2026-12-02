@@ -7,12 +7,14 @@ import { notFound } from 'next/navigation';
 import { LOCALES, dirOf, isLocale } from '@afrofoot/i18n';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { OG_IMAGE, SITE_NAME, SITE_URL, jsonLd, pageMeta } from '@/lib/seo';
+import { OG_IMAGE, SITE_NAME, SITE_URL, SOCIAL_LINKS, jsonLd, pageMeta } from '@/lib/seo';
 import '../globals.css';
 import { Telemetry } from '@/components/Telemetry';
 
-const figtree = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-body', display: 'swap' });
-const cairo = Cairo({ subsets: ['arabic', 'latin'], variable: '--font-arabic', display: 'swap' });
+// display 'optional': no late swap that moves the page (layout shift); the metric-matched fallback stays when the font
+// is late on a first visit, and the font comes from the cache after that
+const figtree = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-body', display: 'optional' });
+const cairo = Cairo({ subsets: ['arabic', 'latin'], variable: '--font-arabic', display: 'optional' });
 
 // Optional: the code Google Search Console gives for the "HTML tag" check (the DNS check needs no code).
 const GOOGLE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
@@ -41,6 +43,7 @@ const CLUB_LD = {
   url: SITE_URL, logo: `${SITE_URL}/afc-logo.png`, image: SITE_URL + OG_IMAGE.url, sport: 'Football',
   telephone: '+358504773030', // no email here: structured data is a favourite source of address harvesters
   address: { '@type': 'PostalAddress', addressLocality: 'Helsinki', addressCountry: 'FI' },
+  sameAs: SOCIAL_LINKS,
 };
 
 export function generateStaticParams() {
