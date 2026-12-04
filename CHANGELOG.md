@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – White top scorers card (branch phase2/top-scorers-white, release 0.94.1, no migration)
+
+- **Website, Team page:** the "All-time top scorers" card now has a white background (border, logo band on top, heading in club green); medals gold, light grey and black.
+
 ## Unreleased – Awards on the Team page (branch phase2/awards, release 0.94.0, migration 0088)
 
 - **Website, Team page:** new Awards section (`/team#awards`), a dark "trophy cabinet" band between the results and the squad. The newest featured award is shown large (photo, gold year badge, name, who awarded it, photo credit); the others are grouped by year, newest first, as photo cards. Hidden when there are no awards. All four languages; Finnish names and descriptions when given.
