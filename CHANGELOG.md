@@ -5,8 +5,8 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 
 ## Unreleased – Staff page (branch phase2/staff-page, release 0.93.0, migration 0087)
 
-- **Website → Club → Staff** (`/staff`, in the menu and sitemap): board, coaches and team staff, each with photo, title, description and public email/phone (only when filled in). Titles and descriptions in English with optional Finnish; English text reads correctly on the Arabic page.
-- **Admin → Website → Staff page**: add people, set role, order and visibility, link an account, upload a photo (shrunk in the browser, stored as a 640 px JPEG without metadata), show/hide, archive/restore.
+- **Website → Club → Staff** (`/staff`, in the menu and sitemap): board, coaches and team staff as big portraits (four across on a computer, two on a phone) with name and title below. Each person opens their own page (`/staff/<id>`) with a large photo, title, full description and email/phone buttons (only when filled in), with its own page title and structured data. Titles and descriptions in English with optional Finnish; English text reads correctly on the Arabic page.
+- **Admin → Website → Staff page**: add people, set role, order and visibility, link an account, upload a photo (shrunk in the browser, stored as an 800 px JPEG without metadata), show/hide, archive/restore.
 - **Coach → My staff profile**: a staff member with a linked account updates their own title, description, photo and public contact details; name, role, order and visibility stay with admins.
 - Migration 0087: `staff_members.public_email`, `public_phone` with checks (country code, email format, title length, photo path); guard so staff change only their own texts, photo and contacts; `public_staff` adds the public contacts; storage rule for the staff member's own photo folder. Tests F3.
 

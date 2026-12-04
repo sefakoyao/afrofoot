@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 
-/** Picks a photo, shrinks it in the browser to a 640 px square JPEG (small upload, no location data) and shows it. */
+/** Picks a photo, shrinks it in the browser to an 800 px square JPEG (small upload, no location data) and shows it. */
 async function shrink(file: File): Promise<File> {
   const bmp = await createImageBitmap(file);
-  const side = Math.min(bmp.width, bmp.height), size = Math.min(640, side);
+  const side = Math.min(bmp.width, bmp.height), size = Math.min(800, side);
   const c = document.createElement('canvas'); c.width = size; c.height = size;
   c.getContext('2d')!.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size);
   const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('shrink'))), 'image/jpeg', 0.88));

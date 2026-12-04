@@ -1317,7 +1317,8 @@
     "sf_board": "Bureau",
     "sf_coaches": "Entraîneurs",
     "sf_team": "Staff de l’équipe",
-    "sf_photo": "Photo de {name}"
+    "sf_photo": "Photo de {name}",
+    "sf_all": "Tout l’encadrement"
   },
   "admin": {
     "navOverview": "Vue d’ensemble",

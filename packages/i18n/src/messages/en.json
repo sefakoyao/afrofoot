@@ -1317,7 +1317,8 @@
     "sf_board": "Board",
     "sf_coaches": "Coaches",
     "sf_team": "Team staff",
-    "sf_photo": "Photo of {name}"
+    "sf_photo": "Photo of {name}",
+    "sf_all": "All staff"
   },
   "admin": {
     "navOverview": "Overview",

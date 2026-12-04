@@ -47,13 +47,13 @@ function withTranslations(prev: unknown, fi: { title: string | null; bio: string
   return tr;
 }
 
-/** A browser-shrunk JPEG/PNG/WebP up to 2 MB, re-encoded here as a 640 px square JPEG without metadata. */
+/** A browser-shrunk JPEG/PNG/WebP up to 2 MB, re-encoded here as an 800 px square JPEG without metadata. */
 async function storePhoto(supabase: NonNullable<Awaited<ReturnType<typeof getSupabase>>>, staffId: string, f: FormDataEntryValue | null, base: string): Promise<string | null> {
   if (!(f instanceof File) || f.size === 0) return null;
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) go(base, 's_photoType');
   if (f.size > 2 * 1024 * 1024) go(base, 's_photoSize');
   let jpeg: Buffer;
-  try { jpeg = await sharp(Buffer.from(await f.arrayBuffer())).rotate().resize(640, 640, { fit: 'cover' }).jpeg({ quality: 86, mozjpeg: true }).toBuffer(); }
+  try { jpeg = await sharp(Buffer.from(await f.arrayBuffer())).rotate().resize(800, 800, { fit: 'cover' }).jpeg({ quality: 86, mozjpeg: true }).toBuffer(); }
   catch { go(base, 's_photoType'); }
   const path = `staff/${staffId}/${randomUUID()}.jpg`;
   const { error } = await supabase.storage.from('public-media').upload(path, jpeg!, { contentType: 'image/jpeg', upsert: false });

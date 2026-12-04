@@ -1317,7 +1317,8 @@
     "sf_board": "مجلس الإدارة",
     "sf_coaches": "المدربون",
     "sf_team": "طاقم الفريق",
-    "sf_photo": "صورة {name}"
+    "sf_photo": "صورة {name}",
+    "sf_all": "كل الطاقم"
   },
   "admin": {
     "navOverview": "نظرة عامة",

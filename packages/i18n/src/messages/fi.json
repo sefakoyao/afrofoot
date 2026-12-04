@@ -1317,7 +1317,8 @@
     "sf_board": "Hallitus",
     "sf_coaches": "Valmentajat",
     "sf_team": "Joukkueen toimihenkilöt",
-    "sf_photo": "Kuva: {name}"
+    "sf_photo": "Kuva: {name}",
+    "sf_all": "Koko henkilökunta"
   },
   "admin": {
     "navOverview": "Yleiskatsaus",
