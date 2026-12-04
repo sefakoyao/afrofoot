@@ -5,7 +5,7 @@ import { LOCALE_LABELS, type Locale } from '@afrofoot/i18n';
 import { Awards } from '@/components/Awards';
 import { Section } from '@/components/Page';
 import { Link } from '@/i18n/routing';
-import { IconTeamJuniors, IconTeamMen, IconTeamWomen } from '@/components/Icons';
+import { IconBall, IconForm, IconStandings, IconTeamJuniors, IconTeamMen, IconTeamWomen, IconTrophy, StatIcon } from '@/components/Icons';
 import { Squad, type SquadPlayer } from '@/components/Squad';
 import { OutcomeBadge, ResultsCard, TableCard } from '@/components/Standings';
 import { TopScorers, getSeasonTopScorers, getTopScorers, seasonLeader } from '@/components/TopScorers';
@@ -57,22 +57,22 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
   const big = 'mt-1 font-display text-4xl font-black leading-none tabular-nums md:text-5xl';
   const stats = [
     clubRow ? (
-      <div key="pos" className={statCls} data-stat="position"><p className={kicker}>{t('tb_pos')}</p>
+      <div key="pos" className={statCls} data-stat="position"><div className="flex items-start justify-between gap-2"><p className={kicker}>{t('tb_pos')}</p><StatIcon tone="light"><IconStandings /></StatIcon></div>
         <p className={big}>{clubRow.position}<span className="text-xl font-extrabold text-muted">/{table.length}</span></p>
         <p className="mt-2 text-sm text-muted">{t('tb_points', { n: clubRow.points })}</p></div>
     ) : null,
     form.length ? (
-      <div key="form" className={statCls} data-stat="form"><p className={kicker}>{t('tb_form')}</p>
+      <div key="form" className={statCls} data-stat="form"><div className="flex items-start justify-between gap-2"><p className={kicker}>{t('tb_form')}</p><StatIcon tone="light"><IconForm /></StatIcon></div>
         <p className="mt-3 flex flex-wrap gap-1.5">{form.map((o, i) => <OutcomeBadge key={i} o={o} t={t} small />)}</p>
         <p className="mt-3 text-sm text-muted">{t('tb_last', { n: form.length })}</p></div>
     ) : null,
     seasonTop ? (
-      <div key="top" className={statCls} data-stat="scorer"><p className={kicker}>{t('tb_top')}</p>
+      <div key="top" className={statCls} data-stat="scorer"><div className="flex items-start justify-between gap-2"><p className={kicker}>{t('tb_top')}</p><StatIcon tone="light"><IconBall /></StatIcon></div>
         <p className={big}>{seasonTop.goals}</p>
         <p className="mt-2 text-sm text-muted">{t('tb_topSeason', { name: seasonTop.names.join(' & '), season: seasonTop.season })}</p></div>
     ) : null,
     since ? (
-      <a key="hon" href="#awards" className="rounded-card bg-gold p-5 text-ink-950 shadow-sm hover:brightness-95" data-stat="honours"><p className="text-xs font-extrabold uppercase tracking-wider">{t('tb_hon')}</p>
+      <a key="hon" href="#awards" className="rounded-card bg-gold p-5 text-ink-950 shadow-sm hover:brightness-95" data-stat="honours"><div className="flex items-start justify-between gap-2"><p className="text-xs font-extrabold uppercase tracking-wider">{t('tb_hon')}</p><StatIcon tone="fill"><IconTrophy /></StatIcon></div>
         <p className={big}>{awards.length}</p>
         <p className="mt-2 text-sm font-semibold">{t('tb_awards', { n: awards.length, year: since })}</p></a>
     ) : null,

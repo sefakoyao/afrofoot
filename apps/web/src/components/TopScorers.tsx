@@ -1,5 +1,6 @@
 import type { getTranslations } from 'next-intl/server';
 import { getPublicClient } from '@/lib/supabase';
+import { IconBall, IconTrophy } from '@/components/Icons';
 
 /** A row of the website's all-time top scorers (view public_top_scorers, migration 0043). */
 export type Scorer = { rank: number; display_name: string; goals: number; appearances: number; current_player: boolean; first_season: number | null; last_season: number | null; since_season: number | null };
@@ -54,9 +55,12 @@ export function TopScorers({ scorers, t, season }: {
   return (
     <aside className="relative overflow-hidden rounded-card border border-line bg-raised shadow-sm" aria-labelledby={id} data-top-scorers={season ? 'season' : 'all-time'}>
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-logo-band rtl:-scale-x-100" />
-      <div className="px-5 pb-2 pt-6">
+      <div className="flex items-center gap-3 px-5 pb-2 pt-6">
+        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-pitch" data-card-icon>{season ? <IconBall /> : <IconTrophy />}</span>
+        <div className="min-w-0">
         <h3 id={id} className="font-display text-xl font-extrabold leading-tight text-pitch">{season ? t('ts_season_h', { season }) : t('ts_h')}</h3>
         {season ? <p className="mt-0.5 text-sm text-muted">{t('ts_season_sub')}</p> : since ? <p className="mt-0.5 text-sm text-muted">{t('ts_sub', { year: since })}</p> : null}
+        </div>
       </div>
       <ol className="px-3 pb-4">
         {scorers.map((s) => (
