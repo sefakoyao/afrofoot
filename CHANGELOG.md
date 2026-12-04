@@ -3,6 +3,13 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Sponsors from the app, main sponsor beside the next match (branch phase2/main-sponsor, release 0.96.0, migration 0089)
+
+- **App, Admin → Website → Sponsors:** add, edit, show/hide and delete sponsors: logo (PNG, transparency kept, trimmed, max 800 × 400 px), name, level (main / official / partner), main partner year, website (https only), description (+ Finnish), order.
+- **Website, home page:** the next-match card keeps the match (or "Fixtures coming soon") on the left and shows this year's main partner on the right: "Main partner {year}" badge, logo linked to their website, "Visit website" link. The partner strip reads the sponsors from the app (plus Palloliitto).
+- **Website, Sponsors page:** reads the sponsors from the app; the main partner gets a large card with logo, description and a "Visit website" button. The sample note and the sample partners (Musine, Dosmar) are gone.
+- **Database (0089):** `sponsors.main_year`, one active main sponsor per year, checks on name, description, logo path, order and year. Tests `F5_sponsors_admin.sql`.
+
 ## Unreleased – Team page redesign (branch phase2/team-redesign, release 0.95.0, no migration)
 
 - **Website, Team page:** new "season dashboard" layout. Black header with Men / Women · soon / Juniors · soon, the men's league and season; four key numbers (position, form of the last 5 games, all-time top scorer, number of awards, the last on a gold card linking to the awards); then one board with the standings on white beside the latest results and the top scorers; a compact squad grid; and the awards as a photo gallery on white (the featured award as a large tile, the others in a grid, year on a gold badge, one photo credit line). Cards hide when there is no data.

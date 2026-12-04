@@ -13,7 +13,8 @@ import { Link } from '@/i18n/routing';
 import { deriveLeague, getLeagueData } from '@/lib/league';
 import { Standings } from '@/components/Standings';
 import { TopScorers, getTopScorers } from '@/components/TopScorers';
-import { STRIP } from '@/lib/sponsors';
+import { FEDERATION, getSponsors, mainSponsor, type Sponsor } from '@/lib/sponsors';
+import { SponsorLogo } from '@/components/SponsorLogo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -25,8 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export const revalidate = 60;
 
 async function getHomeData() {
-  const [league, posts, scorers] = await Promise.all([getLeagueData(), getPosts(3), getTopScorers()]);
-  return { league, posts, scorers };
+  const [league, posts, scorers, sponsors] = await Promise.all([getLeagueData(), getPosts(3), getTopScorers(), getSponsors()]);
+  return { league, posts, scorers, sponsors };
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -38,7 +39,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const when = new Intl.DateTimeFormat(intl, { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Helsinki' });
   const day = new Intl.DateTimeFormat(intl, { dateStyle: 'long', timeZone: 'Europe/Helsinki' });
   const short = new Intl.DateTimeFormat(intl, { day: '2-digit', month: '2-digit', timeZone: 'Europe/Helsinki' });
-  const { league: data, posts, scorers } = await getHomeData();
+  const { league: data, posts, scorers, sponsors } = await getHomeData();
+  const main = mainSponsor(sponsors);
   const league = deriveLeague(data);
   const { next, results } = league;
   const appUrl = process.env.NEXT_PUBLIC_APP_URL; // member app not live yet: the training tile is hidden without it
@@ -118,34 +120,37 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {next ? (
-        <Section>
-          <H2>{t('next')} {t('match')}</H2>
-          <Card className="mt-4 flex flex-wrap items-center justify-between gap-4">
-            <div>
+      {/* Next match, with this year's main sponsor beside it (Admin → Website → Sponsors, migration 0089) */}
+      <Section>
+        <H2>{t('next')} {t('match')}</H2>
+        <Card className={`mt-4 grid items-center gap-5 ${main ? 'md:grid-cols-[minmax(0,1fr)_auto]' : ''}`} data-next-card>
+          {next ? (
+            <div className="grid justify-items-start gap-3">
               <Tag solid>{next.tag}</Tag>
-              <p className="mt-2 font-display text-2xl font-extrabold" dir="ltr" data-next-game>{next.label}</p>
+              <p className="font-display text-2xl font-extrabold md:text-3xl" dir="ltr" data-next-game>{next.label}</p>
               <p className="text-muted">{when.format(new Date(next.kickoff_at))}{next.place ? ` · ${next.place}` : ''}</p>
-            </div>
-            <ButtonLink href="/calendar">{t('cal')}</ButtonLink>
-          </Card>
-        </Section>
-      ) : (
-        // No game scheduled yet (off-season, or fixtures not published): say so instead of hiding the section.
-        <Section>
-          <H2>{t('next')} {t('match')}</H2>
-          <Card className="mt-4 flex flex-wrap items-center justify-between gap-4">
-            <div className="max-w-2xl" data-next-placeholder="section">
-              <p className="font-display text-2xl font-extrabold">{t('nm_soon_h')}</p>
-              <p className="mt-1 text-muted">{t('nm_soon_p')}</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
               <ButtonLink href="/calendar">{t('cal')}</ButtonLink>
-              <ButtonLink href="/join#tryout" ghost>{t('btn_tr')}</ButtonLink>
             </div>
-          </Card>
-        </Section>
-      )}
+          ) : (
+            // No game scheduled yet (off-season, or fixtures not published): say so instead of hiding the section.
+            <div className="grid justify-items-start gap-3" data-next-placeholder="section">
+              <p className="font-display text-2xl font-extrabold">{t('nm_soon_h')}</p>
+              <p className="max-w-2xl text-muted">{t('nm_soon_p')}</p>
+              <div className="flex flex-wrap gap-2">
+                <ButtonLink href="/calendar">{t('cal')}</ButtonLink>
+                <ButtonLink href="/join#tryout" ghost>{t('btn_tr')}</ButtonLink>
+              </div>
+            </div>
+          )}
+          {main ? (
+            <div className="grid justify-items-center gap-3 border-line pt-5 text-center max-md:border-t md:min-w-64 md:border-s md:ps-8 md:pt-0" data-main-sponsor>
+              <span className="rounded-full bg-gold px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink-950">{t('sp_main_y', { year: main.year })}</span>
+              <span className="flex min-h-20 items-center rounded-control bg-white px-4"><SponsorLogo s={main} className="h-14 w-auto max-w-56" label={t('sp_visit_name', { name: main.name })} /></span>
+              {main.website_url ? <a href={main.website_url} target="_blank" rel="noopener sponsored" className="text-sm font-semibold text-pitch underline">{t('sp_visit')} ↗</a> : null}
+            </div>
+          ) : null}
+        </Card>
+      </Section>
 
       <Section id="news">
         <div className="flex items-center justify-between gap-3"><H2>{t('afro')} {t('newsw')}</H2><Link href="/news" className="font-semibold text-pitch underline">{t('allnews')} →</Link></div>
@@ -190,11 +195,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Section id="sponsors">
         <div className="flex items-center justify-between gap-3"><H2>{t('ourp')} {t('partners')}</H2><Link href="/sponsors" className="font-semibold text-pitch underline">{t('sp_all')} →</Link></div>
         <div className="mt-4 flex flex-wrap gap-3">
-          {STRIP.map((s) => (
-            <span key={s.name} className={`flex min-h-16 items-center rounded-card border bg-white px-5 py-3 font-display font-extrabold text-black ${s.kind === 'sp_main' ? 'border-accent' : 'border-line'}`}>
-              {s.logo ? <Image src={s.logo.src} alt={s.name} width={s.logo.width} height={s.logo.height} className="h-10 w-auto" /> : s.name}
+          {sponsors.map((s: Sponsor) => (
+            <span key={s.id} className={`flex min-h-16 items-center rounded-card border bg-white px-5 py-3 ${s.tier === 'main' ? 'border-accent' : 'border-line'}`} data-strip-sponsor={s.name}>
+              <SponsorLogo s={s} />
             </span>
           ))}
+          <span className="flex min-h-16 items-center rounded-card border border-line bg-white px-5 py-3">
+            <Image src={FEDERATION.logo.src} alt={FEDERATION.name} width={FEDERATION.logo.width} height={FEDERATION.logo.height} className="h-10 w-auto" />
+          </span>
         </div>
       </Section>
     </>

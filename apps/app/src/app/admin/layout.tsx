@@ -46,6 +46,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     { href: '/admin/content/preview', label: tc('navPreview'), group: tc('navGroup'), icon: 'image' },
     { href: '/admin/content/staff', label: tc('navStaff'), group: tc('navGroup'), icon: 'team' },
     { href: '/admin/content/awards', label: tc('navAwards'), group: tc('navGroup'), icon: 'trophy' },
+    { href: '/admin/content/sponsors', label: tc('navSponsors'), group: tc('navGroup'), icon: 'handshake' },
     { href: '/admin/finance', label: tm('navOverview'), group: finance, exact: true, icon: 'chart', groupIcon: 'euro' },
     { href: '/admin/finance/balances', label: tm('navBalances'), group: finance, icon: 'scale' },
     { href: '/admin/invoices', label: t('navInvoices'), group: finance, icon: 'receipt' },
