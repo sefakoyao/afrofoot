@@ -36,7 +36,7 @@ export default async function AdminStaffPage({ searchParams }: { searchParams: P
         <h1 className="font-display text-2xl font-extrabold">{t('adminTitle')}</h1>
         <p className="mt-1 max-w-3xl text-muted">{t('adminLead')} <a href={`${webUrl}/staff`} target="_blank" rel="noopener" className="font-semibold text-pitch underline">{t('viewPage')} ↗</a></p>
       </header>
-      <ResultBanner ns="staffPage" result={sp.result} />
+      <ResultBanner ns="staffPage" result={!ready && one(sp.result).endsWith('_notReady') ? undefined : sp.result} />
       {!ready ? <p role="alert" className="rounded-card bg-gold p-3 text-sm font-semibold text-ink-950" data-staff-not-ready>{t('s_notReady')}</p> : null}
       <details id="new" open={rows.length === 0 || undefined} className="rounded-card border-2 border-accent bg-raised p-5" data-staff-new>
         <summary className="cursor-pointer font-display text-xl font-extrabold">+ {t('add')}</summary>
