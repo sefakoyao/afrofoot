@@ -3,9 +3,10 @@ import { staticPageMeta } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { LOCALE_LABELS, type Locale } from '@afrofoot/i18n';
 import { Awards } from '@/components/Awards';
-import { ButtonLink, Card, H2, Hero, Section, Tag } from '@/components/Page';
+import { Section } from '@/components/Page';
+import { Link } from '@/i18n/routing';
 import { Squad, type SquadPlayer } from '@/components/Squad';
-import { Standings } from '@/components/Standings';
+import { OutcomeBadge, ResultsCard, TableCard } from '@/components/Standings';
 import { TopScorers, getTopScorers } from '@/components/TopScorers';
 import { getAwards } from '@/lib/awards';
 import { deriveLeague, getLeagueData } from '@/lib/league';
@@ -45,31 +46,77 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
     id: p.id, display_name: p.display_name, position: p.position, jersey_number: p.shirt_number, nationality: null,
     stats: p.appearances != null && p.stats_season ? t('sq_stats', { goals: p.goals ?? 0, games: p.appearances, season: p.stats_season }) : null,
   }));
+  const { table, tableInfo, clubRow, results, syncedAt } = league;
+  const comp = tableInfo ? `${tableInfo.category ?? tableInfo.competition}${tableInfo.group_name ? ` · ${t('st_group', { group: tableInfo.group_name })}` : ''}` : null;
+  const form = results.map((r) => r.outcome).filter((o): o is NonNullable<typeof o> => !!o).slice(0, 5);
+  const since = awards.length ? Math.min(...awards.map((a) => a.year)) : null;
+  const statCls = 'rounded-card border border-line bg-raised p-5 shadow-sm';
+  const kicker = 'text-xs font-extrabold uppercase tracking-wider text-pitch';
+  const big = 'mt-1 font-display text-4xl font-black leading-none tabular-nums md:text-5xl';
+  const stats = [
+    clubRow ? (
+      <div key="pos" className={statCls} data-stat="position"><p className={kicker}>{t('tb_pos')}</p>
+        <p className={big}>{clubRow.position}<span className="text-xl font-extrabold text-muted">/{table.length}</span></p>
+        <p className="mt-2 text-sm text-muted">{t('tb_points', { n: clubRow.points })}</p></div>
+    ) : null,
+    form.length ? (
+      <div key="form" className={statCls} data-stat="form"><p className={kicker}>{t('tb_form')}</p>
+        <p className="mt-3 flex flex-wrap gap-1.5">{form.map((o, i) => <OutcomeBadge key={i} o={o} t={t} small />)}</p>
+        <p className="mt-3 text-sm text-muted">{t('tb_last', { n: form.length })}</p></div>
+    ) : null,
+    scorers[0] ? (
+      <div key="top" className={statCls} data-stat="scorer"><p className={kicker}>{t('tb_top')}</p>
+        <p className={big}>{scorers[0].goals}</p>
+        <p className="mt-2 text-sm text-muted">{t('tb_topSub', { name: scorers[0].display_name })}</p></div>
+    ) : null,
+    since ? (
+      <a key="hon" href="#awards" className="rounded-card bg-gold p-5 text-ink-950 shadow-sm hover:brightness-95" data-stat="honours"><p className="text-xs font-extrabold uppercase tracking-wider">{t('tb_hon')}</p>
+        <p className={big}>{awards.length}</p>
+        <p className="mt-2 text-sm font-semibold">{t('tb_awards', { n: awards.length, year: since })}</p></a>
+    ) : null,
+  ].filter(Boolean);
+  const pill = 'inline-flex items-center rounded-full px-4 py-1.5 text-sm font-bold';
   return (
     <>
-      <Hero title={t('n_team')} lead={t('tm_lead')} />
-      <Section>
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card><Tag solid>{t('tm_active')}</Tag><h3 className="mt-2 font-display text-2xl font-extrabold">{t('tm_men')}</h3><p className="mt-1 text-muted">{t('tm_div')}</p>
-            <div className="mt-4"><ButtonLink href="/team#squad">{t('tm_squad')}</ButtonLink></div></Card>
-          <Card><Tag solid>{t('upc')}</Tag><h3 className="mt-2 font-display text-2xl font-extrabold">{t('tm_women')}</h3><p className="mt-1 text-muted">{t('tp_age_w')}</p>
-            <div className="mt-4"><ButtonLink href="/women" ghost>{t('tm_view')}</ButtonLink></div></Card>
-          <Card><Tag solid>{t('upc')}</Tag><h3 className="mt-2 font-display text-2xl font-extrabold">{t('tm_jun')}</h3><p className="mt-1 text-muted">{t('tp_age_j')}</p>
-            <div className="mt-4"><ButtonLink href="/juniors" ghost>{t('tm_view')}</ButtonLink></div></Card>
+      {/* Header: the teams (men now, women and juniors to come), the men's league and season */}
+      <section className="bg-ink-950 text-white">
+        <div className={`mx-auto max-w-6xl px-4 pt-10 md:pt-14 ${stats.length ? 'pb-20' : 'pb-12'}`}>
+          <nav className="flex flex-wrap gap-2" aria-label={t('n_team')}>
+            <a href="#squad" aria-current="page" className={`${pill} bg-white text-ink-950`}>{t('tb_men')}</a>
+            <Link href="/women" className={`${pill} border border-white/40 hover:bg-white/10`}>{t('tb_women')} · {t('tb_soon')}</Link>
+            <Link href="/juniors" className={`${pill} border border-white/40 hover:bg-white/10`}>{t('tb_juniors')} · {t('tb_soon')}</Link>
+          </nav>
+          <h1 className="mt-5 font-display text-4xl font-black md:text-6xl">{t('tm_men')}{tableInfo?.season ? <span className="text-accent"> · {tableInfo.season}</span> : null}</h1>
+          <p className="mt-2 text-white/75">{comp ? `${comp} · Palloliitto` : t('tm_lead')}</p>
         </div>
-      </Section>
-      {/* Results & standings, as on the home page, with the all-time top scorers above the latest results */}
-      <Standings league={league} t={t} day={day} short={short} resultsGreen top={scorers.length ? <TopScorers scorers={scorers} t={t} /> : undefined} />
-      {/* Trophies and season awards (migration 0088, Admin → Website → Awards); hidden when there are none */}
-      <Awards awards={awards} t={t as never} locale={locale} />
+      </section>
+      {stats.length ? (
+        <div className="mx-auto -mt-14 max-w-6xl px-4">
+          <div className={`grid grid-cols-2 gap-3 md:gap-4 ${stats.length >= 4 ? 'lg:grid-cols-4' : stats.length === 3 ? 'lg:grid-cols-3' : ''}`} data-team-stats>{stats}</div>
+        </div>
+      ) : null}
+      {/* Standings (Palloliitto) beside the latest results and the all-time top scorers */}
+      {table.length || league.records.length || results.length || scorers.length ? (
+        <Section id="standings">
+          <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <TableCard league={league} t={t} light source={table.length ? (syncedAt ? t('sync_fed', { date: day.format(new Date(syncedAt)) }) : t('sync_fed_plain')) : undefined} />
+            <div className="grid gap-5">
+              {results.length ? <ResultsCard results={results} t={t} short={short} light /> : null}
+              {scorers.length ? <TopScorers scorers={scorers} t={t} /> : null}
+            </div>
+          </div>
+        </Section>
+      ) : null}
       <Section id="squad">
-        <H2>{t('sq_h')}</H2>
+        <h2 className="font-display text-3xl font-extrabold">{t('sq_h')}</h2>
         {/* The club's players as registered with Palloliitto (public register), minus anyone who opted out (migration 0042). */}
         {squad.length ? (
           <Squad players={squad} labels={pick(t, ['sq_all', 'position_gk', 'position_df', 'position_mf', 'position_fw'])} />
         ) : <p className="mt-3 rounded-card border border-line bg-raised p-5 text-muted" data-squad-empty>{t('sq_empty')}</p>}
         <p className="mt-3 text-xs text-muted" data-squad-source>{t('sq_source')}</p>
       </Section>
+      {/* Trophies and season awards (migration 0088, Admin → Website → Awards); hidden when there are none */}
+      <Awards awards={awards} t={t as never} locale={locale} />
     </>
   );
 }
