@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Database view guard (branch phase2/view-guard, release 0.98.2, no migration)
+
+- **Database tests:** new `F7_view_guard.sql`. It fails when a view that reads tables with its owner's rights (Supabase advisor: "Security Definer View") is added or opened to the API outside the approved list, when a view visitors can read gains a private column (birth date, e-mail, phone, guardian, notes, ids of accounts…), or when visitors can read the private tables directly. Also the first test of `public_team_records` (league games of public team seasons only).
+- **Docs:** `docs/02-database.md` explains why the advisor's "Security Definer View" warnings are intended and must not be "fixed" with `security_invoker`.
+- No change to the website, the app or the database.
+
 ## Unreleased – Top scorer of the season (branch phase2/season-scorer, release 0.98.1, migration 0090)
 
 - **Website, home page and Team page:** the "Top scorer" key number now shows the top scorer of the current season (or of the last season between seasons), league and cup goals together, with the season: "Aleksi Virta · season 2026". Players level on goals are shown together. The all-time top three stay on the Team page.
