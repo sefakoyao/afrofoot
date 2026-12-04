@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Top three of the season on the Team page (branch phase2/season-top3, release 0.98.3, no migration)
+
+- **Website, Team page:** a new "Top scorers · season {year}" card with the club's top three of the current season (or of the last one between seasons), league and cup goals and games, above the all-time top scorers. Players level on goals share the rank and the medal. Uses the view of migration 0090; without it, the current squad's league goals.
+
 ## Unreleased – Database view guard (branch phase2/view-guard, release 0.98.2, no migration)
 
 - **Database tests:** new `F7_view_guard.sql`. It fails when a view that reads tables with its owner's rights (Supabase advisor: "Security Definer View") is added or opened to the API outside the approved list, when a view visitors can read gains a private column (birth date, e-mail, phone, guardian, notes, ids of accounts…), or when visitors can read the private tables directly. Also the first test of `public_team_records` (league games of public team seasons only).

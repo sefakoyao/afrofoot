@@ -7,7 +7,7 @@ import { Section } from '@/components/Page';
 import { Link } from '@/i18n/routing';
 import { Squad, type SquadPlayer } from '@/components/Squad';
 import { OutcomeBadge, ResultsCard, TableCard } from '@/components/Standings';
-import { TopScorers, getSeasonTopScorer, getTopScorers } from '@/components/TopScorers';
+import { TopScorers, getSeasonTopScorers, getTopScorers, seasonLeader } from '@/components/TopScorers';
 import { getAwards } from '@/lib/awards';
 import { deriveLeague, getLeagueData } from '@/lib/league';
 import { pick } from '@/lib/labels';
@@ -37,7 +37,8 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('site');
-  const [{ squad: rows, scorers }, leagueData, awards, seasonTop] = await Promise.all([getTeamData(), getLeagueData(), getAwards(), getSeasonTopScorer()]);
+  const [{ squad: rows, scorers }, leagueData, awards, seasonRows] = await Promise.all([getTeamData(), getLeagueData(), getAwards(), getSeasonTopScorers()]);
+  const seasonTop = seasonLeader(seasonRows);
   const league = deriveLeague(leagueData);
   const intl = LOCALE_LABELS[(locale in LOCALE_LABELS ? locale : 'en') as Locale].intl;
   const day = new Intl.DateTimeFormat(intl, { dateStyle: 'long', timeZone: 'Europe/Helsinki' });
@@ -95,13 +96,14 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
           <div className={`grid grid-cols-2 gap-3 md:gap-4 ${stats.length >= 4 ? 'lg:grid-cols-4' : stats.length === 3 ? 'lg:grid-cols-3' : ''}`} data-team-stats>{stats}</div>
         </div>
       ) : null}
-      {/* Standings (Palloliitto) beside the latest results and the all-time top scorers */}
-      {table.length || league.records.length || results.length || scorers.length ? (
+      {/* Standings (Palloliitto) beside the latest results, the season's and the all-time top scorers */}
+      {table.length || league.records.length || results.length || scorers.length || seasonRows.length ? (
         <Section id="standings">
           <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <TableCard league={league} t={t} light source={table.length ? (syncedAt ? t('sync_fed', { date: day.format(new Date(syncedAt)) }) : t('sync_fed_plain')) : undefined} />
             <div className="grid gap-5">
               {results.length ? <ResultsCard results={results} t={t} short={short} light /> : null}
+              {seasonRows.length ? <TopScorers scorers={seasonRows} t={t} season={seasonRows[0]!.season} /> : null}
               {scorers.length ? <TopScorers scorers={scorers} t={t} /> : null}
             </div>
           </div>
