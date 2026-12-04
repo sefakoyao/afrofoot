@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – One "database update needed" message (branch phase2/sponsors-banner, release 0.96.1, no migration)
+
+- **App, Admin → Website → Sponsors, Awards and Staff page:** when the database update is missing, the page showed the same message twice (after a failed save and on the page itself). It now shows it once.
+
 ## Unreleased – Sponsors from the app, main sponsor beside the next match (branch phase2/main-sponsor, release 0.96.0, migration 0089)
 
 - **App, Admin → Website → Sponsors:** add, edit, show/hide and delete sponsors: logo (PNG, transparency kept, trimmed, max 800 × 400 px), name, level (main / official / partner), main partner year, website (https only), description (+ Finnish), order.
