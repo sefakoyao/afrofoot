@@ -7,7 +7,7 @@ type Contact = { id: string; name: string; kind: string; language: string };
 type Model = { id: string; name: string; description: string; note: string | null; unit: string; amount_cents: number; vat_percent: number; terms_days: number };
 type Line = { description: string; note: string; quantity: string; unit: string; price: string; vat: string };
 type Labels = Record<'contact' | 'choose' | 'model' | 'noModel' | 'issued' | 'due' | 'desc' | 'note' | 'qty' | 'unit' | 'price' | 'vat' | 'addLine' | 'removeLine' | 'notes'
-  | 'earlier' | 'earlierHint' | 'number' | 'reference' | 'create' | 'total' | 'lang_en' | 'lang_fi' | 'u_pcs' | 'u_h' | 'u_day' | 'u_month', string>;
+  | 'earlier' | 'earlierHint' | 'number' | 'reference' | 'create' | 'total' | 'language' | 'lang_en' | 'lang_fi' | 'u_pcs' | 'u_h' | 'u_day' | 'u_month', string>;
 
 const MAX = 5;
 const empty: Line = { description: '', note: '', quantity: '1', unit: 'pcs', price: '', vat: '0' };
@@ -22,6 +22,7 @@ export function OtherInvoiceForm({ contacts, models, today, labels, contactId }:
   const [issued, setIssued] = useState(today);
   const [due, setDue] = useState(addDays(today, 14));
   const [model, setModel] = useState('');
+  const [lang, setLang] = useState(contacts.find((c) => c.id === contactId)?.language === 'fi' ? 'fi' : 'en');
   const [lines, setLines] = useState<Line[]>([{ ...empty }]);
   const pick = (id: string) => {
     setModel(id);
@@ -38,7 +39,7 @@ export function OtherInvoiceForm({ contacts, models, today, labels, contactId }:
     <form action={createOtherInvoice} className="grid gap-4" data-oinv-form>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-sm font-semibold">{labels.contact}
-          <select name="contact_id" required defaultValue={contactId ?? ''} className={field} data-oinv-contact>
+          <select name="contact_id" required defaultValue={contactId ?? ''} onChange={(e) => setLang(contacts.find((c) => c.id === e.target.value)?.language === 'fi' ? 'fi' : 'en')} className={field} data-oinv-contact>
             <option value="" disabled>{labels.choose}</option>
             {contacts.map((c) => <option key={c.id} value={c.id}>{c.name} · {labels[`lang_${c.language}` as 'lang_en']}</option>)}
           </select></label>
@@ -51,6 +52,10 @@ export function OtherInvoiceForm({ contacts, models, today, labels, contactId }:
           <input type="date" name="issued_on" required value={issued} onChange={(e) => { const m = models.find((x) => x.id === model); setIssued(e.target.value); if (m && e.target.value) setDue(addDays(e.target.value, m.terms_days)); }} className={field} data-oinv-issued /></label>
         <label className="grid gap-1 text-sm font-semibold">{labels.due}
           <input type="date" name="due_on" required min={issued} value={due} onChange={(e) => setDue(e.target.value)} className={field} data-oinv-due /></label>
+        <label className="grid gap-1 text-sm font-semibold">{labels.language}
+          <select name="language" value={lang} onChange={(e) => setLang(e.target.value)} className={field} data-oinv-language>
+            <option value="en">{labels.lang_en}</option><option value="fi">{labels.lang_fi}</option>
+          </select></label>
       </div>
       <fieldset className="grid gap-3">
         {lines.map((l, i) => (

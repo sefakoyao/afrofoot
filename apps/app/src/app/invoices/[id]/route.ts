@@ -17,11 +17,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const origin = (process.env.APP_URL || request.nextUrl.origin).replace(/\/+$/, '');
   const invoice = await loadInvoice(supabase, id, `${origin}/me/membership`);
   if (!invoice) return new NextResponse('Not found', { status: 404 });
-  const pdf = await renderInvoicePdf(await loadBilling(supabase), invoice);
+  const q = request.nextUrl.searchParams.get('lang');
+  const lang = q === 'fi' || q === 'en' ? q : member.locale === 'fi' ? 'fi' : 'en';
+  const pdf = await renderInvoicePdf(await loadBilling(supabase), invoice, lang);
   return new NextResponse(Buffer.from(pdf), {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `inline; filename="INVOICE_${invoice.number.replace(/[^A-Za-z0-9-]/g, '')}.pdf"`,
+      'Content-Disposition': `inline; filename="${lang === 'fi' ? 'LASKU' : 'INVOICE'}_${invoice.number.replace(/[^A-Za-z0-9-]/g, '')}.pdf"`,
       'Cache-Control': 'private, no-store',
     },
   });

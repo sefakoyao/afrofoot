@@ -97,9 +97,12 @@ export async function renderOtherInvoicePdf(billing: Billing, inv: OtherInvoiceP
   }
   const tTop = Math.min(top + 14, 430), total = net + vatSum;
   const rates = [...new Set(inv.lines.map((l) => l.vatPercent))];
-  text(t.net, 418, tTop, 8, bold); text(eur(net), 566, tTop, 8, bold, { align: 'right' });
-  text(rates.length === 1 ? `${t.vatRow} ${num(rates[0]!)} %` : t.vatRow, 418, tTop + 12, 8, bold); text(eur(vatSum), 566, tTop + 12, 8, bold, { align: 'right' });
-  line(415, tTop + 25, 570, tTop + 25); text(t.due2, 418, tTop + 30, 10, bold); text(eur(total), 566, tTop + 30, 10, bold, { align: 'right' });
+  const vatLabel = rates.length === 1 ? `${t.vatRow} ${num(rates[0]!)} %` : t.vatRow;
+  // left edge of the totals block: measured, so a long label (Finnish) never runs into its amount
+  const tx = Math.min(418, 566 - 14 - Math.max(...([[t.net, eur(net), 8], [vatLabel, eur(vatSum), 8], [t.due2, eur(total), 10]] as const).map(([a, b, z]) => bold.widthOfTextAtSize(a, z) + bold.widthOfTextAtSize(b, z))));
+  text(t.net, tx, tTop, 8, bold); text(eur(net), 566, tTop, 8, bold, { align: 'right' });
+  text(vatLabel, tx, tTop + 12, 8, bold); text(eur(vatSum), 566, tTop + 12, 8, bold, { align: 'right' });
+  line(tx - 3, tTop + 25, 570, tTop + 25); text(t.due2, tx, tTop + 30, 10, bold); text(eur(total), 566, tTop + 30, 10, bold, { align: 'right' });
   // the club
   line(29, 499, 570, 499);
   ([[t.company, billing.legal_name, t.tel, billing.phone], [t.address, [billing.street, billing.postal_city].filter(Boolean).join(', '), t.email, billing.email],

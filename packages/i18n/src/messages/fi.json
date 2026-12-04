@@ -2117,7 +2117,9 @@
     "grNoneTick": "Poista kaikki rastit",
     "grTickHint": "Poista pelaajan rasti (esim. testipelaaja) jättääksesi hänet pois tästä laskusta.",
     "grPreviewTitle": "Esikatselu",
-    "grHeadRaw": "{count} pelaajaa saa laskun"
+    "grHeadRaw": "{count} pelaajaa saa laskun",
+    "pdf_en": "PDF englanniksi",
+    "pdf_fi": "PDF suomeksi"
   },
   "conduct": {
     "title": "Toimintaohjeet",
@@ -4432,6 +4434,9 @@
     "o_quantity": "Tarkista määrä.",
     "o_noLines": "Lisää vähintään yksi rivi.",
     "o_numberRef": "Anna sekä numero että viite, tai ei kumpaakaan.",
-    "o_reference": "Viitenumero ei ole kelvollinen (tarkiste)."
+    "o_reference": "Viitenumero ei ole kelvollinen (tarkiste).",
+    "f_language": "Laskun kieli",
+    "o_language": "Laskun kieli vaihdettu. PDF tulostuu nyt sillä kielellä.",
+    "o_needs0086": "Kielen vaihto vaatii tietokantapäivityksen (migraatio 0086)."
   }
 }
