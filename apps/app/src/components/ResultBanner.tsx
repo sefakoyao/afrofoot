@@ -5,8 +5,8 @@ import { getTranslations } from 'next-intl/server';
  * Only listed keys are shown, so an unknown or forged value shows nothing.
  */
 const KEYS = {
-  oinv: { ok: ['o_contactAdded', 'o_contactSaved', 'o_modelAdded', 'o_modelSaved', 'o_archived', 'o_restored', 'o_created', 'o_paid', 'o_unpaid', 'o_cancelled'],
-    err: ['o_error', 'o_notReady', 'o_duplicate', 'o_invalid', 'o_notAllowed', 'o_name', 'o_country', 'o_businessId', 'o_vatId', 'o_email', 'o_phone', 'o_description', 'o_amount', 'o_vat', 'o_terms', 'o_date', 'o_contact', 'o_quantity', 'o_noLines', 'o_numberRef', 'o_reference'] },
+  oinv: { ok: ['o_contactAdded', 'o_contactSaved', 'o_modelAdded', 'o_modelSaved', 'o_archived', 'o_restored', 'o_created', 'o_paid', 'o_unpaid', 'o_cancelled', 'o_language'],
+    err: ['o_error', 'o_notReady', 'o_duplicate', 'o_invalid', 'o_notAllowed', 'o_name', 'o_country', 'o_businessId', 'o_vatId', 'o_email', 'o_phone', 'o_description', 'o_amount', 'o_vat', 'o_terms', 'o_date', 'o_contact', 'o_quantity', 'o_noLines', 'o_numberRef', 'o_reference', 'o_needs0086'] },
   precs: { ok: ['pr_archived', 'pr_restored', 'pr_deleted'], err: ['pr_invalid', 'pr_confirm', 'pr_error', 'pr_notReady', 'pr_hasHistory', 'pr_hasAccount', 'pr_notAllowed'] },
   content: { ok: [], err: ['r_error', 'r_notReady'] },
   teams: {

@@ -3,6 +3,13 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Invoice language for every invoice (branch phase2/invoice-language, release 0.92.1, migration 0086)
+
+- **Player invoices** can now be printed in Finnish as well as English: the PDF opens in the viewer's language (Finnish for Finnish users, otherwise English), and "EN · FI" links next to each PDF (Admin → Invoices, My membership) download either language.
+- **Other invoices**: the invoice language is chosen on the new-invoice form (it follows the customer's language until changed), can be switched later with the EN/FI toggle in the list, and any PDF can be downloaded in either language.
+- PDF fix: the totals block is measured, so a long label such as "Maksettava yhteensä" never runs into its amount.
+- Migration 0086: an other invoice's language can be changed (nothing else); `create_other_invoice` takes `p_language`. Tests F2. The app also works before 0086 (the contact's language is used).
+
 ## Unreleased – Other invoices: contacts and invoice models (branch phase2/other-invoices, release 0.92.0, migration 0085)
 
 - **Admin → Finance → Other invoices**, for sponsors, partners and other customers (player fees stay under Invoices). Three tabs:

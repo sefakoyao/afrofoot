@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { archiveContact, archiveModel, saveContact, saveModel, setOtherInvoiceStatus } from '@/app/actions/other-invoices';
+import { archiveContact, archiveModel, saveContact, saveModel, setOtherInvoiceLanguage, setOtherInvoiceStatus } from '@/app/actions/other-invoices';
 import { OtherInvoiceForm } from '@/components/admin/OtherInvoiceForm';
 import { ResultBanner } from '@/components/ResultBanner';
 import { requireArea } from '@/lib/auth';
@@ -49,7 +49,7 @@ export default async function OtherInvoicesPage({ searchParams }: { searchParams
       {t(`tab_${k}` as 'tab_invoices')}<span className="rounded-full bg-ink-950 px-1.5 text-xs text-white">{k === 'invoices' ? invoices.length : k === 'contacts' ? contacts.filter((x) => !x.archived_at).length : models.filter((x) => !x.archived_at).length}</span></a>
   );
   const formLabels = Object.fromEntries((['contact', 'choose', 'model', 'noModel', 'issued', 'due', 'desc', 'note', 'qty', 'unit', 'price', 'vat', 'addLine', 'removeLine', 'notes', 'earlier', 'earlierHint',
-    'number', 'reference', 'create', 'total', 'lang_en', 'lang_fi', 'u_pcs', 'u_h', 'u_day', 'u_month'] as const).map((k) => [k, t(`f_${k}` as 'f_contact')])) as Parameters<typeof OtherInvoiceForm>[0]['labels'];
+    'number', 'reference', 'create', 'total', 'language', 'lang_en', 'lang_fi', 'u_pcs', 'u_h', 'u_day', 'u_month'] as const).map((k) => [k, t(`f_${k}` as 'f_contact')])) as Parameters<typeof OtherInvoiceForm>[0]['labels'];
   const statusChip: Record<string, string> = { unpaid: 'bg-ink-950 text-white', paid: 'bg-accent/20 text-pitch', cancelled: 'bg-line text-muted' };
 
   const contactForm = (x?: Contact) => (
@@ -122,10 +122,16 @@ export default async function OtherInvoicesPage({ searchParams }: { searchParams
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-2"><b className="font-display">{x.number}</b><bdi className="font-semibold">{x.customer?.name}</bdi>
                       <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${x.status === 'unpaid' && x.due_on < today ? 'bg-danger text-white' : statusChip[x.status]}`}>{x.status === 'unpaid' && x.due_on < today ? t('st_overdue') : t(`st_${x.status}` as 'st_paid')}</span></p>
-                    <p className="text-sm text-muted">{eur(x.total_cents)} · {t('issuedOn', { date: day(x.issued_on) })} · {t('dueOn', { date: day(x.due_on) })}{x.paid_on ? ` · ${t('paidOn', { date: day(x.paid_on) })}` : ''} · {t('ref')} {x.reference} · {x.language.toUpperCase()}</p>
+                    <p className="text-sm text-muted">{eur(x.total_cents)} · {t('issuedOn', { date: day(x.issued_on) })} · {t('dueOn', { date: day(x.due_on) })}{x.paid_on ? ` · ${t('paidOn', { date: day(x.paid_on) })}` : ''} · {t('ref')} {x.reference} </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <a href={`/admin/finance/other/${x.id}/pdf`} target="_blank" rel="noopener" className={`${btn} border-fg`} data-oinv-pdf>PDF</a>
+                    <span className="inline-flex rounded-full border-2 border-line p-0.5" role="group" aria-label={t('f_language')} data-oinv-lang={x.language}>
+                      {(['en', 'fi'] as const).map((l) => (
+                        <form key={l} action={setOtherInvoiceLanguage}><input type="hidden" name="id" value={x.id} /><input type="hidden" name="language" value={l} />
+                          <button disabled={x.language === l} aria-pressed={x.language === l} title={t(`f_lang_${l}`)}
+                            className={`min-h-8 rounded-full px-2.5 text-xs font-bold ${x.language === l ? 'bg-ink-950 text-white' : 'hover:bg-surface'}`} data-oinv-lang-set={l}>{l.toUpperCase()}</button></form>))}
+                    </span>
                     {x.status === 'unpaid' ? (
                       <form action={setOtherInvoiceStatus} className="flex items-center gap-1"><input type="hidden" name="id" value={x.id} /><input type="hidden" name="status" value="paid" />
                         <input type="date" name="paid_on" defaultValue={today} max={today} aria-label={t('paidDate')} className="min-h-9 rounded-control border border-line bg-raised px-2 text-sm" />

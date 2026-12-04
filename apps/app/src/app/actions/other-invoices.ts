@@ -129,10 +129,14 @@ export async function createOtherInvoice(fd: FormData): Promise<void> {
   if ((number === '') !== (reference === '')) go('invoices', 'o_numberRef');
   if (number && (!/^[A-Za-z0-9-]{1,40}$/.test(number) || !/^\d{4,20}$/.test(reference))) go('invoices', 'o_numberRef');
   const supabase = await db('invoices');
-  const { data, error } = await supabase.rpc('create_other_invoice', {
+  const lang = z.enum(['en', 'fi']).safeParse(fd.get('language'));
+  const args = {
     p_contact: contact.data, p_issued: issued.data, p_due: due.data, p_lines: lines, p_model: uuid.safeParse(model).success ? model : null,
     p_number: number || null, p_reference: reference || null, p_notes: String(fd.get('notes') ?? '').slice(0, 1000) || null,
-  });
+  };
+  let { data, error } = await supabase.rpc('create_other_invoice', { ...args, p_language: lang.success ? lang.data : null });
+  // before 0086 the function has no language argument: the contact's language is used
+  if (error?.code === 'PGRST202') ({ data, error } = await supabase.rpc('create_other_invoice', args));
   if (error) { if (/reference/.test(error.message ?? '')) go('invoices', 'o_reference'); fail('invoices', error); }
   done('invoices', 'o_created', { made: String(data) });
 }
@@ -146,4 +150,16 @@ export async function setOtherInvoiceStatus(fd: FormData): Promise<void> {
   const { error } = await supabase.from('other_invoices').update({ status: status.data, ...(status.data === 'paid' && paidOn.success ? { paid_on: paidOn.data } : {}) }).eq('id', id.data);
   if (error) fail('invoices', error);
   done('invoices', status.data === 'paid' ? 'o_paid' : status.data === 'cancelled' ? 'o_cancelled' : 'o_unpaid');
+}
+
+/** 0086: the invoice's language (how its PDF is printed) can be changed; everything else stays as made. */
+export async function setOtherInvoiceLanguage(fd: FormData): Promise<void> {
+  const id = uuid.safeParse(fd.get('id'));
+  const lang = z.enum(['en', 'fi']).safeParse(fd.get('language'));
+  if (!id.success || !lang.success) go('invoices', 'o_invalid');
+  const supabase = await db('invoices');
+  const { error } = await supabase.from('other_invoices').update({ language: lang.data }).eq('id', id.data);
+  if (error?.code === '23514') go('invoices', 'o_needs0086');
+  if (error) fail('invoices', error);
+  done('invoices', 'o_language');
 }

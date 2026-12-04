@@ -1,3 +1,4 @@
+import { PdfLangLinks } from '@/components/PdfLangLinks';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { CURRENCY, LOCALE_LABELS, isLocale } from '@afrofoot/i18n';
@@ -239,6 +240,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                       <td className="px-2 py-2">
                         <div className="flex flex-wrap justify-end gap-2">
                           <a href={`/invoices/${r.id}`} target="_blank" rel="noopener" className="inline-flex min-h-9 items-center rounded-full border border-line px-3 font-semibold hover:border-accent">PDF</a>
+                          <PdfLangLinks href={`/invoices/${r.id}`} />
                           {r.status === 'pending' || r.status === 'failed' ? (
                             <details className="group relative" data-past-due={r.invoiceNumber}>
                               <summary className="inline-flex min-h-9 cursor-pointer list-none items-center rounded-full border border-line px-3 font-semibold hover:border-accent">{t('pastDue')}</summary>

@@ -1,3 +1,4 @@
+import { PdfLangLinks } from '@/components/PdfLangLinks';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -184,6 +185,7 @@ export default async function MembershipTab({ searchParams }: { searchParams: Pr
                   ) : null}
                   <p className="text-sm text-muted">{st === 'paid' ? t('paidOn', { date: p.paid_at ? fmt.date.format(new Date(p.paid_at)) : '–' }) : t('dueOn', { date: p.due_on ? fmt.date.format(day(p.due_on)) : '–' })}</p>
                   <a href={`/invoices/${p.id}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 font-display font-bold text-on-accent hover:brightness-110">{t('openPdf')}</a>
+                  <PdfLangLinks href={`/invoices/${p.id}`} className="justify-center" />
                 </li>
               );
             })}
@@ -215,6 +217,7 @@ export default async function MembershipTab({ searchParams }: { searchParams: Pr
                     <td className="px-3 py-2 text-end">
                       <span className="flex flex-wrap justify-end gap-3">
                         {p.invoice_number ? <a href={`/invoices/${p.id}`} target="_blank" rel="noopener" data-invoice={p.invoice_number} className="font-semibold text-pitch underline">{t('invoicePdf')}</a> : null}
+                        {p.invoice_number ? <PdfLangLinks href={`/invoices/${p.id}`} /> : null}
                         {p.checkout_url && p.display_status !== 'paid' && /^https:\/\//.test(p.checkout_url)
                           ? <a href={p.checkout_url} rel="noopener noreferrer" className="font-semibold text-pitch underline">{t('payNow')}</a> : null}
                       </span>

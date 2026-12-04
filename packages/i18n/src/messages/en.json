@@ -2117,7 +2117,9 @@
     "grNoneTick": "Untick all",
     "grTickHint": "Untick a player (e.g. a test player) to leave them out of this invoice.",
     "grPreviewTitle": "Preview",
-    "grHeadRaw": "{count} players get an invoice"
+    "grHeadRaw": "{count} players get an invoice",
+    "pdf_en": "PDF in English",
+    "pdf_fi": "PDF in Finnish"
   },
   "conduct": {
     "title": "Code of Conduct",
@@ -4432,6 +4434,9 @@
     "o_quantity": "Check the quantity.",
     "o_noLines": "Add at least one line.",
     "o_numberRef": "Give both the number and the reference, or neither.",
-    "o_reference": "The reference number is not valid (check digit)."
+    "o_reference": "The reference number is not valid (check digit).",
+    "f_language": "Invoice language",
+    "o_language": "Invoice language changed. The PDF now prints in that language.",
+    "o_needs0086": "Changing the language needs a database update (migration 0086)."
   }
 }

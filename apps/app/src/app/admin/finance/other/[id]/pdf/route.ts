@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const billing = await loadBilling(supabase);
   const inv: OtherInvoicePdf = {
     number: data.number, reference: data.reference, issuedOn: data.issued_on, dueOn: data.due_on, status: data.status, paidOn: data.paid_on,
-    language: data.language === 'fi' ? 'fi' : 'en', customer: data.customer as OtherInvoicePdf['customer'],
+    language: ['fi', 'en'].includes(request.nextUrl.searchParams.get('lang') ?? '') ? request.nextUrl.searchParams.get('lang') as 'fi' | 'en' : data.language === 'fi' ? 'fi' : 'en', customer: data.customer as OtherInvoicePdf['customer'],
     lines: ((data.other_invoice_lines ?? []) as { position: number; description: string; note: string | null; quantity: number; unit: string; unit_price_cents: number; vat_percent: number }[])
       .sort((a, b) => a.position - b.position)
       .map((l) => ({ description: l.description, note: l.note, quantity: Number(l.quantity), unit: l.unit, unitPriceCents: l.unit_price_cents, vatPercent: Number(l.vat_percent) })),

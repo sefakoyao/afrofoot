@@ -2117,7 +2117,9 @@
     "grNoneTick": "Tout décocher",
     "grTickHint": "Décochez un joueur (par ex. un joueur de test) pour l’exclure de cette facture.",
     "grPreviewTitle": "Aperçu",
-    "grHeadRaw": "{count} joueurs reçoivent une facture"
+    "grHeadRaw": "{count} joueurs reçoivent une facture",
+    "pdf_en": "PDF en anglais",
+    "pdf_fi": "PDF en finnois"
   },
   "conduct": {
     "title": "Code de conduite",
@@ -4432,6 +4434,9 @@
     "o_quantity": "Vérifiez la quantité.",
     "o_noLines": "Ajoutez au moins une ligne.",
     "o_numberRef": "Indiquez le numéro et la référence, ou aucun des deux.",
-    "o_reference": "La référence n’est pas valide (chiffre de contrôle)."
+    "o_reference": "La référence n’est pas valide (chiffre de contrôle).",
+    "f_language": "Langue de la facture",
+    "o_language": "Langue de la facture modifiée. Le PDF s’imprime désormais dans cette langue.",
+    "o_needs0086": "Changer la langue nécessite une mise à jour de la base (migration 0086)."
   }
 }
