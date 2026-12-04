@@ -1327,7 +1327,6 @@
     "tb_form": "Forme",
     "tb_last": "{n, plural, one {dernier match} other {# derniers matchs}}",
     "tb_top": "Meilleur buteur",
-    "tb_topSub": "{name}, depuis toujours",
     "tb_hon": "Palmarès",
     "tb_awards": "{n, plural, one {distinction} other {distinctions}} depuis {year}",
     "aw_photos": "Photos : {name}",
@@ -1343,7 +1342,8 @@
     "st_all": "Voir les {n} équipes",
     "st_less": "Voir moins",
     "st_points": "Points",
-    "st_record": "{p} matchs · {w} V · {d} N · {l} D"
+    "st_record": "{p} matchs · {w} V · {d} N · {l} D",
+    "tb_topSeason": "{name} · saison {season}"
   },
   "admin": {
     "navOverview": "Vue d’ensemble",

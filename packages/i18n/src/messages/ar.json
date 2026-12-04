@@ -1327,7 +1327,6 @@
     "tb_form": "المستوى",
     "tb_last": "{n, plural, one {آخر مباراة} other {آخر # مباريات}}",
     "tb_top": "الهداف",
-    "tb_topSub": "{name}، على مر التاريخ",
     "tb_hon": "الإنجازات",
     "tb_awards": "{n, plural, one {جائزة} other {جوائز}} منذ {year}",
     "aw_photos": "تصوير: {name}",
@@ -1343,7 +1342,8 @@
     "st_all": "عرض كل الفرق ({n})",
     "st_less": "عرض أقل",
     "st_points": "النقاط",
-    "st_record": "{p} مباراة · {w} فوز · {d} تعادل · {l} خسارة"
+    "st_record": "{p} مباراة · {w} فوز · {d} تعادل · {l} خسارة",
+    "tb_topSeason": "{name} · موسم {season}"
   },
   "admin": {
     "navOverview": "نظرة عامة",
