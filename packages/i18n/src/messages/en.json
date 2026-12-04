@@ -1333,7 +1333,17 @@
     "aw_photos": "Photos: {name}",
     "sp_main_y": "Main partner {year}",
     "sp_visit": "Visit website",
-    "sp_visit_name": "{name} website (opens in a new tab)"
+    "sp_visit_name": "{name} website (opens in a new tab)",
+    "news_latest": "Latest",
+    "gi_k": "Get involved",
+    "tile1b": "See times",
+    "tile2b": "Become a member",
+    "tile3b": "Partner with us",
+    "st_full": "Full table and stats",
+    "st_all": "Show all {n} teams",
+    "st_less": "Show less",
+    "st_points": "Points",
+    "st_record": "{p} games · {w} W · {d} D · {l} L"
   },
   "admin": {
     "navOverview": "Overview",

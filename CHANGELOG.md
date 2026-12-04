@@ -3,6 +3,13 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Home page layout: news, "Get involved", standings (branch phase2/home-layout, release 0.98.0, no migration)
+
+- **Website, home page, news ("magazine"):** the newest story is large (poster or photo, "Latest" badge, bigger title and text); the next two sit beside it as smaller horizontal cards with a "Read more" link. On a phone they stack.
+- **Website, home page, "Get involved":** Training schedule, Membership and Become a partner are now bold panels (black, club green, gold) with their own button: "See times", "Become a member", "Partner with us". The training panel still shows only when the member app address is set.
+- **Website, home page, standings ("club snapshot"):** four key numbers first (position, points with the win/draw/loss record, form of the last 5 games, all-time top scorer); then a short league table (the leader and the rows around Afro Foot Club, "Show all teams" opens the rest) beside the latest results; "Full table and stats" links to the Team page. The full top-three scorers list stays on the Team page.
+- Arrows on "All news" and "Full table and stats" point the right way in Arabic. New texts in en / fi / fr / ar.
+
 ## Unreleased – Lion background (branch phase2/lion-background, release 0.97.0, no migration)
 
 - **Website and app:** the background now shows the lion from the club crest, very faint in club green and half off the edge of the screen (the right edge; the left in Arabic), fixed while scrolling. It replaces the website's grass stripes (the soft green light stays) and the app's faint pitch lines. Decorative only: no clicks, hidden from screen readers, left out in high-contrast mode and when printing. The sign-in screens keep their own dark background.
