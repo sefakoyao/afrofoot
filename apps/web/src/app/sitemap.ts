@@ -15,6 +15,7 @@ const PAGES: { path: string; priority: number; changeFrequency: 'daily' | 'weekl
   { path: '/women', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/juniors', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/membership', priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/staff', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/sponsors', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/contact', priority: 0.5, changeFrequency: 'yearly' },
   { path: '/privacy', priority: 0.2, changeFrequency: 'yearly' },
