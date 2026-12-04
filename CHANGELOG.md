@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Lion background (branch phase2/lion-background, release 0.97.0, no migration)
+
+- **Website and app:** the background now shows the lion from the club crest, very faint in club green and half off the edge of the screen (the right edge; the left in Arabic), fixed while scrolling. It replaces the website's grass stripes (the soft green light stays) and the app's faint pitch lines. Decorative only: no clicks, hidden from screen readers, left out in high-contrast mode and when printing. The sign-in screens keep their own dark background.
+
 ## Unreleased – One "database update needed" message (branch phase2/sponsors-banner, release 0.96.1, no migration)
 
 - **App, Admin → Website → Sponsors, Awards and Staff page:** when the database update is missing, the page showed the same message twice (after a failed save and on the page itself). It now shows it once.
