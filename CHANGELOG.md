@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Awards on the Team page (branch phase2/awards, release 0.94.0, migration 0088)
+
+- **Website, Team page:** new Awards section (`/team#awards`), a dark "trophy cabinet" band between the results and the squad. The newest featured award is shown large (photo, gold year badge, name, who awarded it, photo credit); the others are grouped by year, newest first, as photo cards. Hidden when there are no awards. All four languages; Finnish names and descriptions when given.
+- **App, Admin → Website → Awards:** add, edit, show/hide and delete awards: name (+ Finnish), type (club / player / team), year, winner, awarded by, description (+ Finnish), photo credit, order, featured. Photos keep their whole shape (no crop), are shrunk in the browser and re-encoded on the server (max 1600 px, no metadata).
+- **Database (0088):** table `club_awards` (admins only, checks mirrored in zod, audit trail) and view `public_awards` for the website. Tests `F4_club_awards.sql`.
+
 ## Unreleased – Staff page (branch phase2/staff-page, release 0.93.0, migration 0087)
 
 - **Website → Club → Staff** (`/staff`, in the menu and sitemap): board, coaches and team staff as big portraits (four across on a computer, two on a phone) with name and title below. Each person opens their own page (`/staff/<id>`) with a large photo, title, full description and email/phone buttons (only when filled in), with its own page title and structured data. Titles and descriptions in English with optional Finnish; English text reads correctly on the Arabic page.

@@ -70,3 +70,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/E9_player_records.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F1_other_invoices.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F2_invoice_language.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F3_staff_page.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F4_club_awards.sql

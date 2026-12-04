@@ -7,6 +7,8 @@ import { getTranslations } from 'next-intl/server';
 const KEYS = {
   staffPage: { ok: ['s_added', 's_saved', 's_show', 's_hide', 's_archive', 's_restore'],
     err: ['s_error', 's_invalid', 's_notReady', 's_name', 's_title', 's_email', 's_phone', 's_photoType', 's_photoSize', 's_storage', 's_linked', 's_noStaff'] },
+  awardsPage: { ok: ['a_added', 'a_saved', 'a_show', 'a_hide', 'a_delete'],
+    err: ['a_error', 'a_invalid', 'a_notReady', 'a_title', 'a_by', 'a_recipient', 'a_description', 'a_year', 'a_credit', 'a_photoType', 'a_photoSize', 'a_storage'] },
   oinv: { ok: ['o_contactAdded', 'o_contactSaved', 'o_modelAdded', 'o_modelSaved', 'o_archived', 'o_restored', 'o_created', 'o_paid', 'o_unpaid', 'o_cancelled', 'o_language'],
     err: ['o_error', 'o_notReady', 'o_duplicate', 'o_invalid', 'o_notAllowed', 'o_name', 'o_country', 'o_businessId', 'o_vatId', 'o_email', 'o_phone', 'o_description', 'o_amount', 'o_vat', 'o_terms', 'o_date', 'o_contact', 'o_quantity', 'o_noLines', 'o_numberRef', 'o_reference', 'o_needs0086'] },
   precs: { ok: ['pr_archived', 'pr_restored', 'pr_deleted'], err: ['pr_invalid', 'pr_confirm', 'pr_error', 'pr_notReady', 'pr_hasHistory', 'pr_hasAccount', 'pr_notAllowed'] },

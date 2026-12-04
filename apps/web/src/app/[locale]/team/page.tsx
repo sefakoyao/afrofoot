@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import { staticPageMeta } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { LOCALE_LABELS, type Locale } from '@afrofoot/i18n';
+import { Awards } from '@/components/Awards';
 import { ButtonLink, Card, H2, Hero, Section, Tag } from '@/components/Page';
 import { Squad, type SquadPlayer } from '@/components/Squad';
 import { Standings } from '@/components/Standings';
 import { TopScorers, getTopScorers } from '@/components/TopScorers';
+import { getAwards } from '@/lib/awards';
 import { deriveLeague, getLeagueData } from '@/lib/league';
 import { pick } from '@/lib/labels';
 import { getPublicClient } from '@/lib/supabase';
@@ -34,7 +36,7 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('site');
-  const [{ squad: rows, scorers }, leagueData] = await Promise.all([getTeamData(), getLeagueData()]);
+  const [{ squad: rows, scorers }, leagueData, awards] = await Promise.all([getTeamData(), getLeagueData(), getAwards()]);
   const league = deriveLeague(leagueData);
   const intl = LOCALE_LABELS[(locale in LOCALE_LABELS ? locale : 'en') as Locale].intl;
   const day = new Intl.DateTimeFormat(intl, { dateStyle: 'long', timeZone: 'Europe/Helsinki' });
@@ -58,6 +60,8 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
       </Section>
       {/* Results & standings, as on the home page, with the all-time top scorers above the latest results */}
       <Standings league={league} t={t} day={day} short={short} resultsGreen top={scorers.length ? <TopScorers scorers={scorers} t={t} /> : undefined} />
+      {/* Trophies and season awards (migration 0088, Admin → Website → Awards); hidden when there are none */}
+      <Awards awards={awards} t={t as never} locale={locale} />
       <Section id="squad">
         <H2>{t('sq_h')}</H2>
         {/* The club's players as registered with Palloliitto (public register), minus anyone who opted out (migration 0042). */}
