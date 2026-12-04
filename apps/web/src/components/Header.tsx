@@ -5,7 +5,7 @@ import { SiteNav, type NavGroup } from './SiteNav';
 const GROUPS = [
   ['teams', 'mn_teams', [['/team', 'au_m', 'md_men'], ['/women', 'au_w', 'md_women'], ['/juniors', 'au_j', 'md_juniors']]],
   ['matches', 'mn_matches', [['/calendar', 'n_cal', 'md_cal'], ['/#standings', 'mi_results', 'md_res']]],
-  ['club', 'mn_club', [['/news', 'n_news', 'md_news'], ['/sponsors', 'mi_sp', 'md_sp'], ['/contact', 'n_contact', 'md_contact']]],
+  ['club', 'mn_club', [['/news', 'n_news', 'md_news'], ['/staff', 'n_staff', 'md_staff'], ['/sponsors', 'mi_sp', 'md_sp'], ['/contact', 'n_contact', 'md_contact']]],
   ['join', 'mn_join', [['/join', 'au_join', 'md_join'], ['/join#tryout', 'mi_try', 'md_try'], ['/membership#fees', 'mi_fees', 'md_fees'], ['/membership#invoice', 'mi_pay', 'md_pay']]],
 ] as const;
 

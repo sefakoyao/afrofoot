@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -6522,6 +6522,63 @@ grant execute on function public.create_other_invoice(uuid, date, date, jsonb, u
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.92.1','fix','Invoice language for every invoice',
   'Player invoices and other invoices can be printed in Finnish or English: choose the language when creating an other invoice, change it later, or download any invoice PDF in either language. In Finnish PDFs the total line no longer runs into its amount.','2026-12-04')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000087_staff_page.sql =====
+-- 0087 Staff page: the website's Staff page (board, coaches, team staff) is edited from the app.
+--  * staff_members gains public contact details (public_email, public_phone): shown on the website only when filled in,
+--    and separate from the person's sign-in email and phone.
+--  * Admins edit everything (Admin → Website → Staff). A staff member with an account edits their own title, description,
+--    photo and public contact details (Coach → My staff profile); name, role, order and visibility stay with admins.
+--  * public_staff (the website's view) adds the public contact details; photos live in public-media/staff/<staff id>/.
+
+alter table staff_members add column if not exists public_email citext;
+alter table staff_members add column if not exists public_phone text;
+alter table staff_members drop constraint if exists staff_public_email_check, drop constraint if exists staff_public_phone_check,
+  drop constraint if exists staff_title_check, drop constraint if exists staff_photo_check;
+alter table staff_members add constraint staff_public_email_check check (public_email is null or (public_email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' and char_length(public_email) <= 200)) not valid;
+alter table staff_members add constraint staff_public_phone_check check (public_phone is null or public_phone ~ '^\+[0-9][0-9 ()-]{5,19}$') not valid;
+alter table staff_members add constraint staff_title_check check (title is null or char_length(title) between 2 and 80) not valid;
+alter table staff_members add constraint staff_photo_check check (photo_path is null or photo_path ~ '^staff/[0-9a-f-]{36}/[0-9a-f-]{36}\.jpg$') not valid;
+
+-- a staff member editing their own profile changes only the texts, the photo and the public contact details
+create or replace function app.guard_staff_self() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  -- admins, and maintenance without a signed-in user (database owner, service key), change anything
+  if app.is_admin() or auth.uid() is null then return new; end if;
+  if (new.profile_id, new.first_name, new.last_name, new.type, new.is_public, new.sort_order, new.active, new.created_at)
+     is distinct from (old.profile_id, old.first_name, old.last_name, old.type, old.is_public, old.sort_order, old.active, old.created_at) then
+    raise exception 'Only an admin can change the name, role, order or visibility' using errcode = '42501';
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+revoke all on function app.guard_staff_self() from public, anon, authenticated;
+drop trigger if exists guard_self on staff_members;
+create trigger guard_self before update on staff_members for each row execute function app.guard_staff_self();
+
+-- the website's view: public, active staff with their public contact details (columns appended at the end)
+create or replace view public_staff as
+select id, (first_name || ' ' || last_name) as display_name, type, title, bio, photo_path, sort_order, translations, public_email::text as public_email, public_phone
+from staff_members where is_public and active;
+grant select on public_staff to anon, authenticated;
+
+-- photos: a staff member may upload into their own folder (admins already write anywhere in public-media)
+do $$ begin
+  if to_regclass('storage.objects') is not null then
+    execute 'drop policy if exists "public-media own staff photo" on storage.objects';
+    execute $p$create policy "public-media own staff photo" on storage.objects for all to authenticated
+      using (bucket_id = 'public-media' and (storage.foldername(name))[1] = 'staff'
+             and (storage.foldername(name))[2] in (select id::text from public.staff_members where profile_id = auth.uid()))
+      with check (bucket_id = 'public-media' and (storage.foldername(name))[1] = 'staff'
+             and (storage.foldername(name))[2] in (select id::text from public.staff_members where profile_id = auth.uid()))$p$;
+  end if;
+end $$;
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.93.0','feature','Staff page on the website',
+  'Website → Club → Staff shows the board, coaches and team staff with photo, title, description and public contact details. Admins edit everyone in Admin → Website → Staff; staff with an account update their own description, photo and contact details in Coach → My staff profile.','2026-12-04')
 on conflict (version) do nothing;
 
 
