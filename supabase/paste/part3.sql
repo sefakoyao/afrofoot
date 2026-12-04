@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -6648,6 +6648,42 @@ create unique index if not exists sponsors_one_main_per_year on sponsors (main_y
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.96.0','feature','Sponsors from the app',
   'Admins manage the sponsors in Admin → Website → Sponsors: logo, website, description and the year of the main sponsor. The website''s Sponsors page and the home page''s next-match card (with the main sponsor''s logo) read them from there.','2026-12-04')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000090_season_top_scorer.sql =====
+-- 0090 Top scorer of the season on the website (home page and Team page key numbers). Release 0.98.1.
+-- The latest season in which the club has scored in a public league or cup game (the ongoing season, or the last one
+-- between seasons): the club's top three scorers of that season, league and cup goals together, never friendlies.
+-- Same safeguards as the all-time list (0043): a player hidden by the club or who removed themselves is never listed.
+-- Players level on goals share the rank.
+
+create or replace view public_season_top_scorers as
+with base as (
+  select fp.external_id, fp.display_name, fp.on_roster, c.season, fs.goals, fs.appearances
+  from federation_players fp
+  join federation_teams ft on ft.external_id = fp.team_external_id and ft.is_club
+  left join players p on p.id = fp.player_id
+  join federation_player_stats fs on fs.player_external_id = fp.external_id
+  join federation_competitions c on c.external_id = fs.competition_external_id and c.kind in ('league', 'cup') and c.show_publicly
+  where not fp.hidden and not coalesce(p.website_hidden, false) and c.season is not null
+), cur as (
+  select max(season) as season from base where goals > 0
+), totals as (
+  select b.display_name, b.on_roster, b.season, sum(b.goals)::int as goals, sum(b.appearances)::int as appearances
+  from base b join cur on b.season = cur.season
+  group by b.external_id, b.display_name, b.on_roster, b.season
+)
+select (rank() over (order by goals desc))::int as rank, season, display_name, goals, appearances, on_roster as current_player
+from totals
+where goals > 0
+order by rank, appearances, display_name
+limit 3;
+grant select on public_season_top_scorers to anon, authenticated;
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.98.1','design','Top scorer of the season',
+  'The website''s key numbers (home page and Team page) show the top scorer of the current or last season instead of the all-time top scorer. The all-time top three stay on the Team page.','2026-12-04')
 on conflict (version) do nothing;
 
 

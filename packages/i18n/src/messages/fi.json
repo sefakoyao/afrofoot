@@ -1327,7 +1327,6 @@
     "tb_form": "Vire",
     "tb_last": "{n, plural, one {viimeisin ottelu} other {# viimeisintä ottelua}}",
     "tb_top": "Paras maalintekijä",
-    "tb_topSub": "{name}, kaikkien aikojen",
     "tb_hon": "Saavutukset",
     "tb_awards": "{n, plural, one {palkinto} other {palkintoa}} vuodesta {year}",
     "aw_photos": "Kuvat: {name}",
@@ -1343,7 +1342,8 @@
     "st_all": "Näytä kaikki {n} joukkuetta",
     "st_less": "Näytä vähemmän",
     "st_points": "Pisteet",
-    "st_record": "{p} ottelua · {w} V · {d} T · {l} H"
+    "st_record": "{p} ottelua · {w} V · {d} T · {l} H",
+    "tb_topSeason": "{name} · kausi {season}"
   },
   "admin": {
     "navOverview": "Yleiskatsaus",

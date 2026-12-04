@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Top scorer of the season (branch phase2/season-scorer, release 0.98.1, migration 0090)
+
+- **Website, home page and Team page:** the "Top scorer" key number now shows the top scorer of the current season (or of the last season between seasons), league and cup goals together, with the season: "Aleksi Virta · season 2026". Players level on goals are shown together. The all-time top three stay on the Team page.
+- **Database (0090):** view `public_season_top_scorers` (the club's top three of the latest season with a public league or cup goal; hidden players and players who removed themselves never listed). Tests `F6_season_top_scorer.sql`. Without the migration the website uses the current squad's league goals.
+
 ## Unreleased – Home page layout: news, "Get involved", standings (branch phase2/home-layout, release 0.98.0, no migration)
 
 - **Website, home page, news ("magazine"):** the newest story is large (poster or photo, "Latest" badge, bigger title and text); the next two sit beside it as smaller horizontal cards with a "Read more" link. On a phone they stack.

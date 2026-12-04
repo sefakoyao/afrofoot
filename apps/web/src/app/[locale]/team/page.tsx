@@ -7,7 +7,7 @@ import { Section } from '@/components/Page';
 import { Link } from '@/i18n/routing';
 import { Squad, type SquadPlayer } from '@/components/Squad';
 import { OutcomeBadge, ResultsCard, TableCard } from '@/components/Standings';
-import { TopScorers, getTopScorers } from '@/components/TopScorers';
+import { TopScorers, getSeasonTopScorer, getTopScorers } from '@/components/TopScorers';
 import { getAwards } from '@/lib/awards';
 import { deriveLeague, getLeagueData } from '@/lib/league';
 import { pick } from '@/lib/labels';
@@ -37,7 +37,7 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('site');
-  const [{ squad: rows, scorers }, leagueData, awards] = await Promise.all([getTeamData(), getLeagueData(), getAwards()]);
+  const [{ squad: rows, scorers }, leagueData, awards, seasonTop] = await Promise.all([getTeamData(), getLeagueData(), getAwards(), getSeasonTopScorer()]);
   const league = deriveLeague(leagueData);
   const intl = LOCALE_LABELS[(locale in LOCALE_LABELS ? locale : 'en') as Locale].intl;
   const day = new Intl.DateTimeFormat(intl, { dateStyle: 'long', timeZone: 'Europe/Helsinki' });
@@ -64,10 +64,10 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
         <p className="mt-3 flex flex-wrap gap-1.5">{form.map((o, i) => <OutcomeBadge key={i} o={o} t={t} small />)}</p>
         <p className="mt-3 text-sm text-muted">{t('tb_last', { n: form.length })}</p></div>
     ) : null,
-    scorers[0] ? (
+    seasonTop ? (
       <div key="top" className={statCls} data-stat="scorer"><p className={kicker}>{t('tb_top')}</p>
-        <p className={big}>{scorers[0].goals}</p>
-        <p className="mt-2 text-sm text-muted">{t('tb_topSub', { name: scorers[0].display_name })}</p></div>
+        <p className={big}>{seasonTop.goals}</p>
+        <p className="mt-2 text-sm text-muted">{t('tb_topSeason', { name: seasonTop.names.join(' & '), season: seasonTop.season })}</p></div>
     ) : null,
     since ? (
       <a key="hon" href="#awards" className="rounded-card bg-gold p-5 text-ink-950 shadow-sm hover:brightness-95" data-stat="honours"><p className="text-xs font-extrabold uppercase tracking-wider">{t('tb_hon')}</p>

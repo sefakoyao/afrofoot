@@ -12,7 +12,7 @@ import { ButtonLink, Card, H2, Section, Tag } from '@/components/Page';
 import { Link } from '@/i18n/routing';
 import { deriveLeague, getLeagueData } from '@/lib/league';
 import { HomeStandings } from '@/components/Standings';
-import { getTopScorers } from '@/components/TopScorers';
+import { getSeasonTopScorer } from '@/components/TopScorers';
 import { FEDERATION, getSponsors, mainSponsor, type Sponsor } from '@/lib/sponsors';
 import { SponsorLogo } from '@/components/SponsorLogo';
 
@@ -26,8 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export const revalidate = 60;
 
 async function getHomeData() {
-  const [league, posts, scorers, sponsors] = await Promise.all([getLeagueData(), getPosts(3), getTopScorers(), getSponsors()]);
-  return { league, posts, scorers, sponsors };
+  const [league, posts, scorer, sponsors] = await Promise.all([getLeagueData(), getPosts(3), getSeasonTopScorer(), getSponsors()]);
+  return { league, posts, scorer, sponsors };
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -39,7 +39,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const when = new Intl.DateTimeFormat(intl, { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Helsinki' });
   const day = new Intl.DateTimeFormat(intl, { dateStyle: 'long', timeZone: 'Europe/Helsinki' });
   const short = new Intl.DateTimeFormat(intl, { day: '2-digit', month: '2-digit', timeZone: 'Europe/Helsinki' });
-  const { league: data, posts, scorers, sponsors } = await getHomeData();
+  const { league: data, posts, scorer, sponsors } = await getHomeData();
   const main = mainSponsor(sponsors);
   const league = deriveLeague(data);
   const { next, results } = league;
@@ -192,7 +192,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </Section>
 
-      <HomeStandings league={league} t={t} day={day} short={short} scorer={scorers[0]} />
+      <HomeStandings league={league} t={t} day={day} short={short} scorer={scorer} />
 
 
       <Section>

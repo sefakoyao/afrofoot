@@ -2,7 +2,7 @@ import type { getTranslations } from 'next-intl/server';
 import { Card, H2, Section } from '@/components/Page';
 import { Link } from '@/i18n/routing';
 import type { League } from '@/lib/league';
-import type { Scorer } from '@/components/TopScorers';
+import type { SeasonScorer } from '@/components/TopScorers';
 import { ShortTable } from '@/components/ShortTable';
 
 /** A results line: a link to the game's page when there is one (Palloliitto games), else plain. */
@@ -145,11 +145,11 @@ export function TableCard({ league, t, light, source, compact }: { league: Leagu
 }
 
 /**
- * The home page's standings ("club snapshot"): position, points, form and top scorer first, then the short league
+ * The home page's standings ("club snapshot"): position, points, form and the season's top scorer first, then the short league
  * table beside the latest results, and a link to the Team page for everything.
  */
 export function HomeStandings({ league, t, day, short, scorer }: {
-  league: League; t: T; day: Intl.DateTimeFormat; short: Intl.DateTimeFormat; scorer?: Scorer;
+  league: League; t: T; day: Intl.DateTimeFormat; short: Intl.DateTimeFormat; scorer?: SeasonScorer | null;
 }) {
   const { results, table, tableInfo, clubRow, syncedAt, records } = league;
   if (!(table.length || records.length || results.length)) return null;
@@ -176,7 +176,7 @@ export function HomeStandings({ league, t, day, short, scorer }: {
     scorer ? (
       <div key="top" className="rounded-card bg-accent p-5 text-on-accent shadow-sm" data-stat="scorer"><p className={`${kicker} opacity-75`}>{t('tb_top')}</p>
         <p className={big}>{scorer.goals}</p>
-        <p className="mt-2 text-sm font-medium">{t('tb_topSub', { name: scorer.display_name })}</p></div>
+        <p className="mt-2 text-sm font-medium">{t('tb_topSeason', { name: scorer.names.join(' & '), season: scorer.season })}</p></div>
     ) : null,
   ].filter(Boolean);
   return (

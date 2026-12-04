@@ -12,6 +12,28 @@ export async function getTopScorers(): Promise<Scorer[]> {
   return (data ?? []) as Scorer[];
 }
 
+/** The season's top scorer(s): players level on goals share the first place. */
+export type SeasonScorer = { season: number; names: string[]; goals: number };
+
+/**
+ * The top scorer of the current season, or of the last one between seasons (view public_season_top_scorers, migration
+ * 0090). Before that migration: the squad's league goals of its latest season (public_squad, current players only).
+ */
+export async function getSeasonTopScorer(): Promise<SeasonScorer | null> {
+  const db = getPublicClient();
+  if (!db) return null;
+  const top = (rows: { season: number | null; display_name: string; goals: number | null }[]): SeasonScorer | null => {
+    const season = Math.max(...rows.filter((r) => (r.goals ?? 0) > 0 && r.season).map((r) => r.season!));
+    const inSeason = rows.filter((r) => r.season === season && (r.goals ?? 0) > 0);
+    const goals = Math.max(...inSeason.map((r) => r.goals!));
+    return inSeason.length ? { season, goals, names: inSeason.filter((r) => r.goals === goals).map((r) => r.display_name) } : null;
+  };
+  const { data, error } = await db.from('public_season_top_scorers').select('season,display_name,goals,rank').order('rank');
+  if (!error) return top((data ?? []) as { season: number; display_name: string; goals: number }[]);
+  const sq = await db.from('public_squad').select('display_name,goals,stats_season');
+  return top(((sq.data ?? []) as { display_name: string; goals: number | null; stats_season: number | null }[]).map((r) => ({ season: r.stats_season, display_name: r.display_name, goals: r.goals })));
+}
+
 /** The club's three all-time top scorers (white card with the logo band; medals gold, light grey, black), above the latest results. */
 export function TopScorers({ scorers, t }: { scorers: Scorer[]; t: Awaited<ReturnType<typeof getTranslations<'site'>>> }) {
   const since = scorers[0]?.since_season;
