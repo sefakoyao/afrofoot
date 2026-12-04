@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { LionWatermark } from '@/components/LionWatermark';
 import type { ReactNode } from 'react';
 import { Figtree, Cairo } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
@@ -60,6 +61,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html lang={locale} dir={dirOf(locale)} className={`${figtree.variable} ${cairo.variable}`}>
       <body data-surface="public" className="min-h-screen font-sans">
+        <LionWatermark />
         {/* Only client components (the language switcher) need the provider, and they need no translated text. */}
         <NextIntlClientProvider messages={{}}>
           <Header />

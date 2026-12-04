@@ -8,7 +8,7 @@ import { Logo } from './Logo';
 import { AreaNav } from './AreaNav';
 import { BottomBar, type TabItem } from './BottomBar';
 import type { NavIconName } from './NavIcon';
-import { PitchWatermark } from './PitchWatermark';
+import { LionWatermark } from './LionWatermark';
 import { IdleGuard } from './IdleGuard';
 import { idleMinutes } from '@/lib/idle';
 import { getSupabase } from '@/lib/supabase/server';
@@ -24,7 +24,7 @@ export interface NavItem { href: string; label: string; badge?: number; group?: 
 /**
  * Shared frame for the signed-in areas (Alternative A, app layout): a slim black bar with the crest, the area name and an
  * account menu (name, role, my account, the other area, website, language, sign out); the area menu as a sidebar on wide
- * screens and, on phones, a bar at the bottom of the screen (`tabs`) with "More" for the rest; faint pitch lines behind.
+ * screens and, on phones, a bar at the bottom of the screen (`tabs`) with "More" for the rest; the crest's lion, faint, at the edge behind.
  */
 export async function AppShell({ area, member, nav, tabs, children }: { area: Area; member: Member; nav?: NavItem[]; tabs?: TabItem[]; children: ReactNode }) {
   const [t, tn, tr] = await Promise.all([getTranslations('app'), getTranslations('nav'), getTranslations('role')]);
@@ -35,7 +35,7 @@ export async function AppShell({ area, member, nav, tabs, children }: { area: Ar
   const publisher = supabase ? !!(await supabase.rpc('can_publish')).data : false;
   return (
     <div data-surface={SURFACE[area]} className="relative isolate flex min-h-screen flex-col">
-      <PitchWatermark />
+      <LionWatermark opacity={0.09} />
       <IdleGuard minutes={idleMinutes()} />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent">{t('skipToContent')}</a>
       <header className="sticky top-0 z-30 bg-ink-950 text-white">
