@@ -3,6 +3,16 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Other invoices: contacts and invoice models (branch phase2/other-invoices, release 0.92.0, migration 0085)
+
+- **Admin → Finance → Other invoices**, for sponsors, partners and other customers (player fees stay under Invoices). Three tabs:
+  - **Invoices**: totals (unpaid, overdue, paid this year); new invoice from a contact and an optional model (fills the first line, price, VAT and due date from the payment terms), up to 5 lines, live total; an invoice already sent outside the app can be recorded with its own number and reference; PDF; mark paid (with date), unpaid, or cancel.
+  - **Contacts**: businesses, associations and individuals with address, Business ID, VAT ID, email, phone (+country code) and invoice language (English or Finnish); edit, archive, restore; "Invoice" starts a new invoice for that contact.
+  - **Models**: saved invoice models (line text, note, unit price, VAT %, days to pay); edit, archive, restore.
+- PDF in the layout of the sponsorship invoice (logo with the club name, BILL TO, bank transfer form and barcode when unpaid, PAID/CANCELLED stamp), English or Finnish.
+- Migration 0085: `billing_contacts`, `invoice_models`, `other_invoices`, `other_invoice_lines`; RLS admin only; invoices are immutable except the status; numbering `YYYYMM-n` with Finnish reference; audit trail. Tests F1.
+- Texts in en/fi/fr/ar.
+
 ## Unreleased – Google Search Console verification (branch `phase2/google-verify`, release 0.91.3, no database change)
 - `apps/web/public/google046237173f44938a.html`: Google's verification file for the URL-prefix property https://www.afrofoot.club/ (HTML file method). Keep it: Google checks it again from time to time.
 
