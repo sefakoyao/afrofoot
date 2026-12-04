@@ -1333,7 +1333,17 @@
     "aw_photos": "Photos : {name}",
     "sp_main_y": "Partenaire principal {year}",
     "sp_visit": "Voir le site",
-    "sp_visit_name": "Site de {name} (nouvel onglet)"
+    "sp_visit_name": "Site de {name} (nouvel onglet)",
+    "news_latest": "À la une",
+    "gi_k": "Rejoignez-nous",
+    "tile1b": "Voir les horaires",
+    "tile2b": "Devenir membre",
+    "tile3b": "Devenir partenaire",
+    "st_full": "Classement complet et stats",
+    "st_all": "Voir les {n} équipes",
+    "st_less": "Voir moins",
+    "st_points": "Points",
+    "st_record": "{p} matchs · {w} V · {d} N · {l} D"
   },
   "admin": {
     "navOverview": "Vue d’ensemble",

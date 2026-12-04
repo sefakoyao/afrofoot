@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
 import type { getTranslations } from 'next-intl/server';
 import { Card, H2, Section } from '@/components/Page';
 import { Link } from '@/i18n/routing';
 import type { League } from '@/lib/league';
+import type { Scorer } from '@/components/TopScorers';
+import { ShortTable } from '@/components/ShortTable';
 
 /** A results line: a link to the game's page when there is one (Palloliitto games), else plain. */
 function Row({ href, children }: { href?: string; children: React.ReactNode }) {
@@ -72,19 +73,24 @@ export function ResultsCard({ results, t, short, green, light }: { results: Leag
  * The league table card: Palloliitto's table when synced, else the member app's records. light: white header named
  * "Standings" with the competition below and no gold summary line (the Team page shows the position in its own card).
  */
-export function TableCard({ league, t, light, source }: { league: League; t: T; light?: boolean; source?: string }) {
+export function TableCard({ league, t, light, source, compact }: { league: League; t: T; light?: boolean; source?: string; compact?: boolean }) {
   const { table, tableInfo, clubRow, tableFinal, records } = league;
   if (table.length && tableInfo) {
     const comp = `${tableInfo.category ?? tableInfo.competition}${tableInfo.group_name ? ` · ${t('st_group', { group: tableInfo.group_name })}` : ''}`;
+    // compact (home page): the leader and two rows either side of the club (or the top six), the rest behind a button
+    const ci = clubRow ? table.indexOf(clubRow) : -1;
+    const near = (i: number) => i === 0 || (ci >= 0 ? Math.abs(i - Math.min(Math.max(ci, 2), table.length - 3)) <= 2 : i < 6);
+    const short = !!compact && table.length > 7;
     const season = `${tableInfo.season ? t('st_season', { season: tableInfo.season }) : tableInfo.competition}${tableFinal ? ` · ${t('st_final')}` : ''}`;
     return (
       <Card className="overflow-hidden !p-0" data-league-table>
-        {light ? <Banner title={t('stand')} sub={`${comp} · ${season}`} light /> : <Banner title={comp} sub={season} />}
-        {clubRow && !light ? (
+        {compact ? <Banner title={comp} sub={season} light /> : light ? <Banner title={t('stand')} sub={`${comp} · ${season}`} light /> : <Banner title={comp} sub={season} />}
+        {clubRow && !light && !compact ? (
           <p className="bg-gold px-5 py-2 font-display text-sm font-extrabold text-fg" data-club-summary>
             {t('st_you', { pos: clubRow.position, n: table.length, pts: clubRow.points })}
           </p>
         ) : null}
+        {(() => { const body = (
         <div className="overflow-x-auto px-3 pb-3 pt-2 sm:px-4">
           <table className="w-full text-start text-sm tabular-nums">
             <thead><tr className="text-xs font-bold uppercase tracking-wide text-muted">
@@ -93,8 +99,9 @@ export function TableCard({ league, t, light, source }: { league: League; t: T; 
               <th className="hidden px-1.5 py-2 text-end sm:table-cell">{t('th_goals')}</th><th className="px-1.5 py-2 text-end">{t('th_pts')}</th>
             </tr></thead>
             <tbody>
-              {table.map((r) => (
-                <tr key={r.team_name} className={r.is_club ? 'bg-gold/45 font-bold' : 'border-t border-line'} data-club-row={r.is_club || undefined}>
+              {table.flatMap((r, i) => [
+                ...(short && near(i) && i > 0 && !near(i - 1) ? [<tr key={`gap${i}`} data-gap aria-hidden="true"><td colSpan={8} className="py-0.5 text-center text-muted">· · ·</td></tr>] : []),
+                <tr key={r.team_name} className={r.is_club ? 'bg-gold/45 font-bold' : 'border-t border-line'} data-club-row={r.is_club || undefined} data-far={short && !near(i) ? '' : undefined}>
                   <td className={`px-1.5 py-2 ${r.is_club ? 'rounded-s-xl' : ''}`}>
                     <span className={`inline-grid size-7 place-items-center rounded-full text-xs font-black ${r.is_club ? 'bg-fg text-gold' : r.position === 1 ? 'bg-accent text-on-accent' : 'bg-surface'}`}>{r.position}</span>
                   </td>
@@ -102,11 +109,12 @@ export function TableCard({ league, t, light, source }: { league: League; t: T; 
                   <td className="px-1.5 py-2 text-end">{r.played}</td><td className="px-1.5 py-2 text-end">{r.won}</td><td className="px-1.5 py-2 text-end">{r.drawn}</td><td className="px-1.5 py-2 text-end">{r.lost}</td>
                   <td className="hidden px-1.5 py-2 text-end sm:table-cell" dir="ltr">{r.goals_for}–{r.goals_against}</td>
                   <td className={`px-1.5 py-2 text-end text-base font-black ${r.is_club ? 'rounded-e-xl' : ''}`}>{r.points}</td>
-                </tr>
-              ))}
+                </tr>,
+              ])}
             </tbody>
           </table>
         </div>
+        ); return short ? <ShortTable more={t('st_all', { n: table.length })} less={t('st_less')}>{body}</ShortTable> : body; })()}
         {source ? <p className="px-5 pb-4 text-xs text-muted" data-standings-source>{source}</p> : null}
       </Card>
     );
@@ -137,29 +145,53 @@ export function TableCard({ league, t, light, source }: { league: League; t: T; 
 }
 
 /**
- * The standings section (home page and Team page): latest results and the league table (Palloliitto's when synced, with
- * "final table" once the season is over), else the member app's records. "top" goes above the latest results (the Team
- * page puts the all-time top scorers there); "resultsGreen" gives the latest results a club-green header.
+ * The home page's standings ("club snapshot"): position, points, form and top scorer first, then the short league
+ * table beside the latest results, and a link to the Team page for everything.
  */
-export function Standings({ league, t, day, short, top, resultsGreen }: {
-  league: League; t: T; day: Intl.DateTimeFormat; short: Intl.DateTimeFormat; top?: ReactNode; resultsGreen?: boolean;
+export function HomeStandings({ league, t, day, short, scorer }: {
+  league: League; t: T; day: Intl.DateTimeFormat; short: Intl.DateTimeFormat; scorer?: Scorer;
 }) {
-  const { results, table, syncedAt, records } = league;
-  if (!(table.length || records.length || results.length || top)) return null;
+  const { results, table, tableInfo, clubRow, syncedAt, records } = league;
+  if (!(table.length || records.length || results.length)) return null;
+  const form = results.map((r) => r.outcome).filter((o): o is NonNullable<typeof o> => !!o).slice(0, 5);
+  const comp = tableInfo ? `${tableInfo.category ?? tableInfo.competition}${tableInfo.group_name ? ` · ${t('st_group', { group: tableInfo.group_name })}` : ''}` : null;
+  const kicker = 'text-xs font-extrabold uppercase tracking-wider';
+  const big = 'mt-1 font-display text-4xl font-black leading-none tabular-nums';
+  const stats = [
+    clubRow ? (
+      <div key="pos" className="rounded-card bg-gold p-5 text-ink-950 shadow-sm" data-stat="position"><p className={kicker}>{t('tb_pos')}</p>
+        <p className={big}>{clubRow.position}<span className="text-xl font-extrabold opacity-60">/{table.length}</span></p>
+        {comp ? <p className="mt-2 text-sm font-medium">{comp}</p> : null}</div>
+    ) : null,
+    clubRow ? (
+      <div key="pts" className="rounded-card bg-ink-950 p-5 text-white shadow-sm" data-stat="points"><p className={`${kicker} text-white/70`}>{t('st_points')}</p>
+        <p className={big}>{clubRow.points}</p>
+        <p className="mt-2 text-sm text-white/75">{t('st_record', { p: clubRow.played, w: clubRow.won, d: clubRow.drawn, l: clubRow.lost })}</p></div>
+    ) : null,
+    form.length ? (
+      <div key="form" className="rounded-card border border-line bg-raised p-5 shadow-sm" data-stat="form"><p className={`${kicker} text-pitch`}>{t('tb_form')}</p>
+        <p className="mt-3 flex flex-wrap gap-1.5">{form.map((o, i) => <OutcomeBadge key={i} o={o} t={t} small />)}</p>
+        <p className="mt-3 text-sm text-muted">{t('tb_last', { n: form.length })}</p></div>
+    ) : null,
+    scorer ? (
+      <div key="top" className="rounded-card bg-accent p-5 text-on-accent shadow-sm" data-stat="scorer"><p className={`${kicker} opacity-75`}>{t('tb_top')}</p>
+        <p className={big}>{scorer.goals}</p>
+        <p className="mt-2 text-sm font-medium">{t('tb_topSub', { name: scorer.display_name })}</p></div>
+    ) : null,
+  ].filter(Boolean);
   return (
     <Section id="standings">
-      <H2>{t('stand')}</H2>
-      {table.length ? (
-        <p className="mb-4 mt-1 text-sm text-muted" data-standings-source>{syncedAt ? t('sync_fed', { date: day.format(new Date(syncedAt)) }) : t('sync_fed_plain')}</p>
-      ) : <div className="mb-4" />}
-      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        {top || results.length ? (
-          <div className="grid gap-5">
-            {top}
-            {results.length ? <ResultsCard results={results} t={t} short={short} green={resultsGreen} /> : null}
-          </div>
-        ) : null}
-        <TableCard league={league} t={t} />
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+        <div>
+          <H2>{t('stand')}</H2>
+          {table.length ? <p className="mt-1 text-sm text-muted" data-standings-source>{syncedAt ? t('sync_fed', { date: day.format(new Date(syncedAt)) }) : t('sync_fed_plain')}</p> : null}
+        </div>
+        <Link href="/team" className="font-semibold text-pitch underline" data-standings-more>{t('st_full')} <span aria-hidden className="inline-block rtl:rotate-180">→</span></Link>
+      </div>
+      {stats.length ? <div className={`mt-5 grid grid-cols-2 gap-3 md:gap-4 ${stats.length > 3 ? 'lg:grid-cols-4' : stats.length === 3 ? 'lg:grid-cols-3' : ''}`}>{stats}</div> : null}
+      <div className={`mt-5 grid items-start gap-5 ${results.length && (table.length || records.length) ? 'md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' : ''}`}>
+        <TableCard league={league} t={t} compact />
+        {results.length ? <ResultsCard results={results} t={t} short={short} light /> : null}
       </div>
     </Section>
   );

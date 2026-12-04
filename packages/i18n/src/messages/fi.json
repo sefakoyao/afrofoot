@@ -1333,7 +1333,17 @@
     "aw_photos": "Kuvat: {name}",
     "sp_main_y": "Pääyhteistyökumppani {year}",
     "sp_visit": "Siirry verkkosivulle",
-    "sp_visit_name": "{name} – verkkosivu (avautuu uuteen välilehteen)"
+    "sp_visit_name": "{name} – verkkosivu (avautuu uuteen välilehteen)",
+    "news_latest": "Uusin",
+    "gi_k": "Lähde mukaan",
+    "tile1b": "Katso ajat",
+    "tile2b": "Liity jäseneksi",
+    "tile3b": "Ryhdy kumppaniksi",
+    "st_full": "Koko taulukko ja tilastot",
+    "st_all": "Näytä kaikki {n} joukkuetta",
+    "st_less": "Näytä vähemmän",
+    "st_points": "Pisteet",
+    "st_record": "{p} ottelua · {w} V · {d} T · {l} H"
   },
   "admin": {
     "navOverview": "Yleiskatsaus",
