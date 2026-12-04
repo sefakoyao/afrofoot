@@ -3,9 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
-## Unreleased – Top three of the season on the Team page (branch phase2/season-top3, release 0.98.3, no migration)
+## Unreleased – Team page: top three of the season, icons on the team pills (branch phase2/season-top3, release 0.98.3, no migration)
 
 - **Website, Team page:** a new "Top scorers · season {year}" card with the club's top three of the current season (or of the last one between seasons), league and cup goals and games, above the all-time top scorers. Players level on goals share the rank and the medal. Uses the view of migration 0090; without it, the current squad's league goals.
+- **Website, Team page:** the Men / Women / Juniors pills have an icon in a round chip: a player kicking a ball, the same player with a ponytail, and a smaller player with a bigger ball (green chip on the selected team).
 
 ## Unreleased – Database view guard (branch phase2/view-guard, release 0.98.2, no migration)
 

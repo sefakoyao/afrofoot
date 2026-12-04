@@ -13,3 +13,15 @@ export const IconPartner = () => (
 export const IconTraining = () => (
   <svg {...base}><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" /><path d="M8 14h3M13 14h3M8 17.5h3" /></svg>
 );
+
+/** Team page pills (20 px, in a round chip): a player kicking a ball; women with a ponytail; juniors smaller, bigger ball. */
+const small = { ...base, width: 20, height: 20, strokeWidth: 2.2 } as const;
+const dot = { fill: 'currentColor', stroke: 'none' } as const;
+const Kicker = () => (
+  <><circle cx="13" cy="4" r="2.4" {...dot} /><path d="M12.5 8 10.5 13.5 7 20" /><path d="M10.5 13.5 15 16l-.5 4" /><path d="M6.5 11 10 8.5h4l2.5 2.5" /><circle cx="19.5" cy="19.5" r="2.5" {...dot} /></>
+);
+export const IconTeamMen = () => <svg {...small}><Kicker /></svg>;
+export const IconTeamWomen = () => <svg {...small}><Kicker /><path d="M15 3.2c2.2-.3 3.3 1.2 2.6 3.6" /></svg>;
+export const IconTeamJuniors = () => (
+  <svg {...small}><circle cx="9" cy="7" r="2.2" {...dot} /><path d="M8.8 10.5 7.5 15 5 20" /><path d="M7.5 15l3.5 2" /><path d="M5 13l3-2h2.5l1.5 1.5" /><circle cx="17" cy="17.5" r="4" {...dot} /></svg>
+);

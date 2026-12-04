@@ -5,6 +5,7 @@ import { LOCALE_LABELS, type Locale } from '@afrofoot/i18n';
 import { Awards } from '@/components/Awards';
 import { Section } from '@/components/Page';
 import { Link } from '@/i18n/routing';
+import { IconTeamJuniors, IconTeamMen, IconTeamWomen } from '@/components/Icons';
 import { Squad, type SquadPlayer } from '@/components/Squad';
 import { OutcomeBadge, ResultsCard, TableCard } from '@/components/Standings';
 import { TopScorers, getSeasonTopScorers, getTopScorers, seasonLeader } from '@/components/TopScorers';
@@ -76,16 +77,17 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
         <p className="mt-2 text-sm font-semibold">{t('tb_awards', { n: awards.length, year: since })}</p></a>
     ) : null,
   ].filter(Boolean);
-  const pill = 'inline-flex items-center rounded-full px-4 py-1.5 text-sm font-bold';
+  const pill = 'inline-flex items-center gap-2.5 rounded-full py-1 pe-4 ps-1 text-sm font-bold';
+  const chip = 'grid size-8 place-items-center rounded-full';
   return (
     <>
       {/* Header: the teams (men now, women and juniors to come), the men's league and season */}
       <section className="bg-ink-950 text-white">
         <div className={`mx-auto max-w-6xl px-4 pt-10 md:pt-14 ${stats.length ? 'pb-20' : 'pb-12'}`}>
           <nav className="flex flex-wrap gap-2" aria-label={t('n_team')}>
-            <a href="#squad" aria-current="page" className={`${pill} bg-white text-ink-950`}>{t('tb_men')}</a>
-            <Link href="/women" className={`${pill} border border-white/40 hover:bg-white/10`}>{t('tb_women')} · {t('tb_soon')}</Link>
-            <Link href="/juniors" className={`${pill} border border-white/40 hover:bg-white/10`}>{t('tb_juniors')} · {t('tb_soon')}</Link>
+            <a href="#squad" aria-current="page" className={`${pill} bg-white text-ink-950`} data-team-pill="men"><span className={`${chip} bg-accent text-on-accent`}><IconTeamMen /></span>{t('tb_men')}</a>
+            <Link href="/women" className={`${pill} border border-white/40 hover:bg-white/10`} data-team-pill="women"><span className={`${chip} bg-white/10 text-accent`}><IconTeamWomen /></span>{t('tb_women')} · {t('tb_soon')}</Link>
+            <Link href="/juniors" className={`${pill} border border-white/40 hover:bg-white/10`} data-team-pill="juniors"><span className={`${chip} bg-white/10 text-accent`}><IconTeamJuniors /></span>{t('tb_juniors')} · {t('tb_soon')}</Link>
           </nav>
           <h1 className="mt-5 font-display text-4xl font-black md:text-6xl">{t('tm_men')}{tableInfo?.season ? <span className="text-accent"> · {tableInfo.season}</span> : null}</h1>
           <p className="mt-2 text-white/75">{comp ? `${comp} · Palloliitto` : t('tm_lead')}</p>
