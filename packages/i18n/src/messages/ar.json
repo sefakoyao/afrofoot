@@ -1343,7 +1343,9 @@
     "st_less": "عرض أقل",
     "st_points": "النقاط",
     "st_record": "{p} مباراة · {w} فوز · {d} تعادل · {l} خسارة",
-    "tb_topSeason": "{name} · موسم {season}"
+    "tb_topSeason": "{name} · موسم {season}",
+    "ts_season_h": "الهدافون · موسم {season}",
+    "ts_season_sub": "أهداف الدوري والكأس · Palloliitto"
   },
   "admin": {
     "navOverview": "نظرة عامة",

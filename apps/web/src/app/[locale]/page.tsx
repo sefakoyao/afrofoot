@@ -12,7 +12,7 @@ import { ButtonLink, Card, H2, Section, Tag } from '@/components/Page';
 import { Link } from '@/i18n/routing';
 import { deriveLeague, getLeagueData } from '@/lib/league';
 import { HomeStandings } from '@/components/Standings';
-import { getSeasonTopScorer } from '@/components/TopScorers';
+import { getSeasonTopScorers, seasonLeader } from '@/components/TopScorers';
 import { FEDERATION, getSponsors, mainSponsor, type Sponsor } from '@/lib/sponsors';
 import { SponsorLogo } from '@/components/SponsorLogo';
 
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export const revalidate = 60;
 
 async function getHomeData() {
-  const [league, posts, scorer, sponsors] = await Promise.all([getLeagueData(), getPosts(3), getSeasonTopScorer(), getSponsors()]);
+  const [league, posts, scorer, sponsors] = await Promise.all([getLeagueData(), getPosts(3), getSeasonTopScorers().then(seasonLeader), getSponsors()]);
   return { league, posts, scorer, sponsors };
 }
 

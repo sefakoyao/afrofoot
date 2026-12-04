@@ -1343,7 +1343,9 @@
     "st_less": "Näytä vähemmän",
     "st_points": "Pisteet",
     "st_record": "{p} ottelua · {w} V · {d} T · {l} H",
-    "tb_topSeason": "{name} · kausi {season}"
+    "tb_topSeason": "{name} · kausi {season}",
+    "ts_season_h": "Maalintekijät · kausi {season}",
+    "ts_season_sub": "Sarja- ja cup-maalit · Palloliitto"
   },
   "admin": {
     "navOverview": "Yleiskatsaus",

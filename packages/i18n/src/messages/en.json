@@ -1343,7 +1343,9 @@
     "st_less": "Show less",
     "st_points": "Points",
     "st_record": "{p} games · {w} W · {d} D · {l} L",
-    "tb_topSeason": "{name} · season {season}"
+    "tb_topSeason": "{name} · season {season}",
+    "ts_season_h": "Top scorers · season {season}",
+    "ts_season_sub": "League and cup goals · Palloliitto"
   },
   "admin": {
     "navOverview": "Overview",

@@ -5,9 +5,10 @@ import { LOCALE_LABELS, type Locale } from '@afrofoot/i18n';
 import { Awards } from '@/components/Awards';
 import { Section } from '@/components/Page';
 import { Link } from '@/i18n/routing';
+import { IconBall, IconForm, IconStandings, IconTeamJuniors, IconTeamMen, IconTeamWomen, IconTrophy, StatIcon } from '@/components/Icons';
 import { Squad, type SquadPlayer } from '@/components/Squad';
 import { OutcomeBadge, ResultsCard, TableCard } from '@/components/Standings';
-import { TopScorers, getSeasonTopScorer, getTopScorers } from '@/components/TopScorers';
+import { TopScorers, getSeasonTopScorers, getTopScorers, seasonLeader } from '@/components/TopScorers';
 import { getAwards } from '@/lib/awards';
 import { deriveLeague, getLeagueData } from '@/lib/league';
 import { pick } from '@/lib/labels';
@@ -37,7 +38,8 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('site');
-  const [{ squad: rows, scorers }, leagueData, awards, seasonTop] = await Promise.all([getTeamData(), getLeagueData(), getAwards(), getSeasonTopScorer()]);
+  const [{ squad: rows, scorers }, leagueData, awards, seasonRows] = await Promise.all([getTeamData(), getLeagueData(), getAwards(), getSeasonTopScorers()]);
+  const seasonTop = seasonLeader(seasonRows);
   const league = deriveLeague(leagueData);
   const intl = LOCALE_LABELS[(locale in LOCALE_LABELS ? locale : 'en') as Locale].intl;
   const day = new Intl.DateTimeFormat(intl, { dateStyle: 'long', timeZone: 'Europe/Helsinki' });
@@ -55,36 +57,37 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
   const big = 'mt-1 font-display text-4xl font-black leading-none tabular-nums md:text-5xl';
   const stats = [
     clubRow ? (
-      <div key="pos" className={statCls} data-stat="position"><p className={kicker}>{t('tb_pos')}</p>
+      <div key="pos" className={statCls} data-stat="position"><div className="flex items-start justify-between gap-2"><p className={kicker}>{t('tb_pos')}</p><StatIcon tone="light"><IconStandings /></StatIcon></div>
         <p className={big}>{clubRow.position}<span className="text-xl font-extrabold text-muted">/{table.length}</span></p>
         <p className="mt-2 text-sm text-muted">{t('tb_points', { n: clubRow.points })}</p></div>
     ) : null,
     form.length ? (
-      <div key="form" className={statCls} data-stat="form"><p className={kicker}>{t('tb_form')}</p>
+      <div key="form" className={statCls} data-stat="form"><div className="flex items-start justify-between gap-2"><p className={kicker}>{t('tb_form')}</p><StatIcon tone="light"><IconForm /></StatIcon></div>
         <p className="mt-3 flex flex-wrap gap-1.5">{form.map((o, i) => <OutcomeBadge key={i} o={o} t={t} small />)}</p>
         <p className="mt-3 text-sm text-muted">{t('tb_last', { n: form.length })}</p></div>
     ) : null,
     seasonTop ? (
-      <div key="top" className={statCls} data-stat="scorer"><p className={kicker}>{t('tb_top')}</p>
+      <div key="top" className={statCls} data-stat="scorer"><div className="flex items-start justify-between gap-2"><p className={kicker}>{t('tb_top')}</p><StatIcon tone="light"><IconBall /></StatIcon></div>
         <p className={big}>{seasonTop.goals}</p>
         <p className="mt-2 text-sm text-muted">{t('tb_topSeason', { name: seasonTop.names.join(' & '), season: seasonTop.season })}</p></div>
     ) : null,
     since ? (
-      <a key="hon" href="#awards" className="rounded-card bg-gold p-5 text-ink-950 shadow-sm hover:brightness-95" data-stat="honours"><p className="text-xs font-extrabold uppercase tracking-wider">{t('tb_hon')}</p>
+      <a key="hon" href="#awards" className="rounded-card bg-gold p-5 text-ink-950 shadow-sm hover:brightness-95" data-stat="honours"><div className="flex items-start justify-between gap-2"><p className="text-xs font-extrabold uppercase tracking-wider">{t('tb_hon')}</p><StatIcon tone="fill"><IconTrophy /></StatIcon></div>
         <p className={big}>{awards.length}</p>
         <p className="mt-2 text-sm font-semibold">{t('tb_awards', { n: awards.length, year: since })}</p></a>
     ) : null,
   ].filter(Boolean);
-  const pill = 'inline-flex items-center rounded-full px-4 py-1.5 text-sm font-bold';
+  const pill = 'inline-flex items-center gap-2.5 rounded-full py-1 pe-4 ps-1 text-sm font-bold';
+  const chip = 'grid size-8 place-items-center rounded-full';
   return (
     <>
       {/* Header: the teams (men now, women and juniors to come), the men's league and season */}
       <section className="bg-ink-950 text-white">
         <div className={`mx-auto max-w-6xl px-4 pt-10 md:pt-14 ${stats.length ? 'pb-20' : 'pb-12'}`}>
           <nav className="flex flex-wrap gap-2" aria-label={t('n_team')}>
-            <a href="#squad" aria-current="page" className={`${pill} bg-white text-ink-950`}>{t('tb_men')}</a>
-            <Link href="/women" className={`${pill} border border-white/40 hover:bg-white/10`}>{t('tb_women')} · {t('tb_soon')}</Link>
-            <Link href="/juniors" className={`${pill} border border-white/40 hover:bg-white/10`}>{t('tb_juniors')} · {t('tb_soon')}</Link>
+            <a href="#squad" aria-current="page" className={`${pill} bg-white text-ink-950`} data-team-pill="men"><span className={`${chip} bg-accent text-on-accent`}><IconTeamMen /></span>{t('tb_men')}</a>
+            <Link href="/women" className={`${pill} border border-white/40 hover:bg-white/10`} data-team-pill="women"><span className={`${chip} bg-white/10 text-accent`}><IconTeamWomen /></span>{t('tb_women')} · {t('tb_soon')}</Link>
+            <Link href="/juniors" className={`${pill} border border-white/40 hover:bg-white/10`} data-team-pill="juniors"><span className={`${chip} bg-white/10 text-accent`}><IconTeamJuniors /></span>{t('tb_juniors')} · {t('tb_soon')}</Link>
           </nav>
           <h1 className="mt-5 font-display text-4xl font-black md:text-6xl">{t('tm_men')}{tableInfo?.season ? <span className="text-accent"> · {tableInfo.season}</span> : null}</h1>
           <p className="mt-2 text-white/75">{comp ? `${comp} · Palloliitto` : t('tm_lead')}</p>
@@ -95,13 +98,14 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
           <div className={`grid grid-cols-2 gap-3 md:gap-4 ${stats.length >= 4 ? 'lg:grid-cols-4' : stats.length === 3 ? 'lg:grid-cols-3' : ''}`} data-team-stats>{stats}</div>
         </div>
       ) : null}
-      {/* Standings (Palloliitto) beside the latest results and the all-time top scorers */}
-      {table.length || league.records.length || results.length || scorers.length ? (
+      {/* Standings (Palloliitto) beside the latest results, the season's and the all-time top scorers */}
+      {table.length || league.records.length || results.length || scorers.length || seasonRows.length ? (
         <Section id="standings">
           <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <TableCard league={league} t={t} light source={table.length ? (syncedAt ? t('sync_fed', { date: day.format(new Date(syncedAt)) }) : t('sync_fed_plain')) : undefined} />
             <div className="grid gap-5">
               {results.length ? <ResultsCard results={results} t={t} short={short} light /> : null}
+              {seasonRows.length ? <TopScorers scorers={seasonRows} t={t} season={seasonRows[0]!.season} /> : null}
               {scorers.length ? <TopScorers scorers={scorers} t={t} /> : null}
             </div>
           </div>

@@ -1343,7 +1343,9 @@
     "st_less": "Voir moins",
     "st_points": "Points",
     "st_record": "{p} matchs · {w} V · {d} N · {l} D",
-    "tb_topSeason": "{name} · saison {season}"
+    "tb_topSeason": "{name} · saison {season}",
+    "ts_season_h": "Meilleurs buteurs · saison {season}",
+    "ts_season_sub": "Buts en championnat et coupe · Palloliitto"
   },
   "admin": {
     "navOverview": "Vue d’ensemble",
