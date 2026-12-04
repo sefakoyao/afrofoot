@@ -2,17 +2,27 @@
 
 import { useState } from 'react';
 
-/** Picks a photo, shrinks it in the browser to an 800 px square JPEG (small upload, no location data) and shows it. */
-async function shrink(file: File): Promise<File> {
+/**
+ * Picks a photo, shrinks it in the browser to a JPEG (small upload, no location data) and shows it.
+ * crop: a centred square of `max` px (portraits); otherwise the whole photo, longest side at most `max` px (trophies).
+ */
+async function shrink(file: File, crop: boolean, max: number): Promise<File> {
   const bmp = await createImageBitmap(file);
-  const side = Math.min(bmp.width, bmp.height), size = Math.min(800, side);
-  const c = document.createElement('canvas'); c.width = size; c.height = size;
-  c.getContext('2d')!.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size);
+  const c = document.createElement('canvas');
+  if (crop) {
+    const side = Math.min(bmp.width, bmp.height), size = Math.min(max, side);
+    c.width = size; c.height = size;
+    c.getContext('2d')!.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size);
+  } else {
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+  }
   const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('shrink'))), 'image/jpeg', 0.88));
   return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
 }
 
-export function StaffPhotoPicker({ current, initials, labels }: { current: string | null; initials: string; labels: { choose: string; change: string; remove: string; note: string } }) {
+export function StaffPhotoPicker({ current, initials, labels, crop = true, max = 800 }: { current: string | null; initials: string; labels: { choose: string; change: string; remove: string; note: string }; crop?: boolean; max?: number }) {
   const [preview, setPreview] = useState<string | null>(null);
   const [removed, setRemoved] = useState(false);
   const shown = removed ? null : preview ?? current;
@@ -20,7 +30,7 @@ export function StaffPhotoPicker({ current, initials, labels }: { current: strin
     <div className="flex flex-wrap items-center gap-4" data-staff-photo>
       {shown
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={shown} alt="" className="size-24 rounded-full object-cover shadow" data-staff-photo-img />
+        ? <img src={shown} alt="" className={crop ? 'size-24 rounded-full object-cover shadow' : 'h-32 w-auto max-w-56 rounded-card object-contain shadow'} data-staff-photo-img />
         : <span className="flex size-24 items-center justify-center rounded-full bg-fg/10 font-display text-2xl font-black" aria-hidden>{initials}</span>}
       <div className="grid gap-2">
         <label className="inline-flex min-h-11 w-fit cursor-pointer items-center rounded-full border-2 border-fg px-5 font-display font-bold hover:border-accent">
@@ -29,7 +39,7 @@ export function StaffPhotoPicker({ current, initials, labels }: { current: strin
             onChange={async (e) => {
               const f = e.target.files?.[0]; if (!f) return;
               setRemoved(false);
-              try { const small = await shrink(f); const dt = new DataTransfer(); dt.items.add(small); e.target.files = dt.files; setPreview(URL.createObjectURL(small)); }
+              try { const small = await shrink(f, crop, max); const dt = new DataTransfer(); dt.items.add(small); e.target.files = dt.files; setPreview(URL.createObjectURL(small)); }
               catch { setPreview(URL.createObjectURL(f)); }
             }} />
         </label>

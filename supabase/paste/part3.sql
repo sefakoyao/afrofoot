@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -6579,6 +6579,53 @@ end $$;
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.93.0','feature','Staff page on the website',
   'Website → Club → Staff shows the board, coaches and team staff with photo, title, description and public contact details. Admins edit everyone in Admin → Website → Staff; staff with an account update their own description, photo and contact details in Coach → My staff profile.','2026-12-04')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000088_club_awards.sql =====
+-- 0088 Club awards: the Awards section of the website's Team page (/team#awards).
+--  Awards the club received (e.g. FADA Awards 2023, Sports Achievement) and the club's own season awards
+--  (e.g. 2025 Golden Boot), each with a photo. Edited by admins in Admin → Website → Awards; the website reads
+--  public_awards. English in the columns, Finnish/French in translations (as news and staff, 0010).
+
+create table if not exists club_awards (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null default 'club' check (kind in ('club', 'player', 'team')),   -- to the club / a player / a team
+  title text not null check (char_length(title) between 2 and 120),
+  awarded_by text check (awarded_by is null or char_length(awarded_by) between 2 and 120),
+  recipient text check (recipient is null or char_length(recipient) between 2 and 120),
+  description text check (description is null or char_length(description) <= 600),
+  year int not null check (year between 1990 and 2100),
+  photo_path text check (photo_path is null or photo_path ~ '^awards/[0-9a-f-]{36}/[0-9a-f-]{36}\.jpg$'),
+  photo_credit text check (photo_credit is null or char_length(photo_credit) between 2 and 80),
+  featured boolean not null default false,       -- shown large at the top of the Awards page
+  is_public boolean not null default true,
+  sort_order int not null default 100 check (sort_order between 0 and 999),
+  translations jsonb not null default '{}'::jsonb check (app.valid_translations(translations)),
+  created_by uuid default auth.uid() references profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists club_awards_year on club_awards (year desc, sort_order);
+
+alter table club_awards enable row level security;
+drop policy if exists admin_all on club_awards;
+create policy admin_all on club_awards for all to authenticated using (app.is_admin()) with check (app.is_admin());
+
+drop trigger if exists touch on club_awards;
+create trigger touch before update on club_awards for each row execute function app.touch_row();
+drop trigger if exists audit on club_awards;
+create trigger audit after insert or update or delete on club_awards for each row execute function app.audit();
+
+-- the website's view: public awards only
+create or replace view public_awards as
+select id, kind, title, awarded_by, recipient, description, year, photo_path, photo_credit, featured, sort_order, translations
+from club_awards where is_public;
+grant select on public_awards to anon, authenticated;
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.94.0','feature','Awards on the website',
+  'The Team page has an Awards section with the club''s trophies and season awards, with photos. Admins add and edit awards in Admin → Website → Awards.','2026-12-04')
 on conflict (version) do nothing;
 
 
