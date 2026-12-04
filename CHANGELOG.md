@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Main menu with icons (branch phase2/menu-icons, release 0.99.0, no migration)
+
+- **Website, main menu (computer and phone):** every link has an icon in a green chip (it fills green on hover) above its short description, and each menu ends with a green call to action: Teams → "Apply for a tryout", Matches → "Join the club", Club → "Become a partner", Join us → "Become a member". Same look in the drop-downs and in the phone's full-screen menu; keyboard (arrow keys, Home/End, Esc) and Arabic right-to-left work as before. Icons are decorative (hidden from screen readers).
+
 ## Unreleased – Team page: top three of the season; icons on the team pills, standings and results (branch phase2/season-top3, release 0.98.3, no migration)
 
 - **Website, Team page:** a new "Top scorers · season {year}" card with the club's top three of the current season (or of the last one between seasons), league and cup goals and games, above the all-time top scorers. Players level on goals share the rank and the medal. Uses the view of migration 0090; without it, the current squad's league goals.

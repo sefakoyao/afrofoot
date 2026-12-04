@@ -1,14 +1,48 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentType, type KeyboardEvent } from 'react';
 import Image from 'next/image';
 import { useLocale } from 'next-intl';
 import { LOCALES, LOCALE_LABELS } from '@afrofoot/i18n';
 import { Link, usePathname } from '@/i18n/routing';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import {
+  IconBall, IconInvoice, IconJoin, IconMail, IconMembership, IconNews, IconPartner, IconPeople, IconStandings, IconTeamJuniors,
+  IconTeamMen, IconTeamWomen, IconTraining,
+} from './Icons';
 
-export type NavItem = { href: string; label: string; desc: string };
-export type NavGroup = { id: string; label: string; items: NavItem[] };
+export type NavItem = { href: string; label: string; desc: string; icon?: string };
+export type NavGroup = { id: string; label: string; items: NavItem[]; cta?: { href: string; label: string } };
+
+const ICONS: Record<string, ComponentType> = {
+  men: IconTeamMen, women: IconTeamWomen, juniors: IconTeamJuniors, calendar: IconTraining, standings: IconStandings, news: IconNews,
+  people: IconPeople, partner: IconPartner, mail: IconMail, join: IconJoin, ball: IconBall, card: IconMembership, invoice: IconInvoice,
+};
+
+/** A menu link: icon chip, title and description (drop-down and phone panel). */
+function ItemBody({ i }: { i: NavItem }) {
+  const Icon = i.icon ? ICONS[i.icon] : undefined;
+  return (
+    <span className="flex items-start gap-3.5">
+      {Icon ? <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent/15 text-pitch transition-colors group-hover:bg-accent group-hover:text-on-accent [&>svg]:size-[22px]" data-menu-icon><Icon /></span> : null}
+      <span className="min-w-0 pt-0.5">
+        <span className="block font-display font-bold">{i.label}</span>
+        <span className="mt-0.5 block text-sm font-normal text-muted">{i.desc}</span>
+      </span>
+    </span>
+  );
+}
+
+/** The green call to action at the bottom of a menu. */
+function Cta({ cta, onClick }: { cta: NonNullable<NavGroup['cta']>; onClick: () => void }) {
+  return (
+    <Link href={cta.href} onClick={onClick} data-menu-cta
+      className="mt-1.5 flex items-center justify-between gap-3 rounded-2xl bg-accent px-4 py-3 font-display font-extrabold text-on-accent hover:brightness-105">
+      {cta.label}
+      <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-ink-950 text-white rtl:rotate-180">→</span>
+    </Link>
+  );
+}
 type Labels = { menu: string; close: string; home: string; signin: string; language: string };
 
 const Caret = ({ open }: { open?: boolean }) => (
@@ -102,14 +136,14 @@ export function SiteNav({ groups, labels, appUrl }: { groups: NavGroup[]; labels
                   {g.label}<Caret open={isOpen} />
                 </button>
                 <div id={uid + g.id} hidden={!isOpen} onKeyDown={onMenuKey}
-                  className="absolute start-0 top-full z-50 mt-2 w-80 rounded-2xl border border-line bg-raised p-2 font-sans shadow-[0_18px_50px_rgba(11,15,10,.16)]">
+                  className="absolute start-0 top-full z-50 mt-2 w-[22rem] rounded-3xl border border-line bg-raised p-2 font-sans shadow-[0_18px_50px_rgba(11,15,10,.16)]">
                   {g.items.map((i) => (
                     <Link key={i.href} href={i.href} onClick={() => setOpen(null)}
-                      className="block rounded-xl px-3.5 py-2.5 hover:bg-accent/10 focus-visible:bg-accent/10">
-                      <span className="block font-display font-bold">{i.label}</span>
-                      <span className="mt-0.5 block text-sm font-normal text-muted">{i.desc}</span>
+                      className="group block rounded-2xl px-3 py-2.5 hover:bg-accent/10 focus-visible:bg-accent/10">
+                      <ItemBody i={i} />
                     </Link>
                   ))}
+                  {g.cta ? <Cta cta={g.cta} onClick={() => setOpen(null)} /> : null}
                 </div>
               </div>
             );
@@ -152,11 +186,11 @@ export function SiteNav({ groups, labels, appUrl }: { groups: NavGroup[]; labels
                   </button>
                   <div id={uid + 'm' + g.id} hidden={!isOpen} className="pb-3">
                     {g.items.map((i) => (
-                      <Link key={i.href} href={i.href} onClick={() => setPanel(false)} className="block rounded-xl px-3 py-2.5 hover:bg-accent/10">
-                        <span className="block font-semibold">{i.label}</span>
-                        <span className="block text-sm text-muted">{i.desc}</span>
+                      <Link key={i.href} href={i.href} onClick={() => setPanel(false)} className="group block rounded-2xl px-2 py-2.5 hover:bg-accent/10">
+                        <ItemBody i={i} />
                       </Link>
                     ))}
+                    {g.cta ? <Cta cta={g.cta} onClick={() => setPanel(false)} /> : null}
                   </div>
                 </div>
               );
