@@ -22,6 +22,13 @@ PostgreSQL 15 (Supabase). UUID primary keys everywhere. 25 migrations in `supaba
 - **Audit:** `audit_log` is append-only (no grants to API roles); 24 tables audited; private tables log column names only.
 - **Privileges:** `anon` has no table access except SELECT on published CMS tables and INSERT on the two request forms; everything else goes through RLS.
 
+## Supabase advisor: "Security Definer View" (known, intended)
+The Supabase Security Advisor lists the `public_*` views, `my_payments` and `team_roster` as **Security Definer View** (critical). This is deliberate; **do not switch them to `security_invoker`**.
+- The tables stay closed to `anon` / `authenticated` (RLS default-deny). Each view is a narrow window that reads with its owner's rights, lists only safe columns and filters the rows itself: hidden players, players who removed themselves from the website, private team seasons, unpublished content.
+- `my_payments` returns only the caller's own payments (`app.my_player_id()`); `team_roster` only rows of the caller's teams (admin, the team's coaches or players). Neither is readable by `anon`.
+- With `security_invoker` the views would need the tables themselves opened to the API roles, with row and column rules on every table: a single forgotten column (birth date, e-mail, phone, payments) would then be readable directly.
+- Guard: `supabase/tests/F7_view_guard.sql` fails when an owner-rights view is added or opened to the API outside the approved list, or when a visitor-readable view gains a private column (opt-in exceptions: `public_staff.public_email` / `public_phone`, `public_players.nationality` with consent). A new public view: add it to that list only after checking its columns and filters, and give it its own test.
+
 ## Testing
 `sh supabase/tests/run_tests.sh` builds a scratch database (with a minimal Supabase stub), applies all migrations and runs 100+ assertions:
 role isolation, team isolation, column-level guards, privilege-escalation attempts, public exposure, audit privacy, integrity constraints.
