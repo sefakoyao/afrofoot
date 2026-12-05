@@ -3,6 +3,14 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Who's coming; Events as agenda cards (branch phase2/events-agenda, release 0.100.0, migration 0091)
+
+- **Players, calendar:** a "Who's coming" box under each upcoming training and game: the teammates who are in (initials), and on tap every name by answer (coming, maybe, can't come) plus how many have not replied yet. Names and answers only: notes stay with the coaches. Only the team's current players see it (function `event_teammates`, migration 0091); without the migration the reply counts show as before.
+- **Admin and coach, Events:** the list is now agenda cards grouped by day: a coloured stripe (training green, game yellow, other events black), the time in large type, the place and team, a replies bar ("10 in · 2 out · 6 no reply · 18 invited") and the buttons Replies, Open and Remind. The ⋯ menu keeps Open on the map and Cancel / Restore. On a phone "Add an event" is a floating button.
+- **Replies sheet:** a bottom sheet on a phone (side panel on a computer) with filter chips (All / In / Out / No reply), a player search and one-tap In / Out per player, saved in place without reloading (tap again to clear). Notes show here for staff. Add an attendee as before.
+- **Remind:** emails the team's players who have not replied (new email type `reminder_now` in en/fi/fr/ar, with a link to the event). At most once per player per event, so pressing it again sends nothing twice; never to players who turned reminders off or are blocked by fees. Admins and the team's coaches only (function `remind_no_replies`).
+- Database tests: F8 (who sees what, no notes, other teams and anon get nothing, reminders restricted and not duplicated).
+
 ## Unreleased – Main menu with icons (branch phase2/menu-icons, release 0.99.0, no migration)
 
 - **Website, main menu (computer and phone):** every link has an icon in a green chip (it fills green on hover) above its short description, and each menu ends with a green call to action: Teams → "Apply for a tryout", Matches → "Join the club", Club → "Become a partner", Join us → "Become a member". Same look in the drop-downs and in the phone's full-screen menu; keyboard (arrow keys, Home/End, Esc) and Arabic right-to-left work as before. Icons are decorative (hidden from screen readers).

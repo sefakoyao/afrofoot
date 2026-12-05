@@ -74,3 +74,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F4_club_awards.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F5_sponsors_admin.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F6_season_top_scorer.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F7_view_guard.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F8_event_teammates.sql

@@ -193,3 +193,38 @@ export async function removeGuest(fd: FormData): Promise<void> {
   refresh();
   back(fd, 'e_guestRemoved');
 }
+
+/**
+ * Sign a player in or out (or clear the answer) from the replies sheet, in place: no page reload, so the coach can go
+ * down the list. The same rules as answerFor (RLS: admins and the team's coaches).
+ */
+export async function answerInline(input: { kind: string; event: string; player: string; availability: string }): Promise<{ ok: boolean }> {
+  await requireMember();
+  const p = sport.extend({ player: uuid, availability: z.enum(['yes', 'no', 'pending']) }).safeParse(input);
+  if (!p.success) return { ok: false };
+  const supabase = await getSupabase();
+  if (!supabase) return { ok: false };
+  const { table, col } = tableFor(p.data.kind);
+  const { data, error } = await supabase.from(table).upsert({ [col]: p.data.event, player_id: p.data.player, availability: p.data.availability }, { onConflict: `${col},player_id` }).select('player_id');
+  if (error || !data?.length) { console.error('[events] inline answer refused', { code: error?.code, message: error?.message }); return { ok: false }; }
+  refresh();
+  return { ok: true };
+}
+
+/**
+ * "Remind": email the roster players who have not replied (migration 0091). Each player gets it at most once per event,
+ * so pressing it again sends nothing new. Returns how many emails were queued, or why nothing could be sent.
+ */
+export async function remindNow(input: { kind: string; event: string }): Promise<{ ok: boolean; sent: number; code?: 'notInstalled' | 'notYours' | 'invalid' | 'error' }> {
+  await requireMember();
+  const p = sport.safeParse(input);
+  if (!p.success) return { ok: false, sent: 0, code: 'invalid' };
+  const supabase = await getSupabase();
+  if (!supabase) return { ok: false, sent: 0, code: 'error' };
+  const { data, error } = await supabase.rpc('remind_no_replies', { p_kind: p.data.kind, p_event: p.data.event });
+  if (error) {
+    console.error('[events] remind refused', { code: error.code, message: error.message });
+    return { ok: false, sent: 0, code: error.code === 'PGRST202' || error.code === '42883' ? 'notInstalled' : error.code === '42501' ? 'notYours' : 'error' };
+  }
+  return { ok: true, sent: Number(data ?? 0) };
+}

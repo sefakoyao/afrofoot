@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -6684,6 +6684,107 @@ grant select on public_season_top_scorers to anon, authenticated;
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.98.1','design','Top scorer of the season',
   'The website''s key numbers (home page and Team page) show the top scorer of the current or last season instead of the all-time top scorer. The all-time top three stay on the Team page.','2026-12-04')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000091_event_teammates.sql =====
+-- 0091 Who's coming, and "Remind now". Release 0.100.0.
+--  * public.event_teammates(ids): the replies to trainings and games as the team sees them: each roster
+--    player's name and answer (yes / no / maybe / pending), and which row is the caller. Never notes, ids or contact details.
+--    For players on that team's current roster, the team's coaches and admins; anyone else gets no rows.
+--  * public.remind_no_replies(kind, event): an admin or one of the team's coaches emails the roster players who have not
+--    replied yet (new email kind reminder_now, needs 0048). Only for scheduled events that have not started, only to
+--    players with an active account, an email address and reminder emails on, and at most once per player per event
+--    (the outbox's own rule), so pressing it again does not send twice. Returns how many emails were queued.
+-- Safe to run more than once.
+
+create or replace function public.event_teammates(p_ids uuid[])
+returns table (event_id uuid, display_name text, availability text, is_me boolean) -- availability: yes, no, maybe or pending
+language sql stable security definer set search_path = public as $$
+  with ev as (
+    select s.id, s.team_season_id from training_sessions s where s.id = any(p_ids)
+    union all
+    select m.id, m.team_season_id from matches m where m.id = any(p_ids)
+  ), allowed as (
+    select ev.* from ev
+    where app.is_admin() or app.coaches_ts(ev.team_season_id) or (app.is_playing() and exists (
+      select 1 from team_players tp where tp.team_season_id = ev.team_season_id and tp.left_on is null and tp.player_id = app.my_player_id()))
+  ), r as (
+    select a.session_id as event_id, a.player_id, a.availability::text as availability from session_attendance a where a.session_id = any(p_ids)
+    union all
+    select a.match_id, a.player_id, a.availability::text from match_availability a where a.match_id = any(p_ids)
+  )
+  select r.event_id, (p.first_name || ' ' || p.last_name)::text, r.availability, p.id is not distinct from app.my_player_id()
+  from allowed
+  join r on r.event_id = allowed.id
+  join players p on p.id = r.player_id
+  join team_players tp on tp.player_id = r.player_id and tp.team_season_id = allowed.team_season_id and tp.left_on is null
+  order by r.event_id, p.first_name, p.last_name
+$$;
+revoke all on function public.event_teammates(uuid[]) from public, anon;
+grant execute on function public.event_teammates(uuid[]) to authenticated;
+
+do $outer$
+begin
+  if to_regclass('public.email_outbox') is null or to_regclass('public.email_templates') is null or to_regprocedure('app.queue_email(text,text,text,jsonb,uuid,uuid,text)') is null then
+    raise notice 'email outbox (0048) not installed: Remind now skipped';
+    return;
+  end if;
+  alter table email_templates drop constraint if exists email_templates_kind_check;
+  alter table email_templates add constraint email_templates_kind_check check (kind in ('reminder_3d', 'reminder_last', 'reminder_now', 'approved', 'request_alert', 'label_game', 'duplicate_alert', 'invoice_new', 'invoice_due_3d', 'invoice_due_today', 'invoice_overdue'));
+  alter table email_outbox drop constraint if exists email_outbox_kind_check;
+  alter table email_outbox add constraint email_outbox_kind_check check (kind in ('reminder_3d', 'reminder_last', 'reminder_now', 'approved', 'request_alert', 'duplicate_alert', 'applicant', 'invoice_new', 'invoice_due_3d', 'invoice_due_today', 'invoice_overdue'));
+  insert into email_templates (kind, locale, subject, body, cta) values
+   ('reminder_now', 'en', 'Your coach is asking: {event}, {when}', E'Hi {name},\n\n{event} is on {when} and you have not replied yet. Please tell your coach if you are coming.', 'Reply in the app'),
+   ('reminder_now', 'fi', 'Valmentaja kysyy: {event}, {when}', E'Hei {name},\n\n{event} on {when}, etkä ole vielä vastannut. Kerro valmentajalle, tuletko.', 'Vastaa sovelluksessa'),
+   ('reminder_now', 'fr', 'Ton entraîneur demande : {event}, {when}', E'Bonjour {name},\n\n{event} a lieu le {when} et tu n’as pas encore répondu. Dis à ton entraîneur si tu viens.', 'Répondre dans l’app'),
+   ('reminder_now', 'ar', 'مدربك يسأل: {event}، {when}', E'مرحبًا {name}،\n\n{event} في {when} ولم تردّ بعد. أخبر مدربك إن كنت ستحضر.', 'الرد في التطبيق')
+  on conflict (kind, locale) do update set subject = excluded.subject, body = excluded.body, cta = excluded.cta;
+end $outer$;
+
+create or replace function public.remind_no_replies(p_kind text, p_event uuid) returns int
+language plpgsql security definer set search_path = public as $$
+declare ev record; r record; n int := 0; v_app text;
+begin
+  if p_kind = 'training' then
+    select s.id, s.team_season_id, s.title as label, s.starts_at, s.status::text as status into ev from training_sessions s where s.id = p_event;
+  elsif p_kind = 'game' then
+    select m.id, m.team_season_id, m.opponent as label, m.kickoff_at as starts_at, m.status::text as status into ev from matches m where m.id = p_event;
+  end if;
+  if ev.id is null or not (app.is_admin() or app.coaches_ts(ev.team_season_id)) then
+    raise exception 'Not allowed' using errcode = '42501';
+  end if;
+  if ev.status <> 'scheduled' or ev.starts_at <= now() or to_regclass('public.email_outbox') is null then return 0; end if;
+  v_app := coalesce(app.email_setting('app_url'), 'https://app.afrofoot.club');
+  for r in
+    with pending as (
+      select a.player_id from session_attendance a where p_kind = 'training' and a.session_id = p_event and a.availability = 'pending'
+      union all
+      select a.player_id from match_availability a where p_kind = 'game' and a.match_id = p_event and a.availability = 'pending'
+    )
+    select pr.id as profile_id, pr.email, pr.first_name, pr.locale
+    from pending x
+    join players pl on pl.id = x.player_id
+    join profiles pr on pr.id = pl.profile_id
+    join team_players tp on tp.player_id = x.player_id and tp.team_season_id = ev.team_season_id and tp.left_on is null
+    where pr.status = 'active' and pr.email is not null and pr.reminder_emails and not app.player_blocked(pr.id)
+  loop
+    if app.queue_email('reminder_now', r.email, r.locale, jsonb_build_object(
+         'name', coalesce(r.first_name, ''),
+         'event', case when p_kind = 'game' then app.fill((select subject from email_templates where kind = 'label_game' and locale = case when r.locale in ('en','fi','fr','ar') then r.locale else 'en' end), jsonb_build_object('opponent', ev.label)) else ev.label end,
+         'when', to_char(ev.starts_at at time zone 'Europe/Helsinki', 'DD.MM.YYYY HH24:MI')),
+       ev.id, r.profile_id, v_app || '/me?m=' || to_char(ev.starts_at at time zone 'Europe/Helsinki', 'YYYY-MM') || '#ev-' || ev.id) then
+      n := n + 1;
+    end if;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.remind_no_replies(text, uuid) from public, anon;
+grant execute on function public.remind_no_replies(text, uuid) to authenticated;
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.100.0','feature','Who''s coming, and a new Events page',
+  'Players see which teammates are coming to a training or game (names and answers only; notes stay with the coaches). Admin and coach Events are agenda cards with a replies bar, a phone-friendly replies sheet with search and one-tap in/out, and a Remind button that emails the players who have not replied (once per player per event).','2026-12-05')
 on conflict (version) do nothing;
 
 

@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
-import { addAttendee, answerFor, removeGuest, setEventStatus } from '@/app/actions/events';
+import { setEventStatus } from '@/app/actions/events';
 import { EventForm } from '@/components/events/EventParts';
 import { PinIcon } from '@/components/events/LocationPicker';
 import type { ReplyRow } from '@/components/events/Replies';
 import { ResultBanner } from '@/components/ResultBanner';
+import { RemindButton, RepliesSheet, ReplyBar } from '@/components/staff/RepliesSheet';
 import { inScope, type Scope } from '@/lib/staff';
 import { mapsLinkFor } from '@/lib/locations';
 import { loadOpponents } from '@/lib/opponents';
@@ -26,6 +27,7 @@ interface Row {
 type Guest = { id: string; name: string; tryout: string | null; enrolment: string | null };
 type Candidate = { key: string; name: string; group: 'player' | 'applicant' };
 const KIND_CHIP: Record<string, string> = { training: 'bg-accent/15 text-pitch', game: 'bg-gold text-ink-950', friendly: 'border border-fg/25' };
+const STRIPE: Record<Group, string> = { training: 'bg-accent', game: 'bg-gold', event: 'bg-ink-950/70' };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 
 /**
@@ -140,7 +142,7 @@ export async function EventsView({ sp, scope }: { sp: Record<string, string | st
   );
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 pb-20 md:pb-0">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-extrabold">{t('adminTitle')}</h1>
@@ -148,7 +150,11 @@ export async function EventsView({ sp, scope }: { sp: Record<string, string | st
         </div>
         {coach && teams.length === 0 ? null : (
           <Link href={`${params({})}${params({}).includes('?') ? '&' : '?'}add=1#add`} data-add-event
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-bold text-on-accent hover:brightness-110"><span aria-hidden className="text-xl leading-none">+</span>{t('addEvent')}</Link>
+            className="hidden min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-bold text-on-accent hover:brightness-110 md:inline-flex"><span aria-hidden className="text-xl leading-none">+</span>{t('addEvent')}</Link>
+        )}
+        {coach && teams.length === 0 ? null : (
+          <Link href={`${params({})}${params({}).includes('?') ? '&' : '?'}add=1#add`} data-add-event-fab
+            className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] end-4 z-40 inline-flex min-h-14 items-center gap-2 rounded-full bg-accent px-5 font-display text-base font-extrabold text-on-accent shadow-[0_10px_30px_-8px_rgba(0,0,0,.45)] md:hidden"><span aria-hidden className="text-2xl leading-none">+</span>{t('addEvent')}</Link>
         )}
       </header>
       <ResultBanner ns="events" result={sp.result} />
@@ -181,24 +187,17 @@ export async function EventsView({ sp, scope }: { sp: Record<string, string | st
         </div>
 
         {rows.length === 0 ? <p className="rounded-card border border-line bg-raised p-6 text-center text-muted" data-no-events>{all.length ? t('noMatch') : t('noEvents')}</p> : (
-          <div className="rounded-card border border-line bg-raised" data-event-list>
-            <table className="w-full text-start text-sm md:table-fixed">
-              <thead className="hidden border-b border-line bg-surface/60 text-[11px] uppercase tracking-widest text-muted md:table-header-group">
-                <tr>
-                  <th scope="col" className="w-24 px-3 py-3 text-start">{t('colWhen')}</th>
-                  <th scope="col" className="px-3 py-3 text-start">{t('colEvent')}</th>
-                  <th scope="col" className="w-40 px-2 py-3 text-start">{t('team')}</th>
-                  <th scope="col" className="w-56 px-2 py-3 text-start">{t('colReplies')}</th>
-                  <th scope="col" className="w-16 px-3 py-3"><span className="sr-only">{t('colActions')}</span></th>
-                </tr>
-              </thead>
-              {groups.map(({ g, list }) => (
-                <tbody key={g} className="divide-y divide-line border-b border-line last:border-b-0" data-day-group={g}>
-                  <tr className="block bg-surface/40 md:table-row"><th scope="rowgroup" colSpan={5} className="block px-3 py-2 text-start text-xs font-black uppercase tracking-widest text-muted md:table-cell">{t(`grp_${g}`)} <span className="font-semibold">· {list.length}</span></th></tr>
-                  {list.map((x) => <EventRow key={x.id} x={x} t={t} tc={tc} fmt={{ hm, wd, dd, mon }} isToday={dayKey.format(new Date(x.at)) <= today} team={x.team ? teamName.get(x.team) ?? '' : t('wholeClub')} back={params({})} candidates={candidates} />)}
-                </tbody>
-              ))}
-            </table>
+          <div className="grid gap-5" data-event-list>
+            {groups.map(({ g, list }) => (
+              <section key={g} className="grid gap-2.5" data-day-group={g} aria-labelledby={`grp-${g}`}>
+                <h3 id={`grp-${g}`} className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-muted">
+                  <span className={g === 'today' ? 'text-pitch' : ''}>{t(`grp_${g}`)}</span><span className="font-semibold">· {list.length}</span><span aria-hidden className="h-px flex-1 bg-line" />
+                </h3>
+                <div className="grid gap-2.5 xl:grid-cols-2">
+                  {list.map((x) => <AgendaCard key={x.id} x={x} t={t} fmt={{ hm, wd, dd, mon }} isToday={dayKey.format(new Date(x.at)) <= today} team={x.team ? teamName.get(x.team) ?? '' : t('wholeClub')} back={params({})} candidates={candidates} />)}
+                </div>
+              </section>
+            ))}
           </div>
         )}
       </section>
@@ -229,48 +228,53 @@ export async function EventsView({ sp, scope }: { sp: Record<string, string | st
 }
 
 type T = Awaited<ReturnType<typeof getTranslations<'events'>>>;
-type TC = Awaited<ReturnType<typeof getTranslations<'coach'>>>;
 
-/** One upcoming item: date block, what and where, team, replies (counts that open the names) and the ⋯ menu. */
-function EventRow({ x, t, tc, fmt, isToday, team, back, candidates }: { x: Row; t: T; tc: TC; fmt: Record<'hm' | 'wd' | 'dd' | 'mon', Intl.DateTimeFormat>; isToday: boolean; team: string; back: string; candidates: Candidate[] }) {
+/**
+ * One upcoming item as an agenda card: a coloured stripe (training green, game yellow, other events black), the time in
+ * large type, what and where, then for trainings and games the replies bar and the buttons Replies (the sheet), Open and
+ * Remind; the ⋯ menu keeps the rest (open on the map, cancel or restore).
+ */
+function AgendaCard({ x, t, fmt, isToday, team, back, candidates }: { x: Row; t: T; fmt: Record<'hm' | 'wd' | 'dd' | 'mon', Intl.DateTimeFormat>; isToday: boolean; team: string; back: string; candidates: Candidate[] }) {
   const d = new Date(x.at), off = x.status === 'cancelled', link = x.place ? mapsLinkFor(x.place) : null;
   const chip = KIND_CHIP[x.kind] ?? 'bg-fg/10';
+  const sport = x.group !== 'event' && x.replies;
+  const r = x.replies ?? [];
+  const yes = r.filter((v) => v.availability === 'yes').length + x.guests.length, no = r.filter((v) => v.availability === 'no').length, none = r.length - r.filter((v) => v.availability === 'yes' || v.availability === 'no').length;
+  const kind = x.group === 'game' ? 'game' : 'training';
+  const openLabel = x.group === 'event' || !back.startsWith('/coach') ? t('openTeam') : x.group === 'training' ? t('openTraining') : t('openGame');
   return (
-    <tr data-event-row={x.group} data-sport-item={x.group === 'event' ? undefined : x.kind} data-club-event={x.group === 'event' ? x.title : undefined} data-status={x.status}
-      className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 p-3 hover:bg-accent/5 md:table-row md:p-0 ${off ? 'opacity-60' : ''}`}>
-      <td className="md:px-3 md:py-3 md:align-top">
-        <span className={`grid w-14 justify-items-center rounded-2xl py-1.5 leading-tight ${isToday ? 'bg-accent text-on-accent' : 'bg-surface'}`} aria-hidden>
-          <span className="text-[10px] font-bold uppercase">{fmt.wd.format(d)}</span>
-          <span className="font-display text-xl font-black">{fmt.dd.format(d)}</span>
-          <span className="text-[10px] font-bold uppercase">{fmt.mon.format(d)}</span>
-        </span>
-      </td>
-      <td className="min-w-0 md:px-3 md:py-3">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold ${chip}`}>{t(`kind_${x.kind}` as 'kind_other')}</span>
-          {x.href ? <Link href={x.href} className={`font-bold hover:underline ${off ? 'line-through' : ''}`}><bdi>{x.title}</bdi></Link> : <bdi className={`font-bold ${off ? 'line-through' : ''}`}>{x.title}</bdi>}
-          {off ? <span className="rounded-full bg-danger/10 px-2 py-0.5 text-xs font-bold text-danger">{t('cancelled')}</span> : null}
-          {x.public !== null ? <span className="rounded-full bg-line px-2 py-0.5 text-xs font-semibold">{x.public ? t('onWebsite') : t('membersOnly')}</span> : null}
-        </p>
-        <p className="mt-0.5 text-xs text-muted">
+    <article data-event-row={x.group} data-sport-item={x.group === 'event' ? undefined : x.kind} data-club-event={x.group === 'event' ? x.title : undefined} data-status={x.status}
+      className={`relative grid gap-3 overflow-hidden rounded-card border border-line bg-raised p-3.5 ps-5 shadow-sm sm:p-4 sm:ps-6 ${off ? 'opacity-60' : ''}`}>
+      <span aria-hidden className={`absolute inset-y-0 start-0 w-1.5 ${off ? 'bg-line' : STRIPE[x.group]}`} />
+      <div className="flex items-start gap-3 sm:gap-4">
+        <div className="grid w-[4.25rem] shrink-0 content-start leading-none">
           <span className="sr-only">{fmt.wd.format(d)} {fmt.dd.format(d)} {fmt.mon.format(d)} </span>
-          <b className="text-fg" dir="ltr">{fmt.hm.format(d)}</b>
-          {x.meetAt ? <> · {t('meeting')} <b dir="ltr">{fmt.hm.format(new Date(x.meetAt))}</b>{x.meetingPoint ? <> <bdi>{x.meetingPoint}</bdi></> : null}</> : null}
-          {x.place ? <> · {link ? <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-semibold text-pitch hover:underline"><PinIcon /><bdi>{x.place.name}</bdi></a> : <bdi>{x.place.name}</bdi>}</> : null}
-          {x.extra ? <> · {x.extra}</> : null}
-          <span className="md:hidden"> · <bdi>{team}</bdi></span>
-        </p>
-        {x.description ? <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs text-muted">{x.description}</p> : null}
-      </td>
-      <td className="hidden md:table-cell md:px-2 md:py-3"><bdi className="font-semibold">{team}</bdi></td>
-      <td className="col-span-3 col-start-2 md:px-2 md:py-3">{x.replies && !off ? <ReplyCounts rows={x.replies} tc={tc} t={t} guests={x.guests} edit={x.canAnswer ? { kind: x.group === 'game' ? 'game' : 'training', event: x.id, back, candidates } : null} /> : <span className="hidden text-muted md:inline">–</span>}</td>
-      <td className="col-start-3 row-start-1 md:px-3 md:py-3 md:text-end">
+          <b className="font-display text-[1.6rem] font-black tabular-nums tracking-tight" dir="ltr">{fmt.hm.format(d)}</b>
+          <span aria-hidden className={`mt-1.5 text-[11px] font-bold uppercase ${isToday ? 'text-pitch' : 'text-muted'}`}>{fmt.wd.format(d)} {fmt.dd.format(d)} {fmt.mon.format(d)}</span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-1.5">
+            <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${chip}`}>{t(`kind_${x.kind}` as 'kind_other')}</span>
+            {off ? <span className="rounded-full bg-danger/10 px-2 py-0.5 text-[11px] font-bold text-danger">{t('cancelled')}</span> : null}
+            {x.public !== null ? <span className="rounded-full bg-line px-2 py-0.5 text-[11px] font-semibold">{x.public ? t('onWebsite') : t('membersOnly')}</span> : null}
+          </p>
+          <h4 className={`mt-1 font-display text-lg font-extrabold leading-snug ${off ? 'line-through' : ''}`}>
+            {x.href ? <Link href={x.href} className="hover:underline"><bdi>{x.title}</bdi></Link> : <bdi>{x.title}</bdi>}
+          </h4>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted">
+            {x.place ? (link ? <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-semibold text-pitch hover:underline"><PinIcon /><bdi>{x.place.name}</bdi></a> : <span className="inline-flex items-center gap-0.5"><PinIcon /><bdi>{x.place.name}</bdi></span>) : null}
+            <bdi className="font-semibold text-fg">{team}</bdi>
+            {x.extra ? <span>{x.extra}</span> : null}
+            {x.meetAt ? <span>{t('meeting')} <b dir="ltr">{fmt.hm.format(new Date(x.meetAt))}</b>{x.meetingPoint ? <> <bdi>{x.meetingPoint}</bdi></> : null}</span> : null}
+          </p>
+          {x.description ? <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs text-muted">{x.description}</p> : null}
+        </div>
         {x.href || x.canChange || link ? (
-          <details className="relative inline-block" data-row-menu>
+          <details className="relative shrink-0" data-row-menu>
             <summary aria-label={t('moreActions', { title: x.title })}
-              className="grid size-9 cursor-pointer list-none place-items-center rounded-full border border-line bg-raised text-lg font-black hover:border-accent [&::-webkit-details-marker]:hidden">⋯</summary>
+              className="grid size-10 cursor-pointer list-none place-items-center rounded-full border border-line bg-raised text-lg font-black hover:border-accent [&::-webkit-details-marker]:hidden">⋯</summary>
             <div className="absolute end-0 top-full z-20 mt-2 grid w-56 gap-1 rounded-card border border-line bg-raised p-2 text-start shadow-xl">
-              {x.href ? <Link href={x.href} className="rounded-control px-3 py-2 font-semibold hover:bg-accent/10">{x.group === 'event' || !back.startsWith('/coach') ? t('openTeam') : x.group === 'training' ? t('openTraining') : t('openGame')}</Link> : null}
+              {x.href ? <Link href={x.href} className="rounded-control px-3 py-2 font-semibold hover:bg-accent/10">{openLabel}</Link> : null}
               {link ? <a href={link} target="_blank" rel="noopener noreferrer" className="rounded-control px-3 py-2 font-semibold hover:bg-accent/10">{t('openMaps')}</a> : null}
               {x.canChange ? (
                 <form action={setEventStatus}>
@@ -281,90 +285,21 @@ function EventRow({ x, t, tc, fmt, isToday, team, back, candidates }: { x: Row; 
             </div>
           </details>
         ) : null}
-      </td>
-    </tr>
-  );
-}
-
-/**
- * In / out / no reply as three chips; a click opens the names (with notes) in a panel, like the Members page's menus.
- * Staff who may (admins; the team's coaches) sign a player in or out for them, see the guests and add attendees by hand:
- * a club player who was not invited, a try-out or join applicant, or a walk-in by name (migration 0077).
- */
-function ReplyCounts({ rows, tc, t, guests, edit }: {
-  rows: ReplyRow[]; tc: TC; t: T; guests: Guest[];
-  edit: { kind: 'training' | 'game'; event: string; back: string; candidates: Candidate[] } | null;
-}) {
-  const byName = (a: ReplyRow, b: ReplyRow) => a.name.localeCompare(b.name);
-  const yes = rows.filter((r) => r.availability === 'yes').sort(byName);
-  const no = rows.filter((r) => r.availability === 'no').sort(byName);
-  const none = rows.filter((r) => r.availability !== 'yes' && r.availability !== 'no').sort(byName);
-  const groups = [
-    { key: 'in', title: tc('groupIn'), list: yes, tone: 'text-pitch' },
-    { key: 'out', title: tc('groupOut'), list: no, tone: 'text-danger' },
-    { key: 'none', title: tc('groupNone'), list: none, tone: 'text-muted' },
-  ];
-  const hidden = (k: string, v: string) => <input type="hidden" name={k} value={v} />;
-  const common = edit ? <>{hidden('kind', edit.kind)}{hidden('event', edit.event)}{hidden('back', edit.back)}</> : null;
-  const answer = (r: ReplyRow, v: 'yes' | 'no', label: string, tone: string) => (
-    <form action={answerFor} className="inline">
-      {common}{hidden('player', r.player_id)}{hidden('availability', v)}
-      <button aria-label={`${label}: ${r.name}`} aria-pressed={r.availability === v} className={`min-h-7 rounded-full border px-2 text-[11px] font-bold ${r.availability === v ? tone : 'border-line hover:border-fg'}`} data-answer={v}>{label}</button>
-    </form>
-  );
-  const invited = new Set(rows.map((r) => `p:${r.player_id}`));
-  const guestKeys = new Set(guests.map((g) => (g.tryout ? `tryout:${g.tryout}` : g.enrolment ? `enrolment:${g.enrolment}` : '')));
-  const players = edit?.candidates.filter((c) => c.group === 'player' && !invited.has(c.key)) ?? [];
-  const applicants = edit?.candidates.filter((c) => c.group === 'applicant' && !guestKeys.has(c.key)) ?? [];
-  const chips = (
-    <span className="flex flex-wrap items-center gap-1">
-      <span className="whitespace-nowrap rounded-full bg-accent/20 px-2 py-0.5 text-xs font-bold text-pitch">{tc('repliesIn', { count: yes.length + guests.length })}</span>
-      <span className="whitespace-nowrap rounded-full bg-danger/10 px-2 py-0.5 text-xs font-bold text-danger">{tc('repliesOut', { count: no.length })}</span>
-      <span className="whitespace-nowrap rounded-full bg-line px-2 py-0.5 text-xs font-bold">{tc('repliesNone', { count: none.length })}</span>
-      {guests.length ? <span className="whitespace-nowrap rounded-full bg-ink-950 px-2 py-0.5 text-xs font-bold text-white" data-guest-count={guests.length}>{t('guestsN', { n: guests.length })}</span> : null}
-    </span>
-  );
-  if (!rows.length && !guests.length && !edit) return <span data-replies="0/0/0/0" className="text-xs text-muted">{tc('repliesInvited', { count: 0 })}</span>;
-  return (
-    <details className="relative" data-replies={`${yes.length}/${no.length}/${none.length}/${rows.length}`}>
-      <summary className="cursor-pointer list-none rounded-full [&::-webkit-details-marker]:hidden" title={tc('showNames')}>{chips}</summary>
-      <div className={`absolute start-0 top-full z-20 mt-2 grid max-h-[32rem] max-w-[86vw] gap-3 overflow-y-auto rounded-card border border-line bg-raised p-3 text-sm shadow-xl ${edit ? 'w-[22rem]' : 'w-72'}`} data-reply-panel>
-        {groups.map((g) => (
-          <div key={g.key} data-reply-group={g.key}>
-            <p className={`font-bold ${g.tone}`}>{g.title} ({g.list.length + (g.key === 'in' ? guests.length : 0)})</p>
-            {g.list.length || (g.key === 'in' && guests.length) ? (
-              <ul className="mt-1 grid gap-1">
-                {g.list.map((r) => (
-                  <li key={r.player_id} data-reply-name={r.name} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="min-w-0 flex-1"><bdi className="font-semibold">{r.name}</bdi>{r.note ? <span className="text-muted"> · “<bdi>{r.note}</bdi>”</span> : null}</span>
-                    {edit ? <span className="flex gap-1">{answer(r, 'yes', t('signIn'), 'border-accent bg-accent text-on-accent')}{answer(r, 'no', t('signOut'), 'border-danger bg-danger text-white')}</span> : null}
-                  </li>
-                ))}
-                {g.key === 'in' ? guests.map((gu) => (
-                  <li key={gu.id} className="flex items-center gap-2" data-guest={gu.name}>
-                    <span className="min-w-0 flex-1"><bdi className="font-semibold">{gu.name}</bdi> <span className="rounded-full bg-ink-950 px-1.5 text-[10px] font-bold text-white">{gu.tryout || gu.enrolment ? t('guestApplicant') : t('guest')}</span></span>
-                    {edit ? <form action={removeGuest}>{hidden('guest', gu.id)}{hidden('back', edit.back)}<button aria-label={t('removeGuest', { name: gu.name })} className="grid size-7 place-items-center rounded-full border border-line text-xs hover:border-danger hover:text-danger" data-remove-guest>×</button></form> : null}
-                  </li>
-                )) : null}
-              </ul>
-            ) : <p className="mt-1 text-muted">–</p>}
-          </div>
-        ))}
-        {edit ? (
-          <form action={addAttendee} className="grid gap-2 rounded-control bg-surface p-2.5" data-add-attendee>
-            {common}
-            <p className="text-xs font-black uppercase tracking-widest text-muted">{t('addAttendee')}</p>
-            <select name="who" defaultValue="" className="min-h-9 rounded-control border border-line bg-raised px-2 text-sm" aria-label={t('addAttendee')} data-attendee-who>
-              <option value="">{t('choosePerson')}</option>
-              {applicants.length ? <optgroup label={t('applicants')}>{applicants.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</optgroup> : null}
-              {players.length ? <optgroup label={t('notInvited')}>{players.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</optgroup> : null}
-              <option value="name">{t('walkIn')}</option>
-            </select>
-            <input name="name" maxLength={120} placeholder={t('walkInName')} className="min-h-9 rounded-control border border-line bg-raised px-2 text-sm" data-attendee-name />
-            <button className="min-h-9 justify-self-start rounded-full bg-accent px-4 text-sm font-bold text-on-accent hover:brightness-110" data-attendee-add>{t('addSignedIn')}</button>
-          </form>
-        ) : null}
       </div>
-    </details>
+      {sport && !off ? (
+        <div className="grid gap-2.5" data-replies={`${yes - x.guests.length}/${no}/${none}/${r.length}`}>
+          <ReplyBar yes={yes} no={no} none={none} />
+          <div className="flex flex-wrap items-center gap-2">
+            <RepliesSheet kind={kind} event={x.id} title={x.title} when={`${fmt.wd.format(d)} ${fmt.dd.format(d)} ${fmt.mon.format(d)} · ${fmt.hm.format(d)} · ${team}`}
+              rows={r.map((v) => ({ player_id: v.player_id, name: v.name, availability: v.availability, note: v.note ?? null }))}
+              guests={x.guests.map((g) => ({ id: g.id, name: g.name, applicant: !!(g.tryout || g.enrolment) }))}
+              canEdit={x.canAnswer} candidates={x.canAnswer ? candidates.filter((c) => c.group === 'player' || !x.guests.some((g) => c.key === `tryout:${g.tryout}` || c.key === `enrolment:${g.enrolment}`)) : []}
+              back={back} cancelled={off} />
+            {x.href ? <Link href={x.href} className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm font-bold hover:border-fg">{t('open')}</Link> : null}
+            {x.canAnswer && x.at > new Date().toISOString() ? <RemindButton kind={kind} event={x.id} pending={none} compact /> : null}
+          </div>
+        </div>
+      ) : null}
+    </article>
   );
 }

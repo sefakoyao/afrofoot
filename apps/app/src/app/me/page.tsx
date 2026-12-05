@@ -20,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Event = { id: string; event_type: 'practice' | 'game' | 'friendly' | 'event'; team_season_id: string | null; title: string; division: string | null; starts_at: string; ends_at: string; location_id: string | null; status: string;
   meet_at: string | null; meeting_point: string | null; kind: string | null; description: string | null; reply_by?: string | null };
+type Mate = { display_name: string; availability: 'pending' | 'yes' | 'no' | 'maybe'; is_me: boolean };
 type Reply = { availability: 'pending' | 'yes' | 'no' | 'maybe'; note: string | null };
 type Place = { id: string; name: string; address: string | null; city: string | null; maps_url: string | null; directions: string | null; transit: string | null; parking: string | null };
 
@@ -85,6 +86,12 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
   const countIds = [next, ...coming].filter((e): e is Event => !!e && e.event_type !== 'event').map((e) => e.id);
   const { data: countRows } = supabase && countIds.length ? await supabase.rpc('event_reply_counts', { p_ids: countIds }) : { data: [] };
   const counts = new Map(((countRows ?? []) as { event_id: string; yes: number; no: number; maybe: number; pending: number }[]).map((c) => [c.event_id, c]));
+  // who is coming: teammates' names and answers, no notes (migration 0091); upcoming trainings and games only. Without
+  // 0091 the call fails and the counts above stay on their own.
+  const whoIds = [...new Set([...countIds, ...events.filter((e) => e.event_type !== 'event' && e.starts_at > new Date().toISOString() && !CANCELLED.has(e.status)).map((e) => e.id)])];
+  const { data: whoRows } = supabase && whoIds.length ? await supabase.rpc('event_teammates', { p_ids: whoIds }).then((r) => (r.error ? { data: [] } : r)) : { data: [] };
+  const who = new Map<string, Mate[]>();
+  for (const w of (whoRows ?? []) as (Mate & { event_id: string })[]) who.set(w.event_id, [...(who.get(w.event_id) ?? []), w]);
   const squad = new Map<string, SquadRow[]>();
   for (const r of (squadRows ?? []) as SquadRow[]) squad.set(r.match_id, [...(squad.get(r.match_id) ?? []), r]);
   const role = new Map([...squad].map(([mid, rows]) => [mid, rows.find((r) => r.player_id === me?.id)] as const).filter(([, r]) => !!r) as [string, SquadRow][]);
@@ -250,7 +257,50 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
         {e.event_type === 'game' || e.event_type === 'friendly' ? <MatchDay e={e} open={!anchor} /> : null}
         <Tasks e={e} anchor={anchor} />
         {r ? <ReplyBox e={e} r={r} /> : null}
+        {!off && e.starts_at > nowIso ? <Who e={e} /> : null}
       </li>
+    );
+  };
+
+  // ===== Who's coming: the teammates who are in (avatars), then every name by answer; those still to reply as a number =====
+  const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
+  const Who = ({ e, dark = false }: { e: Event; dark?: boolean }) => {
+    const mates = who.get(e.id);
+    if (!mates?.length) return null;
+    const by = (a: Mate['availability']) => mates.filter((m) => m.availability === a);
+    const yes = by('yes'), maybe = by('maybe'), no = by('no'), waiting = by('pending').length;
+    const name = (m: Mate) => (m.is_me ? t('whoYou') : m.display_name);
+    const ring = dark ? 'ring-ink-950' : 'ring-raised';
+    const group = (list: Mate[], label: string, tone: string) => list.length ? (
+      <div>
+        <p className={`text-xs font-black uppercase tracking-widest ${tone}`}>{label} · {list.length}</p>
+        <ul className="mt-1 flex flex-wrap gap-1.5">{list.map((m) => (
+          <li key={m.display_name} className={`rounded-full px-2.5 py-1 text-sm font-semibold ${m.is_me ? 'bg-gold text-ink-950' : dark ? 'bg-white/10' : 'bg-surface'}`}><bdi>{name(m)}</bdi></li>
+        ))}</ul>
+      </div>
+    ) : null;
+    return (
+      <details className={`group mt-3 rounded-2xl ${dark ? 'bg-white/[.07]' : 'bg-surface/70'} p-3`} data-who={`${yes.length}/${no.length}/${maybe.length}/${waiting}`}>
+        <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+          <span className="flex shrink-0 -space-x-2 rtl:space-x-reverse" aria-hidden>
+            {yes.slice(0, 5).map((m) => <span key={m.display_name} className={`grid size-8 place-items-center rounded-full text-[11px] font-black ring-2 ${ring} ${m.is_me ? 'bg-gold text-ink-950' : 'bg-accent text-on-accent'}`}>{initials(m.display_name)}</span>)}
+            {yes.length > 5 ? <span dir="ltr" className={`grid size-8 place-items-center rounded-full text-[11px] font-black ring-2 ${ring} ${dark ? 'bg-white text-ink-950' : 'bg-fg text-raised'}`}>+{yes.length - 5}</span> : null}
+            {yes.length === 0 ? <span className={`grid size-8 place-items-center rounded-full ring-2 ${ring} ${dark ? 'bg-white/15' : 'bg-line'}`}>?</span> : null}
+          </span>
+          <span className="grid min-w-0 flex-1 leading-tight">
+            <span className="text-sm font-extrabold">{t('whoTitle')}</span>
+            <span className={`truncate text-xs ${dark ? 'text-white/70' : 'text-muted'}`}>{t('countIn', { count: yes.length })} · {t('countOut', { count: no.length })}{maybe.length ? <> · {t('countMaybe', { count: maybe.length })}</> : null} · {t('countWaiting', { count: waiting })}</span>
+          </span>
+          <span className={`shrink-0 text-xs font-bold underline underline-offset-2 group-open:hidden ${dark ? 'text-accent' : 'text-pitch'}`}>{t('whoSee')}</span>
+          <span className={`hidden shrink-0 text-xs font-bold underline underline-offset-2 group-open:inline ${dark ? 'text-accent' : 'text-pitch'}`}>{t('whoHide')}</span>
+        </summary>
+        <div className="mt-3 grid gap-3">
+          {group(yes, t('whoIn'), dark ? 'text-accent' : 'text-pitch')}
+          {group(maybe, t('whoMaybe'), dark ? 'text-gold' : 'text-fg')}
+          {group(no, t('whoOut'), dark ? 'text-white/70' : 'text-danger')}
+          {waiting ? <p className={`text-sm ${dark ? 'text-white/70' : 'text-muted'}`} data-who-waiting>{t('whoWaiting', { count: waiting })}</p> : null}
+        </div>
+      </details>
     );
   };
 
@@ -285,7 +335,7 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
                 : <p className="text-sm font-semibold">{t('repliesClosed')}{r.availability !== 'pending' ? <> · {t('yourReply')}: {tav(r.availability)}</> : null}</p>}
             </div>
           ) : null}
-          {c ? <p className="relative mt-3 text-sm" data-reply-counts><b>{t('countIn', { count: c.yes })}</b> · {t('countOut', { count: c.no })}{c.maybe ? <> · {t('countMaybe', { count: c.maybe })}</> : null} · {t('countWaiting', { count: c.pending })}</p> : null}
+          {who.get(e.id)?.length ? <div className="relative"><Who e={e} dark /></div> : c ? <p className="relative mt-3 text-sm" data-reply-counts><b>{t('countIn', { count: c.yes })}</b> · {t('countOut', { count: c.no })}{c.maybe ? <> · {t('countMaybe', { count: c.maybe })}</> : null} · {t('countWaiting', { count: c.pending })}</p> : null}
         </div>
         {/* the match-day details and tasks of the next event, as before */}
         {(e.event_type === 'game' || e.event_type === 'friendly') && info.get(e.id) || tasksOf.get(e.id)?.length ? (
