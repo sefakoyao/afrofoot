@@ -2,6 +2,7 @@ import { encodeEmail } from '@afrofoot/ui/email';
 import { ProtectedEmail } from '@afrofoot/ui/protected-email';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { CURRENCY, LOCALE_LABELS, isLocale } from '@afrofoot/i18n';
+import { startMobilePay } from '@/app/actions/pay';
 import { CopyButton } from '@/components/CopyButton';
 import { finnishBarcode, formatIban, formatReference } from '@/lib/invoice/barcode';
 
@@ -13,8 +14,9 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
 /**
  * How to pay by bank transfer: the club's account (public billing setting, migration 0027) and, for a signed-in player,
  * one card per open invoice with reference number, amount, due date and the bank barcode, each with a copy button.
+ * With mobilePay set (MobilePay configured, 0093) each card also has a "Pay with MobilePay" button.
  */
-export async function PayDetails({ billing, items }: { billing: PayBilling; items?: PayItem[] }) {
+export async function PayDetails({ billing, items, mobilePay }: { billing: PayBilling; items?: PayItem[]; mobilePay?: 'pay' | 'me' }) {
   const [t, rawLocale] = await Promise.all([getTranslations('me'), getLocale()]);
   const tag = LOCALE_LABELS[isLocale(rawLocale) ? rawLocale : 'en'].intl;
   const money = new Intl.NumberFormat(tag, { style: 'currency', currency: CURRENCY });
@@ -51,6 +53,16 @@ export async function PayDetails({ billing, items }: { billing: PayBilling; item
                   {i.dueOn ? <Row k={t('payDue')} v={date.format(day(i.dueOn))} /> : null}
                   {code ? <Row k={t('payBarcode')} v={code} copy={code} mono /> : null}
                 </dl>
+                {mobilePay ? (
+                  <form action={startMobilePay} className="mt-3 grid gap-1">
+                    <input type="hidden" name="payment" value={i.id} />
+                    <input type="hidden" name="back" value={mobilePay} />
+                    <button className="inline-flex min-h-11 items-center justify-center gap-2 justify-self-start rounded-full bg-fg px-6 font-display font-bold text-raised hover:brightness-125" data-mobilepay={i.id}>
+                      {t('mpPay', { amount: money.format(i.amountCents / 100) })}
+                    </button>
+                    <span className="text-xs text-muted">{t('mpNote')}</span>
+                  </form>
+                ) : null}
               </li>
             );
           })}
