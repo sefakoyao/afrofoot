@@ -34,6 +34,27 @@ The Supabase Security Advisor lists the `public_*` views, `my_payments` and `tea
 role isolation, team isolation, column-level guards, privilege-escalation attempts, public exposure, audit privacy, integrity constraints.
 Phase 1 result: **124 / 124 passing** on PostgreSQL 16.
 
+## Deploying (automatic since the database workflow)
+
+- **Pull requests** that touch `supabase/` run the full database test suite on a fresh Postgres 16 (`.github/workflows/database.yml`, job `test`). Red means do not merge.
+- **Merging to `main`** runs the tests again, then `supabase/deploy.sh` applies, in order, every migration the production database does not have yet. Each migration runs in **one transaction** together with its row in `supabase_migrations.schema_migrations` (the table the Supabase CLI uses): it is applied completely or not at all. A failed migration stops the run and turns the workflow red; nothing after it is applied. The API schema cache is reloaded at the end (`notify pgrst`).
+- **Secret:** `SUPABASE_DB_URL` (GitHub → repository Settings → Secrets and variables → Actions). Use the **Session pooler** connection string from Supabase → Connect, with the database password filled in; GitHub runners have no IPv6, so the direct `db.<ref>.supabase.co` address does not work. Without the secret the deploy step is skipped with a notice, and the SQL can still be pasted by hand (`supabase/paste`).
+- **One-time catch-up** (before adding the secret, because the updates up to 0092 were pasted by hand). Run this in the Supabase SQL editor:
+
+  ```sql
+  create schema if not exists supabase_migrations;
+  create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
+  alter table supabase_migrations.schema_migrations enable row level security;
+  revoke all on schema supabase_migrations from anon, authenticated;
+  insert into supabase_migrations.schema_migrations (version)
+  select '20260101' || lpad(n::text, 6, '0') from generate_series(1, 92) n
+  on conflict (version) do nothing;
+  ```
+
+  Until this is done, `deploy.sh` refuses to run on a database that already has the club's tables, so 0001 can never run twice.
+- **By hand:** `SUPABASE_DB_URL='…' sh supabase/deploy.sh --dry-run` lists what would run; drop `--dry-run` to apply.
+- **Writing migrations:** keep them safe to run inside a transaction. No `create index concurrently`, no `vacuum`, and do not use a value added with `alter type … add value` in the same migration. Prefer `if not exists` and `create or replace`, so that a migration already pasted by hand can run again harmlessly.
+
 ## Known limits / follow-ups
 - Coaches are trusted for their own teams' rows (every change audited); finer column limits can be added if needed.
 - Rate limiting of public forms is not a database concern: add Vercel/Cloudflare rate limit + CAPTCHA (Phase 7).

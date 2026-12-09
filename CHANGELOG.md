@@ -3,6 +3,15 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Database updates applied automatically on merge (branch phase2/db-autodeploy, no app release, no migration)
+
+- New GitHub workflow `.github/workflows/database.yml`. On every pull request that touches `supabase/`, it runs the full database test suite on a fresh Postgres 16.
+- On a merge to `main`, it runs the tests again, then `supabase/deploy.sh` applies the migrations production does not have yet.
+  - Updates run in order, each in one transaction together with its bookkeeping row (`supabase_migrations.schema_migrations`).
+  - The API schema cache is reloaded at the end.
+  - A failed update stops the run and leaves nothing half-applied.
+- It needs the GitHub secret `SUPABASE_DB_URL` (the Session pooler connection string). Without it, the deploy step is skipped and pasting by hand still works.
+- A guard refuses to run on a database that has the club's tables but no record of applied updates. In that case, run the one-time catch-up SQL in docs/02-database.md (Deploying).
 ## Unreleased – MobilePay and finding an invoice by its number (branch phase2/mobilepay, release 0.102.0, migration 0093)
 
 - **Payment page (`/pay`, no sign-in needed):** a new **Find your invoice** box finds one invoice by its invoice number (2026-00012) or reference number, spaces ignored. It shows the amount still owed, the reference, the due date and the bank barcode, each with a copy button, but never a name. It also says when an invoice is already paid or not found. Players whose sign-in is blocked for overdue fees can use it too.
