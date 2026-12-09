@@ -9,7 +9,7 @@ import { DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, effect, type Effect } from '@
 import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceablePlayers, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
 import { requireArea } from '@/lib/auth';
 import { supabaseEnv } from '@/lib/env';
-import { POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
+import { DEFAULT_VIVID, POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
 import { getSupabase } from '@/lib/supabase/server';
 
 export async function generateMetadata(): Promise<Metadata> { return { title: (await getTranslations('announce'))('title') }; }
@@ -50,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const scheme = (SCHEMES as readonly string[]).includes(one(sp.scheme)) ? one(sp.scheme) : 'gold';
   const fx: Effect = (EFFECTS as readonly string[]).includes(one(sp.fx)) ? (one(sp.fx) as Effect) : 'none';
   const pct = (k: string, d: number, max = 100) => (sp[k] !== undefined ? String(Math.max(0, Math.min(max, Math.round(Number(one(sp[k])) || 0)))) : String(d));
-  const strength = pct('strength', DEFAULT_STRENGTH), shade = pct('shade', DEFAULT_SHADE, 90);
+  const strength = pct('strength', DEFAULT_STRENGTH), shade = pct('shade', DEFAULT_SHADE, 90), vivid = pct('vivid', DEFAULT_VIVID);
   const ball = one(sp.ball) === '1' || one(sp.ball) === '0' ? one(sp.ball) : bg ? '0' : '1';
   const result = one(sp.result);
   // Publish (0074): the article's title and text to start from, for the poster the page shows now
@@ -63,7 +63,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       ? { title: name ? `Welcome to Afro Foot Club, ${name}!` : 'Welcome to Afro Foot Club!', text: [msg || DEFAULT_MESSAGE.welcome, from ? `${name || 'Our new signing'} joins from ${from}.` : ''].filter(Boolean).join(' ') }
       : { title: name ? `Thank you, ${name}` : 'Thank you', text: msg || DEFAULT_MESSAGE.farewell };
   const isSample = kind !== 'tryout' && player === SAMPLE_PLAYER;
-  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : {}), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}),
+  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : { vivid }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}),
     ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)) });
   const pick = (name: string, value: string, checked: boolean, inner: React.ReactNode) => (
     <label className="relative"><input type="radio" name={name} value={value} defaultChecked={checked} className="peer sr-only" />{inner}</label>
@@ -151,6 +151,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </div>
             <span className="text-xs text-muted">{t('photoHint')} <a href="/admin/content/poster#up-h" className="font-semibold text-pitch underline">{t('photoLink')}</a></span>
           </fieldset>
+          <label className="grid gap-1 text-sm font-semibold" data-only="welcome farewell" data-announce-vivid>{t('vivid')}
+            <input type="range" name="vivid" min={0} max={100} step={5} defaultValue={vivid} className="w-full accent-accent" />
+            <span className="text-xs font-normal text-muted">{t('vividHint')}</span></label>
           <noscript><button className="min-h-11 justify-self-start rounded-full border-2 border-fg px-5 font-bold">{t('update')}</button></noscript>
         </form>
         <section className="grid justify-items-center gap-3 rounded-card border border-line bg-raised p-5" aria-label={t('preview')}>

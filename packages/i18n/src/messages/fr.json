@@ -4119,7 +4119,9 @@
     "scheme_gold": "Jaune",
     "scheme_green": "Vert",
     "scheme_white": "Blanc",
-    "scheme_night": "Nuit"
+    "scheme_night": "Nuit",
+    "vivid": "Intensité des couleurs",
+    "vividHint": "Rend la photo du joueur plus colorée et plus percutante sur l’affiche sombre. 0 garde la photo telle quelle."
   },
   "coachReply": {
     "title": "Serez-vous là ?",

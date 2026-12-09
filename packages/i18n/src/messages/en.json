@@ -4119,7 +4119,9 @@
     "scheme_gold": "Yellow",
     "scheme_green": "Green",
     "scheme_white": "White",
-    "scheme_night": "Night"
+    "scheme_night": "Night",
+    "vivid": "Colour boost",
+    "vividHint": "Makes the player photo more colourful and punchy on the dark poster. 0 keeps the photo as it is."
   },
   "coachReply": {
     "title": "Will you be there?",

@@ -4119,7 +4119,9 @@
     "scheme_gold": "Keltainen",
     "scheme_green": "Vihreä",
     "scheme_white": "Valkoinen",
-    "scheme_night": "Yö"
+    "scheme_night": "Yö",
+    "vivid": "Värien voimakkuus",
+    "vividHint": "Tekee pelaajakuvasta värikkäämmän ja näyttävämmän tummalla julisteella. 0 jättää kuvan ennalleen."
   },
   "coachReply": {
     "title": "Oletko mukana?",

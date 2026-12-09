@@ -93,3 +93,6 @@ export async function loadPoster(db: SupabaseClient, matchId: string): Promise<P
     bench: rows.filter((r) => r.status === 'substitute').map(toPlayer).sort((a, b) => (a.shirt ?? 99) - (b.shirt ?? 99)),
   };
 }
+
+/** Player announcement: the colour boost of the player photo, 0–100 (0 = the photo as uploaded). */
+export const DEFAULT_VIVID = 50;
