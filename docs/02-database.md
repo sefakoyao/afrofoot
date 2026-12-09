@@ -44,6 +44,8 @@ Phase 1 result: **124 / 124 passing** on PostgreSQL 16.
   ```sql
   create schema if not exists supabase_migrations;
   create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
+  alter table supabase_migrations.schema_migrations enable row level security;
+  revoke all on schema supabase_migrations from anon, authenticated;
   insert into supabase_migrations.schema_migrations (version)
   select '20260101' || lpad(n::text, 6, '0') from generate_series(1, 92) n
   on conflict (version) do nothing;

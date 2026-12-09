@@ -21,7 +21,7 @@ if [ "$has_table" != "t" ] || [ "$(q -c "select count(*) from supabase_migration
     exit 1
   fi
 fi
-[ "$has_table" = "t" ] || [ -n "$DRY" ] || q -c "create schema if not exists supabase_migrations; create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);"
+[ "$has_table" = "t" ] || [ -n "$DRY" ] || q -c "create schema if not exists supabase_migrations; create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text); alter table supabase_migrations.schema_migrations enable row level security; revoke all on schema supabase_migrations from anon, authenticated;"
 
 applied=$( [ "$has_table" = "t" ] && q -c "select version from supabase_migrations.schema_migrations" || true )
 count=0
