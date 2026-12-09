@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, 20260101000092_expense_receipts.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -6785,6 +6785,47 @@ grant execute on function public.remind_no_replies(text, uuid) to authenticated;
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.100.0','feature','Who''s coming, and a new Events page',
   'Players see which teammates are coming to a training or game (names and answers only; notes stay with the coaches). Admin and coach Events are agenda cards with a replies bar, a phone-friendly replies sheet with search and one-tap in/out, and a Remind button that emails the players who have not replied (once per player per event).','2026-12-05')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000092_expense_receipts.sql =====
+-- 0092 Receipts for expenses (release 0.101.0).
+-- Admin → Finance → Expenses: upload a receipt (PDF or photo); the app reads the date, vendor, amount, VAT and a short English
+-- description, the admin checks them and saves the expense with the receipt attached. Receipts are stored in the private,
+-- admins-only bucket private-docs (migration 0009) under receipts/<uuid>.<ext>; only the path and file details are kept here.
+-- New cost category "administration" (registry and bank fees, insurance, memberships of federations…), for the budget too.
+-- Safe to run more than once.
+
+alter table expenses
+  add column if not exists vendor text,
+  add column if not exists vat_cents int,
+  add column if not exists receipt_name text,
+  add column if not exists receipt_type text,
+  add column if not exists read_from_receipt boolean not null default false;
+
+alter table expenses drop constraint if exists expenses_vendor_len;
+alter table expenses add constraint expenses_vendor_len check (vendor is null or char_length(vendor) between 1 and 120);
+alter table expenses drop constraint if exists expenses_vat_range;
+alter table expenses add constraint expenses_vat_range check (vat_cents is null or (vat_cents >= 0 and vat_cents <= amount_cents));
+alter table expenses drop constraint if exists expenses_receipt_path_format;
+alter table expenses add constraint expenses_receipt_path_format check (receipt_path is null or receipt_path ~ '^receipts/[0-9a-f-]{36}\.(pdf|jpg|png|webp)$');
+alter table expenses drop constraint if exists expenses_receipt_name_len;
+alter table expenses add constraint expenses_receipt_name_len check (receipt_name is null or char_length(receipt_name) between 1 and 160);
+alter table expenses drop constraint if exists expenses_receipt_type_check;
+alter table expenses add constraint expenses_receipt_type_check check (receipt_type is null or receipt_type in ('application/pdf', 'image/jpeg', 'image/png', 'image/webp'));
+alter table expenses drop constraint if exists expenses_receipt_complete;
+alter table expenses add constraint expenses_receipt_complete check ((receipt_path is null) = (receipt_type is null));
+create unique index if not exists expenses_receipt_path_key on expenses (receipt_path) where receipt_path is not null;
+
+-- the new category, for expenses and the season budget
+alter table expenses drop constraint if exists expenses_category_check;
+alter table expenses add constraint expenses_category_check check (category in ('team_fees', 'field_booking', 'kits', 'league_fees', 'licences', 'administration', 'other'));
+alter table season_budgets drop constraint if exists season_budgets_category_check;
+alter table season_budgets add constraint season_budgets_category_check check (category in ('team_fees', 'field_booking', 'kits', 'league_fees', 'licences', 'administration', 'other'));
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.101.0','feature','Receipts for expenses',
+  'Admin → Finance → Expenses: upload a receipt (PDF or photo) and the app reads the date, vendor, amount, VAT and an English description; check them and save. The receipt is kept with the expense (admins only) and the amount counts in the Finance overview. New cost category: Administration.','2026-12-09')
 on conflict (version) do nothing;
 
 

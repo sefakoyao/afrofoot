@@ -3,6 +3,14 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Receipts for expenses (branch phase2/receipts, release 0.101.0, migration 0092)
+
+- **Admin → Finance → Expenses → Add from a receipt:** upload a receipt or invoice (PDF, JPG, PNG or WebP, up to 10 MB; on a phone, a photo). The app reads the date, who was paid, the total, the VAT, a short English description and a suggested category (Claude, needs `ANTHROPIC_API_KEY`, the same key as the content assistant). The admin checks and corrects the fields, then saves; **Discard** deletes the upload. Without the key, the fields are filled in by hand and the receipt is still kept.
+- The expense is booked in the season its date falls in and counts in the **Finance overview** (actual costs per category) like any expense.
+- Receipts are stored in the private, admins-only bucket `private-docs` (`receipts/<uuid>.pdf|jpg`); photos are turned upright, resized and kept as JPEG. The file type is checked from its content. Each expense with a receipt shows a **Receipt** button that opens it (admins only); deleting the expense deletes its receipt. The same receipt cannot be booked twice.
+- Expenses get **Paid to** (vendor) and **VAT included**. New cost category **Administration** (registry and bank fees, accounting, software, postage), also in the season budget.
+- Migration 0092; database tests F9.
+
 ## Unreleased – Player announcement: colour boost (branch phase2/announce-vivid, release 0.100.1, no migration)
 
 - **Admin → Website → Player announcement (New signing, Thank you):** a new **Colour boost** slider (0–100, default 50) makes the player photo more saturated and contrasty on the dark poster, so it no longer looks pale. The photo is processed on the server before it goes into the poster; 0 keeps it as uploaded. The farewell poster no longer turns the photo partly grey. Applies to the preview, the download and Publish.
