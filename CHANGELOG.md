@@ -3,6 +3,21 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Pitch watch (branch phase2/pitch-watch, release 0.103.0, migration 0094)
+
+- New page Admin → Teams & events → Pitch watch ("Kenttävahti"), built from the Kenttävahti script.
+  - Every 30 minutes (about 06–23 Helsinki time) the app checks the City of Helsinki football calendar (liikuntakauppa.hel.fi) for the watched pitches.
+  - It lists the free times within the chosen days and hours, plus the club quota times marked "jaetaan myöhemmin", each with a link to the city's calendar.
+  - Admins add pitches from the city's own list, pause or remove them, set one time window per weekday, the shortest free time and the weeks ahead, and press Check now.
+- Alerts: one email per check that finds new times, to the admins ticked under "Who is told" (new email kind `pitch_alert`, en/fi/fr/ar). No alert on a pitch's first check.
+  - SMS is built in (GatewayAPI) but stays off until `GATEWAYAPI_TOKEN` is set in Vercel.
+- Fix compared with the original script: the city fills empty calendar hours with invisible "Fake Event" entries (type 9999999). The script counted them as busy, so it never found a free time. They now count as free; checked against the city's public calendar.
+- Migration 0094: `pitch_watch_settings`, `pitch_watches` (Myllypuro Pallomylly whole / a / b and tekonurmikenttä 4 as defaults), `pitch_slots`, `pitch_alert_recipients`.
+  - Admins only (RLS), audited, with checks on the time windows.
+  - `record_pitch_scan` and `record_pitch_scan_failure` are callable by the server (service role) only. A pitch the city did not answer for keeps its times, so a hiccup sends no false alerts.
+  - Tests: `supabase/tests/F11_pitch_watch.sql`.
+- New route `/api/pitches/scan` (Bearer `CRON_SECRET`) and workflow `.github/workflows/pitch-watch.yml`, which needs the repository secret `CRON_SECRET` (same value as in Vercel). Without it the run is skipped.
+
 ## Unreleased – Database updates applied automatically on merge (branch phase2/db-autodeploy, no app release, no migration)
 
 - New GitHub workflow `.github/workflows/database.yml`. On every pull request that touches `supabase/`, it runs the full database test suite on a fresh Postgres 16.

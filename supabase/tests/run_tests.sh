@@ -77,3 +77,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F7_view_guard.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F8_event_teammates.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F9_expense_receipts.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F10_mobilepay.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F11_pitch_watch.sql

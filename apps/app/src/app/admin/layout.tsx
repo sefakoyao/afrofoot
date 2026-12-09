@@ -21,6 +21,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   // grouped sections that open and close (components/AreaNav): only the section holding the current page is open
   const people = t('navGroupPeople'), teamsGroup = t('navGroupTeams'), club = t('navGroupClub'), finance = tm('navGroup');
   const tsq = await getTranslations('squad');
+  const tpw = await getTranslations('pitch');
   const nav: NavItem[] = [
     { href: '/admin', label: t('navOverview'), icon: 'home' },
     { href: '/admin/requests', label: t('navRequests'), badge: requests, group: people, icon: 'inbox', groupIcon: 'users' },
@@ -34,6 +35,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     { href: '/admin/events', label: t('navEvents'), group: teamsGroup, icon: 'calendar' },
     { href: '/admin/squad', label: tsq('nav'), group: teamsGroup, icon: 'lineup' },
     { href: '/admin/places', label: tpl('nav'), group: teamsGroup, icon: 'pin' },
+    { href: '/admin/pitches', label: tpw('nav'), group: teamsGroup, icon: 'calendar' },
     { href: '/admin/palloliitto', label: tf('nav'), group: teamsGroup, icon: 'link' },
     { href: '/admin/shirts', label: t('navShirts'), badge: shirtRequests, group: teamsGroup, icon: 'shirt' },
     { href: '/admin/opponents', label: t('navOpponents'), group: teamsGroup, icon: 'versus' },
