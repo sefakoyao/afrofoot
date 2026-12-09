@@ -114,8 +114,8 @@ export default async function PitchWatchPage({ searchParams }: { searchParams: P
                       const w = byRes.get(s.resource_id)!;
                       return (
                         <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2" data-pw-slot={s.kind}>
-                          <span className="font-bold tabular-nums" dir="ltr">{hmFmt.format(new Date(s.starts_at))}–{hmFmt.format(new Date(s.ends_at))}</span>
-                          <bdi className="min-w-0 flex-1">{w.name}</bdi>
+                          <span className="shrink-0 font-bold tabular-nums" dir="ltr">{hmFmt.format(new Date(s.starts_at))}–{hmFmt.format(new Date(s.ends_at))}</span>
+                          <bdi className="min-w-0 flex-1 basis-40">{w.name}</bdi>
                           {s.kind === 'later' ? <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink-950" title={t('laterHint')}>{t('later')}</span> : null}
                           {new Date(s.first_seen_at).getTime() > fresh ? <span className="rounded-full bg-accent/20 px-2 py-0.5 text-xs font-bold text-pitch">{t('new')}</span> : null}
                           <a href={calendarLink(w.location_id, w.resource_id, toNaive(new Date(s.starts_at).getTime()))} target="_blank" rel="noopener" className="text-sm font-semibold text-pitch underline">{t('cityCalendar')} ↗</a>
@@ -136,7 +136,7 @@ export default async function PitchWatchPage({ searchParams }: { searchParams: P
         <ul className="mt-3 grid gap-2">
           {watches.map((w) => (
             <li key={w.id} className={`flex flex-wrap items-center gap-3 rounded-card border border-line p-3 ${w.active ? '' : 'opacity-70'}`} data-pw-pitch={w.resource_id}>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-56">
                 <p className="font-bold"><bdi>{w.name}</bdi></p>
                 <p className="text-xs text-muted">{w.location_name ? <bdi>{w.location_name}</bdi> : null} · <span dir="ltr">#{w.resource_id}</span>
                   {w.last_error ? <span className="text-danger"> · {t('pitchFailed')}</span> : null}</p>
@@ -182,7 +182,7 @@ export default async function PitchWatchPage({ searchParams }: { searchParams: P
               const w = windows[d]?.[0];
               return (
                 <div key={d} className={`flex flex-wrap items-center gap-2 rounded-card p-1 ${one(sp.day) === d ? 'ring-2 ring-danger' : ''}`}>
-                  <span className="w-28 font-semibold first-letter:uppercase">{dayName(i)}</span>
+                  <span className="w-full font-semibold first-letter:uppercase sm:w-28">{dayName(i)}</span>
                   <input type="time" name={`${d}_from`} defaultValue={w?.[0] ?? ''} step={900} aria-label={`${dayName(i)} ${t('from')}`} className="min-h-10 rounded-control border border-line bg-raised px-2" dir="ltr" />
                   <span aria-hidden>–</span>
                   <input type="time" name={`${d}_to`} defaultValue={w?.[1] === '24:00' ? '23:59' : w?.[1] ?? ''} step={900} aria-label={`${dayName(i)} ${t('to')}`} className="min-h-10 rounded-control border border-line bg-raised px-2" dir="ltr" />
@@ -220,7 +220,7 @@ export default async function PitchWatchPage({ searchParams }: { searchParams: P
                 <li key={a.id} className="flex flex-wrap items-center gap-x-5 gap-y-1 py-2" data-pw-admin={a.email}>
                   <input type="hidden" name="admin" value={a.id} />
                   {(!sms || !a.phone) && r?.by_sms ? <input type="hidden" name={`sms_${a.id}`} value="on" /> : null}
-                  <span className="min-w-0 flex-1"><bdi className="font-semibold">{`${a.first_name} ${a.last_name}`.trim() || a.email}</bdi>
+                  <span className="min-w-0 flex-1 basis-56"><bdi className="font-semibold">{`${a.first_name} ${a.last_name}`.trim() || a.email}</bdi>
                     <span className="block text-xs text-muted" dir="ltr">{a.email}{a.phone ? ` · ${a.phone}` : ''}</span></span>
                   <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" name={`email_${a.id}`} defaultChecked={r?.by_email ?? false} className="h-5 w-5 accent-[#3DAF2C]" />{t('byEmail')}</label>
                   <label className={`inline-flex items-center gap-2 text-sm ${sms && a.phone ? '' : 'text-muted'}`} title={!a.phone ? t('noPhone') : undefined}>
