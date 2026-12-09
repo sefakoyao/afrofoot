@@ -3,6 +3,16 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Database updates applied automatically on merge (branch phase2/db-autodeploy, no app release, no migration)
+
+- New GitHub workflow `.github/workflows/database.yml`. On every pull request that touches `supabase/`, it runs the full database test suite on a fresh Postgres 16.
+- On a merge to `main`, it runs the tests again, then `supabase/deploy.sh` applies the migrations production does not have yet.
+  - Updates run in order, each in one transaction together with its bookkeeping row (`supabase_migrations.schema_migrations`).
+  - The API schema cache is reloaded at the end.
+  - A failed update stops the run and leaves nothing half-applied.
+- It needs the GitHub secret `SUPABASE_DB_URL` (the Session pooler connection string). Without it, the deploy step is skipped and pasting by hand still works.
+- A guard refuses to run on a database that has the club's tables but no record of applied updates. In that case, run the one-time catch-up SQL in docs/02-database.md (Deploying).
+
 ## Unreleased – Receipts for expenses (branch phase2/receipts, release 0.101.0, migration 0092)
 
 - **Admin → Finance → Expenses → Add from a receipt:** upload a receipt or invoice (PDF, JPG, PNG or WebP, up to 10 MB; on a phone, a photo). The app reads the date, who was paid, the total, the VAT, a short English description and a suggested category (Claude, needs `ANTHROPIC_API_KEY`, the same key as the content assistant). The admin checks and corrects the fields, then saves; **Discard** deletes the upload. Without the key, the fields are filled in by hand and the receipt is still kept.

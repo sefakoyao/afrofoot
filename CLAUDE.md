@@ -12,6 +12,6 @@ Rebuild of Afro Foot Club: public site (www.afrofoot.club, `apps/web`) and secur
 - Security: RLS default-deny, audit trail, server-side validation (zod) mirroring the DB constraints. No hard-coded data in production. Secrets only as environment variables (names in the plan), never in the repo. Torneopal key is server-side only.
 - Phone numbers must include the country code (+358 …); nationality is an ISO country code; birth date fields use the calendar picker.
 - Players with overdue fees cannot sign in (custom access token hook, migration 0022). Payment must stay possible from the public Membership page.
-- Database: migrations in `supabase/migrations`, tests with `sh supabase/tests/run_tests.sh` (needs a local Postgres; expect no ERROR/FAIL lines). Add a test for every new policy or constraint.
+- Database: migrations in `supabase/migrations`, tests with `sh supabase/tests/run_tests.sh` (needs a local Postgres; expect no ERROR/FAIL lines). Add a test for every new policy or constraint. Merging to `main` applies new migrations to production automatically (`.github/workflows/database.yml`, `supabase/deploy.sh`; see docs/02-database.md, Deploying), so every migration must be safe inside a transaction.
 - Work in branches and open pull requests; never push untested code to `main`.
 - Releases: bump `version` in `apps/web/package.json` and `apps/app/package.json` with each new release number (shown in both footers with the deployed commit).

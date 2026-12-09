@@ -1,0 +1,63 @@
+name: Database
+
+# Pull requests: run the database tests on a fresh Postgres (red = do not merge).
+# Merge to main: run the tests again, then apply the new updates in supabase/migrations to the production database.
+# Needs one repository secret: SUPABASE_DB_URL (Supabase → Connect → Session pooler connection string, with the password).
+# Without it the deploy step is skipped with a notice, and updates can still be pasted by hand (supabase/paste).
+
+on:
+  pull_request:
+    paths: ['supabase/**', '.github/workflows/database.yml']
+  push:
+    branches: [main]
+    paths: ['supabase/**', '.github/workflows/database.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGTZ: Europe/Helsinki
+    steps:
+      - uses: actions/checkout@v4
+      - name: Database tests
+        run: |
+          sh supabase/tests/run_tests.sh 2>&1 | tee tests.log
+          echo "PASS: $(grep -c 'PASS' tests.log)"
+          if grep -E '^(psql:.*)?(ERROR|FAIL)' tests.log; then exit 1; fi
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: database-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply new database updates
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::notice::SUPABASE_DB_URL is not set: nothing applied. Paste the SQL by hand, or add the secret (docs/02-database.md, Deploying)."
+            exit 0
+          fi
+          sh supabase/deploy.sh
