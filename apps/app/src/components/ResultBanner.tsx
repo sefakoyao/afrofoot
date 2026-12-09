@@ -74,7 +74,7 @@ const KEYS = {
   },
   fin: {
     ok: ['r_budgetSaved', 'r_expenseAdded', 'r_expenseDeleted'],
-    err: ['r_invalid', 'r_error', 'r_amount', 'r_date', 'r_text'],
+    err: ['r_invalid', 'r_error', 'r_amount', 'r_date', 'r_text', 'r_vat', 'r_needs0092', 'r_receiptTwice'],
   },
   perm: {
     ok: ['p_saved', 'p_madePlayerCoach'],

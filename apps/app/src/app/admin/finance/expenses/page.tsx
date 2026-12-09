@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { addExpense, deleteExpense } from '@/app/actions/finance';
+import { ReceiptScan } from '@/components/admin/ReceiptScan';
 import { ResultBanner } from '@/components/ResultBanner';
 import { SeasonPicker } from '@/components/admin/SeasonPicker';
 import { requireArea } from '@/lib/auth';
@@ -15,9 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : '');
 const input = 'min-h-10 w-full rounded-control border border-line bg-raised px-3';
-type Expense = { id: string; category: CostCategory; amount_cents: number; incurred_on: string; description: string | null };
+type Expense = { id: string; category: CostCategory; amount_cents: number; incurred_on: string; description: string | null; vendor?: string | null; vat_cents?: number | null; receipt_path?: string | null; receipt_name?: string | null };
 
-/** Admin → Finance → Expenses (migration 0054): record what the club spends, per category, for a season. */
+/**
+ * Admin → Finance → Expenses (migration 0054): record what the club spends, per category, for a season. Migration 0092: add one
+ * from a receipt (read automatically, checked by the admin, stored privately) and open each expense's receipt.
+ */
 export default async function ExpensesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireArea('admin');
   const sp = await searchParams;
@@ -27,10 +31,11 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
   const { seasons, season } = await pickSeason(supabase, one(sp.season));
   if (!season) return <p className="rounded-card bg-raised p-6 text-muted">{t('noSeason')}</p>;
   const cat = COST_CATEGORIES.find((c) => c === one(sp.category));
-  let query = supabase.from('expenses').select('id, category, amount_cents, incurred_on, description').eq('season_id', season.id).order('incurred_on', { ascending: false }).limit(500);
-  if (cat) query = query.eq('category', cat);
-  const { data } = await query;
-  const rows = (data ?? []) as Expense[];
+  const list = (cols: string) => { let q = supabase.from('expenses').select(cols).eq('season_id', season.id).order('incurred_on', { ascending: false }).limit(500); if (cat) q = q.eq('category', cat); return q; };
+  // the receipt columns need migration 0092; an older database is read without them
+  let { data, error } = await list('id, category, amount_cents, incurred_on, description, vendor, vat_cents, receipt_path, receipt_name');
+  if (error) ({ data } = await list('id, category, amount_cents, incurred_on, description'));
+  const rows = (data ?? []) as unknown as Expense[];
   const today = helsinkiToday();
   const defaultDay = today >= season.starts_on && today <= season.ends_on ? today : season.ends_on < today ? season.ends_on : season.starts_on;
   const href = (c?: string) => `/admin/finance/expenses?${new URLSearchParams({ season: season.id, ...(c ? { category: c } : {}) })}`;
@@ -46,7 +51,17 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
       </header>
       <ResultBanner ns="fin" result={sp.result} />
 
-      <section className="rounded-card border-2 border-accent bg-raised p-6" aria-labelledby="add-h">
+      <section className="rounded-card border-2 border-accent bg-raised p-4 sm:p-6" aria-labelledby="rc-h" data-receipts>
+        <h2 id="rc-h" className="font-display text-lg font-extrabold">{t('rcTitle')}</h2>
+        <p className="mb-3 mt-1 max-w-3xl text-sm text-muted">{t('rcLead')}</p>
+        <ReceiptScan seasonId={season.id} defaultDay={defaultDay} categories={COST_CATEGORIES.map((c) => ({ value: c, label: t(`cat_${c}`) }))}
+          labels={Object.fromEntries((['file', 'fileHint', 'read', 'reading', 'checkTitle', 'checkLead', 'manualLead', 'notReceipt', 'otherCurrency', 'vat', 'vatHint', 'vendor', 'save', 'discard', 'aiNote', 'noKey'] as const)
+            .map((k) => [k, t(`rc_${k}`)])
+            .concat([['title', t('rcTitle')], ['lead', t('rcLead')], ['date', t('e_date')], ['category', t('e_category')], ['amount', t('e_amount')], ['description', t('e_description')], ['choose', t('choose')],
+              ['r_receiptFile', t('r_receiptFile')], ['r_receiptSize', t('r_receiptSize')], ['r_receiptStore', t('r_receiptStore')], ['r_error', t('r_error')]])) as Parameters<typeof ReceiptScan>[0]['labels']} />
+      </section>
+
+      <section className="rounded-card border border-line bg-raised p-4 sm:p-6" aria-labelledby="add-h">
         <h2 id="add-h" className="font-display text-lg font-extrabold">{t('expAdd', { season: season.name })}</h2>
         <form action={addExpense} className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1.2fr_1fr_2fr_auto] lg:items-end" data-expense-form>
           <input type="hidden" name="season_id" value={season.id} />
@@ -78,7 +93,15 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
                   <tr key={e.id} data-expense={e.category}>
                     <td className="whitespace-nowrap px-2 py-2">{fmt.date.format(new Date(`${e.incurred_on}T12:00:00Z`))}</td>
                     <td className="px-2 py-2">{t(`cat_${e.category}`)}</td>
-                    <td className="px-2 py-2" dir="auto">{e.description ?? '–'}</td>
+                    <td className="px-2 py-2">
+                      <span className="flex items-start gap-2">
+                        <span className="grid min-w-0 flex-1"><span dir="auto">{e.description ?? '–'}</span>
+                          {e.vendor || e.vat_cents ? <span className="text-xs text-muted"><bdi>{e.vendor ?? ''}</bdi>{e.vendor && e.vat_cents != null ? ' · ' : ''}{e.vat_cents != null ? t('rc_vatShort', { amount: eur(e.vat_cents) }) : ''}</span> : null}</span>
+                        {e.receipt_path ? <a href={`/api/finance/receipt/${e.id}`} target="_blank" rel="noopener" title={e.receipt_name ?? t('rc_open')} aria-label={`${t('rc_open')}: ${e.receipt_name ?? ''}`}
+                          className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border border-line px-2.5 text-xs font-bold text-pitch hover:border-accent" data-receipt-link>
+                          <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 2.5h9l4 4V21l-2.2-1.4L14.6 21l-2.3-1.4L10 21l-2.2-1.4L5.6 21 5 20.6V3a.5.5 0 0 1 .5-.5ZM9 9h6M9 13h6" /></svg>{t('rc_receipt')}</a> : null}
+                      </span>
+                    </td>
                     <td className="px-2 py-2 text-end tabular-nums">{eur(e.amount_cents)}</td>
                     <td className="px-2 py-2 text-end">
                       <form action={deleteExpense}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="season_id" value={season.id} />
