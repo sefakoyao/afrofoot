@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { CURRENCY, LOCALE_LABELS, isLocale } from '@afrofoot/i18n';
 import { addMembership, addPastDue, createBalanceInvoices, createPlan, deleteReceipt, markPaid, recordPartPayment, removePastDue, runInvoicingNow, saveBilling, setAutoRenew, setInvoiceStart, setPlanActive } from '@/app/actions/invoices';
 import { ResultBanner } from '@/components/ResultBanner';
+import { MobilePayPanel } from '@/components/admin/MobilePayPanel';
 import { requireArea } from '@/lib/auth';
 import { dateFormats } from '@/lib/format';
 import { formatIban, ibanValid } from '@/lib/invoice/barcode';
@@ -432,6 +433,9 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         </form>
         <p className="mt-2 text-xs text-muted">{t('billingPublic')}</p>
       </details>
+
+      {/* 4c. MobilePay (0093) */}
+      <MobilePayPanel />
     </div>
   );
 }

@@ -12,6 +12,15 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
   - A failed update stops the run and leaves nothing half-applied.
 - It needs the GitHub secret `SUPABASE_DB_URL` (the Session pooler connection string). Without it, the deploy step is skipped and pasting by hand still works.
 - A guard refuses to run on a database that has the club's tables but no record of applied updates. In that case, run the one-time catch-up SQL in docs/02-database.md (Deploying).
+## Unreleased – MobilePay and finding an invoice by its number (branch phase2/mobilepay, release 0.102.0, migration 0093)
+
+- **Payment page (`/pay`, no sign-in needed):** a new **Find your invoice** box finds one invoice by its invoice number (2026-00012) or reference number, spaces ignored. It shows the amount still owed, the reference, the due date and the bank barcode, each with a copy button, but never a name. It also says when an invoice is already paid or not found. Players whose sign-in is blocked for overdue fees can use it too.
+- **Pay with MobilePay** (Vipps MobilePay ePayment API, web redirect, EUR): a button on the found invoice and on each open invoice in **My membership**. MobilePay asks for what is still owed. When the player comes back, the app reads the payment from MobilePay, captures it, and records it on the invoice like an admin's "payment received" (note `MobilePay <reference>`), so the invoice is **marked paid automatically**. A cancelled or expired payment changes nothing and offers **Try again**.
+- **Webhook** `/api/pay/mobilepay`: MobilePay reports changes, also when the player closes the browser before coming back. The body is only a hint: the state is always read back from MobilePay before anything is recorded. With `MOBILEPAY_WEBHOOK_SECRET` set, the HMAC signature must also match. Each event is logged once (`payment_events`).
+- If an invoice was paid meanwhile (for example by bank transfer), the MobilePay payment is flagged **Refund needed** and is not counted twice.
+- **Admin → Invoices → MobilePay:** test or live mode, which settings this deployment sees (names only), **Register the webhook** (its secret is shown once), and the latest MobilePay payments with their state.
+- Settings (Vercel, app project): `MOBILEPAY_CLIENT_ID`, `MOBILEPAY_CLIENT_SECRET`, `MOBILEPAY_SUBSCRIPTION_KEY`, `MOBILEPAY_MSN`, `MOBILEPAY_ENV` (`test` or `production`), optional `MOBILEPAY_WEBHOOK_SECRET`. Without them, the MobilePay buttons stay hidden.
+- Migration 0093: `online_payments` (written only by the server; admins can read it), `lookup_invoice` (public), `begin_online_payment`, `mark_online_payment` and `settle_online_payment` (server only). Database tests F10.
 
 ## Unreleased – Receipts for expenses (branch phase2/receipts, release 0.101.0, migration 0092)
 

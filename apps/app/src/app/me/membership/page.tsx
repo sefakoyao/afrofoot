@@ -5,7 +5,9 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { CURRENCY, LOCALE_LABELS, isLocale } from '@afrofoot/i18n';
 import { requireArea } from '@/lib/auth';
 import { loadConductStatus } from '@/lib/conduct';
+import { MpNotice } from '@/components/MpNotice';
 import { PayDetails } from '@/components/PayDetails';
+import { mobilePayReady } from '@/lib/mobilepay';
 import { ResultBanner } from '@/components/ResultBanner';
 import { STATUS_BADGE, myContracts, shownStatus } from '@/lib/contracts';
 import { loadBilling } from '@/lib/invoice/data';
@@ -151,7 +153,8 @@ export default async function MembershipTab({ searchParams }: { searchParams: Pr
         <section id="how-to-pay" className="rounded-card border border-line bg-raised p-6" aria-labelledby="howpay-h">
           <h2 id="howpay-h" className="font-display text-xl font-extrabold">{t('howToPay')}</h2>
           <p className="mb-4 mt-1 text-muted">{t('howToPayLead')}</p>
-          <PayDetails billing={billing} items={openItems} />
+          <div className="mb-4 empty:hidden"><MpNotice code={sp.mp} /></div>
+          <PayDetails billing={billing} items={openItems} mobilePay={mobilePayReady() ? 'me' : undefined} />
         </section>
       ) : null}
 
