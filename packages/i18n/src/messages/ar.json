@@ -4119,7 +4119,9 @@
     "scheme_gold": "أصفر",
     "scheme_green": "أخضر",
     "scheme_white": "أبيض",
-    "scheme_night": "ليلي"
+    "scheme_night": "ليلي",
+    "vivid": "قوة الألوان",
+    "vividHint": "تجعل صورة اللاعب أكثر حيوية وإشراقًا على الملصق الداكن. 0 يُبقي الصورة كما هي."
   },
   "coachReply": {
     "title": "هل ستحضر؟",

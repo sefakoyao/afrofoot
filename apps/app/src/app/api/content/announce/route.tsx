@@ -1,18 +1,19 @@
 import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
+import sharp from 'sharp';
 import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, TRYOUT_DEFAULTS, FED_ID, SAMPLE_PLAYER, loadAnnouncePlayer, loadPalloliittoPlayer, samplePlayer, type AnnounceKind } from '@/lib/announce';
 import { getMember, isVerifiedAdmin } from '@/lib/auth';
 import { FONT_BLACK_WOFF, FONT_BOLD } from '@/lib/invoice/assets';
 import { CREST_RATIO, DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, clubBand, photoPlaceholder, type Effect } from '@/lib/poster-art';
 import { NEVERA_OTF } from '@/lib/poster-font';
-import { POSTER_FORMATS, UPLOAD_PATH, type PosterFormat } from '@/lib/poster';
+import { DEFAULT_VIVID, POSTER_FORMATS, UPLOAD_PATH, type PosterFormat } from '@/lib/poster';
 import { getSupabase } from '@/lib/supabase/server';
 import { SCHEMES, TONES, tryoutPoster, type Scheme, type Tone } from './tryout';
 
 /**
  * A player announcement poster as a PNG (Admin → Website → Player announcement): "New signing" (welcome) or "Thank you"
  * (farewell) for one player, in the matchday poster's style (the club tab, the crest, the title in Nevera, the rest in
- * Figtree). Query: kind, player (id or "sample"), format, photo (media:posters/player/…), msg (the editable message;
+ * Figtree). Query: kind, player (id or "sample"), format, photo (media:posters/player/…), vivid (colour boost of the photo, 0–100), msg (the editable message;
  * empty = the default line), from and until (new signing: previous club, contract end), download=1. Admins only.
  * Players who removed themselves from the club website cannot be announced (lib/announce.ts).
  */
@@ -29,6 +30,26 @@ const clean = (v: string | null, max: number) => (v ?? '').replace(/[\u0000-\u00
 async function dataUrl(url: string | null): Promise<string | null> {
   if (!url) return null;
   try { const r = await fetch(url); return r.ok ? `data:${r.headers.get('content-type') ?? 'image/png'};base64,${Buffer.from(await r.arrayBuffer()).toString('base64')}` : null; } catch { return null; }
+}
+
+/**
+ * The player photo with a colour boost (sharp): more saturation and contrast, a touch of brightness, so the photo does not
+ * look pale on the dark poster. 0 keeps the photo as it is. Falls back to the photo as uploaded if the image cannot be read.
+ */
+async function vividDataUrl(url: string | null, vivid: number): Promise<string | null> {
+  if (!url) return null;
+  if (vivid <= 0) return dataUrl(url);
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    const buf = Buffer.from(await r.arrayBuffer());
+    const k = vivid / 100, a = 1 + 0.35 * k;
+    const out = await sharp(buf).rotate().resize({ width: 1400, withoutEnlargement: true })
+      .modulate({ saturation: 1 + 0.9 * k, brightness: 1 + 0.05 * k })
+      .linear(a, -(128 * a - 128))
+      .jpeg({ quality: 90 }).toBuffer();
+    return `data:image/jpeg;base64,${out.toString('base64')}`;
+  } catch { return dataUrl(url); }
 }
 
 export async function GET(req: NextRequest) {
@@ -74,7 +95,8 @@ export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;
   const photoPath = q.get('photo')?.startsWith('media:') ? q.get('photo')!.slice(6) : '';
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, '');
-  const [photo, crest] = await Promise.all([dataUrl(UPLOAD_PATH.test(photoPath) && photoPath.startsWith('posters/player/') && base ? `${base}/storage/v1/object/public/public-media/${photoPath}` : null), dataUrl(`${origin}/afc-logo.png`)]);
+  const vivid = q.has('vivid') ? Math.max(0, Math.min(100, Math.round(Number(q.get('vivid')) || 0))) : DEFAULT_VIVID;
+  const [photo, crest] = await Promise.all([vividDataUrl(UPLOAD_PATH.test(photoPath) && photoPath.startsWith('posters/player/') && base ? `${base}/storage/v1/object/public/public-media/${photoPath}` : null, vivid), dataUrl(`${origin}/afc-logo.png`)]);
 
   const welcome = kind === 'welcome';
   const title = welcome ? 'NEW SIGNING' : 'THANK YOU';
@@ -102,7 +124,7 @@ export async function GET(req: NextRequest) {
         {/* the player photo, fading out to the left, top and bottom */}
         {photo ? (
           <div style={{ position: 'absolute', right: 0, top: photoTop, width: photoW, height: photoH, display: 'flex', maskImage: 'linear-gradient(180deg, transparent 0%, #000 16%, #000 72%, transparent 100%)' }}>
-            <img src={photo} alt="" width={photoW} height={photoH} style={{ width: photoW, height: photoH, objectFit: 'cover', objectPosition: 'center top', maskImage: 'linear-gradient(90deg, transparent 0%, #000 24%)', ...(welcome ? {} : { filter: 'grayscale(35%)' }) }} />
+            <img src={photo} alt="" width={photoW} height={photoH} style={{ width: photoW, height: photoH, objectFit: 'cover', objectPosition: 'center top', maskImage: 'linear-gradient(90deg, transparent 0%, #000 24%)' }} />
           </div>
         ) : q.get('download') !== '1' ? (
           <div style={{ position: 'absolute', right: pad, top: photoTop + 90, width: photoW - 160, height: photoH - 180, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 30 }}>

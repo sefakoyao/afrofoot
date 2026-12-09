@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Player announcement: colour boost (branch phase2/announce-vivid, release 0.100.1, no migration)
+
+- **Admin → Website → Player announcement (New signing, Thank you):** a new **Colour boost** slider (0–100, default 50) makes the player photo more saturated and contrasty on the dark poster, so it no longer looks pale. The photo is processed on the server before it goes into the poster; 0 keeps it as uploaded. The farewell poster no longer turns the photo partly grey. Applies to the preview, the download and Publish.
+
 ## Unreleased – Who's coming; Events as agenda cards (branch phase2/events-agenda, release 0.100.0, migration 0091)
 
 - **Players, calendar:** a "Who's coming" box under each upcoming training and game: the teammates who are in (initials), and on tap every name by answer (coming, maybe, can't come) plus how many have not replied yet. Names and answers only: notes stay with the coaches. Only the team's current players see it (function `event_teammates`, migration 0091); without the migration the reply counts show as before.
