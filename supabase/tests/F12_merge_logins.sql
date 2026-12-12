@@ -9,7 +9,7 @@ insert into auth.users (id, email, phone, raw_user_meta_data) values
  ('fc000000-0000-0000-0000-000000000006', 'ml-two@example.test', '358401110006', '{"first_name":"Two","last_name":"Ways"}'),
  ('fc000000-0000-0000-0000-000000000007', 'ml-two-b@example.test', '358401110007', '{"first_name":"Two","last_name":"Ways"}');
 update auth.users set encrypted_password = '$2a$10$emailpasswordhash', email_confirmed_at = now() where id in ('fc000000-0000-0000-0000-000000000002', 'fc000000-0000-0000-0000-000000000005');
-update auth.users set encrypted_password = '', phone_confirmed_at = now() where id in ('fc000000-0000-0000-0000-000000000003', 'fc000000-0000-0000-0000-000000000004');
+update auth.users set encrypted_password = '$2a$10$random-otp-password', phone_confirmed_at = now() where id in ('fc000000-0000-0000-0000-000000000003', 'fc000000-0000-0000-0000-000000000004');
 insert into auth.identities (user_id, provider, provider_id) values
  ('fc000000-0000-0000-0000-000000000002', 'email', 'fc000000-0000-0000-0000-000000000002'),
  ('fc000000-0000-0000-0000-000000000003', 'phone', 'fc000000-0000-0000-0000-000000000003'),

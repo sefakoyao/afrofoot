@@ -2,7 +2,7 @@
 -- Until now, merging (Admin → People → Merge accounts, 0065/0067/0078) deleted the removed account's login: a player
 -- kept with their email account could no longer sign in with the phone number of their other account. Now the kept
 -- login takes over what the removed one had and the kept one lacks:
---   * its email address (with its confirmation) and its password, so "email + password" works;
+--   * its email address (with its confirmation) together with its password, so "email + password" works;
 --   * its phone number (with its confirmation), so "phone + code by text message" works;
 --   * its Google / Facebook links.
 -- An email or phone the kept login already has differently cannot be added (a login has one of each): the merge result
@@ -58,8 +58,9 @@ begin
       out := out || jsonb_build_object('lost_phone', '+' || ltrim(ra.phone, '+'));
     end if;
   end if;
-  -- the password, when the kept login has none (an account made with a phone number)
-  if coalesce(ka.encrypted_password, '') = '' and coalesce(ra.encrypted_password, '') <> '' then
+  -- the password goes with the email address it was used with (a login made with a phone number only has a random,
+  -- unknown password from the sign-in system)
+  if out ? 'email' and coalesce(ra.encrypted_password, '') <> '' then
     update auth.users set encrypted_password = ra.encrypted_password, updated_at = now() where id = p_keep;
     out := out || jsonb_build_object('password', true);
   end if;

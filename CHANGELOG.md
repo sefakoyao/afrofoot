@@ -3,6 +3,23 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Merged accounts keep both ways to sign in (branch phase2/merge-logins, release 0.104.0, migration 0095)
+
+- Admin → People → Merge accounts: the account kept now takes over the other account's ways to sign in.
+  - Email address, with its password.
+  - Phone number (code by text message).
+  - Google or Facebook link.
+  - A player who signed up twice (once with an email, once with a phone) signs in either way after the merge. Before, the other login was deleted.
+- An email or phone number the kept account already has stays. If the other account had a different one, it cannot be added (a login has one of each), and the page says so after merging.
+- After merging, the page shows how the person can now sign in.
+- Accounts with different names and no shared email or phone (a nickname, a second first name) can now be merged once the admin confirms it is the same person. A red warning is shown, and the merge log records "confirmed: …".
+- Migration 0095:
+  - new `app.carry_logins`, used only by `merge_accounts`;
+  - `merge_accounts` re-declared from 0078 with these changes;
+  - `app.guard_profiles` allows the profile email to change during a merge only.
+  - Tests: `F12_merge_logins.sql`. `E3_merge_by_name.sql` is updated for the new rule. The test stub of Supabase Auth now has its login columns.
+- Checked against a real local Supabase Auth server in both directions (email account kept, phone account kept): email + password and phone + code both sign in to the kept account.
+
 ## Unreleased – Pitch watch (branch phase2/pitch-watch, release 0.103.0, migration 0094)
 
 - New page Admin → Teams & events → Pitch watch ("Kenttävahti"), built from the Kenttävahti script.
