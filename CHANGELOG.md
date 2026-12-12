@@ -3,6 +3,17 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Merging closes a duplicate contract (branch phase2/merge-contracts, release 0.105.0, migration 0096)
+
+- Merge accounts no longer stops with "Both accounts have a live contract for the same dates. Cancel one of them first".
+  - The contract furthest along stays: active first, then signed by the player, then sent; on a tie, the kept account's.
+  - The other contract is closed:
+    - sent or signed by the player: cancelled;
+    - active: ended on the merge day, with the reason written down.
+  - Texts and signatures are not changed. Contracts for other dates simply move.
+- The merge page explains this before merging and says afterwards how many contracts were cancelled.
+- Migration 0096: new `app.settle_contract_overlaps`, called by `merge_accounts` (re-declared from 0095). Tests: `F13_merge_contracts.sql`.
+
 ## Unreleased – Merged accounts keep both ways to sign in (branch phase2/merge-logins, release 0.104.0, migration 0095)
 
 - Admin → People → Merge accounts: the account kept now takes over the other account's ways to sign in.

@@ -45,7 +45,9 @@ export async function mergeAccounts(fd: FormData): Promise<void> {
   const logins = ((data ?? {}) as { logins?: Record<string, unknown> }).logins ?? {};
   const added = ['email', 'phone', 'password', 'providers'].filter((k) => k in logins).join(',');
   const lost = ['email', 'phone'].filter((k) => `lost_${k}` in logins).join(',');
-  go('m_merged', { kept: p.data.keep, ...(added ? { added } : {}), ...(lost ? { lost } : {}) });
+  // 0096: duplicate live contracts for the same dates that the merge closed
+  const closed = Number(((data ?? {}) as { contracts_closed?: unknown }).contracts_closed) || 0;
+  go('m_merged', { kept: p.data.keep, ...(added ? { added } : {}), ...(lost ? { lost } : {}), ...(closed ? { closed: String(closed) } : {}) });
 }
 
 /** 0067: deletes an account that has no history (a second account made by mistake); one with history must be merged. */

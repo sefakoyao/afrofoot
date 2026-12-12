@@ -3967,7 +3967,9 @@
     "byEmail": "email {email} and its password",
     "byPhone": "phone {phone} (code by text message)",
     "lostEmail": "The other account’s email could not be added: the kept account already has another one.",
-    "lostPhone": "The other account’s phone number could not be added: the kept account already has another one."
+    "lostPhone": "The other account’s phone number could not be added: the kept account already has another one.",
+    "h6": "If both accounts have a contract for the same dates, the one furthest along stays (active, then signed by the player, then sent) and the other is cancelled.",
+    "contractsClosed": "{count, plural, one {# duplicate contract for the same dates was cancelled.} other {# duplicate contracts for the same dates were cancelled.}}"
   },
   "creq": {
     "nav": "Applicants",

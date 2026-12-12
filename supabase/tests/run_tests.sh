@@ -79,3 +79,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F9_expense_receipts.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F10_mobilepay.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F11_pitch_watch.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F12_merge_logins.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F13_merge_contracts.sql
