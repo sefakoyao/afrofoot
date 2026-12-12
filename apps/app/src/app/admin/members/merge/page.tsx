@@ -69,6 +69,8 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
   const dupes = [...contactDupes, ...nameDupes];
   const a = byId.get(UUID.test(one(sp.a)) ? one(sp.a) : ''), b = byId.get(UUID.test(one(sp.b)) ? one(sp.b) : '');
   const kept = byId.get(one(sp.kept));
+  // 0095: what the merge carried over to the kept login (keys only, never the addresses)
+  const added = one(sp.added).split(','), lost = one(sp.lost).split(',');
   const admins = ['super_admin', 'club_admin'];
 
   // the comparison: which one to keep by default — not my own account to remove, then active, then the older one
@@ -86,7 +88,8 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
     const score = (x: Account, f: Awaited<ReturnType<typeof footprint>>) => (x.id === me.id ? 100 : 0) + (x.status === 'active' ? 10 : 0) + (f.lastSignIn ? 6 : 0) + weight(f) - Date.parse(x.created_at) / 1e14;
     const keepDefault = score(a, fl) >= score(b, fr) ? a.id : b.id;
     const sameName = !shared && !!personName(a.first_name, a.last_name) && personName(a.first_name, a.last_name) === personName(b.first_name, b.last_name);
-    const blocked = !shared && !sameName ? 'notShared' : (admins.includes(a.role) || admins.includes(b.role)) && me.role !== 'super_admin' ? 'adminOnlySuper' : null;
+    // 0095: accounts sharing no email, phone or name can be merged too, once the admin confirms it is the same person
+    const blocked = (admins.includes(a.role) || admins.includes(b.role)) && me.role !== 'super_admin' ? 'adminOnlySuper' : null;
     cmp = { left: a, right: b, fl, fr, shared, sameName, keepDefault, blocked, deletable };
   }
 
@@ -128,12 +131,21 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
       </header>
       <ResultBanner ns="merge" result={sp.result} />
       {one(sp.result) === 'm_merged' && kept ? <p className="-mt-3 text-sm">{t('mergedInto')} <Link href={`/admin/members?q=${encodeURIComponent(kept.email ?? kept.phone ?? kept.last_name)}`} className="font-semibold text-pitch underline underline-offset-2"><bdi>{name(kept)}</bdi></Link></p> : null}
+      {one(sp.result) === 'm_merged' && kept ? (
+        <div className="-mt-2 rounded-card bg-surface p-3 text-sm" data-merged-logins>
+          <p><span className="font-semibold">{t('signsInWith')}</span>{' '}
+            {[kept.email ? t('byEmail', { email: kept.email }) : null, kept.phone || added.includes('phone') ? t('byPhone', { phone: kept.phone ?? '' }) : null].filter(Boolean).join(' · ') || '–'}</p>
+          {lost.includes('email') ? <p className="mt-1 text-danger">{t('lostEmail')}</p> : null}
+          {lost.includes('phone') ? <p className="mt-1 text-danger">{t('lostPhone')}</p> : null}
+        </div>
+      ) : null}
 
       {cmp ? (
         <section className="rounded-card border-2 border-accent bg-raised p-5 sm:p-6" aria-labelledby="cmp-h" data-merge-compare>
           <h2 id="cmp-h" className="font-display text-xl font-extrabold">{t('compareTitle')}</h2>
           <p className="mt-1 text-sm text-muted">{cmp.shared ? t('sharedLine', { shared: cmp.shared }) : null} {t('chooseKeep')}</p>
           {cmp.sameName ? <p className="mt-3 rounded-card border-2 border-gold bg-gold/15 p-3 text-sm font-semibold" data-same-name-warning>{t('sameNameWarn')}</p> : null}
+          {!cmp.shared && !cmp.sameName ? <p className="mt-3 rounded-card border-2 border-danger/50 bg-danger/5 p-3 text-sm font-semibold" data-different-name-warning>{t('diffNameWarn')}</p> : null}
           <form action={mergeAccounts} className="mt-4 grid gap-4">
             <div className="grid gap-3 md:grid-cols-2">
               {card(cmp.left, cmp.fl, cmp.keepDefault === cmp.left.id, cmp.left.id === me.id, cmp.right.id === me.id)}
@@ -141,16 +153,16 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
             </div>
             {/* the pair; the server removes the one not chosen to keep */}
             <input type="hidden" name="a" value={cmp.left.id} /><input type="hidden" name="b" value={cmp.right.id} />
-            {cmp.sameName ? <input type="hidden" name="same_name" value="1" /> : null}
+            {!cmp.shared ? <input type="hidden" name="same_name" value="1" /> : null}
             <div className="rounded-card bg-surface p-4 text-sm">
               <p className="font-semibold">{t('whatHappens')}</p>
               <ul className="mt-2 list-disc space-y-1 ps-5">
-                <li>{t('h1')}</li><li>{t('h2')}</li><li>{t('h3')}</li><li>{t('h4')}</li>
+                <li>{t('h1')}</li><li>{t('h2')}</li><li>{t('h3')}</li><li className="font-semibold">{t('h5')}</li><li>{t('h4')}</li>
               </ul>
             </div>
             {cmp.blocked ? <p role="alert" className="rounded-card bg-danger/10 p-3 font-semibold text-danger" data-merge-blocked>{t(`m_${cmp.blocked}` as never)}</p> : (
               <>
-                <label className="flex items-start gap-3 text-sm font-semibold"><input type="checkbox" name="confirm" required className="mt-0.5 size-5 accent-accent" data-merge-confirm />{t(cmp.sameName ? 'confirmName' : 'confirm')}</label>
+                <label className="flex items-start gap-3 text-sm font-semibold"><input type="checkbox" name="confirm" required className="mt-0.5 size-5 accent-accent" data-merge-confirm />{t(cmp.shared ? 'confirm' : 'confirmName')}</label>
                 <button className="min-h-11 justify-self-start rounded-full bg-accent px-6 font-display font-bold text-on-accent hover:brightness-110" data-merge-submit>{t('mergeBtn')}</button>
               </>
             )}

@@ -30,9 +30,9 @@ export async function mergeAccounts(fd: FormData): Promise<void> {
   if (raw.confirm !== 'on') go('m_confirm', pair);
   const supabase = await getSupabase();
   if (!supabase) go('m_error');
-  // 0078: two accounts with the same name and no shared email or phone, once the admin confirmed it is the same person
+  // 0078/0095: two accounts sharing no email or phone (same name or not), once the admin confirmed it is the same person
   const sameName = fd.get('same_name') === '1';
-  const { error } = await supabase.rpc('merge_accounts', sameName ? { p_keep: p.data.keep, p_remove: p.data.remove, p_same_name: true } : { p_keep: p.data.keep, p_remove: p.data.remove });
+  const { data, error } = await supabase.rpc('merge_accounts', sameName ? { p_keep: p.data.keep, p_remove: p.data.remove, p_same_name: true } : { p_keep: p.data.keep, p_remove: p.data.remove });
   if (error) {
     console.error('[merge] refused', { code: error.code, message: error.message });
     const m = error.message ?? '';
@@ -41,7 +41,11 @@ export async function mergeAccounts(fd: FormData): Promise<void> {
       : error.code === 'P0002' ? 'm_gone' : error.code === '42501' ? 'm_notAllowed' : 'm_error', pair);
   }
   revalidatePath('/admin', 'layout');
-  go('m_merged', { kept: p.data.keep });
+  // 0095: which ways to sign in moved to the kept login, and which could not (it already had another email or phone)
+  const logins = ((data ?? {}) as { logins?: Record<string, unknown> }).logins ?? {};
+  const added = ['email', 'phone', 'password', 'providers'].filter((k) => k in logins).join(',');
+  const lost = ['email', 'phone'].filter((k) => `lost_${k}` in logins).join(',');
+  go('m_merged', { kept: p.data.keep, ...(added ? { added } : {}), ...(lost ? { lost } : {}) });
 }
 
 /** 0067: deletes an account that has no history (a second account made by mistake); one with history must be merged. */

@@ -25,7 +25,7 @@ select t.check('a player cannot merge by name', t.raises($$select merge_accounts
 
 select t.login('fec00000-0000-0000-0000-000000000001');
 select t.check('no shared contact and no confirmation: refused as before', t.raises($$select merge_accounts('fec00000-0000-0000-0000-000000000002', 'fec00000-0000-0000-0000-000000000003')$$));
-select t.check('confirmed but the names differ: refused', t.raises($$select merge_accounts('fec00000-0000-0000-0000-000000000002', 'fec00000-0000-0000-0000-000000000004', true)$$));
+select t.check('names differ, not confirmed: refused', t.raises($$select merge_accounts('fec00000-0000-0000-0000-000000000002', 'fec00000-0000-0000-0000-000000000004')$$));
 select t.check('outside a merge a sent contract still cannot change player', t.raises($$update player_contracts set player_id = 'fec50000-0000-0000-0000-000000000002' where id = 'fec60000-0000-0000-0000-000000000003'$$));
 select t.check('confirmed, same name (case and spaces ignored): merged', (merge_accounts('fec00000-0000-0000-0000-000000000002', 'fec00000-0000-0000-0000-000000000003', p_same_name => true) ->> 'shared') = 'name: Musa Sahoo');
 select t.check('…the sent contract moved to the kept player', (select player_id = 'fec50000-0000-0000-0000-000000000002' and status = 'sent' from player_contracts where id = 'fec60000-0000-0000-0000-000000000003'));
