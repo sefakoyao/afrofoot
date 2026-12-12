@@ -71,6 +71,7 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
   const kept = byId.get(one(sp.kept));
   // 0095: what the merge carried over to the kept login (keys only, never the addresses)
   const added = one(sp.added).split(','), lost = one(sp.lost).split(',');
+  const closed = Math.min(99, Number(one(sp.closed)) || 0);
   const admins = ['super_admin', 'club_admin'];
 
   // the comparison: which one to keep by default — not my own account to remove, then active, then the older one
@@ -137,6 +138,7 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
             {[kept.email ? t('byEmail', { email: kept.email }) : null, kept.phone || added.includes('phone') ? t('byPhone', { phone: kept.phone ?? '' }) : null].filter(Boolean).join(' · ') || '–'}</p>
           {lost.includes('email') ? <p className="mt-1 text-danger">{t('lostEmail')}</p> : null}
           {lost.includes('phone') ? <p className="mt-1 text-danger">{t('lostPhone')}</p> : null}
+          {closed ? <p className="mt-1" data-merged-contracts>{t('contractsClosed', { count: closed })}</p> : null}
         </div>
       ) : null}
 
@@ -157,7 +159,7 @@ export default async function MergePage({ searchParams }: { searchParams: Promis
             <div className="rounded-card bg-surface p-4 text-sm">
               <p className="font-semibold">{t('whatHappens')}</p>
               <ul className="mt-2 list-disc space-y-1 ps-5">
-                <li>{t('h1')}</li><li>{t('h2')}</li><li>{t('h3')}</li><li className="font-semibold">{t('h5')}</li><li>{t('h4')}</li>
+                <li>{t('h1')}</li><li>{t('h2')}</li><li>{t('h3')}</li><li className="font-semibold">{t('h5')}</li><li>{t('h6')}</li><li>{t('h4')}</li>
               </ul>
             </div>
             {cmp.blocked ? <p role="alert" className="rounded-card bg-danger/10 p-3 font-semibold text-danger" data-merge-blocked>{t(`m_${cmp.blocked}` as never)}</p> : (

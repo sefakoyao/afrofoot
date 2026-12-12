@@ -3967,7 +3967,9 @@
     "byEmail": "l’e-mail {email} et son mot de passe",
     "byPhone": "le téléphone {phone} (code par SMS)",
     "lostEmail": "L’e-mail de l’autre compte n’a pas pu être ajouté : le compte gardé en a déjà un autre.",
-    "lostPhone": "Le numéro de l’autre compte n’a pas pu être ajouté : le compte gardé en a déjà un autre."
+    "lostPhone": "Le numéro de l’autre compte n’a pas pu être ajouté : le compte gardé en a déjà un autre.",
+    "h6": "Si les deux comptes ont un contrat pour les mêmes dates, le plus avancé reste (actif, puis signé par le joueur, puis envoyé) et l’autre est annulé.",
+    "contractsClosed": "{count, plural, one {# contrat en double pour les mêmes dates a été annulé.} other {# contrats en double pour les mêmes dates ont été annulés.}}"
   },
   "creq": {
     "nav": "Candidats",

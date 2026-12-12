@@ -3967,7 +3967,9 @@
     "byEmail": "sähköpostilla {email} ja sen salasanalla",
     "byPhone": "puhelimella {phone} (koodi tekstiviestillä)",
     "lostEmail": "Toisen tilin sähköpostia ei voitu lisätä: säilytettävällä tilillä on jo toinen.",
-    "lostPhone": "Toisen tilin puhelinnumeroa ei voitu lisätä: säilytettävällä tilillä on jo toinen."
+    "lostPhone": "Toisen tilin puhelinnumeroa ei voitu lisätä: säilytettävällä tilillä on jo toinen.",
+    "h6": "Jos molemmilla tileillä on sopimus samoille päiville, pisimmälle edennyt jää voimaan (voimassa, sitten pelaajan allekirjoittama, sitten lähetetty) ja toinen perutaan.",
+    "contractsClosed": "{count, plural, one {# päällekkäinen sopimus samoille päiville peruttiin.} other {# päällekkäistä sopimusta samoille päiville peruttiin.}}"
   },
   "creq": {
     "nav": "Hakijat",
