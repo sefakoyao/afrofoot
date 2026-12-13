@@ -6,7 +6,7 @@ import { PublishPanel } from '@/components/admin/PublishPanel';
 import { publishPanel } from '@/lib/publish-ui';
 import { SCHEMES, TONES } from '@/app/api/content/announce/tryout';
 import { DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, effect, type Effect } from '@/lib/poster-art';
-import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, PHOTO_POSITIONS, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
+import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, PHOTO_POSITIONS, SPONSOR_NONE, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceSponsors, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
 import { requireArea } from '@/lib/auth';
 import { supabaseEnv } from '@/lib/env';
 import { DEFAULT_VIVID, POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const sp = await searchParams;
   const [t, tp, supabase] = await Promise.all([getTranslations('announce'), getTranslations('poster'), getSupabase()]);
   if (!supabase) return null;
-  const [players, fedOnly] = await Promise.all([announceablePlayers(supabase), palloliittoOnlyPlayers(supabase)]);
+  const [players, fedOnly, sponsors] = await Promise.all([announceablePlayers(supabase), palloliittoOnlyPlayers(supabase), announceSponsors(supabase)]);
   const { data: files } = await supabase.storage.from('public-media').list('posters/player', { limit: 30, sortBy: { column: 'created_at', order: 'desc' } });
   const photos = (files ?? []).filter((f) => /\.(jpg|jpeg|png)$/.test(f.name)).map((f) => `posters/player/${f.name}`);
   // the tryout poster's own photo: the club's background photos (uploaded here or on the Matchday poster) and player photos
@@ -43,6 +43,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const format: PosterFormat = (Object.keys(POSTER_FORMATS) as PosterFormat[]).includes(one(sp.format) as PosterFormat) ? (one(sp.format) as PosterFormat) : 'portrait';
   const photo = photos.some((p) => `media:${p}` === one(sp.photo)) ? one(sp.photo) : '';
   const pos = Object.hasOwn(PHOTO_POSITIONS, one(sp.pos)) ? one(sp.pos) : 'top';
+  // the contract extension's sponsor: "" = automatic (main sponsor of the contract year), "none", or a sponsor's id
+  const sponsor = one(sp.sponsor) === SPONSOR_NONE || sponsors.some((s) => s.id === one(sp.sponsor)) ? one(sp.sponsor) : '';
   const zoom = sp.zoom !== undefined ? String(Math.max(100, Math.min(200, Math.round(Number(one(sp.zoom)) || 100)))) : '100';
   const msg = one(sp.msg).slice(0, ANNOUNCE_LIMITS.message), from = one(sp.from).slice(0, ANNOUNCE_LIMITS.from), until = one(sp.until).slice(0, ANNOUNCE_LIMITS.until);
   // the tryout poster's own fields (an event: date, times, place; empty lines use the defaults, "-" leaves one out)
@@ -68,7 +70,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       ? { title: name ? `Welcome to Afro Foot Club, ${name}!` : 'Welcome to Afro Foot Club!', text: [msg || DEFAULT_MESSAGE.welcome, from ? `${name || 'Our new signing'} joins from ${from}.` : ''].filter(Boolean).join(' ') }
       : { title: name ? `Thank you, ${name}` : 'Thank you', text: msg || DEFAULT_MESSAGE.farewell };
   const isSample = kind !== 'tryout' && player === SAMPLE_PLAYER;
-  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : { vivid, ...(pos !== 'top' ? { pos } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}),
+  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : { vivid, ...(pos !== 'top' ? { pos } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(kind === 'extension' && sponsor ? { sponsor } : {}),
     ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)) });
   const pick = (name: string, value: string, checked: boolean, inner: React.ReactNode) => (
     <label className="relative"><input type="radio" name={name} value={value} defaultChecked={checked} className="peer sr-only" />{inner}</label>
@@ -118,6 +120,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <label className="grid gap-1 text-sm font-semibold" data-only="welcome">{t('from')}<input name="from" maxLength={ANNOUNCE_LIMITS.from} defaultValue={from} className={field} placeholder={t('fromHint')} /></label>
             <label className="grid gap-1 text-sm font-semibold"><span data-only="welcome">{t('until')}</span><span data-only="extension">{t('untilExt')}</span><input name="until" maxLength={ANNOUNCE_LIMITS.until} defaultValue={until} className={field} placeholder={t('untilHint')} /></label>
           </div>
+          <label className="grid gap-1 text-sm font-semibold" data-only="extension">{t('sponsor')}
+            <select name="sponsor" defaultValue={sponsor} className={field} data-announce-sponsor>
+              <option value="">{t('sponsorAuto')}</option>
+              {sponsors.map((s) => <option key={s.id} value={s.id}>{s.name}{s.tier === 'main' && s.main_year ? ` (${s.main_year})` : ''}</option>)}
+              <option value={SPONSOR_NONE}>{t('sponsorNone')}</option>
+            </select>
+            <span className="text-xs font-normal text-muted">{t('sponsorHint')} <a href="/admin/content/sponsors" className="font-semibold text-pitch underline">{t('sponsorLink')}</a></span></label>
           <p className="text-xs text-muted" data-only="farewell">{t('statsNote')}</p>
           <fieldset className="grid gap-2"><legend className="text-sm font-semibold">{t('format')}</legend>
             <div className="flex flex-wrap gap-2">{(Object.keys(POSTER_FORMATS) as PosterFormat[]).map((f) => pick('format', f, f === format,

@@ -149,3 +149,36 @@ export async function loadAnnouncePlayer(db: SupabaseClient, id: string): Promis
     games: new Set(((squads ?? []) as { match_id: string }[]).map((s) => s.match_id)).size, goals: goals ?? 0, source: 'app',
   };
 }
+
+/**
+ * Sponsors for the contract extension poster (Admin → Website → Sponsors, migration 0089): active ones with a logo.
+ * The poster shows the main sponsor of the contract's year by default ("auto"), or the one the admin picks, or none.
+ */
+export type AnnounceSponsor = { id: string; name: string; tier: string; main_year: number | null; logo_path: string };
+export async function announceSponsors(db: SupabaseClient): Promise<AnnounceSponsor[]> {
+  const run = (cols: string) => db.from('sponsors').select(cols).eq('active', true).not('logo_path', 'is', null).order('sort_order').order('name');
+  let res = await run('id, name, tier, main_year, logo_path');
+  if (res.error) res = await run('id, name, tier, logo_path');   // before 0089 there is no main_year
+  if (res.error) return [];
+  return ((res.data ?? []) as unknown as AnnounceSponsor[]).map((s) => ({ ...s, main_year: s.main_year ?? null }));
+}
+/** The season a contract extension is for when no contract end is typed: this year, or next year from October on (Helsinki). */
+export function comingSeason(now = new Date()): number {
+  const [y = now.getUTCFullYear(), m = 1] = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Europe/Helsinki' }).format(now).split('-').map(Number);
+  return m >= 10 ? y + 1 : y;
+}
+export const SPONSOR_AUTO = '', SPONSOR_NONE = 'none';
+/** A sponsor logo's storage path (the sponsors_logo_path check of migration 0089). */
+export const SPONSOR_LOGO = /^sponsors\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.png$/;
+/** The sponsor on the poster and its label ("MAIN PARTNER <contract year>" for a main sponsor): the chosen one, none, or automatic. */
+export function pickSponsor(list: AnnounceSponsor[], choice: string, year: number): (AnnounceSponsor & { label: string }) | null {
+  if (choice === SPONSOR_NONE) return null;
+  // automatic: that year's main sponsor, else one without a year, else the latest earlier one (a sponsor stays until replaced)
+  const main = list.filter((x) => x.tier === 'main');
+  const s = choice ? list.find((x) => x.id === choice)
+    : main.find((x) => x.main_year === year) ?? main.find((x) => x.main_year === null)
+      ?? main.filter((x) => (x.main_year ?? 0) < year).sort((a, b) => (b.main_year ?? 0) - (a.main_year ?? 0))[0];
+  if (!s) return null;
+  const label = s.tier === 'main' ? `MAIN PARTNER ${year}` : s.tier === 'official' ? 'OFFICIAL PARTNER' : 'PARTNER';
+  return { ...s, label };
+}

@@ -9,8 +9,8 @@ import { NEVERA_OTF } from '@/lib/poster-font';
 import { DEFAULT_VIVID, POSTER_FORMATS, UPLOAD_PATH, type PosterFormat } from '@/lib/poster';
 import { getSupabase } from '@/lib/supabase/server';
 import { SCHEMES, TONES, tryoutPoster, type Scheme, type Tone } from './tryout';
-import type { PhotoPosition } from '@/lib/announce';
-import { EXT_LAYOUTS, extensionFrame, extensionPoster, type ExtLayout } from './extension';
+import { SPONSOR_AUTO, SPONSOR_LOGO, announceSponsors, comingSeason, pickSponsor, type PhotoPosition } from '@/lib/announce';
+import { extensionFrame, extensionPoster, untilYear } from './extension';
 
 /**
  * A player announcement poster as a PNG (Admin → Website → Player announcement): "New signing" (welcome), "Extended"
@@ -63,6 +63,16 @@ async function photoDataUrl(url: string | null, vivid: number, frame: { w: numbe
     const out = alpha ? await img.png().toBuffer() : await img.jpeg({ quality: 90 }).toBuffer();
     return `data:image/${alpha ? 'png' : 'jpeg'};base64,${out.toString('base64')}`;
   } catch { return dataUrl(url); }
+}
+
+/** A sponsor's logo trimmed of empty margins, as a data URL with its width/height ratio; null if it cannot be read. */
+async function sponsorLogo(url: string): Promise<{ logo: string; ratio: number } | null> {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    const { data, info } = await sharp(Buffer.from(await r.arrayBuffer())).trim().resize({ width: 800, height: 240, fit: 'inside', withoutEnlargement: true }).png().toBuffer({ resolveWithObject: true });
+    return { logo: `data:image/png;base64,${data.toString('base64')}`, ratio: info.width / info.height };
+  } catch { return null; }
 }
 
 export async function GET(req: NextRequest) {
@@ -128,11 +138,13 @@ export async function GET(req: NextRequest) {
   const photoUrl = UPLOAD_PATH.test(photoPath) && photoPath.startsWith('posters/player/') && base ? `${base}/storage/v1/object/public/public-media/${photoPath}` : null;
   const fileName = `${p.lastName.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').slice(0, 30)}-${format}.png`;
   if (kind === 'extension') {
-    const layout: ExtLayout = (EXT_LAYOUTS as readonly string[]).includes(q.get('layout') ?? '') ? (q.get('layout') as ExtLayout) : 'yellow';
-    const [xPhoto, xCrest] = await Promise.all([photoDataUrl(photoUrl, vivid, { ...extensionFrame(layout, format, W, H), pos, zoom }), dataUrl(`${origin}/afc-logo.png`)]);
-    return new ImageResponse(extensionPoster({ layout, format, W, H, origin, crest: xCrest, photo: xPhoto, preview: q.get('download') !== '1',
+    // the sponsor: the main sponsor of the contract's year (or of the coming season) unless the admin picked one or none
+    const sponsorRow = supabase ? pickSponsor(await announceSponsors(supabase), q.get('sponsor') ?? SPONSOR_AUTO, Number(untilYear(until)) || comingSeason()) : null;
+    const [xPhoto, xCrest, xLogo] = await Promise.all([photoDataUrl(photoUrl, vivid, { ...extensionFrame(W, H), pos, zoom }), dataUrl(`${origin}/afc-logo.png`),
+      sponsorRow && base && SPONSOR_LOGO.test(sponsorRow.logo_path) ? sponsorLogo(`${base}/storage/v1/object/public/public-media/${sponsorRow.logo_path}`) : null]);
+    return new ImageResponse(extensionPoster({ format, W, H, origin, crest: xCrest, photo: xPhoto, preview: q.get('download') !== '1',
       first: p.firstName.toUpperCase(), surname: p.lastName.toUpperCase(), shirt: p.shirt, position: p.position ? POSITION[p.position] ?? p.position.toUpperCase() : null,
-      country: null, until, since: p.seasons?.from ?? null, message, sample: isSample }),
+      until, since: p.seasons?.from ?? null, message, sample: isSample, sponsor: sponsorRow && xLogo ? { ...xLogo, label: sponsorRow.label } : null }),
     { width: W, height: H, fonts: FONTS, headers: q.get('download') === '1'
       ? { 'Content-Disposition': `attachment; filename="extension-${fileName}"`, 'Cache-Control': 'no-store' }
       : { 'Cache-Control': 'private, max-age=60' } });

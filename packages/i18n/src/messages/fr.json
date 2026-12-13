@@ -4220,7 +4220,12 @@
     "pos_left": "Gauche",
     "pos_right": "Droite",
     "posHint": "Choisissez la partie de la photo visible dans le cadre et zoomez sur le joueur : inutile de recadrer la photo avant l’envoi.",
-    "zoom": "Zoom"
+    "zoom": "Zoom",
+    "sponsor": "Sponsor",
+    "sponsorAuto": "Automatique : sponsor principal de l’année du contrat",
+    "sponsorNone": "Aucun sponsor",
+    "sponsorHint": "Le sponsor principal et son année se règlent sur la",
+    "sponsorLink": "page Sponsors"
   },
   "coachReply": {
     "title": "Serez-vous là ?",

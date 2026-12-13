@@ -4220,7 +4220,12 @@
     "pos_left": "Vasen",
     "pos_right": "Oikea",
     "posHint": "Valitse, mikä osa kuvasta näkyy kehyksessä, ja zoomaa pelaajaan, niin kuvaa ei tarvitse rajata ennen lataamista.",
-    "zoom": "Zoomaus"
+    "zoom": "Zoomaus",
+    "sponsor": "Yhteistyökumppani",
+    "sponsorAuto": "Automaattinen: sopimusvuoden pääyhteistyökumppani",
+    "sponsorNone": "Ei yhteistyökumppania",
+    "sponsorHint": "Pääyhteistyökumppani ja sen vuosi asetetaan",
+    "sponsorLink": "Yhteistyökumppanit-sivulla"
   },
   "coachReply": {
     "title": "Oletko mukana?",
