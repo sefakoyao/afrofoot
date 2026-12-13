@@ -10,7 +10,7 @@ import { NEVERA_OTF } from '@/lib/poster-font';
 import { DEFAULT_VIVID, POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
 import { getSupabase } from '@/lib/supabase/server';
 import { SCHEMES, TONES, tryoutPoster, type Scheme, type Tone } from './tryout';
-import { ANNOUNCE_ROLES, ROLE_KINDS, SPONSOR_AUTO, SPONSOR_LOGO, STAFF_MESSAGE, announceSponsors, loadAnnounceStaff, sampleStaff, type AnnounceRole, comingSeason, pickSponsor } from '@/lib/announce';
+import { ANNOUNCE_ROLES, ROLE_KINDS, SPONSOR_AUTO, SPONSOR_LOGO, STAFF_MESSAGE, announceSponsors, loadAnnounceStaff, sampleStaff, type AnnounceRole, comingSeason, pickSponsor, STAT_SCOPES, loadPosterStats, samplePosterStats, type StatScope } from '@/lib/announce';
 import { cover, focus, offset, photoFrame, zoomOf } from '@/lib/photo-frame';
 import { extensionFrame, extensionPoster, untilYear } from './extension';
 
@@ -144,14 +144,19 @@ export async function GET(req: NextRequest) {
   if (kind === 'extension') {
     // the sponsor: the main sponsor of the contract's year (or of the coming season) unless the admin picked one or none
     const sponsorRow = supabase ? pickSponsor(await announceSponsors(supabase), q.get('sponsor') ?? SPONSOR_AUTO, Number(untilYear(until)) || comingSeason()) : null;
+    // the figures: a player's games, goals and assists, a goalkeeper's games and clean sheets (none for staff)
+    const scope: StatScope = (STAT_SCOPES as readonly string[]).includes(q.get('stats') ?? '') ? (q.get('stats') as StatScope) : 'season';
+    const keeper = role === 'keeper' || found.position === 'goalkeeper';
+    const stats = staff ? null : isSample ? (scope === 'none' ? null : samplePosterStats(keeper, scope)) : supabase ? await loadPosterStats(supabase, id, keeper, scope) : null;
     const [xPhoto, xCrest, xLogo] = await Promise.all([photoDataUrl(photoUrl, vivid, { ...extensionFrame(W, H), fx, fy, zoom }), dataUrl(`${origin}/afc-logo.png`),
       sponsorRow && base && SPONSOR_LOGO.test(sponsorRow.logo_path) ? sponsorLogo(`${base}/storage/v1/object/public/public-media/${sponsorRow.logo_path}`) : null]);
     return new ImageResponse(extensionPoster({ format, W, H, origin, crest: xCrest, photo: xPhoto, preview: q.get('download') !== '1',
       first: p.firstName.toUpperCase(), surname: p.lastName.toUpperCase(), shirt: p.shirt, position: p.position ? POSITION[p.position] ?? p.position.toUpperCase() : null,
-      until, since: p.seasons?.from ?? null, message, sample: isSample, shade: q.has('dark') ? Math.max(0, Math.min(100, Math.round(Number(q.get('dark')) || 0))) : 100, sponsor: sponsorRow && xLogo ? { ...xLogo, label: sponsorRow.label } : null }),
+      until, since: p.seasons?.from ?? null, message, sample: isSample, shade: q.has('dark') ? Math.max(0, Math.min(100, Math.round(Number(q.get('dark')) || 0))) : 100, sponsor: sponsorRow && xLogo ? { ...xLogo, label: sponsorRow.label } : null, stats }),
     { width: W, height: H, fonts: FONTS, headers: q.get('download') === '1'
       ? { 'Content-Disposition': `attachment; filename="extension-${fileName}"`, 'Cache-Control': 'no-store' }
-      : { 'Cache-Control': 'private, max-age=60' } });
+      // the figures as text too, URL-encoded ("·" and "–" are not allowed in a header); read by the browser tests
+      : { 'Cache-Control': 'private, max-age=60', 'X-Poster-Stats': encodeURIComponent(stats ? [stats.caption, ...stats.items.map((i) => `${i.value} ${i.label}`)].join(' | ') : 'none') } });
   }
   const [photo, crest] = await Promise.all([photoDataUrl(photoUrl, vivid, { w: photoW, h: photoH, fx, fy, zoom }), dataUrl(`${origin}/afc-logo.png`)]);
   const chip = (text: string, bg: string, fg = '#fff') => <span style={{ display: 'flex', alignItems: 'center', padding: '8px 18px', borderRadius: 10, background: bg, color: fg, fontSize: sq ? 22 : 26, fontWeight: 900, letterSpacing: 2 }}>{text}</span>;

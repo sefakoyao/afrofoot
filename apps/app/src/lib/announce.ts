@@ -205,3 +205,104 @@ export async function loadAnnounceStaff(db: SupabaseClient, id: string): Promise
   return { firstName: s.first_name, lastName: s.last_name, shirt: null, position: (s.title || STAFF_TYPE[s.type] || 'Staff').toUpperCase(), nationality: null, seasons: null, games: 0, goals: 0, source: null };
 }
 export const sampleStaff = (): AnnouncePlayer => ({ firstName: 'Samuel', lastName: 'Okafor', shirt: null, position: 'HEAD COACH', nationality: null, seasons: null, games: 0, goals: 0, source: null });
+
+/** Which figures the contract extension poster shows: the last season played, the whole time at the club, or none. */
+export const STAT_SCOPES = ['season', 'career', 'none'] as const;
+export type StatScope = (typeof STAT_SCOPES)[number];
+export type PosterStats = { caption: string; items: { value: number; label: string }[] };
+
+const statLabel = (n: number, one: string, many: string) => (n === 1 ? one : many);
+type Tally = { years: number[]; games: number; goals: number; assists: number; cleanSheets: number | null };
+
+function posterStats(t: Tally, keeper: boolean, scope: 'season' | 'career'): PosterStats | null {
+  if (!t.games) return null;
+  const from = Math.min(...t.years), to = Math.max(...t.years);
+  const caption = scope === 'season' ? `${to} SEASON` : t.years.length ? (from === to ? `AT AFRO FOOT · ${from}` : `AT AFRO FOOT · ${from}–${to}`) : 'AT AFRO FOOT';
+  const items = [{ value: t.games, label: statLabel(t.games, 'GAME', 'GAMES') }];
+  if (keeper) {
+    if (t.cleanSheets != null) items.push({ value: t.cleanSheets, label: statLabel(t.cleanSheets, 'CLEAN SHEET', 'CLEAN SHEETS') });
+    const seasons = new Set(t.years).size;
+    if (scope === 'career' && seasons) items.push({ value: seasons, label: statLabel(seasons, 'SEASON', 'SEASONS') });
+  } else {
+    items.push({ value: t.goals, label: statLabel(t.goals, 'GOAL', 'GOALS') }, { value: t.assists, label: statLabel(t.assists, 'ASSIST', 'ASSISTS') });
+  }
+  return { caption, items };
+}
+
+/** Palloliitto figures (league and cup) of one club player; clean sheets from the club's line-ups (migration 0098). */
+async function palloliittoTally(db: SupabaseClient, id: string, keeper: boolean, scope: 'season' | 'career'): Promise<Tally | null> {
+  const clubTeams = await clubTeamIds(db);
+  if (!clubTeams.length) return null;
+  let q = db.from('federation_players').select('external_id, hidden').in('team_external_id', clubTeams);
+  q = FED_ID.test(id) ? q.eq('external_id', id.slice(FED_PREFIX.length)) : q.eq('player_id', id);
+  const { data: fp } = await q.limit(1).maybeSingle();
+  if (!fp || (fp as { hidden: boolean }).hidden) return null;
+  const ext = (fp as { external_id: string }).external_id;
+  const { data: st } = await db.from('federation_player_stats').select('competition_external_id, appearances, goals, assists').eq('player_external_id', ext);
+  const stats = (st ?? []) as { competition_external_id: string; appearances: number; goals: number; assists: number }[];
+  if (!stats.length) return null;
+  const { data: comps } = await db.from('federation_competitions').select('external_id, season, kind').in('external_id', stats.map((x) => x.competition_external_id));
+  const comp = new Map(((comps ?? []) as { external_id: string; season: number | null; kind: string }[]).filter((c) => ['league', 'cup'].includes(c.kind)).map((c) => [c.external_id, c]));
+  let rows = stats.filter((x) => comp.has(x.competition_external_id) && x.appearances > 0);
+  if (!rows.length) return null;
+  const yearOf = (c: string) => comp.get(c)?.season ?? null;
+  const last = Math.max(...rows.map((x) => yearOf(x.competition_external_id) ?? 0));
+  if (scope === 'season') rows = rows.filter((x) => (yearOf(x.competition_external_id) ?? 0) === last);
+  const tally: Tally = {
+    years: rows.map((x) => yearOf(x.competition_external_id)).filter((y): y is number => !!y),
+    games: rows.reduce((a, x) => a + x.appearances, 0), goals: rows.reduce((a, x) => a + (x.goals ?? 0), 0), assists: rows.reduce((a, x) => a + (x.assists ?? 0), 0),
+    cleanSheets: null,
+  };
+  if (keeper) {
+    const { data: ln, error } = await db.from('federation_match_lineups').select('match_external_id, started, goalkeeper').eq('player_external_id', ext);
+    const lineups = (ln ?? []) as { match_external_id: string; started: boolean; goalkeeper: boolean }[];
+    if (!error && lineups.length) {
+      // the service marks the goalkeeper in its line-ups; if it marks no one at all, a keeper's started games count
+      const { count } = await db.from('federation_match_lineups').select('match_external_id', { count: 'exact', head: true }).eq('goalkeeper', true);
+      const inGoal = lineups.filter((l) => l.goalkeeper || (!count && l.started)).map((l) => l.match_external_id);
+      const { data: ms } = inGoal.length ? await db.from('federation_matches').select('competition_external_id, home_external_id, home_goals, away_goals, status').in('external_id', inGoal) : { data: [] };
+      const seasons = new Set(rows.map((x) => x.competition_external_id).map(yearOf));
+      tally.cleanSheets = ((ms ?? []) as { competition_external_id: string; home_external_id: string | null; home_goals: number | null; away_goals: number | null; status: string }[])
+        .filter((m) => comp.has(m.competition_external_id) && (scope === 'career' || seasons.has(yearOf(m.competition_external_id))) && ['played', 'forfeited'].includes(m.status))
+        .filter((m) => (clubTeams.includes(m.home_external_id ?? '') ? m.away_goals : m.home_goals) === 0).length;
+    }
+  }
+  return tally;
+}
+
+/** The club's own match records (players not linked to Palloliitto): squads of played games, goals, assists, clean sheets. */
+async function appTally(db: SupabaseClient, id: string, keeper: boolean, scope: 'season' | 'career'): Promise<Tally | null> {
+  if (FED_ID.test(id)) return null;
+  const { data: sq } = await db.from('match_squad').select('match_id, status, position, matches!inner(status, kickoff_at, goals_against)').eq('player_id', id).in('status', ['starter', 'substitute']).eq('matches.status', 'played');
+  let games = ((sq ?? []) as unknown as { match_id: string; status: string; position: string | null; matches: { kickoff_at: string; goals_against: number | null } }[])
+    .map((s) => ({ ...s, year: Number(s.matches.kickoff_at.slice(0, 4)) }));
+  if (!games.length) return null;
+  const last = Math.max(...games.map((g) => g.year));
+  if (scope === 'season') games = games.filter((g) => g.year === last);
+  const ids = [...new Set(games.map((g) => g.match_id))];
+  const [{ count: goals }, { count: assists }] = await Promise.all([
+    db.from('match_events').select('id', { count: 'exact', head: true }).in('match_id', ids).eq('player_id', id).eq('side', 'us').eq('voided', false).in('type', ['goal', 'penalty_scored']),
+    db.from('match_events').select('id', { count: 'exact', head: true }).in('match_id', ids).eq('assist_player_id', id).eq('side', 'us').eq('voided', false),
+  ]);
+  return {
+    years: games.map((g) => g.year), games: ids.length, goals: goals ?? 0, assists: assists ?? 0,
+    cleanSheets: keeper ? games.filter((g) => g.status === 'starter' && g.position === 'goalkeeper' && g.matches.goals_against === 0).length : null,
+  };
+}
+
+/**
+ * The figures for the contract extension poster: a player's games, goals and assists, or a goalkeeper's games and clean
+ * sheets (and seasons over a career), from Palloliitto when the player is linked to it, else from the club's own records.
+ * Null when there is nothing to show (no games, hidden player, or the scope is "none").
+ */
+export async function loadPosterStats(db: SupabaseClient, id: string, keeper: boolean, scope: StatScope): Promise<PosterStats | null> {
+  if (scope === 'none') return null;
+  if (id === SAMPLE_PLAYER) return samplePosterStats(keeper, scope);
+  const t = (await palloliittoTally(db, id, keeper, scope)) ?? (await appTally(db, id, keeper, scope));
+  return t ? posterStats(t, keeper, scope) : null;
+}
+export const samplePosterStats = (keeper: boolean, scope: 'season' | 'career'): PosterStats | null => posterStats(
+  scope === 'season'
+    ? { years: [2026], games: 18, goals: 7, assists: 4, cleanSheets: 6 }
+    : { years: [2024, 2025, 2026], games: 41, goals: 12, assists: 9, cleanSheets: 13 },
+  keeper, scope);

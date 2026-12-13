@@ -203,15 +203,34 @@ export interface MatchEventRow {
   match_external_id: string; seq: number; kind: MatchEventKind; minute: number | null; team_external_id: string;
   player_external_id: string | null; player_name: string | null; score_home: number | null; score_away: number | null;
 }
-export interface MatchDetails { external_id: string; ht_home: number | null; ht_away: number | null; attendance: number | null; events: MatchEventRow[] }
+/** One player of one team in one game: whether they started and whether they played in goal. */
+export interface LineupRow { match_external_id: string; player_external_id: string; team_external_id: string; started: boolean; goalkeeper: boolean }
+export interface MatchDetails { external_id: string; ht_home: number | null; ht_away: number | null; attendance: number | null; events: MatchEventRow[]; lineups: LineupRow[] }
+
+const yes = (v: unknown): boolean => /^(1|true|yes|y|k|kyll[aä])$/i.test(str(v));
+/**
+ * A game's line-ups (getMatch → lineups): one row per player with an id, all teams (the sync keeps the club's only).
+ * Started: the service's start flag ("start", or "starting"/"in_start" in other answers). In goal: a goalkeeper position
+ * ("MV", "maalivahti", "goalkeeper") or a goalkeeper flag. Names and birth years are not kept.
+ */
+export function mapLineups(matchId: string, list: unknown): LineupRow[] {
+  const rows = ((Array.isArray(list) ? list : []) as Json[])
+    .filter((l) => /^\d{1,20}$/.test(str(l.player_id)) && /^\d{1,20}$/.test(str(l.team_id)))
+    .map((l) => ({
+      match_external_id: matchId, player_external_id: str(l.player_id), team_external_id: str(l.team_id),
+      started: yes(l.start) || yes(l.starting) || yes(l.in_start) || yes(l.starter),
+      goalkeeper: positionOf(l) === 'goalkeeper' || yes(l.goalkeeper) || yes(l.gk),
+    }));
+  return [...new Map(rows.map((r) => [r.player_external_id, r])).values()];
+}
 
 /** Card codes of the service (Finnish): "varoitus" is a caution (yellow), "ulosajo" a sending-off (red). */
 const CARD: Record<string, MatchEventKind> = { varoitus: 'yellow', ulosajo: 'red' };
 
 /**
  * One game in detail (getMatch): half-time score, attendance, and its goals and cards in time order with the minute,
- * the player's id and name and (for goals) the running score. Referees, officials, line-ups, birth years and the raw
- * answer are not kept.
+ * the player's id and name and (for goals) the running score, and the line-ups (mapLineups). Referees, officials, names in
+ * line-ups, birth years and the raw answer are not kept.
  */
 export function mapMatchDetails(matchAnswer: Json): MatchDetails | null {
   const m = (matchAnswer.match ?? {}) as Json;
@@ -234,5 +253,6 @@ export function mapMatchDetails(matchAnswer: Json): MatchDetails | null {
   return {
     external_id: id, ht_home: intOrNull(m.hts_A), ht_away: intOrNull(m.hts_B), attendance: attendance && attendance > 0 ? attendance : null,
     events: raw.map((e, i) => ({ ...e, seq: i + 1 })),
+    lineups: mapLineups(id, m.lineups),
   };
 }

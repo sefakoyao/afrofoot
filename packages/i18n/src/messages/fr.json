@@ -4235,7 +4235,12 @@
     "staffNote": "Membres du staff actifs ; leur fonction apparaît sur l’affiche. Les fonctions se règlent sur la",
     "staffLink": "page Staff",
     "dark": "Ombre",
-    "darkHint": "L’intensité de l’ombre sur la photo. Plus bas, on voit davantage la photo ; les textes gardent une ombre douce pour rester lisibles."
+    "darkHint": "L’intensité de l’ombre sur la photo. Plus bas, on voit davantage la photo ; les textes gardent une ombre douce pour rester lisibles.",
+    "stats": "Statistiques sur l’affiche",
+    "stats_season": "Dernière saison",
+    "stats_career": "Au club",
+    "stats_none": "Aucune",
+    "statsHint": "Matchs, buts et passes décisives ; pour un gardien, matchs et clean sheets. Depuis le service de résultats de Palloliitto si le joueur y est lié, sinon depuis les matchs du club. Rien n’est affiché sans match."
   },
   "coachReply": {
     "title": "Serez-vous là ?",

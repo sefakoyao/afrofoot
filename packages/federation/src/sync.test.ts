@@ -34,7 +34,13 @@ function fakeMatch(id: string) {
       { code: 'ulosajo', team_id: '35118195', player_id: '902', first_name: 'Test', last_name: 'Keeper', time_min: '88' },
       { code: 'other', team_id: '999', player_id: '7003', time_min: '50' },
     ],
-    lineups: [{ player_id: '901', birthyear: '1999' }],
+    lineups: [
+      { player_id: '901', team_id: '35118195', first_name: 'Test', last_name: 'Striker', start: '1', position: 'hyokkaaja', birthyear: '1999' },
+      { player_id: '902', team_id: '35118195', first_name: 'Test', last_name: 'Keeper', start: '1', position: 'MV' },
+      { player_id: '903', team_id: '35118195', start: '0', position: 'puolustaja' },
+      { player_id: '7001', team_id: '999', start: '1', position: 'MV' },
+      { player_id: 'x', team_id: '999', start: '1' },
+    ],
   } };
 }
 
@@ -217,4 +223,23 @@ test('a run fetches details of played games only, skips one the service refuses,
   assert.ok(!db.details.has(refused) && r.details === asked.length - 1, 'the refused game is skipped, the run goes on');
   const again = fakeApi(); await runSync(again, store, ['35118195']);
   assert.ok(again.calls.filter((c) => c.startsWith('getMatch:')).every((c) => c === `getMatch:${refused}`), 'stored games are not fetched again');
+});
+
+test('line-ups: started and in goal per player, ids only, no names or birth years', async () => {
+  const { mapMatchDetails, mapLineups } = await import('./map.ts');
+  const d = mapMatchDetails(fakeMatch('5002'))!;
+  assert.deepEqual(d.lineups.map((l) => `${l.player_external_id}:${l.team_external_id}:${l.started ? 'start' : 'bench'}:${l.goalkeeper ? 'gk' : '-'}`),
+    ['901:35118195:start:-', '902:35118195:start:gk', '903:35118195:bench:-', '7001:999:start:gk']);
+  const text = JSON.stringify(d.lineups);
+  assert.ok(!text.includes('Test') && !text.includes('1999'), 'names and birth years are not kept');
+  assert.deepEqual(mapLineups('1', null), []);
+  assert.equal(mapLineups('1', [{ player_id: '5', team_id: '6', starting: 'true', goalkeeper: '1' }, { player_id: '5', team_id: '6' }]).length, 1, 'one row per player');
+  assert.deepEqual(mapLineups('1', [{ player_id: '5', team_id: '6', starting: 'true', goalkeeper: '1' }]).map((l) => [l.started, l.goalkeeper]), [[true, true]]);
+});
+
+test('a run keeps the club line-up only', async () => {
+  const { db, store } = memoryStore();
+  await runSync(fakeApi(), store, ['35118195']);
+  const stored = [...db.details.values()] as unknown as { lineups: { team_external_id: string }[] }[];
+  assert.ok(stored.length > 0 && stored.every((d) => d.lineups.length === 3 && d.lineups.every((l) => l.team_external_id === '35118195')));
 });

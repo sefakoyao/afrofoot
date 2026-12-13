@@ -3,6 +3,13 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Stats on the contract extension poster (branch phase2/poster-stats, release 0.110.0, migration 0098)
+- Contract extension poster: a row of figures above the chips. A player shows **games, goals and assists**; a goalkeeper (chosen as Goalkeeper, or a player whose position is goalkeeper) shows **games and clean sheets** (and seasons over a career). Staff posters show no figures.
+- New option **Stats on the poster**: Last season (default), At the club (all seasons), or None.
+- Figures come from the Palloliitto results service (league and cup) when the player is linked to it, else from the club's own match records (played games in the squad, goals, assists, clean sheets when started in goal). Nothing is shown without games.
+- Migration 0098: `federation_match_lineups`, the club's line-up of each synced game (player id, started, in goal; admin and coach read only), filled by the sync from the game details. All stored games are read again once to fill it.
+- Texts in en / fi / fr / ar.
+
 ## Unreleased – Announcements: dark shade, one font, player / goalkeeper / staff (branch phase2/announce-roles, release 0.109.0, no migration)
 - Contract extension poster: new **Dark shade** slider (0–100, default 100) sets how dark the shade over the photo is; below 85 the message gets a soft shadow so it stays readable.
 - One font on the contract extension poster: the "STAYING AT AFRO FOOT" band now uses Figtree 900, like the tab and the names.

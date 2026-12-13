@@ -6,7 +6,7 @@ import { PublishPanel } from '@/components/admin/PublishPanel';
 import { publishPanel } from '@/lib/publish-ui';
 import { SCHEMES, TONES } from '@/app/api/content/announce/tryout';
 import { DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, effect, type Effect } from '@/lib/poster-art';
-import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, ANNOUNCE_ROLES, DEFAULT_MESSAGE, ROLE_KINDS, SAMPLE_STAFF, SPONSOR_NONE, STAFF_MESSAGE, announceableStaff, type AnnounceRole, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceSponsors, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
+import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, ANNOUNCE_ROLES, DEFAULT_MESSAGE, ROLE_KINDS, SAMPLE_STAFF, SPONSOR_NONE, STAT_SCOPES, type StatScope, STAFF_MESSAGE, announceableStaff, type AnnounceRole, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceSponsors, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
 import { requireArea } from '@/lib/auth';
 import { MEDIA_KINDS, PLAYER_MEDIA_KINDS, mediaItems, type MediaKind } from '@/lib/media';
 import { focus } from '@/lib/photo-frame';
@@ -82,6 +82,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const name = person ? `${person.first_name} ${person.last_name}` : asStaff ? '' : fedOnly.find((x) => x.id === player)?.name ?? '';
   const firstName = person ? person.first_name.split(/\s+/)[0] : name.split(/\s+/)[0] ?? '';
   const defaultMsg = (k: 'welcome' | 'extension') => (asStaff ? STAFF_MESSAGE[k] : DEFAULT_MESSAGE[k]);
+  const stats: StatScope = (STAT_SCOPES as readonly string[]).includes(one(sp.stats)) ? (one(sp.stats) as StatScope) : 'season';
   const dark = sp.dark !== undefined ? String(Math.max(0, Math.min(100, Math.round(Number(one(sp.dark)) || 0)))) : '100';
   const tryDate = /^\d{4}-\d{2}-\d{2}$/.test(tf.date) ? new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${tf.date}T12:00:00Z`)) : '';
   const defaults = kind === 'tryout'
@@ -93,7 +94,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       : { title: name ? `Thank you, ${name}` : 'Thank you', text: msg || DEFAULT_MESSAGE.farewell };
   const isSample = kind !== 'tryout' && (asStaff ? staffId === SAMPLE_STAFF : player === SAMPLE_PLAYER);
   const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(kind === 'extension' && sponsor ? { sponsor } : {}),
-    ...(ROLE_KINDS.includes(kind) && role !== 'player' ? { role } : {}), ...(asStaff ? { staff: staffId } : {}), ...(kind === 'extension' && dark !== '100' ? { dark } : {}),
+    ...(ROLE_KINDS.includes(kind) && role !== 'player' ? { role } : {}), ...(asStaff ? { staff: staffId } : {}), ...(kind === 'extension' && dark !== '100' ? { dark } : {}), ...(kind === 'extension' && !asStaff && stats !== 'season' ? { stats } : {}),
     ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)) });
   const pick = (name: string, value: string, checked: boolean, inner: React.ReactNode) => (
     <label className="relative"><input type="radio" name={name} value={value} defaultChecked={checked} className="peer sr-only" />{inner}</label>
@@ -114,6 +115,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </fieldset>
           <fieldset className="grid gap-2" data-only="welcome extension" data-announce-role><legend className="text-sm font-semibold">{t('role')}</legend>
             <div className="grid grid-cols-3 gap-2">{ANNOUNCE_ROLES.map((x) => pick('role', x, x === role, <span className={chip}>{t(`role_${x}`)}</span>))}</div>
+          </fieldset>
+          <fieldset className="grid gap-2" data-only="extension" data-for-player data-announce-stats><legend className="text-sm font-semibold">{t('stats')}</legend>
+            <div className="grid grid-cols-3 gap-2">{STAT_SCOPES.map((x) => pick('stats', x, x === stats, <span className={chip}>{t(`stats_${x}`)}</span>))}</div>
+            <span className="text-xs text-muted">{t('statsHint')}</span>
           </fieldset>
           <label className="grid gap-1 text-sm font-semibold" data-staff-pick>{t('staffMember')}
             <select name="staff" defaultValue={staffId} className={field} data-announce-staff>

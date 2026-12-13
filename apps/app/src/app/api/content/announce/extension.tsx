@@ -1,5 +1,6 @@
 import { CREST_RATIO, photoPlaceholder } from '@/lib/poster-art';
 import type { PosterFormat } from '@/lib/poster';
+import type { PosterStats } from '@/lib/announce';
 
 const GREEN = '#3DAF2C', GOLD = '#EDF70F', INK = '#0b0b0b';
 
@@ -11,6 +12,8 @@ export type ExtensionPoster = {
   shade: number;
   /** the sponsor's logo (data URL, with its width/height ratio) and the label above it, e.g. "MAIN PARTNER 2027"; null: no sponsor */
   sponsor: { logo: string; ratio: number; label: string } | null;
+  /** the figures over the chips, e.g. "2026 SEASON": 18 games, 7 goals, 4 assists; null: none */
+  stats: PosterStats | null;
 };
 
 /** The photo frame: the whole poster (the photo is cut to it before rendering). */
@@ -24,8 +27,8 @@ const chip = (text: string, bg: string, fg: string, size: number) => <span style
 /**
  * The contract extension poster (Admin → Website → Player announcement → Contract extension), different from the new
  * signing and farewell posters: the photo fills the whole poster; a tilted green band says "STAYING AT AFRO FOOT", with
- * the name on a black band under it; the contract year in a yellow tab at the top right; the chips and the message at the
- * bottom, and the sponsor's logo on a white card at the bottom right (the main sponsor of the contract year by default).
+ * the name on a black band under it; the contract year in a yellow tab at the top right; the figures (games, goals, assists
+ * or clean sheets), the chips and the message at the bottom, and the sponsor's logo on a white card at the bottom right (the main sponsor of the contract year by default).
  */
 export function extensionPoster(x: ExtensionPoster) {
   const { W, H, format } = x, sq = format === 'square', story = format === 'story', pad = sq ? 56 : 64;
@@ -65,6 +68,19 @@ export function extensionPoster(x: ExtensionPoster) {
         </div>
       </div>
       <div style={{ position: 'absolute', left: pad, right: pad + (x.sponsor ? cardW + 24 : 0), bottom, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {x.stats ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 6 }}>
+            <span style={{ display: 'flex', fontSize: sq ? 14 : 16, fontWeight: 900, letterSpacing: 3, color: 'rgba(255,255,255,.85)', ...(glow ? { textShadow: glow } : {}) }}>{x.stats.caption}</span>
+            <div style={{ display: 'flex', alignItems: 'stretch' }}>
+              {x.stats.items.map((it, i) => (
+                <div key={it.label} style={{ display: 'flex', flexDirection: 'column', paddingLeft: i ? (sq ? 22 : 28) : 0, paddingRight: sq ? 22 : 28, borderLeft: i ? `3px solid ${GREEN}` : 'none' }}>
+                  <span style={{ display: 'flex', fontSize: sq ? 50 : 62, fontWeight: 900, lineHeight: 1, ...(glow ? { textShadow: glow } : {}) }}>{String(it.value)}</span>
+                  <span style={{ display: 'flex', fontSize: sq ? 14 : 16, fontWeight: 900, letterSpacing: 2, color: GOLD, marginTop: 4, ...(glow ? { textShadow: glow } : {}) }}>{it.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           {x.shirt != null ? chip(`#${x.shirt}`, GREEN, INK, sq ? 20 : 24) : null}
           {x.position ? chip(x.position, 'rgba(255,255,255,.16)', '#fff', sq ? 20 : 24) : null}
