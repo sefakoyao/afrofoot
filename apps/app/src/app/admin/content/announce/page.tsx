@@ -6,9 +6,10 @@ import { PublishPanel } from '@/components/admin/PublishPanel';
 import { publishPanel } from '@/lib/publish-ui';
 import { SCHEMES, TONES } from '@/app/api/content/announce/tryout';
 import { DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, effect, type Effect } from '@/lib/poster-art';
-import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, PHOTO_POSITIONS, SPONSOR_NONE, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceSponsors, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
+import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, SPONSOR_NONE, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceSponsors, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
 import { requireArea } from '@/lib/auth';
 import { MEDIA_KINDS, PLAYER_MEDIA_KINDS, mediaItems, type MediaKind } from '@/lib/media';
+import { focus } from '@/lib/photo-frame';
 import { supabaseEnv } from '@/lib/env';
 import { DEFAULT_VIVID, POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
 import { getSupabase } from '@/lib/supabase/server';
@@ -55,7 +56,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const player = one(sp.player) === SAMPLE_PLAYER || players.some((p) => p.id === one(sp.player)) || fedOnly.some((p) => p.id === one(sp.player)) ? one(sp.player) : SAMPLE_PLAYER;
   const format: PosterFormat = (Object.keys(POSTER_FORMATS) as PosterFormat[]).includes(one(sp.format) as PosterFormat) ? (one(sp.format) as PosterFormat) : 'portrait';
   const photo = photos.some((p) => `media:${p}` === one(sp.photo)) ? one(sp.photo) : '';
-  const pos = Object.hasOwn(PHOTO_POSITIONS, one(sp.pos)) ? one(sp.pos) : 'top';
+  // where the photo sits in its frame: dragged on the preview (px, py: 0–100 %); empty = top centre (older links: pos)
+  const focusPoint = (() => { const f = focus({ get: (k) => (sp[k] === undefined ? null : one(sp[k])) }); return sp.px === undefined && sp.py === undefined && !sp.pos ? { px: '', py: '' } : { px: String(f.fx), py: String(f.fy) }; })();
   // the contract extension's sponsor: "" = automatic (main sponsor of the contract year), "none", or a sponsor's id
   const sponsor = one(sp.sponsor) === SPONSOR_NONE || sponsors.some((s) => s.id === one(sp.sponsor)) ? one(sp.sponsor) : '';
   const zoom = sp.zoom !== undefined ? String(Math.max(100, Math.min(200, Math.round(Number(one(sp.zoom)) || 100)))) : '100';
@@ -83,7 +85,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       ? { title: name ? `Welcome to Afro Foot Club, ${name}!` : 'Welcome to Afro Foot Club!', text: [msg || DEFAULT_MESSAGE.welcome, from ? `${name || 'Our new signing'} joins from ${from}.` : ''].filter(Boolean).join(' ') }
       : { title: name ? `Thank you, ${name}` : 'Thank you', text: msg || DEFAULT_MESSAGE.farewell };
   const isSample = kind !== 'tryout' && player === SAMPLE_PLAYER;
-  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : { vivid, ...(pos !== 'top' ? { pos } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(kind === 'extension' && sponsor ? { sponsor } : {}),
+  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(kind === 'extension' && sponsor ? { sponsor } : {}),
     ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)) });
   const pick = (name: string, value: string, checked: boolean, inner: React.ReactNode) => (
     <label className="relative"><input type="radio" name={name} value={value} defaultChecked={checked} className="peer sr-only" />{inner}</label>
@@ -181,10 +183,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <span className="text-xs text-muted">{t('photoHint')} <a href="/admin/content/media" className="font-semibold text-pitch underline">{t('photoLink')}</a></span>
           </fieldset>
           <fieldset className="grid gap-2" data-announce-pos data-only="welcome extension farewell"><legend className="text-sm font-semibold">{t('pos')}</legend>
-            <div className="grid grid-cols-5 gap-1.5">{(Object.keys(PHOTO_POSITIONS) as (keyof typeof PHOTO_POSITIONS)[]).map((x) => pick('pos', x, x === pos, <span className={`${chip} px-1 text-xs`}>{t(`pos_${x}`)}</span>))}</div>
+            <input type="hidden" name="px" defaultValue={focusPoint.px} /><input type="hidden" name="py" defaultValue={focusPoint.py} />
+            <p className="rounded-control bg-accent/10 p-2 text-sm">{t('posHint')}</p>
             <label className="grid gap-1 text-sm font-semibold">{t('zoom')}
               <input type="range" name="zoom" min={100} max={200} step={10} defaultValue={zoom} className="w-full accent-accent" /></label>
-            <span className="text-xs text-muted">{t('posHint')}</span>
+            <button type="button" className="min-h-9 justify-self-start rounded-full border-2 border-fg px-4 text-sm font-bold" data-photo-reset>{t('posReset')}</button>
           </fieldset>
           <label className="grid gap-1 text-sm font-semibold" data-only="welcome extension farewell" data-announce-vivid>{t('vivid')}
             <input type="range" name="vivid" min={0} max={100} step={5} defaultValue={vivid} className="w-full accent-accent" />
@@ -193,7 +196,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </form>
         <section className="grid justify-items-center gap-3 rounded-card border border-line bg-raised p-5" aria-label={t('preview')}>
           {result ? <p role={result === 'p_uploaded' || result === 'p_removed' ? 'status' : 'alert'} className={`w-full rounded-card p-3 text-sm font-semibold ${result === 'p_uploaded' || result === 'p_removed' ? 'bg-accent/15 text-pitch' : 'bg-danger/10 text-danger'}`} data-upload-result>{tp(result as 'p_uploaded')}</p> : null}
-          <PosterPreview formId="announce-form" initial={q.toString()} alt={t('previewAlt')} download={t('download')} loading={t('loading')} story={format === 'story'} endpoint="/api/content/announce" />
+          <PosterPreview formId="announce-form" initial={q.toString()} alt={t('previewAlt')} download={t('download')} loading={t('loading')} story={format === 'story'} endpoint="/api/content/announce"
+            framing={{ kinds: ['welcome', 'extension', 'farewell'], mediaBase: base ? `${base}/storage/v1/object/public/public-media` : '', hint: t('dragHint'), label: t('pos') }} />
           <p className="max-w-xl rounded-card bg-gold p-2 text-center text-xs font-semibold text-ink-950" data-sample-note>{t('sampleNote')}</p>
           {pub.allowed ? <PublishPanel key={`${isSample}|${defaults.title}|${defaults.text}`} formId="announce-form" source="announce" defaults={defaults} platforms={pub.platforms} labels={pub.labels} siteUrl={pub.siteUrl} sample={isSample} /> : null}
           {kind === 'tryout' ? (

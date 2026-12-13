@@ -3,6 +3,15 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Drag the photo on the poster preview (branch phase2/photo-drag, release 0.108.0, no migration)
+
+- Player announcement (New signing, Contract extension, Farewell): move the player photo by dragging it on the preview.
+  - While dragging, the photo itself is shown where it will sit; on release the poster is drawn again.
+  - Scroll on the photo (or use the slider) to zoom, 100–200 %. Arrow keys move it in 5 % steps. "Reset framing" goes back to top centre.
+  - Replaces the five fixed positions (top, centre, bottom, left, right), which could not move a photo that has no spare room in that direction.
+  - Choosing another photo starts from the default framing.
+- The crop is computed the same way in the browser and the poster renderer (lib/photo-frame.ts): the photo covers its frame and the focus point (`px`, `py`, 0–100 %) says what is cut away. Older links with `pos` still work.
+
 ## Unreleased – Media library (branch phase2/media-library, release 0.107.0, migration 0097)
 
 - New page Admin → Website → Media: the club's pictures for announcements.

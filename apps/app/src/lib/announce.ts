@@ -17,12 +17,6 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export const ANNOUNCE_KINDS = ['welcome', 'extension', 'farewell', 'tryout'] as const;
 /** The kinds about one player (the tryout poster is about an event: date, time and place typed by the admin). */
 export const PLAYER_KINDS = ['welcome', 'extension', 'farewell'] as const;
-/**
- * Where the player photo sits in its frame (CSS object-position), so a photo does not need cropping before it is
- * uploaded: the frame shows the part of the photo the admin picks. Top (the face) by default.
- */
-export const PHOTO_POSITIONS = { top: 'center top', center: 'center center', bottom: 'center bottom', left: 'left center', right: 'right center' } as const;
-export type PhotoPosition = keyof typeof PHOTO_POSITIONS;
 /** "{name}" in a message is replaced by the player's first name. */
 export const fillName = (message: string, firstName: string) => message.replace(/\{name\}/gi, firstName);
 export type AnnounceKind = (typeof ANNOUNCE_KINDS)[number];
