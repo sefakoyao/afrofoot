@@ -11,6 +11,8 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const config: NextConfig = {
   transpilePackages: ['@afrofoot/ui', '@afrofoot/db', '@afrofoot/i18n', '@afrofoot/federation'],
   poweredByHeader: false,
+  // uploads (media library pictures, shrunk in the browser) go through server actions: up to 4 MB per request
+  experimental: { serverActions: { bodySizeLimit: '4mb' } },
   env: { NEXT_PUBLIC_RELEASE: release, NEXT_PUBLIC_COMMIT: commit },
   async headers() {
     return [{ source: '/:path*', headers: [

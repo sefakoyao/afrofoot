@@ -8,6 +8,7 @@ import { SCHEMES, TONES } from '@/app/api/content/announce/tryout';
 import { DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, effect, type Effect } from '@/lib/poster-art';
 import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, PHOTO_POSITIONS, SPONSOR_NONE, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceSponsors, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
 import { requireArea } from '@/lib/auth';
+import { MEDIA_KINDS, PLAYER_MEDIA_KINDS, mediaItems, type MediaKind } from '@/lib/media';
 import { supabaseEnv } from '@/lib/env';
 import { DEFAULT_VIVID, POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
 import { getSupabase } from '@/lib/supabase/server';
@@ -30,11 +31,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const [t, tp, supabase] = await Promise.all([getTranslations('announce'), getTranslations('poster'), getSupabase()]);
   if (!supabase) return null;
   const [players, fedOnly, sponsors] = await Promise.all([announceablePlayers(supabase), palloliittoOnlyPlayers(supabase), announceSponsors(supabase)]);
-  const { data: files } = await supabase.storage.from('public-media').list('posters/player', { limit: 30, sortBy: { column: 'created_at', order: 'desc' } });
-  const photos = (files ?? []).filter((f) => /\.(jpg|jpeg|png)$/.test(f.name)).map((f) => `posters/player/${f.name}`);
-  // the tryout poster's own photo: the club's background photos (uploaded here or on the Matchday poster) and player photos
-  const { data: bgFiles } = await supabase.storage.from('public-media').list('posters/bg', { limit: 30, sortBy: { column: 'created_at', order: 'desc' } });
-  const bgPhotos = [...(bgFiles ?? []).filter((f) => /\.(jpg|jpeg|png)$/.test(f.name)).map((f) => `posters/bg/${f.name}`), ...photos];
+  // the pictures come from the media library (Admin → Website → Media, 0097), each offered for the kinds it is marked for;
+  // before 0097 from the matchday poster's uploads
+  const library = await mediaItems(supabase);
+  let media: { path: string; kinds: readonly MediaKind[]; player_id: string | null }[] = library.items;
+  if (!library.ready) {
+    const list = async (dir: string) => ((await supabase.storage.from('public-media').list(dir, { limit: 30, sortBy: { column: 'created_at', order: 'desc' } })).data ?? [])
+      .filter((f) => /\.(jpg|jpeg|png)$/.test(f.name)).map((f) => `${dir}/${f.name}`);
+    const [pl, bgs] = await Promise.all([list('posters/player'), list('posters/bg')]);
+    media = [...pl.map((path) => ({ path, kinds: MEDIA_KINDS, player_id: null })), ...bgs.map((path) => ({ path, kinds: ['tryout'] as const, player_id: null }))];
+  }
+  // the chosen player's pictures first
+  const chosen = one(sp.player);
+  const forPlayer = media.filter((m) => m.kinds.some((k) => PLAYER_MEDIA_KINDS.includes(k))).sort((a, b) => Number(b.player_id === chosen) - Number(a.player_id === chosen));
+  const photos = forPlayer.map((m) => m.path);
+  const photoKinds = new Map(forPlayer.map((m) => [m.path, m.kinds.filter((k) => PLAYER_MEDIA_KINDS.includes(k)).join(' ')]));
+  // the tryout poster's own photo: the pictures marked for tryouts
+  const bgPhotos = media.filter((m) => m.kinds.includes('tryout')).map((m) => m.path);
   const base = supabaseEnv()?.url;
   const url = (p: string) => (base ? `${base}/storage/v1/object/public/public-media/${p}` : '');
 
@@ -141,7 +154,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                 {pick('bg', '', !bg, <span className={`${tile} aspect-[4/5] items-end bg-[#145010]`}><span className="w-full bg-black/70 px-1 py-0.5 text-center text-[11px] font-bold text-white">{t('tPitch')}</span></span>)}
                 {bgPhotos.map((p) => pick('bg', `media:${p}`, `media:${p}` === bg, <span className={`${tile} aspect-[4/5]`} style={{ backgroundImage: `url(${url(p)})` }} />))}
               </div>
-              <span className="text-xs text-muted">{t('tUploadHint')}</span>
+              <span className="text-xs text-muted">{t('tUploadHint')} <a href="/admin/content/media?show=tryout" className="font-semibold text-pitch underline">{t('photoLink')}</a></span>
             </fieldset>
             <fieldset className="grid gap-2"><legend className="text-sm font-semibold">{t('tTone')}</legend>
               <div className="grid grid-cols-3 gap-2">{TONES.map((x) => pick('tone', x, x === tone, <span className={chip}>{t(`tone_${x}`)}</span>))}</div>
@@ -163,9 +176,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <fieldset className="grid gap-2" data-announce-photo data-only="welcome extension farewell"><legend className="text-sm font-semibold">{t('photo')}</legend>
             <div className="grid grid-cols-3 gap-2">
               {pick('photo', '', !photo, <span className={`${tile} aspect-[4/5] items-center justify-center bg-surface text-xs font-bold`}>{t('none')}</span>)}
-              {photos.map((p) => pick('photo', `media:${p}`, `media:${p}` === photo, <span className={`${tile} aspect-[4/5]`} style={{ backgroundImage: `url(${url(p)})` }} />))}
+              {photos.map((p) => <div key={p} className="contents" data-only={photoKinds.get(p)}>{pick('photo', `media:${p}`, `media:${p}` === photo, <span className={`${tile} aspect-[4/5]`} style={{ backgroundImage: `url(${url(p)})` }} />)}</div>)}
             </div>
-            <span className="text-xs text-muted">{t('photoHint')} <a href="/admin/content/poster#up-h" className="font-semibold text-pitch underline">{t('photoLink')}</a></span>
+            <span className="text-xs text-muted">{t('photoHint')} <a href="/admin/content/media" className="font-semibold text-pitch underline">{t('photoLink')}</a></span>
           </fieldset>
           <fieldset className="grid gap-2" data-announce-pos data-only="welcome extension farewell"><legend className="text-sm font-semibold">{t('pos')}</legend>
             <div className="grid grid-cols-5 gap-1.5">{(Object.keys(PHOTO_POSITIONS) as (keyof typeof PHOTO_POSITIONS)[]).map((x) => pick('pos', x, x === pos, <span className={`${chip} px-1 text-xs`}>{t(`pos_${x}`)}</span>))}</div>

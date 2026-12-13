@@ -3,6 +3,17 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Media library (branch phase2/media-library, release 0.107.0, migration 0097)
+
+- New page Admin → Website → Media: the club's pictures for announcements.
+  - Upload up to 8 pictures at once. They are shrunk in the browser and re-encoded on the server (no metadata, longest side ≤ 2000 px); cut-out PNGs keep their transparency.
+  - Mark each picture for New signing, Contract extension, Farewell and/or Tryout; optionally link a player and add a note. Change or delete later.
+  - Filter by announcement kind, or show pictures not marked yet.
+- Player announcement offers, for each kind, only the pictures marked for it; the chosen player's pictures come first. The tryout background lists the pictures marked for tryouts.
+- The earlier matchday poster uploads are carried over: player photos for all four kinds, background photos for tryouts. New player and background uploads on the Matchday poster page are added to the library too.
+- Migration 0097: table `media_items` (admins only by RLS, checks on path, kinds, note; audit trail) and the carry-over. DB test `F14_media_library.sql`.
+- Server action uploads accept up to 4 MB per request.
+
 ## Unreleased – Contract extension poster, photo framing (branch phase2/announce-extension, release 0.106.0, no migration)
 
 - Player announcement has a new kind, **Contract extension**, for players staying with the club, with its own design.

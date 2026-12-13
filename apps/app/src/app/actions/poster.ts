@@ -46,6 +46,11 @@ export async function uploadPosterPhoto(fd: FormData): Promise<void> {
   const { error } = await supabase!.storage.from('public-media').upload(path, f, { contentType: f.type, upsert: false });
   // a storage refusal has its own message (e.g. the public-media bucket or its rules are not set up in this project)
   if (error) { console.error('[poster] upload refused', { message: error.message }); back(fd, 'p_storage'); }
+  // player and background photos are also listed in the media library (0097; admins only by RLS, so a coach's upload is not)
+  if (kind !== 'sponsor') {
+    const lib = await supabase!.from('media_items').insert({ path, kinds: kind === 'player' ? ['welcome', 'extension', 'farewell', 'tryout'] : ['tryout'] });
+    if (lib.error && lib.error.code !== '42501' && lib.error.code !== '42P01' && lib.error.code !== 'PGRST205') console.error('[poster] not added to the media library', { code: lib.error.code });
+  }
   back(fd, 'p_uploaded', [PARAM[kind], `media:${path}`]);
 }
 
@@ -57,5 +62,6 @@ export async function removePosterPhoto(fd: FormData): Promise<void> {
   const supabase = await getSupabase();
   const { error } = await supabase!.storage.from('public-media').remove([path]);
   if (error) back(fd, 'p_error');
+  await supabase!.from('media_items').delete().eq('path', path);   // and from the media library (0097), when listed there
   back(fd, 'p_removed');
 }

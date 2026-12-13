@@ -3,10 +3,11 @@ import type { NextRequest } from 'next/server';
 import sharp from 'sharp';
 import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, PHOTO_POSITIONS, TRYOUT_DEFAULTS, FED_ID, SAMPLE_PLAYER, fillName, loadAnnouncePlayer, loadPalloliittoPlayer, samplePlayer, type AnnounceKind } from '@/lib/announce';
 import { getMember, isVerifiedAdmin } from '@/lib/auth';
+import { MEDIA_PATH } from '@/lib/media';
 import { FONT_BLACK_WOFF, FONT_BOLD } from '@/lib/invoice/assets';
 import { CREST_RATIO, DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, clubBand, photoPlaceholder, type Effect } from '@/lib/poster-art';
 import { NEVERA_OTF } from '@/lib/poster-font';
-import { DEFAULT_VIVID, POSTER_FORMATS, UPLOAD_PATH, type PosterFormat } from '@/lib/poster';
+import { DEFAULT_VIVID, POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
 import { getSupabase } from '@/lib/supabase/server';
 import { SCHEMES, TONES, tryoutPoster, type Scheme, type Tone } from './tryout';
 import { SPONSOR_AUTO, SPONSOR_LOGO, announceSponsors, comingSeason, pickSponsor, type PhotoPosition } from '@/lib/announce';
@@ -89,7 +90,7 @@ export async function GET(req: NextRequest) {
     const hhmm = (k: string) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(q.get(k) ?? '') ? q.get(k)! : '');
     const tPhotoPath = q.get('bg')?.startsWith('media:') ? q.get('bg')!.slice(6) : '';
     const tBase = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, '');
-    const [tPhoto, tCrest] = await Promise.all([dataUrl(UPLOAD_PATH.test(tPhotoPath) && /^posters\/(bg|player)\//.test(tPhotoPath) && tBase ? `${tBase}/storage/v1/object/public/public-media/${tPhotoPath}` : null), dataUrl(`${req.nextUrl.origin}/afc-logo.png`)]);
+    const [tPhoto, tCrest] = await Promise.all([dataUrl(MEDIA_PATH.test(tPhotoPath) && tBase ? `${tBase}/storage/v1/object/public/public-media/${tPhotoPath}` : null), dataUrl(`${req.nextUrl.origin}/afc-logo.png`)]);
     const date = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') ?? '') ? q.get('date')! : '';
     const pct = (k: string, d: number, max = 100) => (q.has(k) ? Math.max(0, Math.min(max, Math.round(Number(q.get(k)) || 0))) : d);
     const tone: Tone = (TONES as readonly string[]).includes(q.get('tone') ?? '') ? (q.get('tone') as Tone) : 'natural';
@@ -135,7 +136,7 @@ export async function GET(req: NextRequest) {
   const crestW = sq ? 120 : 150, crestH = Math.round(crestW * CREST_RATIO);
   const photoTop = story ? 330 : sq ? 210 : 250, photoW = sq ? 600 : 760, photoH = H - photoTop - (story ? 380 : sq ? 250 : 260);
   const zoom = q.has('zoom') ? Math.max(100, Math.min(200, Math.round(Number(q.get('zoom')) || 100))) / 100 : 1;
-  const photoUrl = UPLOAD_PATH.test(photoPath) && photoPath.startsWith('posters/player/') && base ? `${base}/storage/v1/object/public/public-media/${photoPath}` : null;
+  const photoUrl = MEDIA_PATH.test(photoPath) && base ? `${base}/storage/v1/object/public/public-media/${photoPath}` : null;
   const fileName = `${p.lastName.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').slice(0, 30)}-${format}.png`;
   if (kind === 'extension') {
     // the sponsor: the main sponsor of the contract's year (or of the coming season) unless the admin picked one or none
