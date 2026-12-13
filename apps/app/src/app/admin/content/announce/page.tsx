@@ -148,7 +148,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <span className="text-xs font-normal text-muted" data-only="welcome" data-for-staff>{t('messageHint', { text: STAFF_MESSAGE.welcome })}</span>
             <span className="text-xs font-normal text-muted" data-only="extension" data-for-staff>{t('messageHint', { text: STAFF_MESSAGE.extension })}</span>
             <span className="text-xs font-normal text-muted" data-only="farewell">{t('messageHint', { text: DEFAULT_MESSAGE.farewell })}</span>
-            <span className="text-xs font-normal text-muted" data-only="welcome extension farewell">{t('nameHint', { tag: '{name}' })}</span>
+            <span className="text-xs font-normal text-muted" data-only="welcome extension farewell" data-for-player>{t('nameHint', { tag: '{name}' })}</span>
+            <span className="text-xs font-normal text-muted" data-only="welcome extension" data-for-staff>{t('nameHintStaff', { tag: '{name}' })}</span>
             <span className="text-xs font-normal text-muted" data-only="tryout">{t('messageHint', { text: DEFAULT_MESSAGE.tryout })}</span></label>
           <div className="grid gap-3 sm:grid-cols-2" data-only="welcome extension">
             <label className="grid gap-1 text-sm font-semibold" data-only="welcome">{t('from')}<input name="from" maxLength={ANNOUNCE_LIMITS.from} defaultValue={from} className={field} placeholder={t('fromHint')} /></label>
@@ -194,7 +195,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               <div className="grid grid-cols-2 gap-2">{pick('ball', '1', ball === '1', <span className={chip}>{t('tBallOn')}</span>)}{pick('ball', '0', ball === '0', <span className={chip}>{t('tBallOff')}</span>)}</div>
             </fieldset>
           </div>
-          <fieldset className="grid gap-2" data-announce-photo data-only="welcome extension farewell"><legend className="text-sm font-semibold">{t('photo')}</legend>
+          <fieldset className="grid gap-2" data-announce-photo data-only="welcome extension farewell"><legend className="text-sm font-semibold"><span data-for-player>{t('photo')}</span><span data-for-staff>{t('photoStaff')}</span></legend>
             <div className="grid grid-cols-3 gap-2">
               {pick('photo', '', !photo, <span className={`${tile} aspect-[4/5] items-center justify-center bg-surface text-xs font-bold`}>{t('none')}</span>)}
               {photos.map((p) => <div key={p} className="contents" data-only={photoKinds.get(p)}>{pick('photo', `media:${p}`, `media:${p}` === photo, <span className={`${tile} aspect-[4/5]`} style={{ backgroundImage: `url(${url(p)})` }} />)}</div>)}
