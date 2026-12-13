@@ -2,7 +2,8 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * Player announcement posters (Admin → Website → Player announcement): a new signing or a farewell, for one player.
+ * Player announcement posters (Admin → Website → Player announcement): a new signing, a contract extension (a player
+ * staying for another season) or a farewell, for one player.
  * The website's rule decides who can be chosen: every player except those who removed themselves from the club website
  * (players.website_hidden, opt-out since migration 0042). A database without 0042 falls back to the older consent
  * (players.show_publicly).
@@ -13,9 +14,17 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  * come from the club's data: shirt number (latest team), position, nationality, and for a farewell the seasons, games
  * (match squads of played games) and goals (not voided). The message, previous club and contract end are typed by the admin.
  */
-export const ANNOUNCE_KINDS = ['welcome', 'farewell', 'tryout'] as const;
+export const ANNOUNCE_KINDS = ['welcome', 'extension', 'farewell', 'tryout'] as const;
 /** The kinds about one player (the tryout poster is about an event: date, time and place typed by the admin). */
-export const PLAYER_KINDS = ['welcome', 'farewell'] as const;
+export const PLAYER_KINDS = ['welcome', 'extension', 'farewell'] as const;
+/**
+ * Where the player photo sits in its frame (CSS object-position), so a photo does not need cropping before it is
+ * uploaded: the frame shows the part of the photo the admin picks. Top (the face) by default.
+ */
+export const PHOTO_POSITIONS = { top: 'center top', center: 'center center', bottom: 'center bottom', left: 'left center', right: 'right center' } as const;
+export type PhotoPosition = keyof typeof PHOTO_POSITIONS;
+/** "{name}" in a message is replaced by the player's first name. */
+export const fillName = (message: string, firstName: string) => message.replace(/\{name\}/gi, firstName);
 export type AnnounceKind = (typeof ANNOUNCE_KINDS)[number];
 export const SAMPLE_PLAYER = 'sample';
 /** A player known only from Palloliitto's data: "fed:" and the service's player id. */
@@ -26,6 +35,7 @@ export const ANNOUNCE_LIMITS = { message: 160, from: 40, until: 20, place: 60, a
 /** The line used when the admin leaves the message empty. */
 export const DEFAULT_MESSAGE: Record<AnnounceKind, string> = {
   welcome: 'Welcome to the club! We can’t wait to see you on the pitch.',
+  extension: '{name} is an Afro Foot player for the next season!',
   farewell: 'Thank you for the shared memories.',
   tryout: 'All levels welcome. Come and show us what you’ve got!',
 };
@@ -40,6 +50,7 @@ export type AnnouncePlayer = {
 };
 
 export function samplePlayer(kind: AnnounceKind): AnnouncePlayer {
+  if (kind === 'extension') return { firstName: 'Kwame', lastName: 'Virtanen', shirt: 17, position: 'midfielder', nationality: 'GH', seasons: { from: 2024, to: 2026 }, games: 41, goals: 7, source: null };
   return kind === 'welcome'
     ? { firstName: 'Kwame', lastName: 'Virtanen', shirt: 17, position: 'midfielder', nationality: 'GH', seasons: null, games: 0, goals: 0, source: null }
     : { firstName: 'Yusuf', lastName: 'Ahmed', shirt: 9, position: 'forward', nationality: 'FI', seasons: { from: 2021, to: 2026 }, games: 84, goals: 23, source: null };

@@ -4209,7 +4209,18 @@
     "scheme_white": "Valkoinen",
     "scheme_night": "Yö",
     "vivid": "Värien voimakkuus",
-    "vividHint": "Tekee pelaajakuvasta värikkäämmän ja näyttävämmän tummalla julisteella. 0 jättää kuvan ennalleen."
+    "vividHint": "Tekee pelaajakuvasta värikkäämmän ja näyttävämmän tummalla julisteella. 0 jättää kuvan ennalleen.",
+    "k_extension": "Sopimuksen jatko",
+    "untilExt": "Uusi sopimus asti (valinnainen)",
+    "nameHint": "Kirjoita {tag}, niin tilalle tulee pelaajan etunimi.",
+    "pos": "Kuvan kohta",
+    "pos_top": "Ylä",
+    "pos_center": "Keski",
+    "pos_bottom": "Ala",
+    "pos_left": "Vasen",
+    "pos_right": "Oikea",
+    "posHint": "Valitse, mikä osa kuvasta näkyy kehyksessä, ja zoomaa pelaajaan, niin kuvaa ei tarvitse rajata ennen lataamista.",
+    "zoom": "Zoomaus"
   },
   "coachReply": {
     "title": "Oletko mukana?",

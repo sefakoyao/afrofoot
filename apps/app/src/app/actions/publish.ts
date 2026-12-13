@@ -71,11 +71,13 @@ export async function publishPoster(_: PublishState, fd: FormData): Promise<Publ
 
   // 3. the article, the social posts and (open tryout) the calendar
   const kind = v.source === 'xi' ? 'matchday' : (q.get('kind') ?? 'welcome');
+  // the database knows the poster kinds of migration 0074; a contract extension is published like a new signing
+  const dbKind = kind === 'extension' ? 'welcome' : kind;
   const event = kind === 'tryout' && /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') ?? '') && /^\d{2}:\d{2}$/.test(q.get('start') ?? '')
     ? { starts_at: helsinkiToIso(q.get('date')!, q.get('start')!), ends_at: /^\d{2}:\d{2}$/.test(q.get('end') ?? '') ? helsinkiToIso(q.get('date')!, q.get('end')!) : '', place: [q.get('place'), q.get('address')].filter(Boolean).join(', ') }
     : null;
   const { data: postId, error } = await supabase.rpc('publish_poster', {
-    p_kind: kind, p_title: v.title, p_text: v.text, p_image: image, p_platforms: platforms, p_captions: captions, p_post_at: postAt, p_event: event, p_site_url: SITE,
+    p_kind: dbKind, p_title: v.title, p_text: v.text, p_image: image, p_platforms: platforms, p_captions: captions, p_post_at: postAt, p_event: event, p_site_url: SITE,
   });
   if (error || !postId) {
     console.error('[publish] refused', { code: error?.code, message: error?.message });

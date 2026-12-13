@@ -4209,7 +4209,18 @@
     "scheme_white": "White",
     "scheme_night": "Night",
     "vivid": "Colour boost",
-    "vividHint": "Makes the player photo more colourful and punchy on the dark poster. 0 keeps the photo as it is."
+    "vividHint": "Makes the player photo more colourful and punchy on the dark poster. 0 keeps the photo as it is.",
+    "k_extension": "Contract extension",
+    "untilExt": "New contract until (optional)",
+    "nameHint": "Type {tag} to use the player’s first name.",
+    "pos": "Photo position",
+    "pos_top": "Top",
+    "pos_center": "Centre",
+    "pos_bottom": "Bottom",
+    "pos_left": "Left",
+    "pos_right": "Right",
+    "posHint": "Choose which part of the photo shows in the frame, and zoom in on the player, so you don’t need to crop the photo before uploading.",
+    "zoom": "Zoom"
   },
   "coachReply": {
     "title": "Will you be there?",
