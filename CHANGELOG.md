@@ -3,6 +3,13 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Announcements: dark shade, one font, player / goalkeeper / staff (branch phase2/announce-roles, release 0.109.0, no migration)
+- Contract extension poster: new **Dark shade** slider (0–100, default 100) sets how dark the shade over the photo is; below 85 the message gets a soft shadow so it stays readable.
+- One font on the contract extension poster: the "STAYING AT AFRO FOOT" band now uses Figtree 900, like the tab and the names.
+- New signing and Contract extension: **Who** choice (Player / Goalkeeper / Staff). Goalkeeper shows GOALKEEPER as the position; Staff picks an active staff member, shows their title (or their role) and uses a staff message. Farewell and Tryout are unchanged.
+- With Staff chosen, the form says "Photo" and "staff member’s first name" instead of the player labels.
+- Texts in en / fi / fr / ar.
+
 ## Unreleased – Drag the photo on the poster preview (branch phase2/photo-drag, release 0.108.0, no migration)
 
 - Player announcement (New signing, Contract extension, Farewell): move the player photo by dragging it on the preview.
