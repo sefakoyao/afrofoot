@@ -57,6 +57,8 @@ export function supabaseStore(db: Db): Store {
     async replaceMatchDetails(d) {
       await must(db.from('federation_match_events').delete().eq('match_external_id', d.external_id), 'match events (clear)');
       if (d.events.length) await must(db.from('federation_match_events').insert(d.events.map((e) => ({ ...e, synced_at: now() }))), 'match events');
+      await must(db.from('federation_match_lineups').delete().eq('match_external_id', d.external_id), 'line-up (clear)');
+      if (d.lineups.length) await must(db.from('federation_match_lineups').insert(d.lineups.map((l) => ({ ...l, synced_at: now() }))), 'line-up');
       await must(db.from('federation_matches').update({ ht_home: d.ht_home, ht_away: d.ht_away, attendance: d.attendance, details_synced_at: now() }).eq('external_id', d.external_id), 'match details');
     },
     async upsertMatches(rows) {

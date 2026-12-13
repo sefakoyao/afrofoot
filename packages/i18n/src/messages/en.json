@@ -4235,7 +4235,12 @@
     "staffNote": "Active staff members; their title is shown on the poster. Titles are set on the",
     "staffLink": "Staff page",
     "dark": "Dark shade",
-    "darkHint": "How dark the shade over the photo is. Lower shows more of the picture; the texts get a soft shadow to stay readable."
+    "darkHint": "How dark the shade over the photo is. Lower shows more of the picture; the texts get a soft shadow to stay readable.",
+    "stats": "Stats on the poster",
+    "stats_season": "Last season",
+    "stats_career": "At the club",
+    "stats_none": "None",
+    "statsHint": "Games, goals and assists; for a goalkeeper games and clean sheets. From the Palloliitto results service when the player is linked to it, else from the club’s match records. Nothing is shown without games."
   },
   "coachReply": {
     "title": "Will you be there?",

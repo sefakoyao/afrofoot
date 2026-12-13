@@ -4235,7 +4235,12 @@
     "staffNote": "Aktiiviset toimihenkilöt; julisteessa näkyy heidän tehtävänsä. Tehtävät asetetaan",
     "staffLink": "Toimihenkilöt-sivulla",
     "dark": "Tummennus",
-    "darkHint": "Kuinka tumma varjostus kuvan päällä on. Pienempi arvo näyttää enemmän kuvaa; teksteihin tulee pehmeä varjo, jotta ne erottuvat."
+    "darkHint": "Kuinka tumma varjostus kuvan päällä on. Pienempi arvo näyttää enemmän kuvaa; teksteihin tulee pehmeä varjo, jotta ne erottuvat.",
+    "stats": "Tilastot julisteessa",
+    "stats_season": "Viime kausi",
+    "stats_career": "Seurassa",
+    "stats_none": "Ei",
+    "statsHint": "Ottelut, maalit ja syötöt; maalivahdilla ottelut ja nollapelit. Palloliiton tulospalvelusta, jos pelaaja on linkitetty siihen, muuten seuran omista otteluista. Ilman otteluita mitään ei näytetä."
   },
   "coachReply": {
     "title": "Oletko mukana?",

@@ -20,7 +20,7 @@ export interface Store {
   addPlayers(rows: PlayerRow[]): Promise<void>;
   /** Of these played games, the ones whose details are missing or may still change (played in the last 7 days). */
   matchesNeedingDetails(externalIds: string[]): Promise<string[]>;
-  /** A game's half-time score, attendance, goals and cards (replaces what was stored for it). */
+  /** A game's half-time score, attendance, goals and cards, and the club's line-up (replaces what was stored for it). */
   replaceMatchDetails(details: MatchDetails): Promise<void>;
 }
 export interface SyncResult { teams: number; competitions: number; standings: number; matches: number; players: number; details?: number }
@@ -85,7 +85,7 @@ export async function runSync(api: Api, store: Store, teamIds: string[]): Promis
     for (const matchId of want) {
       try {
         const details = mapMatchDetails(await ask(api, 'getMatch', { match_id: matchId }));
-        if (details) { await store.replaceMatchDetails(details); result.details = (result.details ?? 0) + 1; }
+        if (details) { await store.replaceMatchDetails({ ...details, lineups: details.lineups.filter((l) => club.has(l.team_external_id)) }); result.details = (result.details ?? 0) + 1; }
       } catch { /* one game the service cannot answer does not stop the run */ }
     }
     const players = mapTeamPlayers(team);
