@@ -3,6 +3,22 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Contract extension poster, photo framing (branch phase2/announce-extension, release 0.106.0, no migration)
+
+- Player announcement has a new kind, **Contract extension**, for players staying with the club, with its own design.
+  - The photo fills the whole poster. A tilted green band reads "STAYING AT AFRO FOOT", with the name on a black band.
+  - "CONTRACT UNTIL <year>" sits in a yellow tab at the top right (from the new "New contract until" field; "CONTRACT EXTENDED" without one).
+  - Chips for shirt, position and "SINCE <first season>"; default message "{name} is an Afro Foot player for the next season!".
+    `{name}` becomes the first name, in any poster message.
+  - Sponsor spot: the logo on a white card, labelled "MAIN PARTNER <contract year>".
+    - Automatic by default: the main sponsor of the contract year (Admin → Website → Sponsors), else the latest earlier main sponsor.
+    - The admin can pick another sponsor or none.
+  - Publish starts from "<Name> stays at Afro Foot Club". The database stores it as a new-signing poster (no migration).
+- Player photo framing on New signing, Contract extension and Farewell:
+  - position: top (default), centre, bottom, left, right;
+  - zoom: 100–200 %.
+  - Done server-side with sharp, so photos no longer need cropping before upload. Photos with transparency stay PNG.
+
 ## Unreleased – Merging closes a duplicate contract (branch phase2/merge-contracts, release 0.105.0, migration 0096)
 
 - Merge accounts no longer stops with "Both accounts have a live contract for the same dates. Cancel one of them first".

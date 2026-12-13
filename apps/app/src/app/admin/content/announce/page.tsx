@@ -6,7 +6,7 @@ import { PublishPanel } from '@/components/admin/PublishPanel';
 import { publishPanel } from '@/lib/publish-ui';
 import { SCHEMES, TONES } from '@/app/api/content/announce/tryout';
 import { DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, effect, type Effect } from '@/lib/poster-art';
-import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceablePlayers, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
+import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, PHOTO_POSITIONS, SPONSOR_NONE, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceSponsors, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
 import { requireArea } from '@/lib/auth';
 import { supabaseEnv } from '@/lib/env';
 import { DEFAULT_VIVID, POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
@@ -20,16 +20,16 @@ const tile = 'flex overflow-hidden rounded-control border-2 border-line bg-cover
 const field = 'min-h-11 w-full min-w-0 rounded-control border border-line bg-raised px-3 font-normal';
 
 /**
- * Admin → Website → Player announcement: a "New signing" or "Farewell" poster for one player, with an editable message
- * (empty = the default line), the previous club and contract end for a new signing, a player photo from the Matchday
- * poster's uploads, and a live preview (/api/content/announce). Players hidden from the club website are not listed.
+ * Admin → Website → Player announcement: a "New signing", "Contract extension" or "Farewell" poster for one player, with
+ * an editable message (empty = the default line), the previous club and contract end for a new signing (the new contract
+ * end for an extension), a player photo from the Matchday poster's uploads and where it sits in its frame, and a live preview (/api/content/announce). Players hidden from the club website are not listed.
  */
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireArea('admin');
   const sp = await searchParams;
   const [t, tp, supabase] = await Promise.all([getTranslations('announce'), getTranslations('poster'), getSupabase()]);
   if (!supabase) return null;
-  const [players, fedOnly] = await Promise.all([announceablePlayers(supabase), palloliittoOnlyPlayers(supabase)]);
+  const [players, fedOnly, sponsors] = await Promise.all([announceablePlayers(supabase), palloliittoOnlyPlayers(supabase), announceSponsors(supabase)]);
   const { data: files } = await supabase.storage.from('public-media').list('posters/player', { limit: 30, sortBy: { column: 'created_at', order: 'desc' } });
   const photos = (files ?? []).filter((f) => /\.(jpg|jpeg|png)$/.test(f.name)).map((f) => `posters/player/${f.name}`);
   // the tryout poster's own photo: the club's background photos (uploaded here or on the Matchday poster) and player photos
@@ -42,6 +42,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const player = one(sp.player) === SAMPLE_PLAYER || players.some((p) => p.id === one(sp.player)) || fedOnly.some((p) => p.id === one(sp.player)) ? one(sp.player) : SAMPLE_PLAYER;
   const format: PosterFormat = (Object.keys(POSTER_FORMATS) as PosterFormat[]).includes(one(sp.format) as PosterFormat) ? (one(sp.format) as PosterFormat) : 'portrait';
   const photo = photos.some((p) => `media:${p}` === one(sp.photo)) ? one(sp.photo) : '';
+  const pos = Object.hasOwn(PHOTO_POSITIONS, one(sp.pos)) ? one(sp.pos) : 'top';
+  // the contract extension's sponsor: "" = automatic (main sponsor of the contract year), "none", or a sponsor's id
+  const sponsor = one(sp.sponsor) === SPONSOR_NONE || sponsors.some((s) => s.id === one(sp.sponsor)) ? one(sp.sponsor) : '';
+  const zoom = sp.zoom !== undefined ? String(Math.max(100, Math.min(200, Math.round(Number(one(sp.zoom)) || 100)))) : '100';
   const msg = one(sp.msg).slice(0, ANNOUNCE_LIMITS.message), from = one(sp.from).slice(0, ANNOUNCE_LIMITS.from), until = one(sp.until).slice(0, ANNOUNCE_LIMITS.until);
   // the tryout poster's own fields (an event: date, times, place; empty lines use the defaults, "-" leaves one out)
   const tf = Object.fromEntries((['date', 'start', 'end', 'place', 'address', 'who', 'bring', 'signup'] as const).map((k) => [k, one(sp[k]).slice(0, 80)])) as Record<'date' | 'start' | 'end' | 'place' | 'address' | 'who' | 'bring' | 'signup', string>;
@@ -56,14 +60,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   // Publish (0074): the article's title and text to start from, for the poster the page shows now
   const pub = await publishPanel(supabase);
   const name = (() => { const a = players.find((x) => x.id === player); if (a) return `${a.first_name} ${a.last_name}`; return fedOnly.find((x) => x.id === player)?.name ?? ''; })();
+  const firstName = (() => { const a = players.find((x) => x.id === player); return a ? a.first_name.split(/\s+/)[0] : name.split(/\s+/)[0] ?? ''; })();
   const tryDate = /^\d{4}-\d{2}-\d{2}$/.test(tf.date) ? new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${tf.date}T12:00:00Z`)) : '';
   const defaults = kind === 'tryout'
     ? { title: `Open tryouts${tryDate ? ` – ${tryDate}` : ''}`, text: [msg || DEFAULT_MESSAGE.tryout, [tryDate, tf.start ? (tf.end ? `${tf.start}–${tf.end}` : tf.start) : '', [tf.place, tf.address].filter(Boolean).join(', ')].filter(Boolean).join(' · '), tf.signup || TRYOUT_DEFAULTS.signup].filter(Boolean).join('\n\n') }
+    : kind === 'extension'
+      ? { title: name ? `${name} stays at Afro Foot Club` : 'Another season at Afro Foot Club', text: [fillName(msg || DEFAULT_MESSAGE.extension, firstName || 'Our player'), until ? `The new contract runs until ${until}.` : ''].filter(Boolean).join(' ') }
     : kind === 'welcome'
       ? { title: name ? `Welcome to Afro Foot Club, ${name}!` : 'Welcome to Afro Foot Club!', text: [msg || DEFAULT_MESSAGE.welcome, from ? `${name || 'Our new signing'} joins from ${from}.` : ''].filter(Boolean).join(' ') }
       : { title: name ? `Thank you, ${name}` : 'Thank you', text: msg || DEFAULT_MESSAGE.farewell };
   const isSample = kind !== 'tryout' && player === SAMPLE_PLAYER;
-  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : { vivid }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}),
+  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : { vivid, ...(pos !== 'top' ? { pos } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(kind === 'extension' && sponsor ? { sponsor } : {}),
     ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)) });
   const pick = (name: string, value: string, checked: boolean, inner: React.ReactNode) => (
     <label className="relative"><input type="radio" name={name} value={value} defaultChecked={checked} className="peer sr-only" />{inner}</label>
@@ -80,9 +87,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <div className="grid gap-5 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start" data-announce>
         <form id="announce-form" method="get" className="grid min-w-0 gap-4 rounded-card border border-line bg-raised p-5" data-announce-form>
           <fieldset className="grid gap-2"><legend className="text-sm font-semibold">{t('kind')}</legend>
-            <div className="grid grid-cols-3 gap-2">{ANNOUNCE_KINDS.map((k) => pick('kind', k, k === kind, <span className={chip}>{t(`k_${k}`)}</span>))}</div>
+            <div className="grid grid-cols-2 gap-2">{ANNOUNCE_KINDS.map((k) => pick('kind', k, k === kind, <span className={chip}>{t(`k_${k}`)}</span>))}</div>
           </fieldset>
-          <label className="grid gap-1 text-sm font-semibold" data-only="welcome farewell">{t('player')}
+          <label className="grid gap-1 text-sm font-semibold" data-only="welcome extension farewell">{t('player')}
             <select name="player" defaultValue={player} className={field} data-announce-player>
               <option value={SAMPLE_PLAYER}>{t('samplePlayer')}</option>
               {players.length ? <optgroup label={t('groupApp')}>{players.map((p) => <option key={p.id} value={p.id}>{p.last_name}, {p.first_name}</option>)}</optgroup> : null}
@@ -105,12 +112,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <label className="grid gap-1 text-sm font-semibold">{t('message')}
             <textarea name="msg" rows={3} maxLength={ANNOUNCE_LIMITS.message} defaultValue={msg} className={`${field} py-2`} dir="auto" data-announce-msg />
             <span className="text-xs font-normal text-muted" data-only="welcome">{t('messageHint', { text: DEFAULT_MESSAGE.welcome })}</span>
+            <span className="text-xs font-normal text-muted" data-only="extension">{t('messageHint', { text: DEFAULT_MESSAGE.extension })}</span>
             <span className="text-xs font-normal text-muted" data-only="farewell">{t('messageHint', { text: DEFAULT_MESSAGE.farewell })}</span>
+            <span className="text-xs font-normal text-muted" data-only="welcome extension farewell">{t('nameHint', { tag: '{name}' })}</span>
             <span className="text-xs font-normal text-muted" data-only="tryout">{t('messageHint', { text: DEFAULT_MESSAGE.tryout })}</span></label>
-          <div className="grid gap-3 sm:grid-cols-2" data-only="welcome">
-            <label className="grid gap-1 text-sm font-semibold">{t('from')}<input name="from" maxLength={ANNOUNCE_LIMITS.from} defaultValue={from} className={field} placeholder={t('fromHint')} /></label>
-            <label className="grid gap-1 text-sm font-semibold">{t('until')}<input name="until" maxLength={ANNOUNCE_LIMITS.until} defaultValue={until} className={field} placeholder={t('untilHint')} /></label>
+          <div className="grid gap-3 sm:grid-cols-2" data-only="welcome extension">
+            <label className="grid gap-1 text-sm font-semibold" data-only="welcome">{t('from')}<input name="from" maxLength={ANNOUNCE_LIMITS.from} defaultValue={from} className={field} placeholder={t('fromHint')} /></label>
+            <label className="grid gap-1 text-sm font-semibold"><span data-only="welcome">{t('until')}</span><span data-only="extension">{t('untilExt')}</span><input name="until" maxLength={ANNOUNCE_LIMITS.until} defaultValue={until} className={field} placeholder={t('untilHint')} /></label>
           </div>
+          <label className="grid gap-1 text-sm font-semibold" data-only="extension">{t('sponsor')}
+            <select name="sponsor" defaultValue={sponsor} className={field} data-announce-sponsor>
+              <option value="">{t('sponsorAuto')}</option>
+              {sponsors.map((s) => <option key={s.id} value={s.id}>{s.name}{s.tier === 'main' && s.main_year ? ` (${s.main_year})` : ''}</option>)}
+              <option value={SPONSOR_NONE}>{t('sponsorNone')}</option>
+            </select>
+            <span className="text-xs font-normal text-muted">{t('sponsorHint')} <a href="/admin/content/sponsors" className="font-semibold text-pitch underline">{t('sponsorLink')}</a></span></label>
           <p className="text-xs text-muted" data-only="farewell">{t('statsNote')}</p>
           <fieldset className="grid gap-2"><legend className="text-sm font-semibold">{t('format')}</legend>
             <div className="flex flex-wrap gap-2">{(Object.keys(POSTER_FORMATS) as PosterFormat[]).map((f) => pick('format', f, f === format,
@@ -144,14 +160,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               <div className="grid grid-cols-2 gap-2">{pick('ball', '1', ball === '1', <span className={chip}>{t('tBallOn')}</span>)}{pick('ball', '0', ball === '0', <span className={chip}>{t('tBallOff')}</span>)}</div>
             </fieldset>
           </div>
-          <fieldset className="grid gap-2" data-announce-photo data-only="welcome farewell"><legend className="text-sm font-semibold">{t('photo')}</legend>
+          <fieldset className="grid gap-2" data-announce-photo data-only="welcome extension farewell"><legend className="text-sm font-semibold">{t('photo')}</legend>
             <div className="grid grid-cols-3 gap-2">
               {pick('photo', '', !photo, <span className={`${tile} aspect-[4/5] items-center justify-center bg-surface text-xs font-bold`}>{t('none')}</span>)}
               {photos.map((p) => pick('photo', `media:${p}`, `media:${p}` === photo, <span className={`${tile} aspect-[4/5]`} style={{ backgroundImage: `url(${url(p)})` }} />))}
             </div>
             <span className="text-xs text-muted">{t('photoHint')} <a href="/admin/content/poster#up-h" className="font-semibold text-pitch underline">{t('photoLink')}</a></span>
           </fieldset>
-          <label className="grid gap-1 text-sm font-semibold" data-only="welcome farewell" data-announce-vivid>{t('vivid')}
+          <fieldset className="grid gap-2" data-announce-pos data-only="welcome extension farewell"><legend className="text-sm font-semibold">{t('pos')}</legend>
+            <div className="grid grid-cols-5 gap-1.5">{(Object.keys(PHOTO_POSITIONS) as (keyof typeof PHOTO_POSITIONS)[]).map((x) => pick('pos', x, x === pos, <span className={`${chip} px-1 text-xs`}>{t(`pos_${x}`)}</span>))}</div>
+            <label className="grid gap-1 text-sm font-semibold">{t('zoom')}
+              <input type="range" name="zoom" min={100} max={200} step={10} defaultValue={zoom} className="w-full accent-accent" /></label>
+            <span className="text-xs text-muted">{t('posHint')}</span>
+          </fieldset>
+          <label className="grid gap-1 text-sm font-semibold" data-only="welcome extension farewell" data-announce-vivid>{t('vivid')}
             <input type="range" name="vivid" min={0} max={100} step={5} defaultValue={vivid} className="w-full accent-accent" />
             <span className="text-xs font-normal text-muted">{t('vividHint')}</span></label>
           <noscript><button className="min-h-11 justify-self-start rounded-full border-2 border-fg px-5 font-bold">{t('update')}</button></noscript>

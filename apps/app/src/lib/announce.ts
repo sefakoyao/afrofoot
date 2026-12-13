@@ -2,7 +2,8 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * Player announcement posters (Admin → Website → Player announcement): a new signing or a farewell, for one player.
+ * Player announcement posters (Admin → Website → Player announcement): a new signing, a contract extension (a player
+ * staying for another season) or a farewell, for one player.
  * The website's rule decides who can be chosen: every player except those who removed themselves from the club website
  * (players.website_hidden, opt-out since migration 0042). A database without 0042 falls back to the older consent
  * (players.show_publicly).
@@ -13,9 +14,17 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  * come from the club's data: shirt number (latest team), position, nationality, and for a farewell the seasons, games
  * (match squads of played games) and goals (not voided). The message, previous club and contract end are typed by the admin.
  */
-export const ANNOUNCE_KINDS = ['welcome', 'farewell', 'tryout'] as const;
+export const ANNOUNCE_KINDS = ['welcome', 'extension', 'farewell', 'tryout'] as const;
 /** The kinds about one player (the tryout poster is about an event: date, time and place typed by the admin). */
-export const PLAYER_KINDS = ['welcome', 'farewell'] as const;
+export const PLAYER_KINDS = ['welcome', 'extension', 'farewell'] as const;
+/**
+ * Where the player photo sits in its frame (CSS object-position), so a photo does not need cropping before it is
+ * uploaded: the frame shows the part of the photo the admin picks. Top (the face) by default.
+ */
+export const PHOTO_POSITIONS = { top: 'center top', center: 'center center', bottom: 'center bottom', left: 'left center', right: 'right center' } as const;
+export type PhotoPosition = keyof typeof PHOTO_POSITIONS;
+/** "{name}" in a message is replaced by the player's first name. */
+export const fillName = (message: string, firstName: string) => message.replace(/\{name\}/gi, firstName);
 export type AnnounceKind = (typeof ANNOUNCE_KINDS)[number];
 export const SAMPLE_PLAYER = 'sample';
 /** A player known only from Palloliitto's data: "fed:" and the service's player id. */
@@ -26,6 +35,7 @@ export const ANNOUNCE_LIMITS = { message: 160, from: 40, until: 20, place: 60, a
 /** The line used when the admin leaves the message empty. */
 export const DEFAULT_MESSAGE: Record<AnnounceKind, string> = {
   welcome: 'Welcome to the club! We can’t wait to see you on the pitch.',
+  extension: '{name} is an Afro Foot player for the next season!',
   farewell: 'Thank you for the shared memories.',
   tryout: 'All levels welcome. Come and show us what you’ve got!',
 };
@@ -40,6 +50,7 @@ export type AnnouncePlayer = {
 };
 
 export function samplePlayer(kind: AnnounceKind): AnnouncePlayer {
+  if (kind === 'extension') return { firstName: 'Kwame', lastName: 'Virtanen', shirt: 17, position: 'midfielder', nationality: 'GH', seasons: { from: 2024, to: 2026 }, games: 41, goals: 7, source: null };
   return kind === 'welcome'
     ? { firstName: 'Kwame', lastName: 'Virtanen', shirt: 17, position: 'midfielder', nationality: 'GH', seasons: null, games: 0, goals: 0, source: null }
     : { firstName: 'Yusuf', lastName: 'Ahmed', shirt: 9, position: 'forward', nationality: 'FI', seasons: { from: 2021, to: 2026 }, games: 84, goals: 23, source: null };
@@ -137,4 +148,37 @@ export async function loadAnnouncePlayer(db: SupabaseClient, id: string): Promis
     ...base, shirt, seasons: years.length ? { from: Math.min(...years), to: Math.max(...years) } : null,
     games: new Set(((squads ?? []) as { match_id: string }[]).map((s) => s.match_id)).size, goals: goals ?? 0, source: 'app',
   };
+}
+
+/**
+ * Sponsors for the contract extension poster (Admin → Website → Sponsors, migration 0089): active ones with a logo.
+ * The poster shows the main sponsor of the contract's year by default ("auto"), or the one the admin picks, or none.
+ */
+export type AnnounceSponsor = { id: string; name: string; tier: string; main_year: number | null; logo_path: string };
+export async function announceSponsors(db: SupabaseClient): Promise<AnnounceSponsor[]> {
+  const run = (cols: string) => db.from('sponsors').select(cols).eq('active', true).not('logo_path', 'is', null).order('sort_order').order('name');
+  let res = await run('id, name, tier, main_year, logo_path');
+  if (res.error) res = await run('id, name, tier, logo_path');   // before 0089 there is no main_year
+  if (res.error) return [];
+  return ((res.data ?? []) as unknown as AnnounceSponsor[]).map((s) => ({ ...s, main_year: s.main_year ?? null }));
+}
+/** The season a contract extension is for when no contract end is typed: this year, or next year from October on (Helsinki). */
+export function comingSeason(now = new Date()): number {
+  const [y = now.getUTCFullYear(), m = 1] = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Europe/Helsinki' }).format(now).split('-').map(Number);
+  return m >= 10 ? y + 1 : y;
+}
+export const SPONSOR_AUTO = '', SPONSOR_NONE = 'none';
+/** A sponsor logo's storage path (the sponsors_logo_path check of migration 0089). */
+export const SPONSOR_LOGO = /^sponsors\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.png$/;
+/** The sponsor on the poster and its label ("MAIN PARTNER <contract year>" for a main sponsor): the chosen one, none, or automatic. */
+export function pickSponsor(list: AnnounceSponsor[], choice: string, year: number): (AnnounceSponsor & { label: string }) | null {
+  if (choice === SPONSOR_NONE) return null;
+  // automatic: that year's main sponsor, else one without a year, else the latest earlier one (a sponsor stays until replaced)
+  const main = list.filter((x) => x.tier === 'main');
+  const s = choice ? list.find((x) => x.id === choice)
+    : main.find((x) => x.main_year === year) ?? main.find((x) => x.main_year === null)
+      ?? main.filter((x) => (x.main_year ?? 0) < year).sort((a, b) => (b.main_year ?? 0) - (a.main_year ?? 0))[0];
+  if (!s) return null;
+  const label = s.tier === 'main' ? `MAIN PARTNER ${year}` : s.tier === 'official' ? 'OFFICIAL PARTNER' : 'PARTNER';
+  return { ...s, label };
 }
