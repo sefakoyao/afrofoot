@@ -4223,7 +4223,17 @@
     "sponsorHint": "The main sponsor and its year are set on the",
     "sponsorLink": "Sponsors page",
     "posReset": "Reset framing",
-    "dragHint": "Drag to move · scroll to zoom"
+    "dragHint": "Drag to move · scroll to zoom",
+    "role": "Who",
+    "role_player": "Player",
+    "role_keeper": "Goalkeeper",
+    "role_staff": "Staff",
+    "staffMember": "Staff member",
+    "sampleStaff": "Sample staff member (preview only)",
+    "staffNote": "Active staff members; their title is shown on the poster. Titles are set on the",
+    "staffLink": "Staff page",
+    "dark": "Dark shade",
+    "darkHint": "How dark the shade over the photo is. Lower shows more of the picture; the texts get a soft shadow to stay readable."
   },
   "coachReply": {
     "title": "Will you be there?",

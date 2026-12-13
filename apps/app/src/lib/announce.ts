@@ -176,3 +176,32 @@ export function pickSponsor(list: AnnounceSponsor[], choice: string, year: numbe
   const label = s.tier === 'main' ? `MAIN PARTNER ${year}` : s.tier === 'official' ? 'OFFICIAL PARTNER' : 'PARTNER';
   return { ...s, label };
 }
+
+/**
+ * Who a new signing or a contract extension is about: a player, a goalkeeper (a player shown as GOALKEEPER whatever
+ * position is on record) or a staff member (Admin → Website → Staff page, active ones; their title is shown).
+ */
+export const ANNOUNCE_ROLES = ['player', 'keeper', 'staff'] as const;
+export type AnnounceRole = (typeof ANNOUNCE_ROLES)[number];
+export const ROLE_KINDS: readonly AnnounceKind[] = ['welcome', 'extension'];
+export const SAMPLE_STAFF = 'sample';
+/** The default lines for a staff member (a player's are in DEFAULT_MESSAGE). */
+export const STAFF_MESSAGE: Record<'welcome' | 'extension', string> = {
+  welcome: 'Welcome to the club, {name}! Great to have you with us.',
+  extension: '{name} stays with Afro Foot for the next season!',
+};
+const STAFF_TYPE: Record<string, string> = { head_coach: 'Head coach', assistant_coach: 'Assistant coach', goalkeeper_coach: 'Goalkeeper coach', manager: 'Team manager', physio: 'Physiotherapist', analyst: 'Analyst', board: 'Board member', other: 'Staff' };
+
+export async function announceableStaff(db: SupabaseClient) {
+  const { data, error } = await db.from('staff_members').select('id, first_name, last_name').eq('active', true).order('last_name').order('first_name').limit(300);
+  if (error) console.error('[announce] staff refused', { code: error.code, message: error.message });
+  return (data ?? []) as { id: string; first_name: string; last_name: string }[];
+}
+/** A staff member as an announcement "player": the title (or the kind of role) where a player's position goes. */
+export async function loadAnnounceStaff(db: SupabaseClient, id: string): Promise<AnnouncePlayer | null> {
+  const { data } = await db.from('staff_members').select('first_name, last_name, type, title').eq('id', id).eq('active', true).maybeSingle();
+  if (!data) return null;
+  const s = data as { first_name: string; last_name: string; type: string; title: string | null };
+  return { firstName: s.first_name, lastName: s.last_name, shirt: null, position: (s.title || STAFF_TYPE[s.type] || 'Staff').toUpperCase(), nationality: null, seasons: null, games: 0, goals: 0, source: null };
+}
+export const sampleStaff = (): AnnouncePlayer => ({ firstName: 'Samuel', lastName: 'Okafor', shirt: null, position: 'HEAD COACH', nationality: null, seasons: null, games: 0, goals: 0, source: null });

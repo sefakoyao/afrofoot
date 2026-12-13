@@ -4223,7 +4223,17 @@
     "sponsorHint": "Pääyhteistyökumppani ja sen vuosi asetetaan",
     "sponsorLink": "Yhteistyökumppanit-sivulla",
     "posReset": "Palauta rajaus",
-    "dragHint": "Siirrä vetämällä · zoomaa vierittämällä"
+    "dragHint": "Siirrä vetämällä · zoomaa vierittämällä",
+    "role": "Kuka",
+    "role_player": "Pelaaja",
+    "role_keeper": "Maalivahti",
+    "role_staff": "Toimihenkilö",
+    "staffMember": "Toimihenkilö",
+    "sampleStaff": "Esimerkkitoimihenkilö (vain esikatselu)",
+    "staffNote": "Aktiiviset toimihenkilöt; julisteessa näkyy heidän tehtävänsä. Tehtävät asetetaan",
+    "staffLink": "Toimihenkilöt-sivulla",
+    "dark": "Tummennus",
+    "darkHint": "Kuinka tumma varjostus kuvan päällä on. Pienempi arvo näyttää enemmän kuvaa; teksteihin tulee pehmeä varjo, jotta ne erottuvat."
   },
   "coachReply": {
     "title": "Oletko mukana?",

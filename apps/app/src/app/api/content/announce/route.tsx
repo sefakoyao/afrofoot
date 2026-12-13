@@ -10,7 +10,7 @@ import { NEVERA_OTF } from '@/lib/poster-font';
 import { DEFAULT_VIVID, POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
 import { getSupabase } from '@/lib/supabase/server';
 import { SCHEMES, TONES, tryoutPoster, type Scheme, type Tone } from './tryout';
-import { SPONSOR_AUTO, SPONSOR_LOGO, announceSponsors, comingSeason, pickSponsor } from '@/lib/announce';
+import { ANNOUNCE_ROLES, ROLE_KINDS, SPONSOR_AUTO, SPONSOR_LOGO, STAFF_MESSAGE, announceSponsors, loadAnnounceStaff, sampleStaff, type AnnounceRole, comingSeason, pickSponsor } from '@/lib/announce';
 import { cover, focus, offset, photoFrame, zoomOf } from '@/lib/photo-frame';
 import { extensionFrame, extensionPoster, untilYear } from './extension';
 
@@ -102,15 +102,20 @@ export async function GET(req: NextRequest) {
       ? { 'Content-Disposition': `attachment; filename="tryout-${date || 'date'}-${format}.png"`, 'Cache-Control': 'no-store' }
       : { 'Cache-Control': 'private, max-age=60' } });
   }
-  const id = q.get('player') ?? SAMPLE_PLAYER;
+  // who: a player, a goalkeeper or a staff member (new signing and extension); a player otherwise
+  const role: AnnounceRole = ROLE_KINDS.includes(kind) && (ANNOUNCE_ROLES as readonly string[]).includes(q.get('role') ?? '') ? (q.get('role') as AnnounceRole) : 'player';
+  const staff = role === 'staff';
+  const id = (staff ? q.get('staff') : q.get('player')) ?? SAMPLE_PLAYER;
   const isSample = id === SAMPLE_PLAYER;
-  const isFed = FED_ID.test(id);
-  if (!isSample && !isFed && !/^[0-9a-f-]{36}$/.test(id)) return new Response('Choose a player', { status: 400 });
+  const isFed = !staff && FED_ID.test(id);
+  if (!isSample && !isFed && !/^[0-9a-f-]{36}$/.test(id)) return new Response(staff ? 'Choose a staff member' : 'Choose a player', { status: 400 });
   const supabase = await getSupabase();
-  const p = isSample ? samplePlayer(kind) : !supabase ? null : isFed ? await loadPalloliittoPlayer(supabase, id) : await loadAnnouncePlayer(supabase, id);
-  if (!p) return new Response('Player not found or hidden from the website', { status: 404 });
+  const found = staff ? (isSample ? sampleStaff() : supabase ? await loadAnnounceStaff(supabase, id) : null)
+    : isSample ? samplePlayer(kind) : !supabase ? null : isFed ? await loadPalloliittoPlayer(supabase, id) : await loadAnnouncePlayer(supabase, id);
+  if (!found) return new Response(staff ? 'Staff member not found' : 'Player not found or hidden from the website', { status: 404 });
+  const p = role === 'keeper' ? { ...found, position: 'goalkeeper' } : found;
   const firstName = p.firstName.split(/\s+/)[0] ?? p.firstName;
-  const message = fillName(clean(q.get('msg'), ANNOUNCE_LIMITS.message) || DEFAULT_MESSAGE[kind], firstName);
+  const message = fillName(clean(q.get('msg'), ANNOUNCE_LIMITS.message) || (staff ? STAFF_MESSAGE[kind as 'welcome' | 'extension'] : DEFAULT_MESSAGE[kind]), firstName);
   const { fx, fy } = focus(q);
   const from = clean(q.get('from'), ANNOUNCE_LIMITS.from), until = clean(q.get('until'), ANNOUNCE_LIMITS.until);
 
@@ -143,7 +148,7 @@ export async function GET(req: NextRequest) {
       sponsorRow && base && SPONSOR_LOGO.test(sponsorRow.logo_path) ? sponsorLogo(`${base}/storage/v1/object/public/public-media/${sponsorRow.logo_path}`) : null]);
     return new ImageResponse(extensionPoster({ format, W, H, origin, crest: xCrest, photo: xPhoto, preview: q.get('download') !== '1',
       first: p.firstName.toUpperCase(), surname: p.lastName.toUpperCase(), shirt: p.shirt, position: p.position ? POSITION[p.position] ?? p.position.toUpperCase() : null,
-      until, since: p.seasons?.from ?? null, message, sample: isSample, sponsor: sponsorRow && xLogo ? { ...xLogo, label: sponsorRow.label } : null }),
+      until, since: p.seasons?.from ?? null, message, sample: isSample, shade: q.has('dark') ? Math.max(0, Math.min(100, Math.round(Number(q.get('dark')) || 0))) : 100, sponsor: sponsorRow && xLogo ? { ...xLogo, label: sponsorRow.label } : null }),
     { width: W, height: H, fonts: FONTS, headers: q.get('download') === '1'
       ? { 'Content-Disposition': `attachment; filename="extension-${fileName}"`, 'Cache-Control': 'no-store' }
       : { 'Cache-Control': 'private, max-age=60' } });

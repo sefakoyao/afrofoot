@@ -4223,7 +4223,17 @@
     "sponsorHint": "Le sponsor principal et son année se règlent sur la",
     "sponsorLink": "page Sponsors",
     "posReset": "Réinitialiser le cadrage",
-    "dragHint": "Glisser pour déplacer · défiler pour zoomer"
+    "dragHint": "Glisser pour déplacer · défiler pour zoomer",
+    "role": "Qui",
+    "role_player": "Joueur",
+    "role_keeper": "Gardien",
+    "role_staff": "Staff",
+    "staffMember": "Membre du staff",
+    "sampleStaff": "Membre du staff exemple (aperçu seulement)",
+    "staffNote": "Membres du staff actifs ; leur fonction apparaît sur l’affiche. Les fonctions se règlent sur la",
+    "staffLink": "page Staff",
+    "dark": "Ombre",
+    "darkHint": "L’intensité de l’ombre sur la photo. Plus bas, on voit davantage la photo ; les textes gardent une ombre douce pour rester lisibles."
   },
   "coachReply": {
     "title": "Serez-vous là ?",

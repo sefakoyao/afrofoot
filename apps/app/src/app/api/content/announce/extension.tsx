@@ -7,6 +7,8 @@ export type ExtensionPoster = {
   format: PosterFormat; W: number; H: number; origin: string; crest: string | null; photo: string | null; preview: boolean;
   first: string; surname: string; shirt: number | null; position: string | null;
   until: string; since: number | null; message: string; sample: boolean;
+  /** how dark the shade over the photo is, 0–100 % (100: the full shade, which keeps the texts easy to read) */
+  shade: number;
   /** the sponsor's logo (data URL, with its width/height ratio) and the label above it, e.g. "MAIN PARTNER 2027"; null: no sponsor */
   sponsor: { logo: string; ratio: number; label: string } | null;
 };
@@ -30,6 +32,9 @@ export function extensionPoster(x: ExtensionPoster) {
   const crestW = sq ? 96 : 116, y = untilYear(x.until);
   const bandTop = Math.round(H * (story ? 0.6 : sq ? 0.5 : 0.56));
   const bottom = story ? 120 : sq ? 56 : 70;
+  const k = Math.max(0, Math.min(100, x.shade)) / 100;
+  // the texts keep a soft shadow, so they stay readable over a lighter shade
+  const glow = k < 0.85 ? '0 2px 10px rgba(0,0,0,.75)' : undefined;
   // the sponsor card: the logo at most logoW × logoH, keeping its shape
   const logoW = sq ? 220 : 260, logoH = sq ? 56 : 66;
   const lw = x.sponsor ? Math.round(Math.min(logoW, logoH * x.sponsor.ratio)) : 0, lh = x.sponsor ? Math.round(lw / x.sponsor.ratio) : 0;
@@ -43,7 +48,7 @@ export function extensionPoster(x: ExtensionPoster) {
             <span style={{ display: 'flex', fontSize: 26, fontWeight: 900, letterSpacing: 4 }}>PLAYER PHOTO</span>
           </div>
         ) : null}
-      <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, display: 'flex', backgroundImage: `linear-gradient(180deg, rgba(11,11,11,.55) 0%, rgba(11,11,11,0) 22%, rgba(11,11,11,0) 45%, rgba(11,11,11,.85) 75%, ${INK} 100%)` }} />
+      <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, display: 'flex', backgroundImage: `linear-gradient(180deg, rgba(11,11,11,${(0.55 * k).toFixed(3)}) 0%, rgba(11,11,11,0) 22%, rgba(11,11,11,0) 45%, rgba(11,11,11,${(0.85 * k).toFixed(3)}) 75%, rgba(11,11,11,${k.toFixed(3)}) 100%)` }} />
       <img src={x.crest ?? `${x.origin}/afc-logo.png`} alt="" width={crestW} height={Math.round(crestW * CREST_RATIO)} style={{ position: 'absolute', left: pad, top: 40, width: crestW, height: Math.round(crestW * CREST_RATIO) }} />
       <div style={{ position: 'absolute', right: pad, top: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: sq ? '18px 22px 16px' : '24px 28px 20px', background: GOLD, color: INK, borderRadius: '0 0 18px 18px' }}>
         <span style={{ display: 'flex', fontSize: sq ? 15 : 18, fontWeight: 900, letterSpacing: 3 }}>{y ? 'CONTRACT UNTIL' : 'CONTRACT'}</span>
@@ -52,7 +57,7 @@ export function extensionPoster(x: ExtensionPoster) {
       {x.sample ? <div style={{ position: 'absolute', right: pad, top: sq ? 130 : 150, display: 'flex', background: '#fff', color: INK, fontSize: 22, fontWeight: 900, letterSpacing: 4, padding: '4px 12px', borderRadius: 6 }}>SAMPLE</div> : null}
       <div style={{ position: 'absolute', left: -40, top: bandTop, width: W + 80, display: 'flex', flexDirection: 'column', transform: 'rotate(-5deg)' }}>
         <div style={{ display: 'flex', background: GREEN, color: INK, padding: `${sq ? 10 : 14}px ${pad + 40}px` }}>
-          <span style={{ display: 'flex', fontFamily: 'Nevera', fontSize: sq ? 50 : 60, lineHeight: 1, whiteSpace: 'nowrap' }}>STAYING AT AFRO FOOT</span>
+          <span style={{ display: 'flex', fontSize: sq ? 50 : 60, fontWeight: 900, lineHeight: 1, letterSpacing: 1, whiteSpace: 'nowrap' }}>STAYING AT AFRO FOOT</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 18, background: INK, padding: `${sq ? 10 : 14}px ${pad + 40}px` }}>
           <span style={{ display: 'flex', fontSize: sq ? 34 : 42, fontWeight: 900, letterSpacing: 4, color: GOLD }}>{x.first.slice(0, 20)}</span>
@@ -65,7 +70,7 @@ export function extensionPoster(x: ExtensionPoster) {
           {x.position ? chip(x.position, 'rgba(255,255,255,.16)', '#fff', sq ? 20 : 24) : null}
           {x.since ? chip(`SINCE ${x.since}`, 'rgba(255,255,255,.16)', '#fff', sq ? 20 : 24) : null}
         </div>
-        <span style={{ display: 'flex', fontSize: sq ? 24 : 28, fontWeight: 900, color: GOLD }}>{x.message}</span>
+        <span style={{ display: 'flex', fontSize: sq ? 24 : 28, fontWeight: 900, color: GOLD, ...(glow ? { textShadow: glow } : {}) }}>{x.message}</span>
       </div>
       {x.sponsor ? (
         <div style={{ position: 'absolute', right: pad, bottom, width: cardW, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>

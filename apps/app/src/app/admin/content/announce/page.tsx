@@ -6,7 +6,7 @@ import { PublishPanel } from '@/components/admin/PublishPanel';
 import { publishPanel } from '@/lib/publish-ui';
 import { SCHEMES, TONES } from '@/app/api/content/announce/tryout';
 import { DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, effect, type Effect } from '@/lib/poster-art';
-import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, SPONSOR_NONE, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceSponsors, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
+import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, ANNOUNCE_ROLES, DEFAULT_MESSAGE, ROLE_KINDS, SAMPLE_STAFF, SPONSOR_NONE, STAFF_MESSAGE, announceableStaff, type AnnounceRole, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceSponsors, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
 import { requireArea } from '@/lib/auth';
 import { MEDIA_KINDS, PLAYER_MEDIA_KINDS, mediaItems, type MediaKind } from '@/lib/media';
 import { focus } from '@/lib/photo-frame';
@@ -31,7 +31,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const sp = await searchParams;
   const [t, tp, supabase] = await Promise.all([getTranslations('announce'), getTranslations('poster'), getSupabase()]);
   if (!supabase) return null;
-  const [players, fedOnly, sponsors] = await Promise.all([announceablePlayers(supabase), palloliittoOnlyPlayers(supabase), announceSponsors(supabase)]);
+  const [players, fedOnly, sponsors, staffList] = await Promise.all([announceablePlayers(supabase), palloliittoOnlyPlayers(supabase), announceSponsors(supabase), announceableStaff(supabase)]);
   // the pictures come from the media library (Admin → Website → Media, 0097), each offered for the kinds it is marked for;
   // before 0097 from the matchday poster's uploads
   const library = await mediaItems(supabase);
@@ -74,18 +74,26 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const result = one(sp.result);
   // Publish (0074): the article's title and text to start from, for the poster the page shows now
   const pub = await publishPanel(supabase);
-  const name = (() => { const a = players.find((x) => x.id === player); if (a) return `${a.first_name} ${a.last_name}`; return fedOnly.find((x) => x.id === player)?.name ?? ''; })();
-  const firstName = (() => { const a = players.find((x) => x.id === player); return a ? a.first_name.split(/\s+/)[0] : name.split(/\s+/)[0] ?? ''; })();
+  // who a new signing or an extension is about: a player, a goalkeeper or a staff member
+  const role: AnnounceRole = (ANNOUNCE_ROLES as readonly string[]).includes(one(sp.role)) ? (one(sp.role) as AnnounceRole) : 'player';
+  const staffId = staffList.some((x) => x.id === one(sp.staff)) ? one(sp.staff) : SAMPLE_STAFF;
+  const asStaff = role === 'staff' && ROLE_KINDS.includes(kind);
+  const person = asStaff ? staffList.find((x) => x.id === staffId) : players.find((x) => x.id === player);
+  const name = person ? `${person.first_name} ${person.last_name}` : asStaff ? '' : fedOnly.find((x) => x.id === player)?.name ?? '';
+  const firstName = person ? person.first_name.split(/\s+/)[0] : name.split(/\s+/)[0] ?? '';
+  const defaultMsg = (k: 'welcome' | 'extension') => (asStaff ? STAFF_MESSAGE[k] : DEFAULT_MESSAGE[k]);
+  const dark = sp.dark !== undefined ? String(Math.max(0, Math.min(100, Math.round(Number(one(sp.dark)) || 0)))) : '100';
   const tryDate = /^\d{4}-\d{2}-\d{2}$/.test(tf.date) ? new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${tf.date}T12:00:00Z`)) : '';
   const defaults = kind === 'tryout'
     ? { title: `Open tryouts${tryDate ? ` – ${tryDate}` : ''}`, text: [msg || DEFAULT_MESSAGE.tryout, [tryDate, tf.start ? (tf.end ? `${tf.start}–${tf.end}` : tf.start) : '', [tf.place, tf.address].filter(Boolean).join(', ')].filter(Boolean).join(' · '), tf.signup || TRYOUT_DEFAULTS.signup].filter(Boolean).join('\n\n') }
     : kind === 'extension'
-      ? { title: name ? `${name} stays at Afro Foot Club` : 'Another season at Afro Foot Club', text: [fillName(msg || DEFAULT_MESSAGE.extension, firstName || 'Our player'), until ? `The new contract runs until ${until}.` : ''].filter(Boolean).join(' ') }
+      ? { title: name ? `${name} stays at Afro Foot Club` : 'Another season at Afro Foot Club', text: [fillName(msg || defaultMsg('extension'), firstName || (asStaff ? 'Our coach' : 'Our player')), until ? `The new contract runs until ${until}.` : ''].filter(Boolean).join(' ') }
     : kind === 'welcome'
-      ? { title: name ? `Welcome to Afro Foot Club, ${name}!` : 'Welcome to Afro Foot Club!', text: [msg || DEFAULT_MESSAGE.welcome, from ? `${name || 'Our new signing'} joins from ${from}.` : ''].filter(Boolean).join(' ') }
+      ? { title: name ? `Welcome to Afro Foot Club, ${name}!` : 'Welcome to Afro Foot Club!', text: [fillName(msg || defaultMsg('welcome'), firstName || 'our new signing'), from ? `${name || 'Our new signing'} joins from ${from}.` : ''].filter(Boolean).join(' ') }
       : { title: name ? `Thank you, ${name}` : 'Thank you', text: msg || DEFAULT_MESSAGE.farewell };
-  const isSample = kind !== 'tryout' && player === SAMPLE_PLAYER;
+  const isSample = kind !== 'tryout' && (asStaff ? staffId === SAMPLE_STAFF : player === SAMPLE_PLAYER);
   const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(kind === 'extension' && sponsor ? { sponsor } : {}),
+    ...(ROLE_KINDS.includes(kind) && role !== 'player' ? { role } : {}), ...(asStaff ? { staff: staffId } : {}), ...(kind === 'extension' && dark !== '100' ? { dark } : {}),
     ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)) });
   const pick = (name: string, value: string, checked: boolean, inner: React.ReactNode) => (
     <label className="relative"><input type="radio" name={name} value={value} defaultChecked={checked} className="peer sr-only" />{inner}</label>
@@ -98,13 +106,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <p className="mt-1 max-w-3xl text-muted">{t('lead')}</p>
       </header>
       {/* fields that belong to one kind only: shown by the chosen kind */}
-      <style>{`${ANNOUNCE_KINDS.map((k) => `[data-announce-form]:has(input[name=kind][value=${k}]:checked) [data-only]:not([data-only~=${k}])`).join(',')}{display:none}[data-announce-form]:has(input[name=kind][value=tryout]:checked)~section [data-sample-note]{display:none}[data-announce]:not(:has(option[value=sample]:checked)) [data-sample-note]{display:none}`}</style>
+      <style>{`${ANNOUNCE_KINDS.map((k) => `[data-announce-form]:has(input[name=kind][value=${k}]:checked) [data-only]:not([data-only~=${k}])`).join(',')}{display:none}[data-announce-form]:has(input[name=kind][value=tryout]:checked)~section [data-sample-note]{display:none}[data-announce]:not(:has(option[value=sample]:checked)) [data-sample-note]{display:none}[data-staff-pick]{display:none}[data-announce-form]:has(input[name=role][value=staff]:checked):is(:has(input[name=kind][value=welcome]:checked),:has(input[name=kind][value=extension]:checked)) [data-staff-pick]{display:grid}[data-announce-form]:has(input[name=role][value=staff]:checked):is(:has(input[name=kind][value=welcome]:checked),:has(input[name=kind][value=extension]:checked)) [data-player-pick],[data-announce-form]:has(input[name=role][value=staff]:checked):is(:has(input[name=kind][value=welcome]:checked),:has(input[name=kind][value=extension]:checked)) [data-for-player]{display:none}[data-announce-form]:not(:has(input[name=role][value=staff]:checked):is(:has(input[name=kind][value=welcome]:checked),:has(input[name=kind][value=extension]:checked))) [data-for-staff]{display:none}`}</style>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start" data-announce>
         <form id="announce-form" method="get" className="grid min-w-0 gap-4 rounded-card border border-line bg-raised p-5" data-announce-form>
           <fieldset className="grid gap-2"><legend className="text-sm font-semibold">{t('kind')}</legend>
             <div className="grid grid-cols-2 gap-2">{ANNOUNCE_KINDS.map((k) => pick('kind', k, k === kind, <span className={chip}>{t(`k_${k}`)}</span>))}</div>
           </fieldset>
-          <label className="grid gap-1 text-sm font-semibold" data-only="welcome extension farewell">{t('player')}
+          <fieldset className="grid gap-2" data-only="welcome extension" data-announce-role><legend className="text-sm font-semibold">{t('role')}</legend>
+            <div className="grid grid-cols-3 gap-2">{ANNOUNCE_ROLES.map((x) => pick('role', x, x === role, <span className={chip}>{t(`role_${x}`)}</span>))}</div>
+          </fieldset>
+          <label className="grid gap-1 text-sm font-semibold" data-staff-pick>{t('staffMember')}
+            <select name="staff" defaultValue={staffId} className={field} data-announce-staff>
+              <option value={SAMPLE_STAFF}>{t('sampleStaff')}</option>
+              {staffList.map((x) => <option key={x.id} value={x.id}>{x.last_name}, {x.first_name}</option>)}
+            </select>
+            <span className="text-xs font-normal text-muted">{t('staffNote')} <a href="/admin/content/staff" className="font-semibold text-pitch underline">{t('staffLink')}</a></span></label>
+          <label className="grid gap-1 text-sm font-semibold" data-only="welcome extension farewell" data-player-pick>{t('player')}
             <select name="player" defaultValue={player} className={field} data-announce-player>
               <option value={SAMPLE_PLAYER}>{t('samplePlayer')}</option>
               {players.length ? <optgroup label={t('groupApp')}>{players.map((p) => <option key={p.id} value={p.id}>{p.last_name}, {p.first_name}</option>)}</optgroup> : null}
@@ -126,8 +143,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </div>
           <label className="grid gap-1 text-sm font-semibold">{t('message')}
             <textarea name="msg" rows={3} maxLength={ANNOUNCE_LIMITS.message} defaultValue={msg} className={`${field} py-2`} dir="auto" data-announce-msg />
-            <span className="text-xs font-normal text-muted" data-only="welcome">{t('messageHint', { text: DEFAULT_MESSAGE.welcome })}</span>
-            <span className="text-xs font-normal text-muted" data-only="extension">{t('messageHint', { text: DEFAULT_MESSAGE.extension })}</span>
+            <span className="text-xs font-normal text-muted" data-only="welcome" data-for-player>{t('messageHint', { text: DEFAULT_MESSAGE.welcome })}</span>
+            <span className="text-xs font-normal text-muted" data-only="extension" data-for-player>{t('messageHint', { text: DEFAULT_MESSAGE.extension })}</span>
+            <span className="text-xs font-normal text-muted" data-only="welcome" data-for-staff>{t('messageHint', { text: STAFF_MESSAGE.welcome })}</span>
+            <span className="text-xs font-normal text-muted" data-only="extension" data-for-staff>{t('messageHint', { text: STAFF_MESSAGE.extension })}</span>
             <span className="text-xs font-normal text-muted" data-only="farewell">{t('messageHint', { text: DEFAULT_MESSAGE.farewell })}</span>
             <span className="text-xs font-normal text-muted" data-only="welcome extension farewell">{t('nameHint', { tag: '{name}' })}</span>
             <span className="text-xs font-normal text-muted" data-only="tryout">{t('messageHint', { text: DEFAULT_MESSAGE.tryout })}</span></label>
@@ -189,6 +208,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               <input type="range" name="zoom" min={100} max={200} step={10} defaultValue={zoom} className="w-full accent-accent" /></label>
             <button type="button" className="min-h-9 justify-self-start rounded-full border-2 border-fg px-4 text-sm font-bold" data-photo-reset>{t('posReset')}</button>
           </fieldset>
+          <label className="grid gap-1 text-sm font-semibold" data-only="extension" data-announce-dark>{t('dark')}
+            <input type="range" name="dark" min={0} max={100} step={5} defaultValue={dark} className="w-full accent-accent" />
+            <span className="text-xs font-normal text-muted">{t('darkHint')}</span></label>
           <label className="grid gap-1 text-sm font-semibold" data-only="welcome extension farewell" data-announce-vivid>{t('vivid')}
             <input type="range" name="vivid" min={0} max={100} step={5} defaultValue={vivid} className="w-full accent-accent" />
             <span className="text-xs font-normal text-muted">{t('vividHint')}</span></label>
