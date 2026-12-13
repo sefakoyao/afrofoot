@@ -9,6 +9,7 @@ const KEYS = {
     err: ['s_error', 's_invalid', 's_notReady', 's_name', 's_title', 's_email', 's_phone', 's_photoType', 's_photoSize', 's_storage', 's_linked', 's_noStaff'] },
   sponsorsPage: { ok: ['p_added', 'p_saved', 'p_show', 'p_hide', 'p_delete'],
     err: ['p_error', 'p_invalid', 'p_notReady', 'p_name', 'p_url', 'p_year', 'p_description', 'p_mainTaken', 'p_logoType', 'p_logoSize', 'p_storage'] },
+  media: { ok: ['m_added', 'm_saved', 'm_removed'], err: ['m_error', 'm_invalid', 'm_notReady', 'm_noFile', 'm_tooMany', 'm_type', 'm_size', 'm_storage', 'm_title', 'm_someAdded'] },
   awardsPage: { ok: ['a_added', 'a_saved', 'a_show', 'a_hide', 'a_delete'],
     err: ['a_error', 'a_invalid', 'a_notReady', 'a_title', 'a_by', 'a_recipient', 'a_description', 'a_year', 'a_credit', 'a_photoType', 'a_photoSize', 'a_storage'] },
   oinv: { ok: ['o_contactAdded', 'o_contactSaved', 'o_modelAdded', 'o_modelSaved', 'o_archived', 'o_restored', 'o_created', 'o_paid', 'o_unpaid', 'o_cancelled', 'o_language'],
