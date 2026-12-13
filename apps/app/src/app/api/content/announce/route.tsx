@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
 import sharp from 'sharp';
-import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, PHOTO_POSITIONS, TRYOUT_DEFAULTS, FED_ID, SAMPLE_PLAYER, fillName, loadAnnouncePlayer, loadPalloliittoPlayer, samplePlayer, type AnnounceKind } from '@/lib/announce';
+import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, DEFAULT_MESSAGE, TRYOUT_DEFAULTS, FED_ID, SAMPLE_PLAYER, fillName, loadAnnouncePlayer, loadPalloliittoPlayer, samplePlayer, type AnnounceKind } from '@/lib/announce';
 import { getMember, isVerifiedAdmin } from '@/lib/auth';
 import { MEDIA_PATH } from '@/lib/media';
 import { FONT_BLACK_WOFF, FONT_BOLD } from '@/lib/invoice/assets';
@@ -10,7 +10,8 @@ import { NEVERA_OTF } from '@/lib/poster-font';
 import { DEFAULT_VIVID, POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
 import { getSupabase } from '@/lib/supabase/server';
 import { SCHEMES, TONES, tryoutPoster, type Scheme, type Tone } from './tryout';
-import { SPONSOR_AUTO, SPONSOR_LOGO, announceSponsors, comingSeason, pickSponsor, type PhotoPosition } from '@/lib/announce';
+import { SPONSOR_AUTO, SPONSOR_LOGO, announceSponsors, comingSeason, pickSponsor } from '@/lib/announce';
+import { cover, focus, offset, photoFrame, zoomOf } from '@/lib/photo-frame';
 import { extensionFrame, extensionPoster, untilYear } from './extension';
 
 /**
@@ -18,7 +19,7 @@ import { extensionFrame, extensionPoster, untilYear } from './extension';
  * (extension: the player stays for another season) or "Thank you" (farewell) for one player, in the matchday poster's style (the club tab, the crest, the title in Nevera, the rest in
  * Figtree). Query: kind, player (id or "sample"), format, photo (media:posters/player/…), vivid (colour boost of the photo, 0–100), msg (the editable message;
  * empty = the default line; "{name}" = the first name), from and until (new signing: previous club, contract end; extension:
- * new contract end), pos (where the photo sits in its frame: top, center, bottom, left, right), zoom (100–200 %), download=1. Admins only.
+ * new contract end), px/py (the photo's focus point, 0–100 %, set by dragging the photo on the preview; older links: pos), zoom (100–200 %), download=1. Admins only.
  * Players who removed themselves from the club website cannot be announced (lib/announce.ts).
  */
 export const dynamic = 'force-dynamic';
@@ -37,30 +38,27 @@ async function dataUrl(url: string | null): Promise<string | null> {
 }
 
 /**
- * The player photo, framed and with a colour boost (sharp). Framing: the photo is cut to the poster's photo frame (w × h),
- * zoomed in (100–200 %) and placed at the chosen spot (top, centre, bottom, left, right), so the admin does not need to
- * crop a photo before uploading it (Satori ignores object-position, so it is done here). Colour boost: more saturation
- * and contrast, a touch of brightness, so the photo does not look pale on the dark poster; 0 keeps the colours. A photo
- * with transparency stays a PNG. Falls back to the photo as uploaded if the image cannot be read.
+ * The player photo, framed and with a colour boost (sharp). Framing (lib/photo-frame.ts, the same maths as the preview's
+ * drag-to-move): the photo covers the poster's photo frame, zoomed in (1–2), cut at the focus point (px, py), so the admin
+ * does not need to crop a photo before uploading it (Satori ignores object-position, so it is done here). Colour boost:
+ * more saturation and contrast, a touch of brightness, so the photo does not look pale on the dark poster; 0 keeps the
+ * colours. A photo with transparency stays a PNG. Falls back to the photo as uploaded if the image cannot be read.
  */
-async function photoDataUrl(url: string | null, vivid: number, frame: { w: number; h: number; pos: PhotoPosition; zoom: number }): Promise<string | null> {
+async function photoDataUrl(url: string | null, vivid: number, frame: { w: number; h: number; fx: number; fy: number; zoom: number }): Promise<string | null> {
   if (!url) return null;
   try {
     const r = await fetch(url);
     if (!r.ok) return null;
     const buf = Buffer.from(await r.arrayBuffer());
-    const zw = Math.round(frame.w * frame.zoom), zh = Math.round(frame.h * frame.zoom);
-    const gravity = ({ top: 'top', center: 'centre', bottom: 'bottom', left: 'left', right: 'right' } as const)[frame.pos];
-    const fitted = await sharp(buf).rotate().resize({ width: zw, height: zh, fit: 'cover', position: gravity }).toBuffer();
-    // zoomed in: the frame's part of the bigger picture, at the same spot
-    const x = frame.pos === 'left' ? 0 : frame.pos === 'right' ? zw - frame.w : Math.round((zw - frame.w) / 2);
-    const y = frame.pos === 'top' ? 0 : frame.pos === 'bottom' ? zh - frame.h : Math.round((zh - frame.h) / 2);
-    let img = sharp(fitted).extract({ left: x, top: y, width: frame.w, height: frame.h });
+    const rotated = await sharp(buf).rotate().toBuffer({ resolveWithObject: true });
+    const c = cover({ w: rotated.info.width, h: rotated.info.height }, frame, frame.zoom);
+    const o = offset(c, frame.fx, frame.fy);
+    let img = sharp(await sharp(rotated.data).resize(c.w, c.h, { fit: 'fill' }).toBuffer()).extract({ left: o.x, top: o.y, width: frame.w, height: frame.h });
     if (vivid > 0) {
       const k = vivid / 100, a = 1 + 0.35 * k;
       img = img.modulate({ saturation: 1 + 0.9 * k, brightness: 1 + 0.05 * k }).linear(a, -(128 * a - 128));
     }
-    const alpha = (await sharp(buf).metadata()).hasAlpha;
+    const alpha = rotated.info.channels === 4;
     const out = alpha ? await img.png().toBuffer() : await img.jpeg({ quality: 90 }).toBuffer();
     return `data:image/${alpha ? 'png' : 'jpeg'};base64,${out.toString('base64')}`;
   } catch { return dataUrl(url); }
@@ -113,7 +111,7 @@ export async function GET(req: NextRequest) {
   if (!p) return new Response('Player not found or hidden from the website', { status: 404 });
   const firstName = p.firstName.split(/\s+/)[0] ?? p.firstName;
   const message = fillName(clean(q.get('msg'), ANNOUNCE_LIMITS.message) || DEFAULT_MESSAGE[kind], firstName);
-  const pos: PhotoPosition = Object.hasOwn(PHOTO_POSITIONS, q.get('pos') ?? '') ? (q.get('pos') as PhotoPosition) : 'top';
+  const { fx, fy } = focus(q);
   const from = clean(q.get('from'), ANNOUNCE_LIMITS.from), until = clean(q.get('until'), ANNOUNCE_LIMITS.until);
 
   const { w: W, h: H } = POSTER_FORMATS[format];
@@ -134,14 +132,14 @@ export async function GET(req: NextRequest) {
   const surname = p.lastName.toUpperCase(), first = p.firstName.toUpperCase();
   const nameSize = Math.round(Math.min(sq ? 96 : 118, ((sq ? 96 : 118) * 9) / Math.max(9, surname.length)));
   const crestW = sq ? 120 : 150, crestH = Math.round(crestW * CREST_RATIO);
-  const photoTop = story ? 330 : sq ? 210 : 250, photoW = sq ? 600 : 760, photoH = H - photoTop - (story ? 380 : sq ? 250 : 260);
-  const zoom = q.has('zoom') ? Math.max(100, Math.min(200, Math.round(Number(q.get('zoom')) || 100))) / 100 : 1;
+  const pf = photoFrame(kind, format), photoTop = pf.top, photoW = pf.w, photoH = pf.h;
+  const zoom = zoomOf(q.get('zoom'));
   const photoUrl = MEDIA_PATH.test(photoPath) && base ? `${base}/storage/v1/object/public/public-media/${photoPath}` : null;
   const fileName = `${p.lastName.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').slice(0, 30)}-${format}.png`;
   if (kind === 'extension') {
     // the sponsor: the main sponsor of the contract's year (or of the coming season) unless the admin picked one or none
     const sponsorRow = supabase ? pickSponsor(await announceSponsors(supabase), q.get('sponsor') ?? SPONSOR_AUTO, Number(untilYear(until)) || comingSeason()) : null;
-    const [xPhoto, xCrest, xLogo] = await Promise.all([photoDataUrl(photoUrl, vivid, { ...extensionFrame(W, H), pos, zoom }), dataUrl(`${origin}/afc-logo.png`),
+    const [xPhoto, xCrest, xLogo] = await Promise.all([photoDataUrl(photoUrl, vivid, { ...extensionFrame(W, H), fx, fy, zoom }), dataUrl(`${origin}/afc-logo.png`),
       sponsorRow && base && SPONSOR_LOGO.test(sponsorRow.logo_path) ? sponsorLogo(`${base}/storage/v1/object/public/public-media/${sponsorRow.logo_path}`) : null]);
     return new ImageResponse(extensionPoster({ format, W, H, origin, crest: xCrest, photo: xPhoto, preview: q.get('download') !== '1',
       first: p.firstName.toUpperCase(), surname: p.lastName.toUpperCase(), shirt: p.shirt, position: p.position ? POSITION[p.position] ?? p.position.toUpperCase() : null,
@@ -150,7 +148,7 @@ export async function GET(req: NextRequest) {
       ? { 'Content-Disposition': `attachment; filename="extension-${fileName}"`, 'Cache-Control': 'no-store' }
       : { 'Cache-Control': 'private, max-age=60' } });
   }
-  const [photo, crest] = await Promise.all([photoDataUrl(photoUrl, vivid, { w: photoW, h: photoH, pos, zoom }), dataUrl(`${origin}/afc-logo.png`)]);
+  const [photo, crest] = await Promise.all([photoDataUrl(photoUrl, vivid, { w: photoW, h: photoH, fx, fy, zoom }), dataUrl(`${origin}/afc-logo.png`)]);
   const chip = (text: string, bg: string, fg = '#fff') => <span style={{ display: 'flex', alignItems: 'center', padding: '8px 18px', borderRadius: 10, background: bg, color: fg, fontSize: sq ? 22 : 26, fontWeight: 900, letterSpacing: 2 }}>{text}</span>;
   const stat = (v: string, l: string) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: sq ? 170 : 200, height: sq ? 100 : 118, borderRadius: 18, background: 'rgba(255,255,255,.1)', border: '2px solid rgba(255,255,255,.18)' }}>
