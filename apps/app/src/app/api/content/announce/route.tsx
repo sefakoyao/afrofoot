@@ -10,6 +10,7 @@ import { DEFAULT_VIVID, POSTER_FORMATS, UPLOAD_PATH, type PosterFormat } from '@
 import { getSupabase } from '@/lib/supabase/server';
 import { SCHEMES, TONES, tryoutPoster, type Scheme, type Tone } from './tryout';
 import type { PhotoPosition } from '@/lib/announce';
+import { EXT_LAYOUTS, extensionFrame, extensionPoster, type ExtLayout } from './extension';
 
 /**
  * A player announcement poster as a PNG (Admin → Website → Player announcement): "New signing" (welcome), "Extended"
@@ -124,7 +125,19 @@ export async function GET(req: NextRequest) {
   const crestW = sq ? 120 : 150, crestH = Math.round(crestW * CREST_RATIO);
   const photoTop = story ? 330 : sq ? 210 : 250, photoW = sq ? 600 : 760, photoH = H - photoTop - (story ? 380 : sq ? 250 : 260);
   const zoom = q.has('zoom') ? Math.max(100, Math.min(200, Math.round(Number(q.get('zoom')) || 100))) / 100 : 1;
-  const [photo, crest] = await Promise.all([photoDataUrl(UPLOAD_PATH.test(photoPath) && photoPath.startsWith('posters/player/') && base ? `${base}/storage/v1/object/public/public-media/${photoPath}` : null, vivid, { w: photoW, h: photoH, pos, zoom }), dataUrl(`${origin}/afc-logo.png`)]);
+  const photoUrl = UPLOAD_PATH.test(photoPath) && photoPath.startsWith('posters/player/') && base ? `${base}/storage/v1/object/public/public-media/${photoPath}` : null;
+  const fileName = `${p.lastName.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').slice(0, 30)}-${format}.png`;
+  if (kind === 'extension') {
+    const layout: ExtLayout = (EXT_LAYOUTS as readonly string[]).includes(q.get('layout') ?? '') ? (q.get('layout') as ExtLayout) : 'yellow';
+    const [xPhoto, xCrest] = await Promise.all([photoDataUrl(photoUrl, vivid, { ...extensionFrame(layout, format, W, H), pos, zoom }), dataUrl(`${origin}/afc-logo.png`)]);
+    return new ImageResponse(extensionPoster({ layout, format, W, H, origin, crest: xCrest, photo: xPhoto, preview: q.get('download') !== '1',
+      first: p.firstName.toUpperCase(), surname: p.lastName.toUpperCase(), shirt: p.shirt, position: p.position ? POSITION[p.position] ?? p.position.toUpperCase() : null,
+      country: null, until, since: p.seasons?.from ?? null, message, sample: isSample }),
+    { width: W, height: H, fonts: FONTS, headers: q.get('download') === '1'
+      ? { 'Content-Disposition': `attachment; filename="extension-${fileName}"`, 'Cache-Control': 'no-store' }
+      : { 'Cache-Control': 'private, max-age=60' } });
+  }
+  const [photo, crest] = await Promise.all([photoDataUrl(photoUrl, vivid, { w: photoW, h: photoH, pos, zoom }), dataUrl(`${origin}/afc-logo.png`)]);
   const chip = (text: string, bg: string, fg = '#fff') => <span style={{ display: 'flex', alignItems: 'center', padding: '8px 18px', borderRadius: 10, background: bg, color: fg, fontSize: sq ? 22 : 26, fontWeight: 900, letterSpacing: 2 }}>{text}</span>;
   const stat = (v: string, l: string) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: sq ? 170 : 200, height: sq ? 100 : 118, borderRadius: 18, background: 'rgba(255,255,255,.1)', border: '2px solid rgba(255,255,255,.18)' }}>
