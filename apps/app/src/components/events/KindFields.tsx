@@ -11,7 +11,7 @@ const input = 'min-h-11 w-full rounded-control border border-line bg-raised px-3
  * for a game the title becomes the opponent (picked from the club's list or added: OpponentPicker, 0061), with home / away
  * and, for a league game, the division (required).
  */
-export function KindFields({ kinds, sport, defaultKind, opponents = [] }: { kinds: readonly string[]; sport: boolean; defaultKind: string; opponents?: string[] }) {
+export function KindFields({ kinds, sport, defaultKind, defaultTitle = '', opponents = [] }: { kinds: readonly string[]; sport: boolean; defaultKind: string; defaultTitle?: string; opponents?: string[] }) {
   const t = useTranslations('events');
   const tm = useTranslations('match');
   const [kind, setKind] = useState(defaultKind);
@@ -32,7 +32,7 @@ export function KindFields({ kinds, sport, defaultKind, opponents = [] }: { kind
       </label>
       {game ? <OpponentPicker opponents={opponents} name="title" /> : (
         <label className="grid gap-1 text-sm font-semibold">{t('title')}
-          <input name="title" required minLength={2} maxLength={120} key="title"
+          <input name="title" required minLength={2} maxLength={120} key="title" defaultValue={defaultTitle}
             placeholder={kind === 'training' ? t('trainingTitleEg') : t('titleEg')} className={input} /></label>
       )}
       {game ? (

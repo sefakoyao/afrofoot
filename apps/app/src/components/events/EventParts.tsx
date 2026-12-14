@@ -9,23 +9,23 @@ import { LocationPicker, PinIcon, type PlaceOption } from './LocationPicker';
 const input = 'min-h-11 w-full rounded-control border border-line bg-raised px-3';
 
 /** Optional meeting time and meeting point, for training, matches and events. */
-export async function MeetFields({ defaultTime = '', match = false }: { defaultTime?: string; match?: boolean }) {
+export async function MeetFields({ defaultTime = '', defaultPoint = '', match = false }: { defaultTime?: string; defaultPoint?: string; match?: boolean }) {
   const t = await getTranslations('events');
   return (
     <>
       <label className="grid gap-1 text-sm font-semibold">{t('meetTime')}<input name="meet" type="time" defaultValue={defaultTime} className={input} />
         <span className="text-xs font-normal text-muted">{t(match ? 'meetHintMatch' : 'meetHint')}</span></label>
-      <label className="grid gap-1 text-sm font-semibold">{t('meetPoint')}<input name="meeting_point" maxLength={120} placeholder={t('meetPointEg')} className={input} /></label>
+      <label className="grid gap-1 text-sm font-semibold">{t('meetPoint')}<input name="meeting_point" maxLength={120} defaultValue={defaultPoint} placeholder={t('meetPointEg')} className={input} /></label>
     </>
   );
 }
 
 /** "Show on the club website" (checked by default). */
-export async function PublicField({ className = '' }: { className?: string }) {
+export async function PublicField({ className = '', defaultChecked = true }: { className?: string; defaultChecked?: boolean }) {
   const t = await getTranslations('events');
   return (
     <label className={`flex items-start gap-3 rounded-card bg-raised p-3 text-sm ${className}`}>
-      <input type="checkbox" name="public" defaultChecked className="mt-0.5 size-5 accent-accent" />
+      <input type="checkbox" name="public" defaultChecked={defaultChecked} className="mt-0.5 size-5 accent-accent" />
       <span><span className="font-semibold">{t('public')}</span><span className="block text-xs text-muted">{t('publicHint')}</span></span>
     </label>
   );

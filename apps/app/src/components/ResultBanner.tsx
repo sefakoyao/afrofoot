@@ -42,8 +42,8 @@ const KEYS = {
     err: ['r_invalid', 'r_duplicate', 'r_inUse', 'r_notAllowed', 'r_error'],
   },
   events: {
-    ok: ['e_created', 'e_cancelled', 'e_restored', 'e_trainingCreated', 'e_matchCreated', 'e_signedIn', 'e_signedOut', 'e_replyCleared', 'e_attendeeAdded', 'e_guestRemoved'],
-    err: ['e_invalid', 'e_error', 'e_title', 'e_date', 'e_time', 'e_end', 'e_long', 'e_meet', 'e_location', 'e_notYours', 'e_team', 'e_division', 'e_sameDay', 'e_attendeeMissing', 'e_attendeeTwice', 'e_notInstalled'],
+    ok: ['e_created', 'e_cancelled', 'e_restored', 'e_trainingCreated', 'e_matchCreated', 'e_signedIn', 'e_signedOut', 'e_replyCleared', 'e_attendeeAdded', 'e_guestRemoved', 'e_updated', 'e_signupRemoved'],
+    err: ['e_invalid', 'e_error', 'e_title', 'e_date', 'e_time', 'e_end', 'e_long', 'e_meet', 'e_location', 'e_notYours', 'e_team', 'e_division', 'e_sameDay', 'e_attendeeMissing', 'e_attendeeTwice', 'e_notInstalled', 'e_closes', 'e_limit'],
   },
   contract: {
     ok: ['r_created', 'r_saved', 'r_sent', 'r_countersigned', 'r_cancelled', 'r_terminated', 'r_deleted', 'r_templateSaved', 'r_signed', 'r_declined', 'r_settingsSaved', 'r_refilled'],
@@ -54,7 +54,7 @@ const KEYS = {
     err: ['s_link', 's_manualNotReady', 's_invalid', 's_error', 's_notAllowed', 's_noService', 's_failed', 's_busy'],
   },
   req: {
-    ok: ['a_emailed', 'a_chatKept', 'r_saved'],
+    ok: ['a_emailed', 'a_chatKept', 'r_saved', 'a_invited', 'a_declined'],
     err: ['a_errBody', 'a_errSubject', 'a_notReady', 'a_noEmail', 'r_notAllowed', 'r_invalid', 'r_error', 'r_gone'],
   },
   signin: {

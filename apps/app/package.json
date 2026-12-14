@@ -1,6 +1,6 @@
 {
   "name": "@afrofoot/app",
-  "version": "0.110.0",
+  "version": "0.111.0",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3001",
@@ -24,6 +24,7 @@
     "next": "^15.1.0",
     "next-intl": "^3.26.0",
     "pdf-lib": "1.17.1",
+    "qrcode-generator": "1.4.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "server-only": "0.0.1",

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
+import { EventSignup } from '@/components/EventSignup';
 import { NextReply } from '@/components/NextReply';
 import { ReplyForm } from '@/components/ReplyForm';
 import { ResultBanner } from '@/components/ResultBanner';
@@ -101,6 +102,16 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
   const slotsOf = new Map(((formations ?? []) as { code: string; slots: LineupSlot[] }[]).map((f) => [f.code, f.slots]));
   const info = new Map(((matchInfo as MatchInfo[] | null) ?? []).map((x) => [x.id, x]));
   const [tmatch, tev, tt] = await Promise.all([getTranslations('match'), getTranslations('events'), getTranslations('tasks')]);
+  // 0099: club events open for sign-up that this member can see (club_events_read), and their own answers (not tryouts: those take applications)
+  type OpenEvent = { id: string; kind: string; title: string; starts_at: string; signup_closes_at: string | null; locations: { name: string } | null };
+  const [{ data: openRows }, { data: myRows }] = supabase ? await Promise.all([
+    supabase.from('club_events').select('id, kind, title, starts_at, signup_closes_at, locations(name)').eq('signup_open', true).eq('status', 'scheduled').neq('kind', 'tryout')
+      .gt('starts_at', new Date().toISOString()).order('starts_at').limit(6).then((r) => (r.error ? { data: [] } : r)),
+    supabase.from('event_signups').select('event_id, answer').eq('profile_id', member.id).then((r) => (r.error ? { data: [] } : r)),
+  ]) : [{ data: [] }, { data: [] }];
+  const nowMs = Date.now();
+  const openEvents = ((openRows ?? []) as unknown as OpenEvent[]).filter((e) => !e.signup_closes_at || Date.parse(e.signup_closes_at) > nowMs);
+  const myAnswers = new Map(((myRows ?? []) as { event_id: string; answer: 'yes' | 'no' }[]).map((r) => [r.event_id, r.answer]));
   // 0062: game-day and training tasks of these events (RLS: the team's own), the task types and who does each
   const [taskRows, taskTypes] = supabase ? await Promise.all([loadEventTasks(supabase, matchIds, practiceIds), loadTaskTypes(supabase, true)]) : [[], []];
   const taskType = new Map(taskTypes.map((x) => [x.id, x]));
@@ -396,6 +407,25 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
                 </li>
               );
             })}
+          </ul>
+        </section>
+      ) : null}
+
+      {openEvents.length ? (
+        <section aria-labelledby="signup-h" className="grid gap-3" data-open-signups>
+          <h2 id="signup-h" className="font-display text-xl font-extrabold">{tev('signupForMembers')}</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {openEvents.map((e) => (
+              <li key={e.id} className="grid gap-3 rounded-card border border-line bg-raised p-4" data-open-event={e.id}>
+                <div className="min-w-0">
+                  <span className="rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-bold text-ink-950">{tev(`kind_${e.kind}` as 'kind_other')}</span>
+                  <h3 className="mt-1.5 font-display text-lg font-extrabold leading-snug"><bdi>{e.title}</bdi></h3>
+                  <p className="text-sm text-muted">{dayTime.format(new Date(e.starts_at))}{e.locations?.name ? <> · <bdi>{e.locations.name}</bdi></> : null}</p>
+                  {e.signup_closes_at ? <p className="text-xs text-muted">{tev('signupCloses', { when: dayTime.format(new Date(e.signup_closes_at)) })}</p> : null}
+                </div>
+                <EventSignup event={e.id} initial={myAnswers.get(e.id) ?? null} />
+              </li>
+            ))}
           </ul>
         </section>
       ) : null}

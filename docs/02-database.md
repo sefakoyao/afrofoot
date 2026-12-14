@@ -111,3 +111,11 @@ Release-log entry only (no schema change).
 - 0023 – `lineup_templates`: saved formations with positions, bench, captain, arrows and private `coach_notes`; RLS: admins and the team's coaches only (players and anon have no access); audited. Player availability (late/injured/away) in the preview is sample data; in production it comes from `match_availability` and injury records.
 - 0024 – phone numbers must be international (`+` and 7–15 digits after removing spaces, dashes and brackets) on profiles, player_private, join_requests, tryout_requests, player_enrolments and invoice_requests. Constraints are `NOT VALID`: they apply to new and edited rows. After cleaning existing data run `alter table … validate constraint …_e164`.
 - 0025 – `player_enrolments.nationality` must be a two-letter ISO country code (`NOT VALID`: applies to new and edited rows).
+
+## 0099 Event sign-ups and tryout dates
+- `club_events`: kind `tryout`; `signup_open`, `signup_closes_at` (at the latest the end), `signup_limit` (1–1000).
+- `event_signups`: a member's answer (`source` member, yes / no, own profile) or a website sign-up (name, email, optional E.164 phone). One per member and one per email per event. RLS: `admin_all`, `coach_read` (team events they coach), `own_read` / `own_insert` / `own_update`; anon has no access. Trigger `app.guard_event_signup` refuses closed, full and tryout events and moving a row; audited with `redact`.
+- `tryout_requests.event_id`: the tryout date applied for; `app.check_tryout_event` requires an open public tryout for non-admins. Places taken (`app.event_taken`) = yes answers + applications not declined or archived.
+- `public_open_events` (owner rights, approved in `F7_view_guard`): public events open for sign-up with places left; `public.sign_up_for_event` is the only website write (answers `ok` again for a repeated email).
+- Emails `event_signup` (confirmation) and `event_reminder` (day before, to yes answers and accepted applicants of a tryout date); pg_cron job `afrofoot-event-reminders`.
+

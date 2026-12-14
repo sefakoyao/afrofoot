@@ -11,6 +11,7 @@ import { requireArea } from '@/lib/auth';
 import { dateFormats, isolate } from '@/lib/format';
 import { KINDS, STATUSES, loadRequests, type Kind, type Request } from '@/lib/requests';
 import { getSupabase } from '@/lib/supabase/server';
+import { helsinkiParts } from '@/lib/time';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('req'))('title') };
@@ -40,7 +41,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   const history = supabase ? await applicantHistory(supabase, tryouts.map((r) => r.id)) : null;
   const langs = [...new Set(tryouts.map((r) => (r.locale && isLocale(r.locale) ? r.locale : 'en')))];
   const texts = Object.fromEntries(await Promise.all(langs.map(async (l) => [l, await replyTexts(l)] as const)));
-  const replyLabels = Object.fromEntries((['title', 'lead', 'template', 'date', 'time', 'place', 'subject', 'body', 'email', 'whatsapp', 'whatsappHint', 'noPhone', 'lang', 'invite', 'waitlist', 'decline', 'welcome', 'custom'] as const).map((k) => [k, t(`a_${k}` as 'a_title')])) as Parameters<typeof ApplicantReply>[0]['labels'];
+  const replyLabels = Object.fromEntries((['title', 'lead', 'template', 'date', 'time', 'place', 'subject', 'body', 'email', 'whatsapp', 'whatsappHint', 'noPhone', 'lang', 'invite', 'waitlist', 'decline', 'welcome', 'custom', 'acceptInvite', 'declineSend', 'acceptHint', 'declineHint', 'whatsappGuardian'] as const).map((k) => [k, t(`a_${k}` as 'a_title')])) as Parameters<typeof ApplicantReply>[0]['labels'];
   const counts = Object.fromEntries(KINDS.map((k) => [k, rows.filter((r) => r.kind === k && r.status === 'new').length])) as Record<Kind, number>;
   const href = (k?: Kind, show = all) => `/admin/requests?${new URLSearchParams({ ...(k ? { kind: k } : {}), ...(show ? { show: 'all' } : {}) })}`;
   const back = href(kind, all);
@@ -99,6 +100,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                     <Fact k="f_player">{r.player_name}</Fact>
                     <Fact k="f_reference">{r.reference}</Fact>
                     <Fact k="f_language">{r.locale ? r.locale.toUpperCase() : null}</Fact>
+                    {r.kind === 'tryout' && r.event ? <Fact k="f_tryoutDate"><a href={`/admin/events/${r.event.id}`} className="text-pitch underline" data-tryout-event>{fmt.dateTime.format(new Date(r.event.starts_at))}</a></Fact> : null}
                     {r.kind === 'tryout' ? <Fact k="f_finland">{r.lives_in_finland === true ? t('yes') : r.lives_in_finland === false ? t('no') : t('notAsked')}</Fact> : null}
                     {r.kind === 'tryout' && r.phone && !/^\+?358/.test(r.phone.replace(/[\s()-]/g, '')) ? <div className="sm:col-span-2 lg:col-span-3"><p className="rounded-control bg-gold p-2 text-xs font-semibold text-ink-950" data-foreign-phone>{t('foreignPhone')}</p></div> : null}
                   </dl>
@@ -124,7 +126,9 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                       <>
                         {history === null ? <p className="rounded-control bg-gold p-3 text-sm font-semibold text-ink-950" data-reply-not-ready>{t('a_notReady')}</p> : (
                           <ApplicantReply id={r.id} firstName={r.name.split(' ')[0] ?? r.name} phone={r.phone} texts={texts[l]!.texts} intl={texts[l]!.intl} langName={LOCALE_LABELS[l].native}
-                            tryoutOn={r.tryout_on ?? null} appLink={`${appUrl()}/signup`} back={back} labels={replyLabels} />
+                            guardianPhone={r.age != null && r.age < 18 ? r.guardian_phone ?? null : null} status={r.status}
+                            tryoutOn={r.tryout_on ?? (r.event ? helsinkiParts(r.event.starts_at).date : null)} startTime={r.event ? helsinkiParts(r.event.starts_at).time : ''} place={r.event?.place ?? ''}
+                            appLink={`${appUrl()}/signup`} back={back} labels={replyLabels} />
                         )}
                         <section className="grid gap-2" aria-label={t('a_history')} data-applicant-history>
                           <p className="text-sm font-semibold">{t('a_history')}</p>

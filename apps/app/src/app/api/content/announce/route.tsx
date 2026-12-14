@@ -9,6 +9,8 @@ import { CREST_RATIO, DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, clubBand, photoP
 import { NEVERA_OTF } from '@/lib/poster-font';
 import { DEFAULT_VIVID, POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
 import { getSupabase } from '@/lib/supabase/server';
+import { webUrl } from '@/lib/env';
+import { qrDataUrl } from '@/lib/qr';
 import { SCHEMES, TONES, tryoutPoster, type Scheme, type Tone } from './tryout';
 import { ANNOUNCE_ROLES, ROLE_KINDS, SPONSOR_AUTO, SPONSOR_LOGO, STAFF_MESSAGE, announceSponsors, loadAnnounceStaff, sampleStaff, type AnnounceRole, comingSeason, pickSponsor, STAT_SCOPES, loadPosterStats, samplePosterStats, type StatScope } from '@/lib/announce';
 import { cover, focus, offset, photoFrame, zoomOf } from '@/lib/photo-frame';
@@ -97,7 +99,9 @@ export async function GET(req: NextRequest) {
     const scheme: Scheme = (SCHEMES as readonly string[]).includes(q.get('scheme') ?? '') ? (q.get('scheme') as Scheme) : 'gold';   // the ball by default only without a photo
     return new ImageResponse(tryoutPoster({ format, W: TW, H: TH, origin: req.nextUrl.origin, crest: tCrest, photo: tPhoto, tone, scheme, fx, strength: pct('strength', DEFAULT_STRENGTH), shade: pct('shade', DEFAULT_SHADE, 90), ball,
       date, start: hhmm('start'), end: hhmm('end'),
-      place: field('place'), address: field('address'), who: opt('who'), bring: opt('bring'), message: clean(q.get('msg'), ANNOUNCE_LIMITS.message) || DEFAULT_MESSAGE.tryout, signup: opt('signup') }),
+      place: field('place'), address: field('address'), who: opt('who'), bring: opt('bring'), message: clean(q.get('msg'), ANNOUNCE_LIMITS.message) || DEFAULT_MESSAGE.tryout, signup: opt('signup'),
+      // the QR code: the tryout date's application form (event = its id, migration 0099), else the Join page's form; qr=0 leaves it out
+      qr: q.get('qr') === '0' ? null : qrDataUrl(`${webUrl()}/join${/^[0-9a-f-]{36}$/i.test(q.get('event') ?? '') ? `?tryout=${q.get('event')}` : ''}#tryout`) }),
     { width: TW, height: TH, fonts: FONTS, headers: q.get('download') === '1'
       ? { 'Content-Disposition': `attachment; filename="tryout-${date || 'date'}-${format}.png"`, 'Cache-Control': 'no-store' }
       : { 'Cache-Control': 'private, max-age=60' } });

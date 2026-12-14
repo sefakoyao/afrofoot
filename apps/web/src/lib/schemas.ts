@@ -60,8 +60,17 @@ export const tryoutSchema = z.object({
   // only players who live in Finland can come to a tryout (the club cannot help with visas, migration 0082)
   lives_in_finland: z.literal('on', { errorMap: () => ({ message: 'tr_e_fi' }) }),
   consent: z.literal('on', { errorMap: () => ({ message: 'tr_e_c' }) }),
+  // a tryout date open for applications (club event, migration 0099); empty = any date
+  event_id: z.union([z.literal(''), z.string().uuid('tr_e_date')]).transform((v) => v || undefined).optional(),
   locale,
 }).refine(needGuardian, { message: 'tr_e_g' });
+
+/** A visitor signs up for a public club event (public.sign_up_for_event, migration 0099; the same rules as the table). */
+export const eventSignupSchema = z.object({
+  event_id: z.string().uuid('es_err'),
+  first_name: required(80), last_name: required(80), email, phone: optionalPhone, note: optional(500),
+  locale,
+});
 
 export const enrolmentSchema = z.object({
   first_name: required(80), last_name: required(80), dob, email, phone, position,

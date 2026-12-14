@@ -13,6 +13,7 @@ import { focus } from '@/lib/photo-frame';
 import { supabaseEnv } from '@/lib/env';
 import { DEFAULT_VIVID, POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
 import { getSupabase } from '@/lib/supabase/server';
+import { helsinkiParts } from '@/lib/time';
 
 export async function generateMetadata(): Promise<Metadata> { return { title: (await getTranslations('announce'))('title') }; }
 
@@ -64,6 +65,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const msg = one(sp.msg).slice(0, ANNOUNCE_LIMITS.message), from = one(sp.from).slice(0, ANNOUNCE_LIMITS.from), until = one(sp.until).slice(0, ANNOUNCE_LIMITS.until);
   // the tryout poster's own fields (an event: date, times, place; empty lines use the defaults, "-" leaves one out)
   const tf = Object.fromEntries((['date', 'start', 'end', 'place', 'address', 'who', 'bring', 'signup'] as const).map((k) => [k, one(sp[k]).slice(0, 80)])) as Record<'date' | 'start' | 'end' | 'place' | 'address' | 'who' | 'bring' | 'signup', string>;
+  // a tryout date (club event of kind tryout, migration 0099): its date, times and place fill the poster, and the poster's
+  // QR code opens that date's application form. Without one, publishing saves the poster's details as a new tryout date.
+  type TryoutEvent = { id: string; title: string; starts_at: string; ends_at: string; signup_open: boolean; locations: { name: string; address: string | null; city: string | null } | null };
+  const { data: tryoutRows } = await supabase.from('club_events').select('id, title, starts_at, ends_at, signup_open, locations(name, address, city)')
+    .eq('kind', 'tryout').eq('status', 'scheduled').gt('starts_at', new Date().toISOString()).order('starts_at').limit(20).then((r) => (r.error ? { data: [] } : r));
+  const tryoutEvents = (tryoutRows ?? []) as unknown as TryoutEvent[];
+  const tryoutEvent = tryoutEvents.find((e) => e.id === one(sp.event)) ?? null;
+  if (tryoutEvent) {
+    const a = helsinkiParts(tryoutEvent.starts_at), b = helsinkiParts(tryoutEvent.ends_at);
+    Object.assign(tf, { date: a.date, start: a.time, end: b.time }, tryoutEvent.locations ? { place: tryoutEvent.locations.name.slice(0, 80), address: [tryoutEvent.locations.address, tryoutEvent.locations.city].filter(Boolean).join(', ').slice(0, 80) } : {});
+  }
+  const evDay = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Helsinki' });
   const bg = bgPhotos.some((p) => `media:${p}` === one(sp.bg)) ? one(sp.bg) : '';
   const tone = (TONES as readonly string[]).includes(one(sp.tone)) ? one(sp.tone) : 'natural';
   const scheme = (SCHEMES as readonly string[]).includes(one(sp.scheme)) ? one(sp.scheme) : 'gold';
@@ -95,7 +108,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const isSample = kind !== 'tryout' && (asStaff ? staffId === SAMPLE_STAFF : player === SAMPLE_PLAYER);
   const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(kind === 'extension' && sponsor ? { sponsor } : {}),
     ...(ROLE_KINDS.includes(kind) && role !== 'player' ? { role } : {}), ...(asStaff ? { staff: staffId } : {}), ...(kind === 'extension' && dark !== '100' ? { dark } : {}), ...(kind === 'extension' && !asStaff && stats !== 'season' ? { stats } : {}),
-    ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)) });
+    ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)), ...(kind === 'tryout' && tryoutEvent ? { event: tryoutEvent.id } : {}) });
   const pick = (name: string, value: string, checked: boolean, inner: React.ReactNode) => (
     <label className="relative"><input type="radio" name={name} value={value} defaultChecked={checked} className="peer sr-only" />{inner}</label>
   );
@@ -134,10 +147,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </select>
             <span className="text-xs font-normal text-muted">{players.length || fedOnly.length ? t('publicNote') : t('noPlayers')}</span></label>
           <div className="grid gap-3" data-only="tryout" data-tryout-fields>
-            <label className="grid gap-1 text-sm font-semibold">{t('tDate')}<input type="date" name="date" defaultValue={tf.date} className={field} data-tryout-date /></label>
+            <label className="grid gap-1 text-sm font-semibold">{t('tEvent')}
+              <select name="event" defaultValue={tryoutEvent?.id ?? ''} className={field} data-tryout-event>
+                <option value="">{t('tEventNew')}</option>
+                {tryoutEvents.map((e) => <option key={e.id} value={e.id}>{evDay.format(new Date(e.starts_at))} · {e.title}{e.signup_open ? '' : ` (${t('tEventClosed')})`}</option>)}
+              </select>
+              <span className="text-xs font-normal text-muted">{tryoutEvent ? <>{t('tEventFrom')} <a href={`/admin/events/${tryoutEvent.id}`} className="font-semibold text-pitch underline">{t('tEventEdit')}</a></> : t('tEventHint')}</span></label>
+            <label className="grid gap-1 text-sm font-semibold">{t('tDate')}<input type="date" name="date" defaultValue={tf.date} readOnly={!!tryoutEvent} className={`${field} read-only:bg-surface`} data-tryout-date /></label>
             <div className="grid grid-cols-2 gap-3">
-              <label className="grid gap-1 text-sm font-semibold">{t('tStart')}<input type="time" name="start" defaultValue={tf.start} className={field} /></label>
-              <label className="grid gap-1 text-sm font-semibold">{t('tEnd')}<input type="time" name="end" defaultValue={tf.end} className={field} /></label>
+              <label className="grid gap-1 text-sm font-semibold">{t('tStart')}<input type="time" name="start" defaultValue={tf.start} readOnly={!!tryoutEvent} className={`${field} read-only:bg-surface`} /></label>
+              <label className="grid gap-1 text-sm font-semibold">{t('tEnd')}<input type="time" name="end" defaultValue={tf.end} readOnly={!!tryoutEvent} className={`${field} read-only:bg-surface`} /></label>
             </div>
             <label className="grid gap-1 text-sm font-semibold">{t('tPlace')}<input name="place" maxLength={ANNOUNCE_LIMITS.place} defaultValue={tf.place} className={field} placeholder={t('tPlaceHint')} /></label>
             <label className="grid gap-1 text-sm font-semibold">{t('tAddress')}<input name="address" maxLength={ANNOUNCE_LIMITS.address} defaultValue={tf.address} className={field} placeholder={t('tAddressHint')} /></label>

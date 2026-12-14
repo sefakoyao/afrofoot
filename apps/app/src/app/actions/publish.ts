@@ -51,29 +51,48 @@ export async function publishPoster(_: PublishState, fd: FormData): Promise<Publ
   const { data: may } = await supabase.rpc('can_publish');
   if (may !== true) return { status: 'error', error: 'notAllowed' };
 
-  // 1. the poster as the reader will see it (no preview marks: download=1), in the portrait size unless square
   const q = new URLSearchParams(v.q);
+  const store = serviceClient() ?? supabase;
+  // 0. an open tryout without a tryout date (migration 0099): its date, times and place become one, open for applications,
+  //    so the poster's QR code and the website's Join page take applications for it. The publisher's right was checked
+  //    above; communications people may not add events themselves, so the app does it. Undone if publishing fails.
+  let newEvent: string | null = null;
+  const isTryout = v.source !== 'xi' && q.get('kind') === 'tryout';
+  const hasDate = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') ?? '') && /^\d{2}:\d{2}$/.test(q.get('start') ?? '');
+  if (isTryout && !/^[0-9a-f-]{36}$/i.test(q.get('event') ?? '') && hasDate) {
+    const starts = helsinkiToIso(q.get('date')!, q.get('start')!);
+    const ends = /^\d{2}:\d{2}$/.test(q.get('end') ?? '') && q.get('end')! > q.get('start')! ? helsinkiToIso(q.get('date')!, q.get('end')!) : new Date(Date.parse(starts) + 90 * 60000).toISOString();
+    const { data: ev, error: evError } = await store.from('club_events').insert({
+      kind: 'tryout', title: v.title.slice(0, 120), starts_at: starts, ends_at: ends, public: true, signup_open: true, signup_closes_at: starts,
+      description: [[q.get('place'), q.get('address')].filter(Boolean).join(', '), q.get('who'), q.get('bring')].filter(Boolean).join('\n').slice(0, 2000) || null,
+    }).select('id').single();
+    if (ev) { newEvent = ev.id as string; q.set('event', newEvent); } else console.error('[publish] tryout date refused', { code: evError?.code, message: evError?.message });
+  }
+
+  // 1. the poster as the reader will see it (no preview marks: download=1), in the portrait size unless square
   if (q.get('format') !== 'square') q.set('format', 'portrait');
   q.set('download', '1');
   const h = await headers();
   const origin = `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('x-forwarded-host') ?? h.get('host')}`;
   const path = v.source === 'xi' ? '/api/content/xi' : '/api/content/announce';
   const res = await (v.source === 'xi' ? renderMatchday : renderAnnouncement)(new NextRequest(new URL(`${path}?${q}`, origin)));
-  if (!res.ok) return { status: 'error', error: 'render' };
+  const undoEvent = async () => { if (newEvent) await store.from('club_events').delete().eq('id', newEvent); };
+  if (!res.ok) { await undoEvent(); return { status: 'error', error: 'render' }; }
   const jpeg = await sharp(Buffer.from(await res.arrayBuffer())).flatten({ background: '#0b0b0b' }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
 
   // 2. stored with the club's public images (the publisher's right was checked above; communications people may not
   //    write to storage themselves, so the app does it)
   const image = `posters/published/${randomUUID()}.jpg`;
-  const store = serviceClient() ?? supabase;
   const up = await store.storage.from('public-media').upload(image, jpeg, { contentType: 'image/jpeg', upsert: false });
-  if (up.error) { console.error('[publish] storage refused', { message: up.error.message }); return { status: 'error', error: 'storage' }; }
+  if (up.error) { console.error('[publish] storage refused', { message: up.error.message }); await undoEvent(); return { status: 'error', error: 'storage' }; }
 
   // 3. the article, the social posts and (open tryout) the calendar
   const kind = v.source === 'xi' ? 'matchday' : (q.get('kind') ?? 'welcome');
   // the database knows the poster kinds of migration 0074; a contract extension is published like a new signing
   const dbKind = kind === 'extension' ? 'welcome' : kind;
-  const event = kind === 'tryout' && /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') ?? '') && /^\d{2}:\d{2}$/.test(q.get('start') ?? '')
+  // a tryout date already on the calendar (chosen on the page or saved in step 0): nothing more to add; otherwise the
+  // older way (0074) puts the tryout on the calendar as an event
+  const event = kind === 'tryout' && !q.get('event') && hasDate
     ? { starts_at: helsinkiToIso(q.get('date')!, q.get('start')!), ends_at: /^\d{2}:\d{2}$/.test(q.get('end') ?? '') ? helsinkiToIso(q.get('date')!, q.get('end')!) : '', place: [q.get('place'), q.get('address')].filter(Boolean).join(', ') }
     : null;
   const { data: postId, error } = await supabase.rpc('publish_poster', {
@@ -82,6 +101,7 @@ export async function publishPoster(_: PublishState, fd: FormData): Promise<Publ
   if (error || !postId) {
     console.error('[publish] refused', { code: error?.code, message: error?.message });
     await store.storage.from('public-media').remove([image]);
+    await undoEvent();
     return { status: 'error', error: /280/.test(error?.message ?? '') ? 'x280' : /60 days/.test(error?.message ?? '') ? 'time' : error?.code === '42501' ? 'notAllowed' : 'failed' };
   }
   const { data: post } = await supabase.from('news_posts').select('slug').eq('id', postId as string).maybeSingle();
