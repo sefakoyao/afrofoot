@@ -3005,7 +3005,15 @@
     "signupSavedYes": "C’est noté. Nous vous rappellerons la veille.",
     "signupSavedNo": "Merci de nous avoir prévenus.",
     "signupForMembers": "Inscriptions ouvertes",
-    "signupCloses": "Inscriptions jusqu’au {when}"
+    "signupCloses": "Inscriptions jusqu’au {when}",
+    "focus": "Thème (facultatif)",
+    "postponed": "Reporté",
+    "sportDone": "C’est déjà passé : un entraînement terminé ou un match joué n’est pas modifié ici. Présences, composition et résultat restent sur sa propre page.",
+    "sportTeamFixed": "Équipe : {team}. L’équipe ne change pas, car les réponses des joueurs y sont liées.",
+    "sportProtocolHint": "Le rendez-vous, l’échauffement et la causerie suivent le coup d’envoi, sauf si vous les modifiez. La composition, le protocole d’avant-match et le résultat sont sur la page du match.",
+    "cancelTraining": "Annuler l’entraînement",
+    "cancelGame": "Annuler le match",
+    "e_done": "Un entraînement terminé ou un match joué ne peut pas être modifié ici."
   },
   "relation": {
     "mother": "Mère",

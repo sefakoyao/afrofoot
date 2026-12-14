@@ -3005,7 +3005,15 @@
     "signupSavedYes": "You’re in. We’ll remind you the day before.",
     "signupSavedNo": "Thanks for letting us know.",
     "signupForMembers": "Open for sign-up",
-    "signupCloses": "Sign-up closes {when}"
+    "signupCloses": "Sign-up closes {when}",
+    "focus": "Focus (optional)",
+    "postponed": "Postponed",
+    "sportDone": "This one is already over: a completed training or a played game is not changed here. Attendance, the line-up and the result stay on its own page.",
+    "sportTeamFixed": "Team: {team}. The team stays the same, because the players’ replies belong to it.",
+    "sportProtocolHint": "Meeting time, warm-up and briefing move with the kick-off unless you change them. The line-up, the pre-game protocol and the result are on the game’s page.",
+    "cancelTraining": "Cancel the training",
+    "cancelGame": "Cancel the game",
+    "e_done": "A completed training or a played game cannot be changed here."
   },
   "relation": {
     "mother": "Mother",

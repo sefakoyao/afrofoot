@@ -11,7 +11,7 @@ const input = 'min-h-11 w-full rounded-control border border-line bg-raised px-3
  * for a game the title becomes the opponent (picked from the club's list or added: OpponentPicker, 0061), with home / away
  * and, for a league game, the division (required).
  */
-export function KindFields({ kinds, sport, defaultKind, defaultTitle = '', opponents = [] }: { kinds: readonly string[]; sport: boolean; defaultKind: string; defaultTitle?: string; opponents?: string[] }) {
+export function KindFields({ kinds, sport, defaultKind, defaultTitle = '', defaultHomeAway = 'home', defaultDivision = '', opponents = [] }: { kinds: readonly string[]; sport: boolean; defaultKind: string; defaultTitle?: string; defaultHomeAway?: string; defaultDivision?: string; opponents?: string[] }) {
   const t = useTranslations('events');
   const tm = useTranslations('match');
   const [kind, setKind] = useState(defaultKind);
@@ -30,7 +30,7 @@ export function KindFields({ kinds, sport, defaultKind, defaultTitle = '', oppon
         </select>
         {sport && (game || kind === 'training') ? <span className="text-xs font-normal text-muted" data-sport-hint>{t('sportTeamHint')}</span> : null}
       </label>
-      {game ? <OpponentPicker opponents={opponents} name="title" /> : (
+      {game ? <OpponentPicker opponents={opponents} name="title" defaultValue={defaultTitle} /> : (
         <label className="grid gap-1 text-sm font-semibold">{t('title')}
           <input name="title" required minLength={2} maxLength={120} key="title" defaultValue={defaultTitle}
             placeholder={kind === 'training' ? t('trainingTitleEg') : t('titleEg')} className={input} /></label>
@@ -38,9 +38,9 @@ export function KindFields({ kinds, sport, defaultKind, defaultTitle = '', oppon
       {game ? (
         <>
           <label className="grid gap-1 text-sm font-semibold">{tm('homeAway')}
-            <select name="home_away" defaultValue="home" className={input}><option value="home">{tm('home')}</option><option value="away">{tm('away')}</option></select></label>
+            <select name="home_away" defaultValue={defaultHomeAway} className={input}><option value="home">{tm('home')}</option><option value="away">{tm('away')}</option></select></label>
           <label className="grid gap-1 text-sm font-semibold">{tm('division')}
-            <input name="division" maxLength={60} required={kind === 'game'} placeholder={t('divisionEg')} className={input} />
+            <input name="division" maxLength={60} defaultValue={defaultDivision} required={kind === 'game'} placeholder={t('divisionEg')} className={input} />
             <span className="text-xs font-normal text-muted">{tm('divisionHint')}</span></label>
         </>
       ) : null}

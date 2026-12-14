@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { removeSignup, setEventStatus, updateEvent } from '@/app/actions/events';
+import { removeSignup, setEventStatus, setSportStatus, updateEvent, updateSport } from '@/app/actions/events';
 import { MeetFields, PublicField } from '@/components/events/EventParts';
 import { KindFields } from '@/components/events/KindFields';
 import { LocationPicker } from '@/components/events/LocationPicker';
 import { ResultBanner } from '@/components/ResultBanner';
 import { EVENT_KINDS } from '@/lib/events';
 import { inScope, type Scope } from '@/lib/staff';
+import { loadOpponents } from '@/lib/opponents';
 import { getSupabase } from '@/lib/supabase/server';
 import { helsinkiParts } from '@/lib/time';
 
@@ -21,6 +22,8 @@ type Applicant = { id: string; first_name: string; last_name: string; status: st
  * signed up: members' answers, website sign-ups and, for a tryout date, its applications (accepted or declined in Requests).
  */
 export async function EventEdit({ id, sp, scope }: { id: string; sp: Record<string, string | string[] | undefined>; scope: Scope }) {
+  const type = typeof sp.type === 'string' ? sp.type : '';
+  if (type === 'training' || type === 'game') return <SportEdit id={id} type={type} sp={sp} scope={scope} />;
   const coach = scope.area === 'coach';
   const [t, supabase] = await Promise.all([getTranslations('events'), getSupabase()]);
   if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -142,3 +145,84 @@ export async function EventEdit({ id, sp, scope }: { id: string; sp: Record<stri
     </div>
   );
 }
+
+type Place = { name: string } | null;
+/**
+ * Admin or Coach → Events → ⋯ → Edit for a training or a game (training_sessions / matches): the same page as other
+ * events, with the fields that belong to them. The team stays (its players' replies hang on it). The match page keeps
+ * the line-up, the pre-game protocol and the result.
+ */
+async function SportEdit({ id, type, sp, scope }: { id: string; type: 'training' | 'game'; sp: Record<string, string | string[] | undefined>; scope: Scope }) {
+  const coach = scope.area === 'coach';
+  const [t, tm, supabase] = await Promise.all([getTranslations('events'), getTranslations('match'), getSupabase()]);
+  if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  type Row = { id: string; team_season_id: string; status: string; location_id: string | null; meet_at: string | null; meeting_point: string | null; team_seasons: { teams: { name: string } } | null };
+  const q = type === 'training'
+    ? supabase.from('training_sessions').select('id, team_season_id, status, location_id, meet_at, meeting_point, title, focus, starts_at, ends_at, public, team_seasons(teams(name))').eq('id', id).maybeSingle()
+    : supabase.from('matches').select('id, team_season_id, status, location_id, meet_at, meeting_point, opponent, event_type, division, home_away, kickoff_at, team_seasons(teams(name))').eq('id', id).maybeSingle();
+  const { data } = await q;
+  const e = data as unknown as (Row & { title?: string; focus?: string | null; starts_at?: string; ends_at?: string; public?: boolean; opponent?: string; event_type?: string; division?: string | null; home_away?: string; kickoff_at?: string }) | null;
+  if (!e || (coach && !inScope(scope, e.team_season_id))) notFound();
+  const [{ data: places }, opponents] = await Promise.all([
+    supabase.from('locations').select('id, name, city').eq('active', true).order('name'),
+    type === 'game' ? loadOpponents(supabase) : Promise.resolve([] as string[]),
+  ]);
+  const startIso = (type === 'training' ? e.starts_at : e.kickoff_at)!;
+  const start = helsinkiParts(startIso), end = e.ends_at ? helsinkiParts(e.ends_at) : null;
+  const kind = type === 'training' ? 'training' : e.event_type === 'friendly' ? 'friendly' : 'game';
+  const title = type === 'training' ? e.title! : e.opponent!;
+  const done = e.status === 'completed' || e.status === 'played';
+  const off = e.status === 'cancelled';
+  const back = `/${scope.area}/events/${id}?type=${type}`;
+  const list = `/${scope.area}/events`;
+  const open = coach ? (type === 'training' ? `/coach/sessions/${id}` : `/coach/matches/${id}`) : `/admin/teams/${e.team_season_id}`;
+  const hide = '[form:has(select[name=kind]_option[value=game]:checked)_&]:hidden [form:has(select[name=kind]_option[value=friendly]:checked)_&]:hidden';
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 pb-20 md:pb-0" data-sport-edit={type}>
+      <header className="grid gap-1">
+        <Link href={list} className="w-fit text-sm font-semibold text-pitch hover:underline">← {t('backToEvents')}</Link>
+        <h1 className="font-display text-3xl font-extrabold"><bdi>{type === 'game' ? `${e.team_seasons?.teams.name ?? ''} – ${title}` : title}</bdi></h1>
+        <p className="flex flex-wrap gap-1.5">
+          <span className="rounded-full bg-fg/10 px-2.5 py-0.5 text-xs font-bold">{t(`kind_${kind}` as 'kind_other')}</span>
+          <span className="rounded-full bg-line px-2.5 py-0.5 text-xs font-semibold"><bdi>{e.team_seasons?.teams.name}</bdi></span>
+          {off ? <span className="rounded-full bg-danger/10 px-2.5 py-0.5 text-xs font-bold text-danger">{t('cancelled')}</span> : null}
+          {e.status === 'postponed' ? <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-ink-950">{t('postponed')}</span> : null}
+        </p>
+      </header>
+      <ResultBanner ns="events" result={sp.result} />
+      {done ? <p className="rounded-card border border-line bg-raised p-5 text-muted" data-sport-done>{t('sportDone')}</p> : (
+        <form action={updateSport} className="grid gap-3 rounded-card border border-line bg-raised p-5 sm:grid-cols-2 sm:p-6" data-event-edit-form>
+          <h2 className="font-display text-xl font-extrabold sm:col-span-2">{t('editTitle')}</h2>
+          <input type="hidden" name="back" value={back} /><input type="hidden" name="event_id" value={id} /><input type="hidden" name="type" value={type} />
+          <p className="text-sm text-muted sm:col-span-2">{t('sportTeamFixed', { team: e.team_seasons?.teams.name ?? '' })}</p>
+          <KindFields kinds={type === 'training' ? ['training'] : ['game', 'friendly']} sport={false} defaultKind={kind} defaultTitle={title}
+            defaultHomeAway={e.home_away ?? 'home'} defaultDivision={e.division ?? ''} opponents={opponents} />
+          <label className="grid gap-1 text-sm font-semibold">{t('date')}<input name="date" type="date" required defaultValue={start.date} className={input} /></label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="grid gap-1 text-sm font-semibold">{type === 'game' ? tm('kickoffTime') : t('start')}<input name="start" type="time" required defaultValue={start.time} className={input} /></label>
+            {type === 'training' ? <label className="grid gap-1 text-sm font-semibold">{t('end')}<input name="end" type="time" required defaultValue={end?.time ?? ''} className={input} /></label> : <input type="hidden" name="end" value="" />}
+          </div>
+          <MeetFields defaultTime={e.meet_at ? helsinkiParts(e.meet_at).time : ''} defaultPoint={e.meeting_point ?? ''} match={type === 'game'} />
+          <LocationPicker places={(places ?? []) as { id: string; name: string; city: string | null }[]} defaultValue={e.location_id ?? ''} className="sm:col-span-2" />
+          {type === 'training' ? (
+            <>
+              <label className="grid gap-1 text-sm font-semibold sm:col-span-2">{t('focus')}<textarea name="description" maxLength={200} rows={2} defaultValue={e.focus ?? ''} className="w-full rounded-control border border-line bg-raised p-3" /></label>
+              <PublicField className={`border border-line sm:col-span-2 ${hide}`} defaultChecked={e.public ?? true} />
+            </>
+          ) : <p className="text-xs text-muted sm:col-span-2">{t('sportProtocolHint')}</p>}
+          <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <button className="min-h-11 rounded-full bg-accent px-6 font-display font-bold text-on-accent hover:brightness-110" data-save-event>{t('saveChanges')}</button>
+            <Link href={open} className="inline-flex min-h-11 items-center rounded-full border border-line px-5 font-bold hover:border-fg">{type === 'training' ? t('openTraining') : t('openGame')}</Link>
+          </div>
+        </form>
+      )}
+      {done ? null : (
+        <form action={setSportStatus} className="justify-self-start">
+          <input type="hidden" name="event_id" value={id} /><input type="hidden" name="type" value={type} /><input type="hidden" name="back" value={back} /><input type="hidden" name="status" value={off ? 'scheduled' : 'cancelled'} />
+          <button className={`min-h-11 rounded-full border px-5 font-bold ${off ? 'border-line hover:border-fg' : 'border-danger text-danger hover:bg-danger/10'}`} data-sport-status>{off ? t('restore') : type === 'training' ? t('cancelTraining') : t('cancelGame')}</button>
+        </form>
+      )}
+    </div>
+  );
+}
+

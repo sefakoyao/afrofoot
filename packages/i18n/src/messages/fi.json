@@ -3005,7 +3005,15 @@
     "signupSavedYes": "Olet mukana. Muistutamme edellisenä päivänä.",
     "signupSavedNo": "Kiitos, kun ilmoitit.",
     "signupForMembers": "Ilmoittautuminen auki",
-    "signupCloses": "Ilmoittautuminen päättyy {when}"
+    "signupCloses": "Ilmoittautuminen päättyy {when}",
+    "focus": "Painopiste (valinnainen)",
+    "postponed": "Siirretty",
+    "sportDone": "Tämä on jo pidetty: pidettyä harjoitusta tai pelattua ottelua ei muuteta täällä. Läsnäolot, kokoonpano ja tulos ovat sen omalla sivulla.",
+    "sportTeamFixed": "Joukkue: {team}. Joukkue pysyy samana, koska pelaajien vastaukset kuuluvat siihen.",
+    "sportProtocolHint": "Kokoontumisaika, lämmittely ja palaveri siirtyvät aloitusajan mukana, ellet muuta niitä. Kokoonpano, otteluohjelma ja tulos ovat ottelun sivulla.",
+    "cancelTraining": "Peru harjoitus",
+    "cancelGame": "Peru ottelu",
+    "e_done": "Pidettyä harjoitusta tai pelattua ottelua ei voi muuttaa täällä."
   },
   "relation": {
     "mother": "Äiti",
