@@ -82,3 +82,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F12_merge_logins.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F13_merge_contracts.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F14_media_library.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F15_match_lineups.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F16_event_signups.sql
