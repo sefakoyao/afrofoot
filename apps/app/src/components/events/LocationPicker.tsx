@@ -11,9 +11,9 @@ const input = 'min-h-11 w-full rounded-control border border-line bg-raised px-3
  * "Find it on Google Maps" opens a search for what was typed, so the coach can copy the place's share link.
  * Leaving the link empty is fine: the server makes a Google Maps link from the address (lib/locations.ts).
  */
-export function LocationPicker({ places, className = '' }: { places: PlaceOption[]; className?: string }) {
+export function LocationPicker({ places, className = '', defaultValue = '' }: { places: PlaceOption[]; className?: string; /** the saved place to start with (editing) */ defaultValue?: string }) {
   const t = useTranslations('events');
-  const [choice, setChoice] = useState('');
+  const [choice, setChoice] = useState(defaultValue);
   const [q, setQ] = useState({ name: '', address: '', city: '' });
   const query = [q.name, q.address, q.city].map((s) => s.trim()).filter(Boolean).join(', ');
   return (

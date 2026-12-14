@@ -10,7 +10,7 @@ import { EVENT_KINDS, SPORT_KINDS } from '@/lib/events';
 import { PROTOCOL_DEFAULTS } from '@/lib/match';
 import { meetingTime, resolveLocation } from '@/lib/locations';
 import { getSupabase } from '@/lib/supabase/server';
-import { addDays, helsinkiToIso, helsinkiToday } from '@/lib/time';
+import { addDays, helsinkiParts, helsinkiToIso, helsinkiToday } from '@/lib/time';
 
 /**
  * Other events (migration 0034: club_events): team meetings, social events, tournaments, camps…
@@ -114,6 +114,98 @@ async function createSport(fd: FormData, v: z.infer<typeof createSchema>): Promi
   if (error) { console.error('[events] game refused', { code: error.code, message: error.message }); back(fd, error.code === '42501' ? 'e_notYours' : error.code === '23514' ? 'e_invalid' : 'e_error'); }
   refresh();
   back(fd, 'e_matchCreated');
+}
+
+// ---------- edit a club event, sign-ups (migration 0099) ----------
+const editSchema = z.object({
+  event_id: uuid,
+  team_season_id: z.union([z.literal(''), uuid]).transform((v) => v || null),
+  kind: z.enum(EVENT_KINDS, { message: 'e_invalid' }),
+  title: z.string().trim().min(2, 'e_title').max(120, 'e_title'),
+  date: day, start: hhmm, end: hhmm,
+  end_date: z.union([z.literal(''), day]),
+  meet: z.union([z.literal(''), hhmm]),
+  meeting_point: z.string().trim().max(120, 'e_invalid').transform((v) => v || null),
+  description: z.string().trim().max(2000, 'e_invalid').transform((v) => v || null),
+  // sign-up: closes (optional, at the latest when the event ends), places (1–1000, optional) — the table's checks
+  closes_date: z.union([z.literal(''), day]),
+  closes_time: z.union([z.literal(''), hhmm]),
+  signup_limit: z.union([z.literal(''), z.coerce.number().int().min(1, 'e_limit').max(1000, 'e_limit')]).transform((v) => (v === '' ? null : v)),
+});
+const EDIT_FIELDS = ['event_id', 'team_season_id', 'kind', 'title', 'date', 'start', 'end', 'end_date', 'meet', 'meeting_point', 'description', 'closes_date', 'closes_time', 'signup_limit'];
+
+/**
+ * Edit a club event after it was added: what, when, where, who it is for, website and sign-up settings (Admin or Coach →
+ * Events → ⋯ → Edit). The same rules as adding one; a date already in the past may stay as it is. RLS decides whose event
+ * it is (club_events_admin / club_events_coach) and the table's checks mirror the ones here.
+ */
+export async function updateEvent(fd: FormData): Promise<void> {
+  const p = editSchema.safeParse(Object.fromEntries(EDIT_FIELDS.map((k) => [k, String(fd.get(k) ?? '')])));
+  if (!p.success) back(fd, p.error.issues[0]?.message?.startsWith('e_') ? p.error.issues[0].message : 'e_invalid');
+  const v = p.data;
+  const { member, supabase } = await writer(fd, v.team_season_id);
+  const { data: old } = await supabase.from('club_events').select('id, starts_at, ends_at').eq('id', v.event_id).maybeSingle();
+  if (!old) back(fd, 'e_notYours');
+  const oldStart = helsinkiParts(old.starts_at).date, oldEnd = helsinkiParts(old.ends_at).date;
+  if (v.date < helsinkiToday() && v.date !== oldStart) back(fd, 'e_date');
+  // a new date with the end date left as it was: the end moves with the start (an evening that runs past midnight, a camp)
+  const span = Math.round((Date.parse(`${oldEnd}T12:00:00Z`) - Date.parse(`${oldStart}T12:00:00Z`)) / 86400000);
+  // (an overnight end with an end time now after the start time means the same day)
+  const moved = v.end_date && v.end_date === oldEnd && v.date !== oldStart;
+  const endDay = moved ? (span === 1 && v.end > v.start ? v.date : addDays(v.date, span)) : v.end_date || v.date;
+  if (endDay < v.date || (endDay === v.date && v.end <= v.start)) back(fd, 'e_end');
+  if (endDay > addDays(v.date, 14)) back(fd, 'e_long');
+  if (meetingTime(v.meet, v.start) === 'bad') back(fd, 'e_meet');
+  const ends = helsinkiToIso(endDay, v.end);
+  const closes = v.closes_date ? helsinkiToIso(v.closes_date, v.closes_time || '23:59') : null;
+  if (closes && closes > ends) back(fd, 'e_closes');
+  const place = await resolveLocation(supabase, fd, member.id);
+  if ('error' in place) back(fd, place.error);
+  const { data, error } = await supabase.from('club_events').update({
+    team_season_id: v.team_season_id, kind: v.kind, title: v.title, description: v.description,
+    starts_at: helsinkiToIso(v.date, v.start), ends_at: ends, meet_at: v.meet ? helsinkiToIso(v.date, v.meet) : null,
+    meeting_point: v.meeting_point, location_id: place.id, public: fd.get('public') === 'on',
+    signup_open: fd.get('signup_open') === 'on', signup_closes_at: closes, signup_limit: v.signup_limit,
+  }).eq('id', v.event_id).select('id');
+  if (error || !data?.length) { console.error('[events] update refused', { code: error?.code, message: error?.message }); back(fd, !error || error.code === '42501' ? 'e_notYours' : error.code === '23514' ? 'e_invalid' : 'e_error'); }
+  refresh();
+  revalidatePath('/', 'layout');
+  back(fd, 'e_updated');
+}
+
+/** An admin takes a sign-up off an event (a member's answer or a website sign-up; RLS: admin_all). */
+export async function removeSignup(fd: FormData): Promise<void> {
+  await requireMember();
+  const id = uuid.safeParse(fd.get('signup'));
+  if (!id.success) back(fd, 'e_invalid');
+  const supabase = await getSupabase();
+  if (!supabase) back(fd, 'e_error');
+  const { data, error } = await supabase.from('event_signups').delete().eq('id', id.data).select('id');
+  if (error || !data?.length) back(fd, 'e_notYours');
+  refresh();
+  back(fd, 'e_signupRemoved');
+}
+
+/**
+ * A member answers "I'm in" / "Can't make it" to a club event that is open for sign-up, in place (no reload). The
+ * database checks the rest (guard_event_signup, 0099): the event is open, not full, not a tryout, and the member active.
+ */
+export async function answerEvent(input: { event: string; answer: string }): Promise<{ ok: boolean; code?: 'full' | 'closed' | 'error' }> {
+  const member = await requireMember();
+  const p = z.object({ event: uuid, answer: z.enum(['yes', 'no']) }).safeParse(input);
+  if (!p.success) return { ok: false, code: 'error' };
+  const supabase = await getSupabase();
+  if (!supabase) return { ok: false, code: 'error' };
+  const { data: mine } = await supabase.from('event_signups').select('id').eq('event_id', p.data.event).eq('profile_id', member.id).maybeSingle();
+  const { error } = mine
+    ? await supabase.from('event_signups').update({ answer: p.data.answer }).eq('id', mine.id)
+    : await supabase.from('event_signups').insert({ event_id: p.data.event, source: 'member', profile_id: member.id, answer: p.data.answer });
+  if (error) {
+    console.error('[events] sign-up refused', { code: error.code, message: error.message });
+    return { ok: false, code: /full/i.test(error.message) ? 'full' : error.code === '42501' || /closed|open/i.test(error.message) ? 'closed' : 'error' };
+  }
+  refresh();
+  return { ok: true };
 }
 
 /** Cancel or restore an event (players and the website then show it as cancelled). */

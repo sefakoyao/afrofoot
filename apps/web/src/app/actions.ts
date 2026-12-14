@@ -5,7 +5,7 @@ import type { FormState } from '@/lib/formState';
 import { getPublicClient } from '@/lib/supabase';
 import { planId } from '@/lib/plans';
 import { verify } from '@/lib/robot';
-import { contactSchema, enrolmentSchema, invoiceSchema, tryoutSchema } from '@/lib/schemas';
+import { contactSchema, enrolmentSchema, eventSignupSchema, invoiceSchema, tryoutSchema } from '@/lib/schemas';
 
 
 const text = (fd: FormData) => Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === 'string')) as Record<string, string>;
@@ -59,9 +59,12 @@ export async function submitTryout(_: FormState, fd: FormData): Promise<FormStat
   if (db) {
     const { error } = await db.from('tryout_requests').insert(row);
     if (!error || error.code === '23505') return { status: 'ok' };
+    // the tryout date closed or filled up meanwhile (check_tryout_event, 0099)
+    if (error.code === '23514' && d.event_id) return bad('tr_e_date');
     if (error.code !== 'PGRST204' && error.code !== '42703') return bad('ct_err');
   }
-  return insert('tryout_requests', { ...d, date_of_birth: dob }, 'ct_err');
+  const { event_id: _e, ...older } = d;   // before migration 0099 there are no tryout dates
+  return insert('tryout_requests', { ...older, date_of_birth: dob }, 'ct_err');
 }
 
 export async function submitEnrolment(_: FormState, fd: FormData): Promise<FormState> {
@@ -91,4 +94,22 @@ export async function submitSponsor(_: FormState, fd: FormData): Promise<FormSta
   const r = robot(fd);
   if ('error' in r) return bad(r.error);
   return insert('contact_messages', { ...p.data, robot_nonce: r.nonce }, 'sp_err');
+}
+
+/**
+ * A visitor signs up for a public club event (Calendar → the event → Sign up). public.sign_up_for_event (migration 0099)
+ * checks that sign-up is open and a place is left, stores the sign-up and emails a confirmation; signing up again with the
+ * same email answers like a success. With the robot check of the contact form.
+ */
+export async function submitEventSignup(_: FormState, fd: FormData): Promise<FormState> {
+  const p = parse(eventSignupSchema, text(fd));
+  if ('state' in p) return p.state;
+  const r = robot(fd);
+  if ('error' in r) return bad(r.error);
+  const db = getPublicClient();
+  if (!db) return bad('es_err');
+  const d = p.data;
+  const { data, error } = await db.rpc('sign_up_for_event', { p_event: d.event_id, p_first: d.first_name, p_last: d.last_name, p_email: d.email, p_phone: d.phone ?? null, p_note: d.note ?? null, p_locale: d.locale });
+  if (error) return bad(error.code === '22023' ? 'tr_e_req' : 'es_err');
+  return data === 'ok' ? { status: 'ok' } : bad(data === 'full' ? 'es_full' : 'es_closed');
 }

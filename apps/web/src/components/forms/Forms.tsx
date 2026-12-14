@@ -1,7 +1,7 @@
 'use client';
 
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from 'react';
-import { submitContact, submitEnrolment, submitInvoice, submitSponsor, submitTryout } from '@/app/actions';
+import { submitContact, submitEnrolment, submitEventSignup, submitInvoice, submitSponsor, submitTryout } from '@/app/actions';
 import { Link } from '@/i18n/routing';
 import { IDLE, type FormState } from '@/lib/formState';
 import { ageOn } from '@/lib/schemas';
@@ -94,12 +94,23 @@ function Guardian({ labels, show, required }: { labels: Labels; show: boolean; r
 
 const minor = (iso: string) => iso !== '' && ageOn(iso) < 18;
 
-export function TryoutForm({ labels, locale, intl }: Common) {
+/** A tryout date open for applications (website view public_open_events, migration 0099). */
+export interface TryoutDate { id: string; label: string; left: number | null }
+
+export function TryoutForm({ labels, locale, intl, dates = [], chosen = '' }: Common & { dates?: TryoutDate[]; chosen?: string }) {
   const [state, action, pending] = useForm(submitTryout);
   const [isMinor, setMinor] = useState(false);
   return (
     <form action={action} className="relative">
       <input type="hidden" name="locale" value={locale} /><Honeypot />
+      {dates.length ? (
+        <div className="mb-3"><Field label={labels.tr_date} wide>
+          <Select name="event_id" defaultValue={dates.some((d) => d.id === chosen) ? chosen : dates.length === 1 ? dates[0]!.id : ''} data-tryout-date-pick>
+            <option value="">{labels.tr_date_any}</option>
+            {dates.map((d) => <option key={d.id} value={d.id}>{d.label}{d.left !== null ? ` · ${(labels.tr_date_left ?? '{n}').replace('{n}', String(d.left))}` : ''}</option>)}
+          </Select>
+        </Field></div>
+      ) : null}
       <div className={grid}>
         <Field label={labels.tr_first} required><TextInput name="first_name" autoComplete="given-name" required /></Field>
         <Field label={labels.tr_last} required><TextInput name="last_name" autoComplete="family-name" required /></Field>
@@ -255,6 +266,26 @@ export function InvoiceForm({ labels, locale, plans }: Common & { plans: PlanVie
       <Check name="consent" label={labels.inv_consent} required />
       <Result state={state} labels={labels} okKey="inv_ok" />
       <SubmitRow pending={pending} label={labels.inv_send} />
+    </form>
+  );
+}
+
+/** Sign up for a public club event (the event's page on the website). */
+export function EventSignupForm({ labels, locale, event }: { labels: Labels; locale: string; event: string }) {
+  const [state, action, pending] = useForm(submitEventSignup);
+  return (
+    <form action={action} className="relative" data-event-signup-form>
+      <input type="hidden" name="locale" value={locale} /><input type="hidden" name="event_id" value={event} /><Honeypot />
+      <div className={grid}>
+        <Field label={labels.es_first} required><TextInput name="first_name" autoComplete="given-name" maxLength={80} required /></Field>
+        <Field label={labels.es_last} required><TextInput name="last_name" autoComplete="family-name" maxLength={80} required /></Field>
+        <Field label={labels.es_email} required><TextInput name="email" type="email" autoComplete="email" maxLength={200} required /></Field>
+        <Field label={labels.es_phone}><PhoneInput name="phone" labels={labels} /></Field>
+      </div>
+      <Field label={labels.es_note} wide><TextArea name="note" rows={2} maxLength={500} /></Field>
+      <RobotCheck labels={labels} round={state} error={state.status === 'error' && state.error.startsWith('rc_')} />
+      <Result state={state} labels={labels} okKey="es_ok" />
+      <SubmitRow pending={pending} label={labels.es_send} />
     </form>
   );
 }

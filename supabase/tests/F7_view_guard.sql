@@ -5,7 +5,8 @@
 -- Also covers public_team_records (0009), which had no test of its own. Uses the t.* helpers of 10_rls.sql.
 begin;
 
--- 1. The approved owner-rights views readable by anon or authenticated (everything else is security_invoker or closed)
+-- 1. The approved owner-rights views readable by anon or authenticated (everything else is security_invoker or closed);
+--    public_open_events (0099): public events open for sign-up, no names of who signed up
 select t.check('owner-rights views readable by the API: only the approved list',
   (select coalesce(string_agg(c.relname, ',' order by c.relname), '')
      from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -13,7 +14,7 @@ select t.check('owner-rights views readable by the API: only the approved list',
       and not coalesce('security_invoker=true' = any (c.reloptions) or 'security_invoker=on' = any (c.reloptions), false)
       and (has_table_privilege('anon', c.oid, 'select') or has_table_privilege('authenticated', c.oid, 'select')))
   = 'my_payments,public_app_version,public_awards,public_fixtures,public_league_fixtures,public_league_match_events,'
-    'public_lineups,public_match_events,public_membership_plans,public_mvp,public_players,public_schedule,'
+    'public_lineups,public_match_events,public_membership_plans,public_mvp,public_open_events,public_players,public_schedule,'
     'public_season_top_scorers,public_squad,public_staff,public_standings,public_team_records,public_top_scorers,team_roster');
 
 -- 2. Of those, only the website's views are open to visitors; the two personal ones need a signed-in user

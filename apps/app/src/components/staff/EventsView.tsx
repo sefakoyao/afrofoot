@@ -23,6 +23,8 @@ interface Row {
   href: string | null; canChange: boolean; replies: ReplyRow[] | null;
   /** trainings and games: may this person answer for players and add attendees (admins; the team's coaches) */
   canAnswer: boolean; guests: Guest[];
+  /** club events open for sign-up (0099): places taken and the limit */
+  signup?: { taken: number; limit: number | null } | null; editHref?: string | null;
 }
 type Guest = { id: string; name: string; tryout: string | null; enrolment: string | null };
 type Candidate = { key: string; name: string; group: 'player' | 'applicant' };
@@ -48,7 +50,7 @@ export async function EventsView({ sp, scope }: { sp: Record<string, string | st
   const nowIso = new Date().toISOString();
   const places = 'locations(name, address, city, maps_url)';
   const [{ data: events }, { data: teamRows }, { data: saved }, { data: sessions }, { data: games }] = supabase ? await Promise.all([
-    supabase.from('club_events').select(`id, kind, title, starts_at, ends_at, meet_at, meeting_point, status, public, team_season_id, description, ${places}`)
+    supabase.from('club_events').select(`id, kind, title, starts_at, ends_at, meet_at, meeting_point, status, public, team_season_id, description, signup_open, signup_limit, ${places}`)
       .gte('ends_at', new Date(Date.now() - 86400000).toISOString()).order('starts_at').limit(60),
     supabase.from('team_seasons').select('id, teams!inner(name), seasons!inner(is_current)').eq('seasons.is_current', true),
     supabase.from('locations').select('id, name, address, city, maps_url').eq('active', true).order('name'),
@@ -66,8 +68,8 @@ export async function EventsView({ sp, scope }: { sp: Record<string, string | st
     ...mine<Sport & { opponent: string; event_type: 'game' | 'friendly'; division: string | null; home_away: string; kickoff_at: string }>(games).map((x): Row => ({ ...base, id: x.id,
       kind: x.event_type, group: 'game', title: tc('vsOpponent', { opponent: x.opponent }), at: x.kickoff_at, status: x.status, team: x.team_season_id, place: x.locations,
       extra: [x.division, tm(x.home_away === 'away' ? 'away' : 'home')].filter(Boolean).join(' · '), href: coach ? `/coach/matches/${x.id}` : teamHref(x.team_season_id), canAnswer: !coach || inScope(scope, x.team_season_id) })),
-    ...mine<{ id: string; kind: string; title: string; starts_at: string; meet_at: string | null; meeting_point: string | null; status: string; public: boolean; team_season_id: string | null; description: string | null; locations: Place | null }>(events)
-      .map((e): Row => ({ id: e.id, kind: e.kind, group: 'event', title: e.title, at: e.starts_at, status: e.status, team: e.team_season_id, place: e.locations, extra: null,
+    ...mine<{ id: string; kind: string; title: string; starts_at: string; meet_at: string | null; meeting_point: string | null; status: string; public: boolean; team_season_id: string | null; description: string | null; signup_open?: boolean; signup_limit?: number | null; locations: Place | null }>(events)
+      .map((e): Row => ({ signup: e.signup_open ? { taken: 0, limit: e.signup_limit ?? null } : null, editHref: `/${scope.area}/events/${e.id}`, id: e.id, kind: e.kind, group: 'event', title: e.title, at: e.starts_at, status: e.status, team: e.team_season_id, place: e.locations, extra: null,
         public: e.public, meetAt: e.meet_at, meetingPoint: e.meeting_point, description: e.description, href: teamHref(e.team_season_id),
         canChange: !coach || inScope(scope, e.team_season_id), replies: null, canAnswer: false, guests: [] })),
   ].sort((a, b) => a.at.localeCompare(b.at));
@@ -85,6 +87,15 @@ export async function EventsView({ sp, scope }: { sp: Record<string, string | st
     replyMap.set(key, [...(replyMap.get(key) ?? []), { player_id: r.player_id, name: r.players ? `${r.players.first_name} ${r.players.last_name}` : '–', availability: r.availability, note: r.note }]);
   }
   for (const x of all) if (x.group !== 'event') x.replies = replyMap.get(x.id) ?? [];
+  // places taken on events open for sign-up: answers "I'm in" and tryout applications not declined (RLS: admins, the team's coaches)
+  const openIds = all.filter((x) => x.signup).map((x) => x.id);
+  if (supabase && openIds.length) {
+    const [{ data: su }, { data: ap }] = await Promise.all([
+      supabase.from('event_signups').select('event_id').eq('answer', 'yes').in('event_id', openIds).then((r) => (r.error ? { data: [] } : r)),
+      supabase.from('tryout_requests').select('event_id').in('event_id', openIds).not('status', 'in', '(declined,archived)').then((r) => (r.error ? { data: [] } : r)),
+    ]);
+    for (const row of [...((su ?? []) as { event_id: string }[]), ...((ap ?? []) as { event_id: string }[])]) { const ev = all.find((x) => x.id === row.event_id); if (ev?.signup) ev.signup.taken++; }
+  }
   // guests (migration 0077) and who can be added by hand (club players, try-out and join applicants), for staff who may
   const answerable = all.some((x) => x.canAnswer && x.group !== 'event');
   const [{ data: guestRows }, { data: playerRows }, { data: applicantRows }] = supabase && answerable ? await Promise.all([
@@ -257,9 +268,10 @@ function AgendaCard({ x, t, fmt, isToday, team, back, candidates }: { x: Row; t:
             <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${chip}`}>{t(`kind_${x.kind}` as 'kind_other')}</span>
             {off ? <span className="rounded-full bg-danger/10 px-2 py-0.5 text-[11px] font-bold text-danger">{t('cancelled')}</span> : null}
             {x.public !== null ? <span className="rounded-full bg-line px-2 py-0.5 text-[11px] font-semibold">{x.public ? t('onWebsite') : t('membersOnly')}</span> : null}
+            {x.signup && !off ? <span className="rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold text-ink-950" data-signup-count={x.signup.taken}>{x.signup.limit ? t('signedUpLimit', { n: x.signup.taken, limit: x.signup.limit }) : t('signedUp', { n: x.signup.taken })}</span> : null}
           </p>
           <h4 className={`mt-1 font-display text-lg font-extrabold leading-snug ${off ? 'line-through' : ''}`}>
-            {x.href ? <Link href={x.href} className="hover:underline"><bdi>{x.title}</bdi></Link> : <bdi>{x.title}</bdi>}
+            {x.canChange && x.editHref ? <Link href={x.editHref} className="hover:underline"><bdi>{x.title}</bdi></Link> : x.href ? <Link href={x.href} className="hover:underline"><bdi>{x.title}</bdi></Link> : <bdi>{x.title}</bdi>}
           </h4>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted">
             {x.place ? (link ? <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-semibold text-pitch hover:underline"><PinIcon /><bdi>{x.place.name}</bdi></a> : <span className="inline-flex items-center gap-0.5"><PinIcon /><bdi>{x.place.name}</bdi></span>) : null}
@@ -274,6 +286,7 @@ function AgendaCard({ x, t, fmt, isToday, team, back, candidates }: { x: Row; t:
             <summary aria-label={t('moreActions', { title: x.title })}
               className="grid size-10 cursor-pointer list-none place-items-center rounded-full border border-line bg-raised text-lg font-black hover:border-accent [&::-webkit-details-marker]:hidden">⋯</summary>
             <div className="absolute end-0 top-full z-20 mt-2 grid w-56 gap-1 rounded-card border border-line bg-raised p-2 text-start shadow-xl">
+              {x.canChange && x.editHref ? <Link href={x.editHref} className="rounded-control px-3 py-2 font-semibold hover:bg-accent/10" data-edit-event>{t('edit')}</Link> : null}
               {x.href ? <Link href={x.href} className="rounded-control px-3 py-2 font-semibold hover:bg-accent/10">{openLabel}</Link> : null}
               {link ? <a href={link} target="_blank" rel="noopener noreferrer" className="rounded-control px-3 py-2 font-semibold hover:bg-accent/10">{t('openMaps')}</a> : null}
               {x.canChange ? (

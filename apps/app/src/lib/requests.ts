@@ -30,6 +30,9 @@ export interface Request {
   invoice_number?: string | null; reference?: string | null; locale?: string | null;
   /** try-outs (0082): the applicant confirmed they live in Finland; null for older requests */
   lives_in_finland?: boolean | null;
+  /** try-outs (0099): the guardian's phone (under 18s get the invitation too) and the tryout date applied for */
+  guardian_phone?: string | null;
+  event?: { id: string; title: string; starts_at: string; ends_at: string; place: string | null } | null;
 }
 
 const TABLE: Record<Kind, string> = { tryout: 'tryout_requests', enrolment: 'player_enrolments', invoice: 'invoice_requests', message: 'contact_messages' };
@@ -53,6 +56,8 @@ export async function loadRequests(db: SupabaseClient, kinds: readonly Kind[], o
   const [tr, en, inv, msg] = await Promise.all([
     kinds.includes('tryout') ? (async () => {
       const cols = 'id, created_at, status, first_name, last_name, email, phone, date_of_birth, position, previous_team, palloliitto_url, guardian_name, guardian_phone, message, internal_note, tryout_on, locale';
+      const dated = await q('tryout', `${cols}, lives_in_finland, event_id, club_events(id, title, starts_at, ends_at, locations(name, address, city))`);
+      if (!dated.error) return dated;   // before migration 0099: no tryout dates
       const r = await q('tryout', `${cols}, lives_in_finland`);
       return r.error?.code === '42703' ? q('tryout', cols) : r;   // before migration 0082
     })() : null,
@@ -65,7 +70,11 @@ export async function loadRequests(db: SupabaseClient, kinds: readonly Kind[], o
     kind: 'tryout', id: r.id as string, created_at: r.created_at as string, status: r.status as string, name: `${r.first_name} ${r.last_name}`, email: r.email as string,
     phone: s(r.phone), position: s(r.position), age: age(s(r.date_of_birth)), previous_team: s(r.previous_team), palloliitto_url: s(r.palloliitto_url),
     guardian: [s(r.guardian_name), s(r.guardian_phone)].filter(Boolean).join(' · ') || null, message: s(r.message), note: s(r.internal_note), tryout_on: s(r.tryout_on), locale: s(r.locale),
-    lives_in_finland: typeof r.lives_in_finland === 'boolean' ? r.lives_in_finland : null,
+    lives_in_finland: typeof r.lives_in_finland === 'boolean' ? r.lives_in_finland : null, guardian_phone: s(r.guardian_phone),
+    event: (() => {
+      const e = r.club_events as { id: string; title: string; starts_at: string; ends_at: string; locations: { name: string; address: string | null; city: string | null } | null } | null | undefined;
+      return e ? { id: e.id, title: e.title, starts_at: e.starts_at, ends_at: e.ends_at, place: e.locations ? [e.locations.name, e.locations.address, e.locations.city].filter(Boolean).join(', ') : null } : null;
+    })(),
   });
   for (const r of ((en?.data ?? []) as unknown as Row[])) out.push({
     kind: 'enrolment', id: r.id as string, created_at: r.created_at as string, status: r.status as string, name: `${r.first_name} ${r.last_name}`, email: r.email as string,

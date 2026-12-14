@@ -22,6 +22,8 @@ export type TryoutPoster = {
   format: PosterFormat; W: number; H: number; origin: string; crest: string | null;
   photo: string | null; tone: Tone; scheme: Scheme; fx: Effect; strength: number; shade: number; ball: boolean;
   date: string; start: string; end: string; place: string; address: string; who: string; bring: string; message: string; signup: string;
+  /** a QR code (data URL) to the tryout's application page on the website, or null */
+  qr: string | null;
 };
 
 /** "SAT 12 DEC" and the year from YYYY-MM-DD (English, like the other posters); a placeholder until a date is chosen. */
@@ -35,16 +37,19 @@ function when(iso: string) {
 /**
  * The open tryout poster (Admin → Website → Player announcement → Tryout), in a sports-poster layout: the club's own
  * photo full size (natural, club green or black and white, with the Matchday poster's effects and shade) or a floodlit
- * pitch with a real-looking ball; the title in Nevera; one dark information bar with date, time and place; who it is
- * for, what to bring, the message and how to sign up. Everything else in Figtree.
+ * pitch with a real-looking ball; the title in Figtree Black (like the Extended poster); one information bar with date,
+ * time and place, and a QR code to the application form when the poster belongs to a tryout date; who it is for, what
+ * to bring, the message and how to sign up.
  */
 export function tryoutPoster(p: TryoutPoster) {
   const { W, H } = p, sq = p.format === 'square', story = p.format === 'story', pad = sq ? 56 : 64;
   const { line: dateLine, year } = when(p.date);
   const time = p.start ? (p.end ? `${p.start}–${p.end}` : p.start) : 'TIME TBA';
   const crestW = sq ? 104 : 128, crestH = Math.round(crestW * CREST_RATIO);
-  const barH = sq ? 230 : story ? 300 : 270, barTop = H - barH - (sq ? 150 : story ? 300 : 190);
+  // with the QR code the place gets its own line under date and time, so the bar is taller
+  const barH = (sq ? 230 : story ? 300 : 270) + (p.qr ? (sq ? 70 : story ? 100 : 90) : 0), barTop = H - barH - (sq ? 150 : story ? 300 : 190);
   const ball = sq ? 330 : story ? 560 : 460;
+  const qr = sq ? 150 : story ? 210 : 190;
   const a = p.shade / 100, c = PALETTES[p.scheme];
   const label = (t: string) => <span style={{ display: 'flex', fontSize: sq ? 17 : 20, fontWeight: 900, letterSpacing: 4, color: c.label }}>{t}</span>;
   // date and time take the room they need on one line; the place gets the rest (and may wrap)
@@ -78,23 +83,33 @@ export function tryoutPoster(p: TryoutPoster) {
       {/* the title */}
       <div style={{ position: 'absolute', left: pad, top: sq ? 96 : story ? 170 : 110, display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex' }}><span style={{ display: 'flex', fontSize: sq ? 22 : 26, fontWeight: 900, letterSpacing: 6, color: c.kickerFg, background: c.kickerBg, ...(p.scheme === 'night' ? {} : { padding: '6px 16px', borderRadius: 8 }) }}>NEW PLAYERS WANTED{year ? ` · ${year}` : ''}</span></div>
-        <span style={{ display: 'flex', fontFamily: 'Nevera', fontWeight: 400, fontSize: sq ? 96 : story ? 140 : 120, lineHeight: 1, marginTop: sq ? 14 : 20 }}>OPEN</span>
-        <span style={{ display: 'flex', fontFamily: 'Nevera', fontWeight: 400, fontSize: sq ? 128 : story ? 188 : 164, lineHeight: 0.95 }}>TRYOUTS</span>
+        <span style={{ display: 'flex', fontWeight: 900, fontSize: sq ? 96 : story ? 136 : 118, lineHeight: 0.95, letterSpacing: -2, marginTop: sq ? 14 : 20 }}>OPEN</span>
+        <span style={{ display: 'flex', fontWeight: 900, fontSize: sq ? 124 : story ? 176 : 156, lineHeight: 0.92, letterSpacing: -3 }}>TRYOUTS</span>
       </div>
 
       {/* the information bar: date, time, place; then who and what to bring */}
-      <div style={{ position: 'absolute', left: 0, top: barTop, width: W, height: barH, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: sq ? 18 : 24, padding: `0 ${pad}px`, background: c.bar, color: c.text, borderTop: `8px solid ${c.edge}` }}>
+      <div style={{ position: 'absolute', left: 0, top: barTop, width: W, height: barH, display: 'flex', alignItems: 'center', gap: sq ? 20 : 28, padding: `0 ${pad}px`, background: c.bar, color: c.text, borderTop: `8px solid ${c.edge}` }}>
+      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: sq ? 18 : 24, flexGrow: 1, flexBasis: 0, minWidth: 0 }}>
         <div style={{ display: 'flex', gap: sq ? 20 : 28 }}>
           {col('DATE', dateLine, null, false)}
           {col('TIME', time, null, false)}
-          {col('PLACE', p.place || 'TBA', p.address || null, true)}
+          {p.qr ? null : col('PLACE', p.place || 'TBA', p.address || null, true)}
         </div>
+        {p.qr ? <div style={{ display: 'flex' }}>{col('PLACE', p.place || 'TBA', p.address || null, true)}</div> : null}
         {p.who || p.bring ? (
           <div style={{ display: 'flex', gap: 34, fontSize: sq ? 18 : 22, color: c.sub }}>
             {p.who ? <span style={{ display: 'flex' }}><span style={{ display: 'flex', color: p.scheme === 'night' ? GOLD : c.text, fontWeight: 900, letterSpacing: 3, marginRight: 12 }}>FOR</span>{p.who}</span> : null}
             {p.bring ? <span style={{ display: 'flex' }}><span style={{ display: 'flex', color: p.scheme === 'night' ? GOLD : c.text, fontWeight: 900, letterSpacing: 3, marginRight: 12 }}>BRING</span>{p.bring}</span> : null}
           </div>
         ) : null}
+      </div>
+      {/* scan to apply: the tryout date's application form on the website */}
+      {p.qr ? (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flexShrink: 0, background: '#ffffff', borderRadius: 18, padding: sq ? 10 : 12 }}>
+          <img src={p.qr} alt="" width={qr} height={qr} style={{ width: qr, height: qr }} />
+          <span style={{ display: 'flex', fontSize: sq ? 13 : 16, fontWeight: 900, letterSpacing: 2, color: INK }}>SCAN TO APPLY</span>
+        </div>
+      ) : null}
       </div>
 
       {/* the message and how to sign up */}

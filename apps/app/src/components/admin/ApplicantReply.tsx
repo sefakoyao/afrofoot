@@ -5,20 +5,23 @@ import { emailApplicant, whatsappApplicant } from '@/app/actions/applicants';
 
 type Template = 'invite' | 'waitlist' | 'decline' | 'welcome' | 'custom';
 type Texts = Record<Template, { subject: string; body: string }>;
-type Labels = Record<'title' | 'lead' | 'template' | 'date' | 'time' | 'place' | 'subject' | 'body' | 'email' | 'whatsapp' | 'whatsappHint' | 'noPhone' | 'lang' | Template, string>;
+type Labels = Record<'title' | 'lead' | 'template' | 'date' | 'time' | 'place' | 'subject' | 'body' | 'email' | 'whatsapp' | 'whatsappHint' | 'noPhone' | 'lang' | 'acceptInvite' | 'declineSend' | 'acceptHint' | 'declineHint' | 'whatsappGuardian' | Template, string>;
 
 /**
  * Reply to a try-out applicant (migration 0082): a ready text in the applicant's language, filled with their first name
- * and (for an invitation) the date, time and place; edit it, then send it by email or open WhatsApp with it. Changing the
- * ready text or the invitation details writes the text again.
+ * and (for an invitation) the date, time and place — taken from the tryout date they applied for (0099); edit it, then
+ * send it by email or open WhatsApp with it, to the applicant and, for an under-18, to the guardian too. Sending an
+ * invitation accepts the applicant; sending the decline text declines them (actions/applicants.ts). Changing the ready
+ * text or the invitation details writes the text again.
  */
-export function ApplicantReply({ id, firstName, phone, texts, intl, langName, tryoutOn, appLink, back, labels }: {
-  id: string; firstName: string; phone: string | null; texts: Texts; intl: string; langName: string; tryoutOn: string | null; appLink: string; back: string; labels: Labels;
+export function ApplicantReply({ id, firstName, phone, guardianPhone, texts, intl, langName, tryoutOn, startTime = '', place: eventPlace = '', status, appLink, back, labels }: {
+  id: string; firstName: string; phone: string | null; guardianPhone?: string | null; texts: Texts; intl: string; langName: string; tryoutOn: string | null;
+  startTime?: string; place?: string; status?: string; appLink: string; back: string; labels: Labels;
 }) {
-  const [template, setTemplate] = useState<Template>('invite');
+  const [template, setTemplate] = useState<Template>(status === 'accepted' ? 'welcome' : 'invite');
   const [date, setDate] = useState(tryoutOn ?? '');
-  const [time, setTime] = useState('');
-  const [place, setPlace] = useState('');
+  const [time, setTime] = useState(startTime);
+  const [place, setPlace] = useState(eventPlace);
   const fill = (s: string) => {
     const d = date ? new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`)) : '…';
     return s.replaceAll('{name}', firstName).replaceAll('{date}', d).replaceAll('{time}', time || '…').replaceAll('{place}', place || '…').replaceAll('{app}', appLink);
@@ -30,10 +33,13 @@ export function ApplicantReply({ id, firstName, phone, texts, intl, langName, tr
   if (seen !== ready) { setSeen(ready); setSubject(ready.subject); setBody(ready.body); }
   const digits = (phone ?? '').replace(/[^\d]/g, '');
   const wa = digits.length >= 7 ? `https://wa.me/${digits}?text=${encodeURIComponent(body)}` : null;
+  const gDigits = (guardianPhone ?? '').replace(/[^\d]/g, '');
+  const waGuardian = gDigits.length >= 7 && gDigits !== digits ? `https://wa.me/${gDigits}?text=${encodeURIComponent(body)}` : null;
+  const emailLabel = template === 'invite' ? labels.acceptInvite : template === 'decline' ? labels.declineSend : labels.email;
   const field = 'min-h-10 w-full min-w-0 rounded-control border border-line bg-raised px-3 font-normal';
   return (
     <form action={emailApplicant} className="grid gap-3 rounded-control border-2 border-accent/50 bg-raised p-3" data-applicant-reply>
-      <input type="hidden" name="id" value={id} /><input type="hidden" name="back" value={back} /><input type="hidden" name="template" value={template} />
+      <input type="hidden" name="id" value={id} /><input type="hidden" name="back" value={back} /><input type="hidden" name="template" value={template} /><input type="hidden" name="date" value={template === 'invite' ? date : ''} />
       <div>
         <p className="font-display font-extrabold">{labels.title}</p>
         <p className="text-xs text-muted">{labels.lead} <span className="font-semibold">{labels.lang}: {langName}</span></p>
@@ -57,11 +63,15 @@ export function ApplicantReply({ id, firstName, phone, texts, intl, langName, tr
       <label className="grid gap-1 text-sm font-semibold">{labels.body}
         <textarea name="body" value={body} rows={8} maxLength={4000} required onChange={(e) => setBody(e.target.value)} className={`${field} py-2`} dir="auto" data-reply-body /></label>
       <div className="flex flex-wrap items-center gap-2">
-        <button className="min-h-10 rounded-full bg-accent px-5 font-display font-bold text-on-accent hover:brightness-110" data-reply-email>{labels.email}</button>
+        <button className={`min-h-10 rounded-full px-5 font-display font-bold hover:brightness-110 ${template === 'decline' ? 'bg-ink-950 text-white' : 'bg-accent text-on-accent'}`} data-reply-email>{emailLabel}</button>
         {wa ? (
           <button formAction={whatsappApplicant} onClick={() => window.open(wa, '_blank', 'noopener')} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#25D366] px-5 font-display font-bold text-black hover:brightness-105" data-reply-whatsapp>{labels.whatsapp}</button>
         ) : <span className="text-xs text-muted">{labels.noPhone}</span>}
+        {waGuardian ? (
+          <button formAction={whatsappApplicant} onClick={() => window.open(waGuardian, '_blank', 'noopener')} className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-[#25D366] px-5 font-display font-bold hover:bg-[#25D366]/15" data-reply-whatsapp-guardian>{labels.whatsappGuardian}</button>
+        ) : null}
       </div>
+      {template === 'invite' || template === 'decline' ? <p className="text-xs font-semibold" data-status-hint>{template === 'invite' ? labels.acceptHint : labels.declineHint}</p> : null}
       {wa ? <p className="text-xs text-muted">{labels.whatsappHint}</p> : null}
     </form>
   );

@@ -9,6 +9,7 @@ import { ButtonLink, Card, H2, Hero, Section } from '@/components/Page';
 import { countryOptions } from '@/lib/countries';
 import { FORM_KEYS, pick } from '@/lib/labels';
 import { getPlans } from '@/lib/plans';
+import { openEvents } from '@/lib/openEvents';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   return staticPageMeta((await params).locale, '/join', 'join', 'seo_join');
@@ -33,13 +34,18 @@ function Accordion({ id, title, lead, open, close, children }: { id: string; tit
   );
 }
 
-export default async function JoinPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+export default async function JoinPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [{ locale }, sp] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
   const t = await getTranslations('site');
-  const plans = (await getPlans()).map(({ code, amountEur }) => ({ code, amountEur }));
   const intl = LOCALE_LABELS[locale as Locale]?.intl ?? 'en-GB';
-  const labels = pick(t, FORM_KEYS);
+  const [plansRaw, tryouts] = await Promise.all([getPlans(), openEvents(intl, 'tryout')]);
+  const plans = plansRaw.map(({ code, amountEur }) => ({ code, amountEur }));
+  // ?tryout=<id>: from a tryout poster's QR code or the calendar; that date is chosen and the form opens
+  const chosen = typeof sp.tryout === 'string' ? sp.tryout : '';
+  const picked = tryouts.find((d) => d.id === chosen);
+  // tr_date_left has a {n} placeholder: passed raw, filled in by the form
+  const labels = { ...pick(t, FORM_KEYS), tr_date_left: t.raw('tr_date_left') as string };
   return (
     <>
       <OpenOnHash ids={['tryout', 'enrolment']} />
@@ -61,7 +67,21 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
         </div>
       </Section>
       <Accordion id="tryout" title={t('tr_h')} lead={t('tr_lead')} open={t('acc_open')} close={t('acc_close')}>
-        <TryoutForm labels={labels} locale={locale} intl={intl} />
+        {tryouts.length ? (
+          <div className="mb-5 grid gap-2" data-tryout-dates>
+            <h3 className="font-display text-lg font-extrabold">{t('tr_dates_h')}</h3>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {tryouts.map((d) => (
+                <li key={d.id} className={`rounded-card border-2 p-3 ${d.id === picked?.id ? 'border-accent bg-accent/10' : 'border-line'}`} data-tryout-date={d.id}>
+                  <p className="font-bold">{d.when}</p>
+                  {d.place ? <p className="text-sm text-muted">{d.mapsUrl ? <a href={d.mapsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-pitch underline">{d.place}</a> : d.place}</p> : null}
+                  {d.left !== null ? <p className="mt-1 text-xs font-bold">{t('tr_date_left', { n: d.left })}</p> : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <TryoutForm labels={labels} locale={locale} intl={intl} dates={tryouts.map((d) => ({ id: d.id, label: d.when, left: d.left }))} chosen={picked?.id ?? ''} />
       </Accordion>
       <Accordion id="enrolment" title={t('en_h')} lead={t('en_lead')} open={t('acc_open')} close={t('acc_close')}>
         <EnrolmentForm labels={labels} locale={locale} intl={intl} plans={plans} countries={countryOptions(intl)} />

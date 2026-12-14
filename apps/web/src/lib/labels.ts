@@ -14,6 +14,8 @@ export const FORM_KEYS = [
   'ct_name', 'ct_topic', 'ct_t_g', 'ct_t_j', 'ct_t_p', 'ct_t_m', 'ct_send', 'ct_ok', 'ct_err',
   'inv_plan', 'inv_o_m', 'inv_o_q', 'inv_o_y', 'inv_phone', 'inv_player', 'inv_addr', 'inv_zip', 'inv_city', 'inv_ref', 'inv_consent', 'inv_send', 'inv_ok', 'inv_err',
   'sp_company', 'sp_contact', 'sp_pkg', 'sp_send', 'sp_ok', 'sp_err',
+  'tr_date', 'tr_date_any', 'tr_e_date',
+  'es_first', 'es_last', 'es_email', 'es_phone', 'es_note', 'es_send', 'es_ok', 'es_full', 'es_closed', 'es_err',
 ] as const;
 
 export const FEE_KEYS = [
