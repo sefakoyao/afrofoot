@@ -64,12 +64,14 @@ export async function EventsView({ sp, scope }: { sp: Record<string, string | st
   const base = { public: null, meetAt: null, meetingPoint: null, description: null, canChange: false, replies: [] as ReplyRow[], guests: [] as Guest[] };
   const all: Row[] = [
     ...mine<Sport & { title: string; starts_at: string }>(sessions).map((x): Row => ({ ...base, id: x.id, kind: 'training', group: 'training', title: x.title, at: x.starts_at,
-      status: x.status, team: x.team_season_id, place: x.locations, extra: null, href: coach ? `/coach/sessions/${x.id}` : teamHref(x.team_season_id), canAnswer: !coach || inScope(scope, x.team_season_id) })),
+      status: x.status, team: x.team_season_id, place: x.locations, extra: null, href: coach ? `/coach/sessions/${x.id}` : teamHref(x.team_season_id), canAnswer: !coach || inScope(scope, x.team_season_id),
+      editHref: !coach || inScope(scope, x.team_season_id) ? `/${scope.area}/events/${x.id}?type=training` : null })),
     ...mine<Sport & { opponent: string; event_type: 'game' | 'friendly'; division: string | null; home_away: string; kickoff_at: string }>(games).map((x): Row => ({ ...base, id: x.id,
       kind: x.event_type, group: 'game', title: tc('vsOpponent', { opponent: x.opponent }), at: x.kickoff_at, status: x.status, team: x.team_season_id, place: x.locations,
-      extra: [x.division, tm(x.home_away === 'away' ? 'away' : 'home')].filter(Boolean).join(' · '), href: coach ? `/coach/matches/${x.id}` : teamHref(x.team_season_id), canAnswer: !coach || inScope(scope, x.team_season_id) })),
+      extra: [x.division, tm(x.home_away === 'away' ? 'away' : 'home')].filter(Boolean).join(' · '), href: coach ? `/coach/matches/${x.id}` : teamHref(x.team_season_id), canAnswer: !coach || inScope(scope, x.team_season_id),
+      editHref: !coach || inScope(scope, x.team_season_id) ? `/${scope.area}/events/${x.id}?type=game` : null })),
     ...mine<{ id: string; kind: string; title: string; starts_at: string; meet_at: string | null; meeting_point: string | null; status: string; public: boolean; team_season_id: string | null; description: string | null; signup_open?: boolean; signup_limit?: number | null; locations: Place | null }>(events)
-      .map((e): Row => ({ signup: e.signup_open ? { taken: 0, limit: e.signup_limit ?? null } : null, editHref: `/${scope.area}/events/${e.id}`, id: e.id, kind: e.kind, group: 'event', title: e.title, at: e.starts_at, status: e.status, team: e.team_season_id, place: e.locations, extra: null,
+      .map((e): Row => ({ signup: e.signup_open ? { taken: 0, limit: e.signup_limit ?? null } : null, editHref: !coach || inScope(scope, e.team_season_id) ? `/${scope.area}/events/${e.id}` : null, id: e.id, kind: e.kind, group: 'event', title: e.title, at: e.starts_at, status: e.status, team: e.team_season_id, place: e.locations, extra: null,
         public: e.public, meetAt: e.meet_at, meetingPoint: e.meeting_point, description: e.description, href: teamHref(e.team_season_id),
         canChange: !coach || inScope(scope, e.team_season_id), replies: null, canAnswer: false, guests: [] })),
   ].sort((a, b) => a.at.localeCompare(b.at));
@@ -271,7 +273,7 @@ function AgendaCard({ x, t, fmt, isToday, team, back, candidates }: { x: Row; t:
             {x.signup && !off ? <span className="rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold text-ink-950" data-signup-count={x.signup.taken}>{x.signup.limit ? t('signedUpLimit', { n: x.signup.taken, limit: x.signup.limit }) : t('signedUp', { n: x.signup.taken })}</span> : null}
           </p>
           <h4 className={`mt-1 font-display text-lg font-extrabold leading-snug ${off ? 'line-through' : ''}`}>
-            {x.canChange && x.editHref ? <Link href={x.editHref} className="hover:underline"><bdi>{x.title}</bdi></Link> : x.href ? <Link href={x.href} className="hover:underline"><bdi>{x.title}</bdi></Link> : <bdi>{x.title}</bdi>}
+            {(x.group === 'event' ? x.editHref ?? x.href : x.href ?? x.editHref) ? <Link href={(x.group === 'event' ? x.editHref ?? x.href : x.href ?? x.editHref)!} className="hover:underline"><bdi>{x.title}</bdi></Link> : <bdi>{x.title}</bdi>}
           </h4>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted">
             {x.place ? (link ? <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-semibold text-pitch hover:underline"><PinIcon /><bdi>{x.place.name}</bdi></a> : <span className="inline-flex items-center gap-0.5"><PinIcon /><bdi>{x.place.name}</bdi></span>) : null}
@@ -281,12 +283,12 @@ function AgendaCard({ x, t, fmt, isToday, team, back, candidates }: { x: Row; t:
           </p>
           {x.description ? <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs text-muted">{x.description}</p> : null}
         </div>
-        {x.href || x.canChange || link ? (
+        {x.href || x.canChange || x.editHref || link ? (
           <details className="relative shrink-0" data-row-menu>
             <summary aria-label={t('moreActions', { title: x.title })}
               className="grid size-10 cursor-pointer list-none place-items-center rounded-full border border-line bg-raised text-lg font-black hover:border-accent [&::-webkit-details-marker]:hidden">⋯</summary>
             <div className="absolute end-0 top-full z-20 mt-2 grid w-56 gap-1 rounded-card border border-line bg-raised p-2 text-start shadow-xl">
-              {x.canChange && x.editHref ? <Link href={x.editHref} className="rounded-control px-3 py-2 font-semibold hover:bg-accent/10" data-edit-event>{t('edit')}</Link> : null}
+              {x.editHref ? <Link href={x.editHref} className="rounded-control px-3 py-2 font-semibold hover:bg-accent/10" data-edit-event>{t('edit')}</Link> : null}
               {x.href ? <Link href={x.href} className="rounded-control px-3 py-2 font-semibold hover:bg-accent/10">{openLabel}</Link> : null}
               {link ? <a href={link} target="_blank" rel="noopener noreferrer" className="rounded-control px-3 py-2 font-semibold hover:bg-accent/10">{t('openMaps')}</a> : null}
               {x.canChange ? (

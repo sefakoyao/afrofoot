@@ -3,6 +3,14 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Edit trainings and games from Events (branch phase2/edit-sport-events, release 0.112.0, no migration)
+- Admin or Coach → Events → ⋯ → **Edit** now also opens trainings and games, on the same Edit page as other events.
+- Training: title, date, start and end, meeting time and point, place, focus, shown on the website or not.
+- Game: league game or friendly, opponent, home / away, division, date and kick-off, meeting time and point, place. The meeting time (when left as it was), warm-up and briefing move with the kick-off; a postponed game with a new date is scheduled again.
+- **Cancel / Restore** for trainings and games on the Edit page. A completed training or a played game is not changed there. The team stays the same (the players' replies belong to it); the line-up, protocol and result stay on the game's own page.
+- A coach edits the trainings and games of their own teams (the same rules as before in the database).
+- Texts in en / fi / fr / ar.
+
 ## Unreleased – Edit events, sign-ups and tryout invitations (branch phase2/event-signups, release 0.111.0, migration 0099)
 - **Edit an event after publishing it:** Admin or Coach → Events → ⋯ → **Edit** (or click the title) opens the event: who it is for, type, title, date and times, meeting time and point, place (saved or new), details, shown on the website or not. Changing the date moves a multi-day or past-midnight end along with it. A coach edits their own teams' events.
 - **Sign-up for events:** tick **Open for sign-up** on an event, with an optional closing time and number of places. Members answer **I'm in / Can't make it** on their calendar page; a public event gets a sign-up page on the website (Calendar → Open for sign-up) with the robot check and a confirmation email. The event page in the app lists who signed up (members, website, tryout applicants); admins can remove a sign-up. Cards show "n/limit signed up". Everyone who said yes gets a reminder email the day before.

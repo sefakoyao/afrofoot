@@ -173,6 +173,104 @@ export async function updateEvent(fd: FormData): Promise<void> {
   back(fd, 'e_updated');
 }
 
+// ---------- edit a training or a game from Events (training_sessions / matches) ----------
+const sportEdit = z.object({
+  event_id: uuid,
+  type: z.enum(['training', 'game']),
+  kind: z.enum(['training', 'game', 'friendly'], { message: 'e_invalid' }),
+  title: z.string().trim().min(2, 'e_title').max(120, 'e_title'),
+  date: day, start: hhmm,
+  end: z.union([z.literal(''), hhmm]),
+  meet: z.union([z.literal(''), hhmm]),
+  meeting_point: z.string().trim().max(120, 'e_invalid').transform((v) => v || null),
+  description: z.string().trim().max(200, 'e_invalid').transform((v) => v || null),
+  home_away: z.union([z.literal(''), z.enum(['home', 'away'])]).transform((v) => v || 'home'),
+  division: z.string().trim().max(60, 'e_invalid').transform((v) => v || null),
+});
+const minutesBetween = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 60000;
+
+/**
+ * Edit a training or a game from Admin or Coach → Events → ⋯ → Edit: title (opponent), date and times, meeting time and
+ * point, place; a training's focus and website setting; a game's type (league or friendly), home / away and division.
+ * The team stays (its players' replies hang on it). A completed training or a played game is not changed. A game's
+ * warm-up and briefing move with the kick-off; a postponed game with a new date is scheduled again. RLS: admins
+ * (admin_all), the team's coaches (sessions_write / matches_write); the tables' checks mirror the ones here.
+ */
+export async function updateSport(fd: FormData): Promise<void> {
+  const p = sportEdit.safeParse(Object.fromEntries(['event_id', 'type', 'kind', 'title', 'date', 'start', 'end', 'meet', 'meeting_point', 'description', 'home_away', 'division'].map((k) => [k, String(fd.get(k) ?? '')])));
+  if (!p.success) back(fd, p.error.issues[0]?.message?.startsWith('e_') ? p.error.issues[0].message : 'e_invalid');
+  const v = p.data;
+  if ((v.type === 'training') !== (v.kind === 'training')) back(fd, 'e_invalid');
+  if (meetingTime(v.meet, v.start) === 'bad') back(fd, 'e_meet');
+  const member = await requireMember();
+  const supabase = await getSupabase();
+  if (!supabase) back(fd, 'e_error');
+  const start = helsinkiToIso(v.date, v.start);
+  // a meeting time left as it was moves with a new start, keeping its distance (a changed one is taken as typed)
+  const keptMeet = (oldMeet: string | null, oldStart: string, newStart: string) =>
+    oldMeet && v.meet === helsinkiParts(oldMeet).time && oldStart !== newStart ? new Date(Date.parse(oldMeet) + minutesBetween(oldStart, newStart) * 60000).toISOString() : null;
+  const fail = (error: { code?: string; message?: string } | null) => {
+    console.error('[events] sport update refused', { code: error?.code, message: error?.message });
+    back(fd, !error || error.code === '42501' ? 'e_notYours' : error.code === '23514' ? 'e_invalid' : 'e_error');
+  };
+
+  if (v.type === 'training') {
+    const { data: old } = await supabase.from('training_sessions').select('id, starts_at, status, meet_at').eq('id', v.event_id).maybeSingle();
+    if (!old) back(fd, 'e_notYours');
+    if (old.status === 'completed') back(fd, 'e_done');
+    if (v.date < helsinkiToday() && v.date !== helsinkiParts(old.starts_at).date) back(fd, 'e_date');
+    if (!v.end || v.end <= v.start) back(fd, 'e_end');
+    const place = await resolveLocation(supabase, fd, member.id);
+    if ('error' in place) back(fd, place.error);
+    const { data, error } = await supabase.from('training_sessions').update({
+      title: v.title, focus: v.description, starts_at: start, ends_at: helsinkiToIso(v.date, v.end),
+      meet_at: keptMeet(old.meet_at, old.starts_at, start) ?? (v.meet ? helsinkiToIso(v.date, v.meet) : null), meeting_point: v.meeting_point, location_id: place.id, public: fd.get('public') === 'on',
+    }).eq('id', v.event_id).select('id');
+    if (error || !data?.length) fail(error);
+    refresh(); revalidatePath('/', 'layout');
+    back(fd, 'e_updated');
+  }
+
+  const { data: old } = await supabase.from('matches').select('id, kickoff_at, status, meet_at, warmup_at, briefing_at').eq('id', v.event_id).maybeSingle();
+  if (!old) back(fd, 'e_notYours');
+  if (old.status === 'played') back(fd, 'e_done');
+  if (v.date < helsinkiToday() && v.date !== helsinkiParts(old.kickoff_at).date) back(fd, 'e_date');
+  if (v.kind === 'game' && !v.division) back(fd, 'e_division');
+  const place = await resolveLocation(supabase, fd, member.id);
+  if ('error' in place) back(fd, place.error);
+  // warm-up and briefing keep their distance to the kick-off; the meeting time is the one on the form (or the standard)
+  const shift = minutesBetween(old.kickoff_at, start);
+  const moved = (iso: string | null) => (iso ? new Date(Date.parse(iso) + shift * 60000).toISOString() : null);
+  const meet = keptMeet(old.meet_at, old.kickoff_at, start) ?? (v.meet ? helsinkiToIso(v.date, v.meet) : minus(start, PROTOCOL_DEFAULTS.meet));
+  const step = (iso: string | null) => (iso && iso >= meet && iso <= start ? iso : null);
+  const dateChanged = helsinkiParts(old.kickoff_at).date !== v.date || helsinkiParts(old.kickoff_at).time !== v.start;
+  const { data, error } = await supabase.from('matches').update({
+    event_type: v.kind, opponent: v.title, division: v.division, home_away: v.home_away, kickoff_at: start,
+    meet_at: meet, warmup_at: step(moved(old.warmup_at)), briefing_at: step(moved(old.briefing_at)),
+    meeting_point: v.meeting_point, location_id: place.id,
+    ...(old.status === 'postponed' && dateChanged ? { status: 'scheduled' } : {}),
+  }).eq('id', v.event_id).select('id');
+  if (error || !data?.length) fail(error);
+  refresh(); revalidatePath(`/coach/matches/${v.event_id}`); revalidatePath('/', 'layout');
+  back(fd, 'e_updated');
+}
+
+/** Cancel or restore a training or a game (a completed training or a played game stays as it is). */
+export async function setSportStatus(fd: FormData): Promise<void> {
+  const p = z.object({ event_id: uuid, type: z.enum(['training', 'game']), status: z.enum(['scheduled', 'cancelled']) })
+    .safeParse({ event_id: fd.get('event_id'), type: fd.get('type'), status: fd.get('status') });
+  if (!p.success) back(fd, 'e_invalid');
+  await requireMember();
+  const supabase = await getSupabase();
+  if (!supabase) back(fd, 'e_error');
+  const { data, error } = p.data.type === 'training'
+    ? await supabase.from('training_sessions').update({ status: p.data.status }).eq('id', p.data.event_id).neq('status', 'completed').select('id')
+    : await supabase.from('matches').update({ status: p.data.status }).eq('id', p.data.event_id).neq('status', 'played').select('id');
+  if (error || !data?.length) back(fd, 'e_notYours');
+  refresh(); revalidatePath('/', 'layout');
+  back(fd, p.data.status === 'cancelled' ? 'e_cancelled' : 'e_restored');
+}
+
 /** An admin takes a sign-up off an event (a member's answer or a website sign-up; RLS: admin_all). */
 export async function removeSignup(fd: FormData): Promise<void> {
   await requireMember();
