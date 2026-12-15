@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> { return { title: (a
 
 /**
  * Admin → People → Player records → a player's pass (migration 0100): the card the player sees on their profile, with
- * the TASO player ID to copy. The ID comes from the player's link to the Palloliitto results service (Palloliitto players).
+ * the player's FA ID to copy. The ID comes from the player's link to the Palloliitto results service (Palloliitto players).
  */
 export default async function AdminPlayerPassPage({ params }: { params: Promise<{ id: string }> }) {
   await requireArea('admin');

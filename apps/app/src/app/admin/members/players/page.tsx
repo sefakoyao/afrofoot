@@ -27,7 +27,7 @@ export default async function PlayerRecordsPage({ searchParams }: { searchParams
   const [{ data }, del, { data: fedRows }] = await Promise.all([
     supabase.from('players').select('id, first_name, last_name, status, profile_id, profiles(email, phone, status), team_players(left_on, team_seasons(teams(name), seasons(is_current)))').order('last_name').order('first_name').limit(3000),
     supabase.rpc('deletable_players'),
-    // the TASO player ID of each linked record (Palloliitto players; admin_all)
+    // the FA ID (TASO player ID) of each linked record (Palloliitto players; admin_all)
     supabase.from('federation_players').select('player_id, external_id').not('player_id', 'is', null),
   ]);
   const tasoOf = new Map(((fedRows ?? []) as { player_id: string; external_id: string }[]).map((f) => [f.player_id, f.external_id]));

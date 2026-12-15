@@ -49,5 +49,5 @@ grant execute on function public.player_pass(uuid) to authenticated;
 
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.113.0','feature','Player pass',
-  'Every player has a digital club pass on their profile: the club crest, their photo, name, shirt number, team, season and their Palloliitto (TASO) player ID, with a QR code. Players can save it to their phone; admins see each player''s TASO ID and pass.','2026-12-15')
+  'Every player has a digital club pass on their profile: the club crest, their photo, name, shirt number, team, season and their FA ID from Palloliitto, with a QR code. Players can save it to their phone; admins see each player''s FA ID and pass.','2026-12-15')
 on conflict (version) do nothing;

@@ -5020,10 +5020,10 @@
   },
   "pass": {
     "title": "Ma carte de joueur",
-    "lead": "Votre carte Afro Foot Club avec votre identifiant joueur Palloliitto (TASO). Enregistrez-la sur votre téléphone et montrez-la quand on vous demande votre identifiant.",
+    "lead": "Votre carte Afro Foot Club avec votre identifiant FA de la Palloliitto, la fédération finlandaise de football. Enregistrez-la sur votre téléphone et montrez-la quand on vous demande votre identifiant.",
     "adminTitle": "Carte de joueur : {name}",
     "adminLead": "La carte que ce joueur voit sur son profil.",
-    "idLabel": "Identifiant joueur TASO",
+    "idLabel": "FA ID du joueur",
     "idMissing": "Pas encore relié. Le club l’ajoute depuis le service de résultats Palloliitto ; demandez à votre entraîneur si vous en avez besoin rapidement.",
     "idMissingAdmin": "Cette fiche n’est pas encore reliée à un joueur Palloliitto.",
     "copy": "Copier",
@@ -5032,9 +5032,9 @@
     "open": "Carte",
     "photoHint": "La carte utilise votre photo de profil. Changez-la plus bas sous Photo.",
     "imgAlt": "Carte de joueur Afro Foot Club de {name}",
-    "chip": "TASO",
+    "chip": "FA ID",
     "backToRecords": "Fiches joueurs",
-    "linkHint": "Reliez la fiche au joueur dans Joueurs Palloliitto pour afficher l’identifiant TASO.",
+    "linkHint": "Reliez la fiche au joueur dans Joueurs Palloliitto pour afficher le FA ID.",
     "linkHere": "Joueurs Palloliitto",
     "openFull": "Plein écran"
   }

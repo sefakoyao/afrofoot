@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-/** Copy the TASO player ID (for forms that ask for it), with a short "Copied" note. */
+/** Copy the player's FA ID (for forms that ask for it), with a short "Copied" note. */
 export function CopyId({ id, label, done }: { id: string; label: string; done: string }) {
   const [copied, setCopied] = useState(false);
   return (

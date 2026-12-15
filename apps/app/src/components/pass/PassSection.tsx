@@ -3,7 +3,7 @@ import type { PlayerPass } from '@/lib/pass';
 import { CopyId } from './CopyId';
 
 /**
- * The player pass on a page (migration 0100): the card (/api/pass, drawn on the server), the TASO player ID as text to
+ * The player pass on a page (migration 0100): the card (/api/pass, drawn on the server), the player's FA ID as text to
  * copy, and a button to save the card to the phone. `player` is set for an admin looking at someone else's pass.
  */
 export async function PassSection({ pass, player, admin = false }: { pass: PlayerPass; player?: string; admin?: boolean }) {

@@ -14,7 +14,7 @@ const POSITION: Record<string, string> = { goalkeeper: 'GOALKEEPER', defender: '
 /**
  * The player pass (public.player_pass, migration 0100) as a card the size of a phone screen: the club tab and crest,
  * the player's photo with the shirt number, the name, position, team and nationality, then a white panel with the
- * Palloliitto (TASO) player ID in large type and a QR code of it. In the club colours (yellow only as a fill with black
+ * player's FA ID (Palloliitto, the TASO results service) in large type and a QR code of it. In the club colours (yellow only as a fill with black
  * text) and Figtree, like the posters; English, like the posters, so a pass reads the same for everyone.
  */
 export function passCard(p: PassCard) {
@@ -65,10 +65,10 @@ export function passCard(p: PassCard) {
         </div>
       </div>
 
-      {/* the TASO player ID and its QR code */}
+      {/* the player's FA ID and its QR code */}
       <div style={{ position: 'absolute', left: pad - 16, right: pad - 16, bottom: 74, height: 270, display: 'flex', alignItems: 'center', gap: 28, padding: '0 34px', borderRadius: 36, background: '#fff', color: INK }}>
         <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0 }}>
-          <span style={{ display: 'flex', fontSize: 22, fontWeight: 900, letterSpacing: 5, color: 'rgba(11,11,11,.55)' }}>TASO PLAYER ID</span>
+          <span style={{ display: 'flex', fontSize: 22, fontWeight: 900, letterSpacing: 5, color: 'rgba(11,11,11,.55)' }}>PLAYER'S FA ID</span>
           {id ? <span style={{ display: 'flex', fontSize: id.length > 9 ? 64 : 84, fontWeight: 900, letterSpacing: 4, lineHeight: 1.05, marginTop: 6 }}>{id}</span>
             : <span style={{ display: 'flex', fontSize: 40, fontWeight: 900, lineHeight: 1.1, marginTop: 10 }}>Coming soon</span>}
           <span style={{ display: 'flex', fontSize: 21, color: 'rgba(11,11,11,.62)', marginTop: 10 }}>{id ? 'Palloliitto · Football Association of Finland' : 'The club adds it from Palloliitto'}</span>

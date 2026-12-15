@@ -5020,10 +5020,10 @@
   },
   "pass": {
     "title": "Pelaajakorttini",
-    "lead": "Afro Foot Clubin pelaajakorttisi ja Palloliiton (TASO) pelaajatunnuksesi. Tallenna se puhelimeesi ja näytä, kun pelaajatunnustasi kysytään.",
+    "lead": "Afro Foot Clubin pelaajakorttisi ja Palloliiton pelaajatunnuksesi (FA ID). Tallenna se puhelimeesi ja näytä, kun pelaajatunnustasi kysytään.",
     "adminTitle": "Pelaajakortti: {name}",
     "adminLead": "Kortti, jonka pelaaja näkee profiilissaan.",
-    "idLabel": "TASO-pelaajatunnus",
+    "idLabel": "Pelaajan FA ID",
     "idMissing": "Ei vielä yhdistetty. Seura lisää sen Palloliiton tulospalvelusta; kysy valmentajalta, jos tarvitset sen pian.",
     "idMissingAdmin": "Tätä tietuetta ei ole vielä yhdistetty Palloliiton pelaajaan.",
     "copy": "Kopioi",
@@ -5032,9 +5032,9 @@
     "open": "Kortti",
     "photoHint": "Kortissa on profiilikuvasi. Vaihda se alempana kohdassa Kuva.",
     "imgAlt": "Afro Foot Clubin pelaajakortti: {name}",
-    "chip": "TASO",
+    "chip": "FA ID",
     "backToRecords": "Pelaajatietueet",
-    "linkHint": "Yhdistä tietue pelaajaan Palloliiton pelaajat -sivulla, niin TASO-tunnus näkyy.",
+    "linkHint": "Yhdistä tietue pelaajaan Palloliiton pelaajat -sivulla, niin FA ID näkyy.",
     "linkHere": "Palloliiton pelaajat",
     "openFull": "Koko koossa"
   }
