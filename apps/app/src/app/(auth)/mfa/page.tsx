@@ -5,6 +5,7 @@ import { isAdminRole } from '@afrofoot/db';
 import { MfaForm } from '@/components/MfaForm';
 import { homeFor, requireMember } from '@/lib/auth';
 import { safeNext } from '@/lib/paths';
+import { trustAvailable } from '@/lib/trusted';
 import { getSupabase } from '@/lib/supabase/server';
 
 export async function generateMetadata(): Promise<Metadata> { return { title: (await getTranslations('mfa'))('title') }; }
@@ -37,8 +38,8 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
     const qr = data.totp.qr_code.startsWith('data:') ? data.totp.qr_code : `data:image/svg+xml;utf8,${encodeURIComponent(data.totp.qr_code)}`;
     setup = { factorId: data.id, qr, secret: data.totp.secret };
   }
-  const k = ['title', 'leadSetup', 'leadVerify', 'step1', 'step2', 'step3', 'apps', 'secretLabel', 'code', 'codeHint', 'verify', 'verifying', 'signOut', 'why', 'lost'] as const;
+  const k = ['title', 'leadSetup', 'leadVerify', 'step1', 'step2', 'step3', 'apps', 'secretLabel', 'code', 'codeHint', 'verify', 'verifying', 'signOut', 'why', 'lost', 'remember', 'rememberHint'] as const;
   const labels = Object.fromEntries(k.map((x) => [x, t(x)])) as Record<(typeof k)[number], string>;
-  return <MfaForm factorId={setup?.factorId ?? verified!.id} setup={setup} next={next} email={m.email}
+  return <MfaForm remember={trustAvailable()} factorId={setup?.factorId ?? verified!.id} setup={setup} next={next} email={m.email}
     labels={{ ...labels, errors: { code: t('e_code'), wrong: t('e_wrong'), failed: t('e_failed') } }} />;
 }

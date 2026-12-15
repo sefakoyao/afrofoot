@@ -4,10 +4,10 @@ import { useActionState, type ReactNode } from 'react';
 import { verifyMfa, type MfaState } from '@/app/actions/mfa';
 import { signOut } from '@/app/actions/auth';
 
-type Labels = Record<'title' | 'leadSetup' | 'leadVerify' | 'step1' | 'step2' | 'step3' | 'apps' | 'secretLabel' | 'code' | 'codeHint' | 'verify' | 'verifying' | 'signOut' | 'why' | 'lost', string> & { errors: Record<string, string> };
+type Labels = Record<'title' | 'leadSetup' | 'leadVerify' | 'step1' | 'step2' | 'step3' | 'apps' | 'secretLabel' | 'code' | 'codeHint' | 'verify' | 'verifying' | 'signOut' | 'why' | 'lost' | 'remember' | 'rememberHint', string> & { errors: Record<string, string> };
 
 /** The two-step sign-in card: the setup (QR code, key, first code) or just the code, then on to the admin pages. */
-export function MfaForm({ factorId, setup, next, email, labels }: { factorId: string; setup: { qr: string; secret: string } | null; next: string; email: string; labels: Labels }) {
+export function MfaForm({ factorId, setup, next, email, labels, remember = false }: { remember?: boolean; factorId: string; setup: { qr: string; secret: string } | null; next: string; email: string; labels: Labels }) {
   const [state, action, pending] = useActionState<MfaState, FormData>(verifyMfa, { status: 'idle' });
   const step = (n: number, title: string, body?: ReactNode) => (
     <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3">
@@ -43,6 +43,12 @@ export function MfaForm({ factorId, setup, next, email, labels }: { factorId: st
           <input name="code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} size={7} autoFocus placeholder="123 456" dir="ltr"
             className="block min-h-14 w-full min-w-0 rounded-control border-2 border-line bg-raised px-3 text-center font-mono text-2xl font-bold tracking-[0.25em] focus:border-accent sm:tracking-[0.35em]" data-mfa-code /></label>
         <p className="text-xs text-muted">{labels.codeHint}</p>
+        {remember ? (
+          <label className="flex items-start gap-3 rounded-control border border-line bg-surface p-3 text-sm" data-mfa-remember>
+            <input type="checkbox" name="remember" className="mt-0.5 size-5 shrink-0 accent-accent" />
+            <span><span className="font-semibold">{labels.remember}</span><span className="block text-xs text-muted">{labels.rememberHint}</span></span>
+          </label>
+        ) : null}
         {state.status === 'error' ? <p role="alert" className="rounded-control bg-danger/10 p-3 text-sm font-semibold text-danger" data-mfa-error={state.error}>{labels.errors[state.error] ?? labels.errors.failed}</p> : null}
         <button disabled={pending} className="min-h-12 w-full rounded-full bg-accent px-6 font-display font-bold text-on-accent hover:brightness-110 disabled:opacity-60" data-mfa-verify>{pending ? labels.verifying : labels.verify}</button>
       </form>

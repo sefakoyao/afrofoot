@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 /** A player's pass (public.player_pass, migration 0100): what the card shows. */
 export interface PlayerPass {
   playerId: string; firstName: string; lastName: string; position: string | null; photoPath: string | null; joinedOn: string | null;
-  nationality: string[]; tasoId: string | null; team: string | null; number: number | null; season: string | null; hasAccount: boolean;
+  nationality: string[]; /** the FA ID: the player's number in TASO (players.fa_id, migration 0101) */ faId: string | null; team: string | null; number: number | null; season: string | null; hasAccount: boolean;
 }
 
 /**
@@ -19,7 +19,7 @@ export async function loadPass(db: SupabaseClient, player?: string): Promise<Pla
   return {
     playerId: r.player_id as string, firstName: r.first_name as string, lastName: r.last_name as string, position: (r.position as string | null) ?? null,
     photoPath: (r.photo_path as string | null) ?? null, joinedOn: (r.joined_on as string | null) ?? null, nationality: (r.nationality as string[] | null) ?? [],
-    tasoId: (r.taso_id as string | null) ?? null, team: (r.team_name as string | null) ?? null, number: (r.jersey_number as number | null) ?? null,
+    faId: (r.fa_id as string | null) ?? null, team: (r.team_name as string | null) ?? null, number: (r.jersey_number as number | null) ?? null,
     season: (r.season_name as string | null) ?? null, hasAccount: !!r.has_account,
   };
 }

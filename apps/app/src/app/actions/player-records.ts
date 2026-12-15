@@ -12,9 +12,31 @@ import { getSupabase } from '@/lib/supabase/server';
  */
 const uuid = z.string().uuid();
 function go(back: string, result: string): never {
-  const u = new URL(/^\/admin\/members\/players(\?[\w=&%.-]*)?$/.test(back) ? back : '/admin/members/players', 'http://x');
+  const u = new URL(/^\/admin\/members\/players(\/[0-9a-f-]{36})?(\?[\w=&%.-]*)?$/.test(back) ? back : '/admin/members/players', 'http://x');
   u.searchParams.set('result', result);
-  redirect(`${u.pathname}?${u.searchParams}`);
+  redirect(`${u.pathname}?${u.searchParams}${u.pathname.endsWith('/players') && /^[0-9a-f-]{36}$/.test(String(u.searchParams.get('row'))) ? `#fa-${u.searchParams.get('row')}` : ''}`);
+}
+
+/**
+ * The player's FA ID (migration 0101): the number in TASO, Palloliitto's registration system (Joukkue → Pelaajat),
+ * typed in by an admin; empty clears it. Digits only, 5–10, one record per number (the table's checks).
+ */
+export async function setFaId(fd: FormData): Promise<void> {
+  await requireArea('admin');
+  const back = String(fd.get('back') ?? '');
+  const p = z.object({ id: uuid, fa_id: z.string().transform((v) => v.replace(/\s+/g, '')).pipe(z.union([z.literal(''), z.string().regex(/^[0-9]{5,10}$/)])) })
+    .safeParse({ id: fd.get('id'), fa_id: String(fd.get('fa_id') ?? '') });
+  if (!p.success) go(back, 'pr_faFormat');
+  const supabase = await getSupabase();
+  if (!supabase) go(back, 'pr_error');
+  const { data, error } = await supabase.from('players').update({ fa_id: p.data.fa_id || null }).eq('id', p.data.id).select('id');
+  if (error || !data?.length) {
+    console.error('[player-records] FA ID refused', { code: error?.code, message: error?.message });
+    go(back, error?.code === '23505' ? 'pr_faTaken' : error?.code === '23514' ? 'pr_faFormat' : error?.code === '42703' ? 'pr_notReady' : 'pr_notAllowed');
+  }
+  revalidatePath('/admin/members/players', 'layout');
+  revalidatePath('/me', 'layout');
+  go(back, p.data.fa_id ? 'pr_faSaved' : 'pr_faCleared');
 }
 
 async function call(fd: FormData, fn: 'archive' | 'restore' | 'delete'): Promise<never> {

@@ -2,11 +2,15 @@ import { CREST_RATIO, clubBand } from '@/lib/poster-art';
 
 const GREEN = '#3DAF2C', GOLD = '#EDF70F', INK = '#0b0b0b';
 export const PASS_W = 1000, PASS_H = 1600;
+/** the Palloliitto crest (public/images/palloliitto.png, 187 × 240) */
+const FA_RATIO = 187 / 240;
 export const PHOTO_W = 540, PHOTO_H = 600;
 
 export type PassCard = {
   first: string; last: string; number: number | null; position: string | null; team: string | null; season: string | null;
-  nationality: string[]; since: string | null; tasoId: string | null; photo: string | null; crest: string; qr: string | null; sample: boolean;
+  nationality: string[]; since: string | null; faId: string | null; photo: string | null; crest: string; qr: string | null; sample: boolean;
+  /** the Palloliitto crest (data URL) shown with the FA ID */
+  fa: string | null;
 };
 
 const POSITION: Record<string, string> = { goalkeeper: 'GOALKEEPER', defender: 'DEFENDER', midfielder: 'MIDFIELDER', forward: 'FORWARD' };
@@ -14,7 +18,7 @@ const POSITION: Record<string, string> = { goalkeeper: 'GOALKEEPER', defender: '
 /**
  * The player pass (public.player_pass, migration 0100) as a card the size of a phone screen: the club tab and crest,
  * the player's photo with the shirt number, the name, position, team and nationality, then a white panel with the
- * player's FA ID (Palloliitto, the TASO results service) in large type and a QR code of it. In the club colours (yellow only as a fill with black
+ * player's FA ID (their number in TASO, Palloliitto's registration system) in large type and a QR code of it. In the club colours (yellow only as a fill with black
  * text) and Figtree, like the posters; English, like the posters, so a pass reads the same for everyone.
  */
 export function passCard(p: PassCard) {
@@ -28,7 +32,8 @@ export function passCard(p: PassCard) {
     <span style={{ display: 'flex', alignItems: 'center', height: 46, padding: '0 20px', borderRadius: 999, fontSize: 22, fontWeight: 900, letterSpacing: 2,
       ...(solid ? { background: GOLD, color: INK } : { border: '2px solid rgba(255,255,255,.35)', color: '#fff' }) }}>{text}</span>
   );
-  const id = p.tasoId;
+  const id = p.faId;
+  const faW = (h: number) => Math.round(h * FA_RATIO);
   return (
     <div style={{ width: W, height: H, display: 'flex', position: 'relative', background: INK, color: '#fff', fontFamily: 'Figtree', fontWeight: 700, overflow: 'hidden' }}>
       {/* floodlight glow and a diagonal club-colour sweep behind the photo */}
@@ -65,16 +70,22 @@ export function passCard(p: PassCard) {
         </div>
       </div>
 
-      {/* the player's FA ID and its QR code */}
-      <div style={{ position: 'absolute', left: pad - 16, right: pad - 16, bottom: 74, height: 270, display: 'flex', alignItems: 'center', gap: 28, padding: '0 34px', borderRadius: 36, background: '#fff', color: INK }}>
+      {/* the player's FA ID (with the Palloliitto crest) and its QR code */}
+      <div style={{ position: 'absolute', left: pad - 16, right: pad - 16, bottom: 74, height: 270, display: 'flex', alignItems: 'center', gap: 26, padding: '0 34px', borderRadius: 36, background: '#fff', color: INK }}>
         <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0 }}>
-          <span style={{ display: 'flex', fontSize: 22, fontWeight: 900, letterSpacing: 5, color: 'rgba(11,11,11,.55)' }}>PLAYER'S FA ID</span>
-          {id ? <span style={{ display: 'flex', fontSize: id.length > 9 ? 64 : 84, fontWeight: 900, letterSpacing: 4, lineHeight: 1.05, marginTop: 6 }}>{id}</span>
-            : <span style={{ display: 'flex', fontSize: 40, fontWeight: 900, lineHeight: 1.1, marginTop: 10 }}>Coming soon</span>}
-          <span style={{ display: 'flex', fontSize: 21, color: 'rgba(11,11,11,.62)', marginTop: 10 }}>{id ? 'Palloliitto · Football Association of Finland' : 'The club adds it from Palloliitto'}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span style={{ display: 'flex', fontSize: 22, fontWeight: 900, letterSpacing: 5, color: 'rgba(11,11,11,.55)' }}>PLAYER'S FA ID</span>
+          </div>
+          {id ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8 }}>
+              {p.fa ? <img src={p.fa} alt="" width={faW(64)} height={64} style={{ width: faW(64), height: 64 }} /> : null}
+              <span style={{ display: 'flex', fontSize: id.length > 9 ? 50 : 62, fontWeight: 900, letterSpacing: 3, lineHeight: 1 }}>{id}</span>
+            </div>
+          ) : <span style={{ display: 'flex', fontSize: 40, fontWeight: 900, lineHeight: 1.1, marginTop: 10 }}>Coming soon</span>}
+          <span style={{ display: 'flex', fontSize: 21, color: 'rgba(11,11,11,.62)', marginTop: 12 }}>{id ? 'Suomen Palloliitto · Football Association of Finland' : 'The club adds it from TASO'}</span>
           {p.since ? <span style={{ display: 'flex', fontSize: 21, fontWeight: 900, letterSpacing: 3, marginTop: 14 }}>MEMBER SINCE {p.since}</span> : null}
         </div>
-        {p.qr ? <img src={p.qr} alt="" width={206} height={206} style={{ width: 206, height: 206, flexShrink: 0 }} /> : null}
+        {p.qr ? <img src={p.qr} alt="" width={190} height={190} style={{ width: 190, height: 190, flexShrink: 0 }} /> : null}
       </div>
 
       {p.sample ? <div style={{ position: 'absolute', right: pad, top: 250, display: 'flex', background: '#fff', color: INK, fontSize: 22, fontWeight: 900, letterSpacing: 4, padding: '4px 12px', borderRadius: 6 }}>SAMPLE</div> : null}

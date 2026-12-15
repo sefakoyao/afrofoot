@@ -137,6 +137,8 @@ Every form has an optional meeting time and meeting point and a place. A new pla
 
 **Sign-out after inactivity (release 0.48.0):** the member app signs people out after 60 minutes without activity (warning 2 minutes before). To change it, set `NEXT_PUBLIC_SESSION_IDLE_MINUTES` (5–720) on the `app` project and redeploy. Optional, on paid Supabase plans: Authentication → Sessions → "Inactivity timeout" adds the same limit inside Supabase Auth.
 
+**Remember this device (admins, release 0.114.0):** the "Remember this device for 7 days" option on the two-step sign-in signs its cookie with `TRUSTED_DEVICE_SECRET` (Vercel → the `app` project → Environment Variables, a long random value) or, when that is not set, with `SIGNUP_CHECK_SECRET`. Changing the secret forgets every remembered device. Without either, the option is not shown.
+
 **Robot check secret (required):** in Vercel → the `app` project → Settings → Environment Variables, add `SIGNUP_CHECK_SECRET` with a long random value (for example the output of `openssl rand -base64 32`), then redeploy. It signs the football robot check. Until it is set, the sign-up page says sign-up is not open yet.
 
 **Email sign-up:** works with the email settings you already have. Recommended: Authentication → Email templates → *Confirm signup*, set the link to

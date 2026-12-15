@@ -1805,7 +1805,8 @@
     "webHide": "Me retirer du site du club",
     "webSaved": "Enregistré. Le site affiche le changement d’ici une minute.",
     "birthDate": "Date de naissance",
-    "birthAskAdmin": "Erreur ? Contactez le club."
+    "birthAskAdmin": "Erreur ? Contactez le club.",
+    "e_photoNoAccount": "Ce joueur n’a pas encore de compte, la photo ne peut pas être enregistrée."
   },
   "teams": {
     "title": "Équipes",
@@ -4427,7 +4428,9 @@
     "enrollError": "La connexion en deux étapes n’a pas pu démarrer. Réessayez dans un instant.",
     "e_code": "Saisissez les 6 chiffres de l’application.",
     "e_wrong": "Ce code est incorrect ou expiré. Saisissez le dernier code de l’application.",
-    "e_failed": "Cela n’a pas fonctionné. Réessayez."
+    "e_failed": "Cela n’a pas fonctionné. Réessayez.",
+    "remember": "Se souvenir de cet appareil pendant 7 jours",
+    "rememberHint": "Vous restez connecté sur ce téléphone ou cet ordinateur pendant 7 jours sans le code, même après une absence. Ne cochez pas cette case sur un ordinateur partagé. Se déconnecter oublie l’appareil."
   },
   "squad": {
     "nav": "Planification d’effectif",
@@ -4599,7 +4602,11 @@
     "pr_notReady": "Archiver et supprimer des fiches nécessite une mise à jour de la base de données (migration 0084). Demandez à l’administrateur du site de l’exécuter.",
     "pr_hasHistory": "Cette fiche a un historique (matchs, factures, contrats…) : elle ne peut pas être supprimée. Archivez-la.",
     "pr_hasAccount": "Ce joueur a un compte : utilisez Fusionner ou Supprimer le compte.",
-    "pr_notAllowed": "Vous n’avez pas l’autorisation."
+    "pr_notAllowed": "Vous n’avez pas l’autorisation.",
+    "pr_faSaved": "FA ID enregistré. La carte du joueur l’affiche maintenant.",
+    "pr_faCleared": "FA ID retiré.",
+    "pr_faFormat": "Un FA ID compte 5 à 10 chiffres, comme dans TASO.",
+    "pr_faTaken": "Une autre fiche joueur a déjà ce FA ID. Vérifiez le numéro ou fusionnez les deux fiches."
   },
   "oinv": {
     "title": "Autres factures",
@@ -5024,8 +5031,8 @@
     "adminTitle": "Carte de joueur : {name}",
     "adminLead": "La carte que ce joueur voit sur son profil.",
     "idLabel": "FA ID du joueur",
-    "idMissing": "Pas encore relié. Le club l’ajoute depuis le service de résultats Palloliitto ; demandez à votre entraîneur si vous en avez besoin rapidement.",
-    "idMissingAdmin": "Cette fiche n’est pas encore reliée à un joueur Palloliitto.",
+    "idMissing": "Pas encore ajouté. Le club l’ajoute depuis TASO, le registre de la Palloliitto ; demandez à votre entraîneur si vous en avez besoin rapidement.",
+    "idMissingAdmin": "Pas encore de FA ID. Ajoutez-le ci-dessous depuis TASO.",
     "copy": "Copier",
     "copied": "Copié",
     "download": "Enregistrer sur le téléphone",
@@ -5034,8 +5041,14 @@
     "imgAlt": "Carte de joueur Afro Foot Club de {name}",
     "chip": "FA ID",
     "backToRecords": "Fiches joueurs",
-    "linkHint": "Reliez la fiche au joueur dans Joueurs Palloliitto pour afficher le FA ID.",
-    "linkHere": "Joueurs Palloliitto",
-    "openFull": "Plein écran"
+    "openFull": "Plein écran",
+    "faSave": "Enregistrer",
+    "faPlaceholder": "ex. 35318892",
+    "faTitle": "FA ID",
+    "faHint": "Le numéro du joueur dans TASO, le registre de la Palloliitto : TASO → Joukkue → Pelaajat, le numéro en fin de ligne du joueur. Videz le champ et enregistrez pour le retirer.",
+    "addPhoto": "Ajoutez votre photo à la carte",
+    "photoTitle": "Photo",
+    "photoAdminHint": "Le joueur peut ajouter sa photo sur son profil. Vous pouvez aussi l’ajouter ou la changer ici, par exemple avec une photo de la séance photo du club.",
+    "photoNoAccount": "Cette fiche n’a pas encore de compte, elle ne peut donc pas avoir de photo. Une fois le joueur inscrit, ajoutez la photo ici ou laissez-le l’ajouter."
   }
 }

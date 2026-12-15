@@ -1805,7 +1805,8 @@
     "webHide": "Poista minut seuran verkkosivuilta",
     "webSaved": "Tallennettu. Muutos näkyy verkkosivuilla minuutin kuluessa.",
     "birthDate": "Syntymäaika",
-    "birthAskAdmin": "Väärin? Ota yhteys seuraan."
+    "birthAskAdmin": "Väärin? Ota yhteys seuraan.",
+    "e_photoNoAccount": "Pelaajalla ei ole vielä sovellustiliä, joten kuvaa ei voi tallentaa."
   },
   "teams": {
     "title": "Joukkueet",
@@ -4427,7 +4428,9 @@
     "enrollError": "Kaksivaiheista kirjautumista ei voitu aloittaa. Yritä hetken päästä uudelleen.",
     "e_code": "Syötä sovelluksen 6 numeroa.",
     "e_wrong": "Koodi on väärä tai vanhentunut. Syötä sovelluksen uusin koodi.",
-    "e_failed": "Ei onnistunut. Yritä uudelleen."
+    "e_failed": "Ei onnistunut. Yritä uudelleen.",
+    "remember": "Muista tämä laite 7 päivää",
+    "rememberHint": "Pysyt kirjautuneena tällä puhelimella tai tietokoneella 7 päivää ilman koodia, vaikka olisit välillä poissa. Älä valitse tätä yhteiskäyttöisellä tietokoneella. Uloskirjautuminen unohtaa laitteen."
   },
   "squad": {
     "nav": "Kokoonpanosuunnittelu",
@@ -4599,7 +4602,11 @@
     "pr_notReady": "Pelaajatietojen arkistointi ja poisto vaatii tietokantapäivityksen (migraatio 0084). Pyydä ylläpitäjää ajamaan se.",
     "pr_hasHistory": "Tällä tiedolla on historiaa (pelejä, laskuja, sopimuksia…), joten sitä ei voi poistaa. Arkistoi se.",
     "pr_hasAccount": "Pelaajalla on sovellustili: käytä Yhdistä tilit tai Poista tili.",
-    "pr_notAllowed": "Sinulla ei ole oikeutta tähän."
+    "pr_notAllowed": "Sinulla ei ole oikeutta tähän.",
+    "pr_faSaved": "FA ID tallennettu. Pelaajan kortti näyttää sen nyt.",
+    "pr_faCleared": "FA ID poistettu.",
+    "pr_faFormat": "FA ID:ssä on 5–10 numeroa, kuten TASOssa.",
+    "pr_faTaken": "Toisella pelaajatietueella on jo tämä FA ID. Tarkista numero tai yhdistä tietueet."
   },
   "oinv": {
     "title": "Muut laskut",
@@ -5024,8 +5031,8 @@
     "adminTitle": "Pelaajakortti: {name}",
     "adminLead": "Kortti, jonka pelaaja näkee profiilissaan.",
     "idLabel": "Pelaajan FA ID",
-    "idMissing": "Ei vielä yhdistetty. Seura lisää sen Palloliiton tulospalvelusta; kysy valmentajalta, jos tarvitset sen pian.",
-    "idMissingAdmin": "Tätä tietuetta ei ole vielä yhdistetty Palloliiton pelaajaan.",
+    "idMissing": "Ei vielä lisätty. Seura lisää sen TASOsta, Palloliiton rekisteristä; kysy valmentajalta, jos tarvitset sen pian.",
+    "idMissingAdmin": "Ei vielä FA ID:tä. Lisää se alle TASOsta.",
     "copy": "Kopioi",
     "copied": "Kopioitu",
     "download": "Tallenna puhelimeen",
@@ -5034,8 +5041,14 @@
     "imgAlt": "Afro Foot Clubin pelaajakortti: {name}",
     "chip": "FA ID",
     "backToRecords": "Pelaajatietueet",
-    "linkHint": "Yhdistä tietue pelaajaan Palloliiton pelaajat -sivulla, niin FA ID näkyy.",
-    "linkHere": "Palloliiton pelaajat",
-    "openFull": "Koko koossa"
+    "openFull": "Koko koossa",
+    "faSave": "Tallenna",
+    "faPlaceholder": "esim. 35318892",
+    "faTitle": "FA ID",
+    "faHint": "Pelaajan numero TASOssa, Palloliiton rekisterissä: TASO → Joukkue → Pelaajat, numero pelaajan rivin lopussa. Tyhjennä ja tallenna poistaaksesi.",
+    "addPhoto": "Lisää kuvasi korttiin",
+    "photoTitle": "Kuva",
+    "photoAdminHint": "Pelaaja voi lisätä kuvansa profiiliinsa. Voit myös lisätä tai vaihtaa sen täällä, esimerkiksi seuran kuvauspäivän kuvalla.",
+    "photoNoAccount": "Tällä tietueella ei ole vielä sovellustiliä, joten sille ei voi lisätä kuvaa. Kun pelaaja rekisteröityy, lisää kuva täällä tai anna hänen lisätä se."
   }
 }

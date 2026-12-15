@@ -1805,7 +1805,8 @@
     "webHide": "Remove me from the club website",
     "webSaved": "Saved. The website shows the change within a minute.",
     "birthDate": "Birth date",
-    "birthAskAdmin": "Wrong? Contact the club."
+    "birthAskAdmin": "Wrong? Contact the club.",
+    "e_photoNoAccount": "This player has no app account yet, so the photo cannot be saved."
   },
   "teams": {
     "title": "Teams",
@@ -4427,7 +4428,9 @@
     "enrollError": "Two-step sign-in could not be started. Try again in a moment.",
     "e_code": "Enter the 6 digits from the app.",
     "e_wrong": "That code is not right or has expired. Enter the newest code from the app.",
-    "e_failed": "It did not work. Try again."
+    "e_failed": "It did not work. Try again.",
+    "remember": "Remember this device for 7 days",
+    "rememberHint": "You stay signed in on this phone or computer for 7 days without the code, even when you are away for a while. Do not tick this on a shared computer. Signing out forgets the device."
   },
   "squad": {
     "nav": "Squad planner",
@@ -4599,7 +4602,11 @@
     "pr_notReady": "Archiving and deleting player records needs a database update (migration 0084). Ask the site administrator to run it.",
     "pr_hasHistory": "This record has history (games, invoices, contracts…), so it cannot be deleted. Archive it instead.",
     "pr_hasAccount": "This player has an app account: use Merge accounts or Delete account.",
-    "pr_notAllowed": "You are not allowed to do this."
+    "pr_notAllowed": "You are not allowed to do this.",
+    "pr_faSaved": "FA ID saved. The player's pass shows it now.",
+    "pr_faCleared": "FA ID removed.",
+    "pr_faFormat": "An FA ID has 5 to 10 digits, as in TASO.",
+    "pr_faTaken": "Another player record already has this FA ID. Check the number, or merge the two records."
   },
   "oinv": {
     "title": "Other invoices",
@@ -5024,8 +5031,8 @@
     "adminTitle": "Player pass: {name}",
     "adminLead": "The pass this player sees on their profile.",
     "idLabel": "Player's FA ID",
-    "idMissing": "Not linked yet. The club adds it from the Palloliitto results service; ask your coach if you need it soon.",
-    "idMissingAdmin": "This record is not linked to a Palloliitto player yet.",
+    "idMissing": "Not added yet. The club adds it from TASO, Palloliitto's registration system; ask your coach if you need it soon.",
+    "idMissingAdmin": "No FA ID yet. Add it below from TASO.",
     "copy": "Copy",
     "copied": "Copied",
     "download": "Save to phone",
@@ -5034,8 +5041,14 @@
     "imgAlt": "Afro Foot Club player pass of {name}",
     "chip": "FA ID",
     "backToRecords": "Player records",
-    "linkHint": "Link the record to the player in Palloliitto players to show the FA ID.",
-    "linkHere": "Palloliitto players",
-    "openFull": "Full size"
+    "openFull": "Full size",
+    "faSave": "Save",
+    "faPlaceholder": "e.g. 35318892",
+    "faTitle": "FA ID",
+    "faHint": "The player's number in TASO, Palloliitto's registration system: TASO → Joukkue → Pelaajat, the number at the end of the player's row. Leave it empty and save to remove it.",
+    "addPhoto": "Add your photo to the pass",
+    "photoTitle": "Photo",
+    "photoAdminHint": "The player can add their own photo on their profile. You can also add or change it here, for example with a photo from the club's photo day.",
+    "photoNoAccount": "This record has no app account yet, so it cannot have a photo. Once the player signs up, add the photo here or let them add it."
   }
 }

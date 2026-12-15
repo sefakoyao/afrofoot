@@ -94,7 +94,7 @@ async function PlayerSections({ member, sp, back }: { member: Member; sp: Search
             <p className="mt-3 text-xs text-muted">{t('clubSetNote')}</p>
           </section>
           {supabase && me?.id ? <MyShirtNumber db={supabase} playerId={me.id} result={sp.result} back={back} /> : null}
-          <section className="rounded-card border border-line bg-raised p-6" aria-labelledby="photo-h">
+          <section id="photo" className="scroll-mt-24 rounded-card border border-line bg-raised p-6" aria-labelledby="photo-h">
             <h2 id="photo-h" className="mb-3 font-display text-lg font-extrabold">{t('photoTitle')}</h2>
             <PhotoForm current={signed?.data?.signedUrl ?? null} name={`${member.firstName} ${member.lastName}`.trim() || member.email || member.phone || ''} />
           </section>

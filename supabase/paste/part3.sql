@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, 20260101000092_expense_receipts.sql, 20260101000093_mobilepay.sql, 20260101000094_pitch_watch.sql, 20260101000095_merge_keeps_logins.sql, 20260101000096_merge_contracts.sql, 20260101000097_media_library.sql, 20260101000098_match_lineups.sql, 20260101000099_event_signups.sql, 20260101000100_player_pass.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, 20260101000092_expense_receipts.sql, 20260101000093_mobilepay.sql, 20260101000094_pitch_watch.sql, 20260101000095_merge_keeps_logins.sql, 20260101000096_merge_contracts.sql, 20260101000097_media_library.sql, 20260101000098_match_lineups.sql, 20260101000099_event_signups.sql, 20260101000100_player_pass.sql, 20260101000101_player_fa_id.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -7963,6 +7963,65 @@ grant execute on function public.player_pass(uuid) to authenticated;
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.113.0','feature','Player pass',
   'Every player has a digital club pass on their profile: the club crest, their photo, name, shirt number, team, season and their FA ID from Palloliitto, with a QR code. Players can save it to their phone; admins see each player''s FA ID and pass.','2026-12-15')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000101_player_fa_id.sql =====
+-- 0101 The player's FA ID (release 0.114.0). The player pass (0100) showed the player's id in the Palloliitto results
+-- service (federation_players.external_id), which is not the number the club and the FA use: the player's number in
+-- TASO, Palloliitto's registration system (e.g. 35318892), which the results service does not send. It is now kept on
+-- the player record, typed in by an admin from TASO (Joukkue → Pelaajat).
+--  * players.fa_id: digits only (5–10), one record per number. Admins set it; players cannot (restrict_columns keeps
+--    their own updates to the fields they may edit, and fa_id is not one of them).
+--  * public.player_pass returns fa_id (in place of the results-service id).
+-- Safe to run more than once.
+
+alter table players add column if not exists fa_id text;
+alter table players drop constraint if exists players_fa_id_format;
+alter table players add constraint players_fa_id_format check (fa_id is null or fa_id ~ '^[0-9]{5,10}$');
+create unique index if not exists players_fa_id_key on players (fa_id) where fa_id is not null;
+
+drop function if exists public.player_pass(uuid);
+create function public.player_pass(p_player uuid default null)
+returns table (
+  player_id uuid, first_name text, last_name text, "position" text, photo_path text, joined_on date, nationality text[],
+  fa_id text, team_name text, jersey_number int, season_name text, has_account boolean
+)
+language plpgsql stable security definer set search_path = public as $$
+declare v_player uuid;
+begin
+  if auth.uid() is null then raise exception 'Sign in to see a player pass' using errcode = '42501'; end if;
+  if p_player is null then
+    select p.id into v_player from players p where p.profile_id = auth.uid();
+  elsif app.is_admin() then
+    v_player := p_player;
+  else
+    select p.id into v_player from players p where p.id = p_player and p.profile_id = auth.uid();
+    if v_player is null then raise exception 'Only admins see other players'' passes' using errcode = '42501'; end if;
+  end if;
+  if v_player is null then return; end if;
+  return query
+    select p.id, p.first_name, p.last_name, p.position::text, p.photo_path, p.joined_on, p.nationality,
+      p.fa_id, cur.team_name, cur.jersey_number, cur.season_name, p.profile_id is not null
+    from players p
+    left join lateral (
+      select t.name as team_name, tp.jersey_number, s.name as season_name
+      from team_players tp
+      join team_seasons ts on ts.id = tp.team_season_id
+      join teams t on t.id = ts.team_id
+      join seasons s on s.id = ts.season_id
+      where tp.player_id = p.id and tp.left_on is null and s.is_current
+      order by tp.jersey_number is null, t.name
+      limit 1
+    ) cur on true
+    where p.id = v_player;
+end $$;
+revoke all on function public.player_pass(uuid) from public, anon;
+grant execute on function public.player_pass(uuid) to authenticated;
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.114.0','fix','Remember this device; the FA ID on the player pass',
+  'Admins can tick "Remember this device for 7 days" on the two-step sign-in. The player pass now shows the player''s FA ID, the number in TASO (Palloliitto''s registration system), instead of the id used by the results service. Admins add it to each player record in Player records.','2026-12-15')
 on conflict (version) do nothing;
 
 

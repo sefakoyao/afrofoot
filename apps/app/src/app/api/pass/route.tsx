@@ -33,14 +33,14 @@ export async function GET(req: NextRequest) {
   if (asked && !/^[0-9a-f-]{36}$/i.test(asked)) return new Response('Not found', { status: 404 });
   const pass = await loadPass(supabase, asked ?? undefined);
   if (!pass) return new Response('Not found', { status: 404 });
-  const [photo, crest] = await Promise.all([passPhoto(supabase, pass.photoPath, PHOTO_W, PHOTO_H), dataUrl(`${req.nextUrl.origin}/afc-logo.png`)]);
+  const [photo, crest, fa] = await Promise.all([passPhoto(supabase, pass.photoPath, PHOTO_W, PHOTO_H), dataUrl(`${req.nextUrl.origin}/afc-logo.png`), dataUrl(`${req.nextUrl.origin}/images/palloliitto.png`)]);
   const card = passCard({
     first: pass.firstName, last: pass.lastName, number: pass.number, position: pass.position, team: pass.team, season: pass.season,
-    nationality: pass.nationality, since: pass.joinedOn?.slice(0, 4) ?? null, tasoId: pass.tasoId, photo, crest,
-    qr: pass.tasoId ? qrDataUrl(pass.tasoId) : null, sample: false,
+    nationality: pass.nationality, since: pass.joinedOn?.slice(0, 4) ?? null, faId: pass.faId, photo, crest,
+    qr: pass.faId ? qrDataUrl(pass.faId) : null, sample: false, fa,
   });
   const name = `afrofoot-pass-${`${pass.firstName}-${pass.lastName}`.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`;
   return new ImageResponse(card, { width: PASS_W, height: PASS_H, fonts: FONTS, headers: q.get('download') === '1'
     ? { 'Content-Disposition': `attachment; filename="${name}"`, 'Cache-Control': 'private, no-store' }
-    : { 'Cache-Control': 'private, max-age=60' } });
+    : { 'Cache-Control': 'private, no-store' } });   // never an old copy: the number on the card must be the current one
 }

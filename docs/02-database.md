@@ -122,3 +122,7 @@ Release-log entry only (no schema change).
 ## 0100 Player pass
 - `public.player_pass(p_player uuid default null)` (security definer, authenticated only): without an id the caller's own player record, with an id any player's for an admin (a non-admin only their own). Returns name, position, photo path, joined date, nationality, the TASO ID (`federation_players.external_id` of the linked record), this season's team and shirt number, and whether the record has an account. Players still cannot read `federation_players`. The card is drawn by `/api/pass` (app).
 
+## 0101 The player's FA ID
+- `players.fa_id`: the player's number in TASO, Palloliitto's registration system (digits, 5–10; unique). It is not `federation_players.external_id`, which is the results service's own player id. Set by admins only (players' own updates are limited by `app.restrict_columns`, which does not list it); audited.
+- `public.player_pass` returns `fa_id` in place of the results-service id (the function was dropped and created again, because its columns changed).
+
