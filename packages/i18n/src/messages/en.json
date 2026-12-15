@@ -5017,5 +5017,25 @@
     "m_storage": "The picture could not be stored. Try again.",
     "m_title": "The note is at most 80 characters.",
     "m_someAdded": "Some pictures were added; one could not be. Check it and try again."
+  },
+  "pass": {
+    "title": "My player pass",
+    "lead": "Your Afro Foot Club pass with your FA ID from Palloliitto, the Football Association of Finland. Save it to your phone and show it whenever someone asks for your player ID.",
+    "adminTitle": "Player pass: {name}",
+    "adminLead": "The pass this player sees on their profile.",
+    "idLabel": "Player's FA ID",
+    "idMissing": "Not linked yet. The club adds it from the Palloliitto results service; ask your coach if you need it soon.",
+    "idMissingAdmin": "This record is not linked to a Palloliitto player yet.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "download": "Save to phone",
+    "open": "Pass",
+    "photoHint": "The pass uses your profile photo. Change it below under Photo.",
+    "imgAlt": "Afro Foot Club player pass of {name}",
+    "chip": "FA ID",
+    "backToRecords": "Player records",
+    "linkHint": "Link the record to the player in Palloliitto players to show the FA ID.",
+    "linkHere": "Palloliitto players",
+    "openFull": "Full size"
   }
 }

@@ -1,3 +1,5 @@
+import { PassSection } from '@/components/pass/PassSection';
+import { loadPass } from '@/lib/pass';
 import { isPlayerRole } from '@afrofoot/db';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -26,8 +28,12 @@ type Search = { website?: string; reminders?: string; result?: string };
 export async function ProfileView({ member, sp, back }: { member: Member; sp: Search; back: ProfileBack }) {
   const [t, tr] = await Promise.all([getTranslations('account'), getTranslations('role')]);
   const playing = isPlayerRole(member.role);
+  // the player pass (0100) first: what players come back for
+  const supabase = playing ? await getSupabase() : null;
+  const pass = supabase ? await loadPass(supabase) : null;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5" data-profile-view>
+      {pass ? <PassSection pass={pass} /> : null}
       <section className="rounded-card border border-line bg-raised p-6">
         <h1 className="font-display text-2xl font-extrabold">{t('title')}</h1>
         <p className="mt-1 text-muted">{t('lead')}</p>

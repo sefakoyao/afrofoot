@@ -3,6 +3,13 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Player pass with the FA ID (branch phase2/player-pass, release 0.113.0, migration 0100)
+- **My player pass** at the top of each player's profile (Me tab): a phone-sized card with the club tab and crest, the player's photo, shirt number, first name and surname, position, team, nationality and season, and a white panel with the **player's FA ID** (Palloliitto, from the TASO integration) in large type and as a QR code, plus "Member since". Without an FA ID link the card says "Coming soon".
+- **Save to phone** downloads the card as a PNG; **Full size** opens it; the ID can be copied for forms.
+- **Admins:** Player records show an FA ID chip and a **Pass** button; the player's pass page shows the same card and ID (with a link to Palloliitto players when it is not linked yet).
+- Migration 0100: `public.player_pass(player)`: a player's own pass (players cannot read `federation_players` itself), any player's for admins; no birth date, contact details or fees. Tests: `F17_player_pass.sql`.
+- Texts in en / fi / fr / ar (the card itself is in English, like the posters).
+
 ## Unreleased – Edit trainings and games from Events (branch phase2/edit-sport-events, release 0.112.0, no migration)
 - Admin or Coach → Events → ⋯ → **Edit** now also opens trainings and games, on the same Edit page as other events.
 - Training: title, date, start and end, meeting time and point, place, focus, shown on the website or not.

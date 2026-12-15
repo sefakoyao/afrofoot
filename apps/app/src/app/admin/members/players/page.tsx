@@ -20,14 +20,17 @@ type Row = { id: string; first_name: string; last_name: string; status: string; 
  */
 export default async function PlayerRecordsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireArea('admin');
-  const [sp, t, supabase] = await Promise.all([searchParams, getTranslations('precs'), getSupabase()]);
+  const [sp, t, tp, supabase] = await Promise.all([searchParams, getTranslations('precs'), getTranslations('pass'), getSupabase()]);
   if (!supabase) return null;
   const q = one(sp.q).trim().toLowerCase();
   const view = ['dupes', 'archived', 'noaccount'].includes(one(sp.view)) ? one(sp.view) : 'all';
-  const [{ data }, del] = await Promise.all([
+  const [{ data }, del, { data: fedRows }] = await Promise.all([
     supabase.from('players').select('id, first_name, last_name, status, profile_id, profiles(email, phone, status), team_players(left_on, team_seasons(teams(name), seasons(is_current)))').order('last_name').order('first_name').limit(3000),
     supabase.rpc('deletable_players'),
+    // the FA ID (TASO player ID) of each linked record (Palloliitto players; admin_all)
+    supabase.from('federation_players').select('player_id, external_id').not('player_id', 'is', null),
   ]);
+  const tasoOf = new Map(((fedRows ?? []) as { player_id: string; external_id: string }[]).map((f) => [f.player_id, f.external_id]));
   const ready = !del.error;
   const deletable = new Set((del.data as string[] | null) ?? []);
   const all = (data ?? []) as unknown as Row[];
@@ -80,6 +83,7 @@ export default async function PlayerRecordsPage({ searchParams }: { searchParams
                     <bdi className="font-display font-extrabold">{r.first_name} {r.last_name}</bdi>
                     {isDupe(r) ? <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink-950" data-precs-dupe>{t('dupe')}</span> : null}
                     {archived(r) ? <span className="rounded-full bg-line px-2 py-0.5 text-xs font-bold" data-precs-archived>{t('archived')}</span> : null}
+                    {tasoOf.get(r.id) ? <span className="rounded-full bg-fg/10 px-2 py-0.5 text-xs font-bold" data-precs-taso={tasoOf.get(r.id)}>{tp('chip')} <span dir="ltr" className="tabular-nums">{tasoOf.get(r.id)}</span></span> : null}
                   </p>
                   <p className="text-sm text-muted">
                     {r.profiles ? <span dir="ltr">{r.profiles.email ?? r.profiles.phone ?? t('account')}</span> : <span data-precs-noaccount>{t('noAccount')}</span>}
@@ -87,6 +91,7 @@ export default async function PlayerRecordsPage({ searchParams }: { searchParams
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  <Link href={`/admin/members/players/${r.id}`} className={`${btn} inline-flex items-center border-accent text-pitch`} data-precs-pass>{tp('open')}</Link>
                   {archived(r) ? (
                     <form action={restorePlayer}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="back" value={back} /><button className={`${btn} border-fg`} data-precs-restore>{t('restore')}</button></form>
                   ) : (
