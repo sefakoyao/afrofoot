@@ -38,7 +38,6 @@ export async function GET(req: NextRequest) {
     first: pass.firstName, last: pass.lastName, number: pass.number, position: pass.position, team: pass.team, season: pass.season,
     nationality: pass.nationality, since: pass.joinedOn?.slice(0, 4) ?? null, faId: pass.faId, photo, crest,
     qr: pass.faId ? qrDataUrl(pass.faId) : null, sample: false, fa,
-    layout: (['a', 'b', 'c'] as const).find((x) => x === q.get('layout')) ?? 'a',
   });
   const name = `afrofoot-pass-${`${pass.firstName}-${pass.lastName}`.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`;
   return new ImageResponse(card, { width: PASS_W, height: PASS_H, fonts: FONTS, headers: q.get('download') === '1'

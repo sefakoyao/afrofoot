@@ -11,8 +11,6 @@ export type PassCard = {
   nationality: string[]; since: string | null; faId: string | null; photo: string | null; crest: string; qr: string | null; sample: boolean;
   /** the Palloliitto crest (data URL) shown with the FA ID */
   fa: string | null;
-  /** where the Palloliitto crest sits: a = before the number, b = a tall crest on the left of the panel, c = beside the label */
-  layout?: 'a' | 'b' | 'c';
 };
 
 const POSITION: Record<string, string> = { goalkeeper: 'GOALKEEPER', defender: 'DEFENDER', midfielder: 'MIDFIELDER', forward: 'FORWARD' };
@@ -35,7 +33,6 @@ export function passCard(p: PassCard) {
       ...(solid ? { background: GOLD, color: INK } : { border: '2px solid rgba(255,255,255,.35)', color: '#fff' }) }}>{text}</span>
   );
   const id = p.faId;
-  const layout = p.layout ?? 'a';
   const faW = (h: number) => Math.round(h * FA_RATIO);
   return (
     <div style={{ width: W, height: H, display: 'flex', position: 'relative', background: INK, color: '#fff', fontFamily: 'Figtree', fontWeight: 700, overflow: 'hidden' }}>
@@ -75,15 +72,13 @@ export function passCard(p: PassCard) {
 
       {/* the player's FA ID (with the Palloliitto crest) and its QR code */}
       <div style={{ position: 'absolute', left: pad - 16, right: pad - 16, bottom: 74, height: 270, display: 'flex', alignItems: 'center', gap: 26, padding: '0 34px', borderRadius: 36, background: '#fff', color: INK }}>
-        {layout === 'b' && p.fa ? <img src={p.fa} alt="" width={faW(170)} height={170} style={{ width: faW(170), height: 170, flexShrink: 0 }} /> : null}
         <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            {layout === 'c' && p.fa ? <img src={p.fa} alt="" width={faW(40)} height={40} style={{ width: faW(40), height: 40 }} /> : null}
             <span style={{ display: 'flex', fontSize: 22, fontWeight: 900, letterSpacing: 5, color: 'rgba(11,11,11,.55)' }}>PLAYER'S FA ID</span>
           </div>
           {id ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8 }}>
-              {layout === 'a' && p.fa ? <img src={p.fa} alt="" width={faW(64)} height={64} style={{ width: faW(64), height: 64 }} /> : null}
+              {p.fa ? <img src={p.fa} alt="" width={faW(64)} height={64} style={{ width: faW(64), height: 64 }} /> : null}
               <span style={{ display: 'flex', fontSize: id.length > 9 ? 50 : 62, fontWeight: 900, letterSpacing: 3, lineHeight: 1 }}>{id}</span>
             </div>
           ) : <span style={{ display: 'flex', fontSize: 40, fontWeight: 900, lineHeight: 1.1, marginTop: 10 }}>Coming soon</span>}
