@@ -6,7 +6,7 @@ export const PHOTO_W = 540, PHOTO_H = 600;
 
 export type PassCard = {
   first: string; last: string; number: number | null; position: string | null; team: string | null; season: string | null;
-  nationality: string[]; since: string | null; tasoId: string | null; photo: string | null; crest: string; qr: string | null; sample: boolean;
+  nationality: string[]; since: string | null; faId: string | null; photo: string | null; crest: string; qr: string | null; sample: boolean;
 };
 
 const POSITION: Record<string, string> = { goalkeeper: 'GOALKEEPER', defender: 'DEFENDER', midfielder: 'MIDFIELDER', forward: 'FORWARD' };
@@ -14,7 +14,7 @@ const POSITION: Record<string, string> = { goalkeeper: 'GOALKEEPER', defender: '
 /**
  * The player pass (public.player_pass, migration 0100) as a card the size of a phone screen: the club tab and crest,
  * the player's photo with the shirt number, the name, position, team and nationality, then a white panel with the
- * player's FA ID (Palloliitto, the TASO results service) in large type and a QR code of it. In the club colours (yellow only as a fill with black
+ * player's FA ID (their number in TASO, Palloliitto's registration system) in large type and a QR code of it. In the club colours (yellow only as a fill with black
  * text) and Figtree, like the posters; English, like the posters, so a pass reads the same for everyone.
  */
 export function passCard(p: PassCard) {
@@ -28,7 +28,7 @@ export function passCard(p: PassCard) {
     <span style={{ display: 'flex', alignItems: 'center', height: 46, padding: '0 20px', borderRadius: 999, fontSize: 22, fontWeight: 900, letterSpacing: 2,
       ...(solid ? { background: GOLD, color: INK } : { border: '2px solid rgba(255,255,255,.35)', color: '#fff' }) }}>{text}</span>
   );
-  const id = p.tasoId;
+  const id = p.faId;
   return (
     <div style={{ width: W, height: H, display: 'flex', position: 'relative', background: INK, color: '#fff', fontFamily: 'Figtree', fontWeight: 700, overflow: 'hidden' }}>
       {/* floodlight glow and a diagonal club-colour sweep behind the photo */}

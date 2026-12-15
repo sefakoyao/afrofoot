@@ -4601,7 +4601,11 @@
     "pr_notReady": "Archiver et supprimer des fiches nécessite une mise à jour de la base de données (migration 0084). Demandez à l’administrateur du site de l’exécuter.",
     "pr_hasHistory": "Cette fiche a un historique (matchs, factures, contrats…) : elle ne peut pas être supprimée. Archivez-la.",
     "pr_hasAccount": "Ce joueur a un compte : utilisez Fusionner ou Supprimer le compte.",
-    "pr_notAllowed": "Vous n’avez pas l’autorisation."
+    "pr_notAllowed": "Vous n’avez pas l’autorisation.",
+    "pr_faSaved": "FA ID enregistré. La carte du joueur l’affiche maintenant.",
+    "pr_faCleared": "FA ID retiré.",
+    "pr_faFormat": "Un FA ID compte 5 à 10 chiffres, comme dans TASO.",
+    "pr_faTaken": "Une autre fiche joueur a déjà ce FA ID. Vérifiez le numéro ou fusionnez les deux fiches."
   },
   "oinv": {
     "title": "Autres factures",
@@ -5026,8 +5030,8 @@
     "adminTitle": "Carte de joueur : {name}",
     "adminLead": "La carte que ce joueur voit sur son profil.",
     "idLabel": "FA ID du joueur",
-    "idMissing": "Pas encore relié. Le club l’ajoute depuis le service de résultats Palloliitto ; demandez à votre entraîneur si vous en avez besoin rapidement.",
-    "idMissingAdmin": "Cette fiche n’est pas encore reliée à un joueur Palloliitto.",
+    "idMissing": "Pas encore ajouté. Le club l’ajoute depuis TASO, le registre de la Palloliitto ; demandez à votre entraîneur si vous en avez besoin rapidement.",
+    "idMissingAdmin": "Pas encore de FA ID. Ajoutez-le ci-dessous depuis TASO.",
     "copy": "Copier",
     "copied": "Copié",
     "download": "Enregistrer sur le téléphone",
@@ -5036,8 +5040,10 @@
     "imgAlt": "Carte de joueur Afro Foot Club de {name}",
     "chip": "FA ID",
     "backToRecords": "Fiches joueurs",
-    "linkHint": "Reliez la fiche au joueur dans Joueurs Palloliitto pour afficher le FA ID.",
-    "linkHere": "Joueurs Palloliitto",
-    "openFull": "Plein écran"
+    "openFull": "Plein écran",
+    "faSave": "Enregistrer",
+    "faPlaceholder": "ex. 35318892",
+    "faTitle": "FA ID",
+    "faHint": "Le numéro du joueur dans TASO, le registre de la Palloliitto : TASO → Joukkue → Pelaajat, le numéro en fin de ligne du joueur. Videz le champ et enregistrez pour le retirer."
   }
 }

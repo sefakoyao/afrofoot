@@ -4601,7 +4601,11 @@
     "pr_notReady": "Pelaajatietojen arkistointi ja poisto vaatii tietokantapäivityksen (migraatio 0084). Pyydä ylläpitäjää ajamaan se.",
     "pr_hasHistory": "Tällä tiedolla on historiaa (pelejä, laskuja, sopimuksia…), joten sitä ei voi poistaa. Arkistoi se.",
     "pr_hasAccount": "Pelaajalla on sovellustili: käytä Yhdistä tilit tai Poista tili.",
-    "pr_notAllowed": "Sinulla ei ole oikeutta tähän."
+    "pr_notAllowed": "Sinulla ei ole oikeutta tähän.",
+    "pr_faSaved": "FA ID tallennettu. Pelaajan kortti näyttää sen nyt.",
+    "pr_faCleared": "FA ID poistettu.",
+    "pr_faFormat": "FA ID:ssä on 5–10 numeroa, kuten TASOssa.",
+    "pr_faTaken": "Toisella pelaajatietueella on jo tämä FA ID. Tarkista numero tai yhdistä tietueet."
   },
   "oinv": {
     "title": "Muut laskut",
@@ -5026,8 +5030,8 @@
     "adminTitle": "Pelaajakortti: {name}",
     "adminLead": "Kortti, jonka pelaaja näkee profiilissaan.",
     "idLabel": "Pelaajan FA ID",
-    "idMissing": "Ei vielä yhdistetty. Seura lisää sen Palloliiton tulospalvelusta; kysy valmentajalta, jos tarvitset sen pian.",
-    "idMissingAdmin": "Tätä tietuetta ei ole vielä yhdistetty Palloliiton pelaajaan.",
+    "idMissing": "Ei vielä lisätty. Seura lisää sen TASOsta, Palloliiton rekisteristä; kysy valmentajalta, jos tarvitset sen pian.",
+    "idMissingAdmin": "Ei vielä FA ID:tä. Lisää se alle TASOsta.",
     "copy": "Kopioi",
     "copied": "Kopioitu",
     "download": "Tallenna puhelimeen",
@@ -5036,8 +5040,10 @@
     "imgAlt": "Afro Foot Clubin pelaajakortti: {name}",
     "chip": "FA ID",
     "backToRecords": "Pelaajatietueet",
-    "linkHint": "Yhdistä tietue pelaajaan Palloliiton pelaajat -sivulla, niin FA ID näkyy.",
-    "linkHere": "Palloliiton pelaajat",
-    "openFull": "Koko koossa"
+    "openFull": "Koko koossa",
+    "faSave": "Tallenna",
+    "faPlaceholder": "esim. 35318892",
+    "faTitle": "FA ID",
+    "faHint": "Pelaajan numero TASOssa, Palloliiton rekisterissä: TASO → Joukkue → Pelaajat, numero pelaajan rivin lopussa. Tyhjennä ja tallenna poistaaksesi."
   }
 }

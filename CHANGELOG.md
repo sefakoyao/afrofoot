@@ -3,7 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
-## Unreleased – Remember this device for admins (branch phase2/remember-device, release 0.114.0, no migration)
+## Unreleased – Remember this device for admins; the FA ID on the player pass (branch phase2/remember-device, release 0.114.0, migration 0101)
+- **Fix: the player pass showed the wrong ID.** It showed the player's id in the Palloliitto results service (e.g. 1236462), not the FA ID the club uses: the player's number in TASO, Palloliitto's registration system (e.g. 35318892), which the results service does not send. The FA ID is now kept on the player record (`players.fa_id`, migration 0101) and the pass, its QR code and the Player records chip show it.
+- **Admins add the FA ID** in Player records (a box on each record) or on the player's pass page, copied from TASO → Joukkue → Pelaajat. Digits only (5–10), one record per number; players cannot change it.
+- The pass image is no longer cached and its address carries the FA ID, so a phone never shows a card with an older number.
 - Two-step sign-in: a new **Remember this device for 7 days** option under the 6-digit code. On that phone or computer the admin stays signed in for 7 days without the code, also after being away (the inactivity sign-out is skipped for that confirmed session). Signing out, or the 7 days passing, forgets the device; then the next sign-in asks for the code again.
 - How it works: the confirmed session is kept (the database still only gives admin rights to a session confirmed with the code); the device is marked with an httpOnly cookie naming the account and the end time, signed with HMAC-SHA-256 (`TRUSTED_DEVICE_SECRET`, else the existing `SIGNUP_CHECK_SECRET`). A cookie for another account, a changed one, or one on a session not confirmed with the code does not count and is removed.
 - Texts in en / fi / fr / ar.
