@@ -10,6 +10,8 @@ import { BottomBar, type TabItem } from './BottomBar';
 import type { NavIconName } from './NavIcon';
 import { LionWatermark } from './LionWatermark';
 import { IdleGuard } from './IdleGuard';
+import { cookies } from 'next/headers';
+import { TRUST_COOKIE, trustedUntil } from '@/lib/trusted';
 import { idleMinutes } from '@/lib/idle';
 import { getSupabase } from '@/lib/supabase/server';
 
@@ -33,10 +35,12 @@ export async function AppShell({ area, member, nav, tabs, children }: { area: Ar
   // 0064: the club's communications people (not admins) reach the website pages from any area
   const supabase = area !== 'admin' ? await getSupabase() : null;
   const publisher = supabase ? !!(await supabase.rpc('can_publish')).data : false;
+  // a device remembered after the two-step sign-in is not signed out for inactivity (lib/trusted.ts, also the middleware)
+  const remembered = member.aal === 'aal2' && (await trustedUntil((await cookies()).get(TRUST_COOKIE)?.value, member.id)) > 0;
   return (
     <div data-surface={SURFACE[area]} className="relative isolate flex min-h-screen flex-col">
       <LionWatermark opacity={0.09} />
-      <IdleGuard minutes={idleMinutes()} />
+      {remembered ? null : <IdleGuard minutes={idleMinutes()} />}
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent">{t('skipToContent')}</a>
       <header className="sticky top-0 z-30 bg-ink-950 text-white">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">

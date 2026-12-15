@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Remember this device for admins (branch phase2/remember-device, release 0.114.0, no migration)
+- Two-step sign-in: a new **Remember this device for 7 days** option under the 6-digit code. On that phone or computer the admin stays signed in for 7 days without the code, also after being away (the inactivity sign-out is skipped for that confirmed session). Signing out, or the 7 days passing, forgets the device; then the next sign-in asks for the code again.
+- How it works: the confirmed session is kept (the database still only gives admin rights to a session confirmed with the code); the device is marked with an httpOnly cookie naming the account and the end time, signed with HMAC-SHA-256 (`TRUSTED_DEVICE_SECRET`, else the existing `SIGNUP_CHECK_SECRET`). A cookie for another account, a changed one, or one on a session not confirmed with the code does not count and is removed.
+- Texts in en / fi / fr / ar.
+
 ## Unreleased – Player pass with the FA ID (branch phase2/player-pass, release 0.113.0, migration 0100)
 - **My player pass** at the top of each player's profile (Me tab): a phone-sized card with the club tab and crest, the player's photo, shirt number, first name and surname, position, team, nationality and season, and a white panel with the **player's FA ID** (Palloliitto, from the TASO integration) in large type and as a QR code, plus "Member since". Without an FA ID link the card says "Coming soon".
 - **Save to phone** downloads the card as a PNG; **Full size** opens it; the ID can be copied for forms.

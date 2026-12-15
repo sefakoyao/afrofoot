@@ -7,6 +7,8 @@ import { requireMember } from '@/lib/auth';
 import { safeNext } from '@/lib/paths';
 import { getSupabase } from '@/lib/supabase/server';
 import { serviceClient } from '@/lib/supabase/service';
+import { cookies, headers } from 'next/headers';
+import { TRUST_COOKIE, trustCookieOptions, trustValue } from '@/lib/trusted';
 
 export type MfaState = { status: 'idle' } | { status: 'error'; error: 'code' | 'wrong' | 'failed' };
 
@@ -16,7 +18,7 @@ export type MfaState = { status: 'idle' } | { status: 'error'; error: 'code' | '
  * admin continues where they were going.
  */
 export async function verifyMfa(_: MfaState, fd: FormData): Promise<MfaState> {
-  await requireMember('/mfa');
+  const member = await requireMember('/mfa');
   const p = z.object({ factorId: z.string().uuid(), code: z.string().trim().regex(/^\d{6}$/) }).safeParse({ factorId: fd.get('factorId'), code: String(fd.get('code') ?? '').replace(/\s+/g, '') });
   if (!p.success) return { status: 'error', error: 'code' };
   const supabase = await getSupabase();
@@ -25,6 +27,14 @@ export async function verifyMfa(_: MfaState, fd: FormData): Promise<MfaState> {
   if (error) {
     console.error('[mfa] verify refused', { code: error.code, status: error.status });
     return { status: 'error', error: error.status === 422 || error.status === 400 || /invalid|expired/i.test(error.message) ? 'wrong' : 'failed' };
+  }
+  // "Remember this device for 7 days" (lib/trusted.ts): this confirmed session stays signed in on this device
+  if (fd.get('remember') === 'on') {
+    const trust = await trustValue(member.id);
+    if (trust) {
+      const secure = (await headers()).get('x-forwarded-proto') === 'https' || process.env.NODE_ENV === 'production';
+      (await cookies()).set(TRUST_COOKIE, trust.value, trustCookieOptions(secure, trust.maxAge));
+    }
   }
   redirect(safeNext(fd.get('next')) ?? '/admin');
 }

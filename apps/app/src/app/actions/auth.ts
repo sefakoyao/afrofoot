@@ -15,6 +15,7 @@ import { getSupabase } from '@/lib/supabase/server';
 import { supabaseEnvReport, supabaseTarget } from '@/lib/env';
 import { isFeeBlock } from '@/lib/supabase/middleware';
 import { isSocialProvider } from '@/lib/auth-providers';
+import { TRUST_COOKIE } from '@/lib/trusted';
 import { IDLE_COOKIE } from '@/lib/idle';
 import { errorDetail, logSignin, type SigninOutcome } from '@/lib/signin-log';
 
@@ -117,12 +118,14 @@ export async function signOutForInactivity(): Promise<void> {
   const supabase = await getSupabase();
   await supabase?.auth.signOut({ scope: 'local' });
   (await cookies()).delete(IDLE_COOKIE);
+  (await cookies()).delete(TRUST_COOKIE);
   redirect('/login?reason=idle');
 }
 
 export async function signOut(): Promise<void> {
   const supabase = await getSupabase();
   await supabase?.auth.signOut();
+  (await cookies()).delete(TRUST_COOKIE); // signing out forgets a remembered device (lib/trusted.ts)
   redirect('/login');
 }
 

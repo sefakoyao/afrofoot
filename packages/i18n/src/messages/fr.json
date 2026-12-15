@@ -4427,7 +4427,9 @@
     "enrollError": "La connexion en deux étapes n’a pas pu démarrer. Réessayez dans un instant.",
     "e_code": "Saisissez les 6 chiffres de l’application.",
     "e_wrong": "Ce code est incorrect ou expiré. Saisissez le dernier code de l’application.",
-    "e_failed": "Cela n’a pas fonctionné. Réessayez."
+    "e_failed": "Cela n’a pas fonctionné. Réessayez.",
+    "remember": "Se souvenir de cet appareil pendant 7 jours",
+    "rememberHint": "Vous restez connecté sur ce téléphone ou cet ordinateur pendant 7 jours sans le code, même après une absence. Ne cochez pas cette case sur un ordinateur partagé. Se déconnecter oublie l’appareil."
   },
   "squad": {
     "nav": "Planification d’effectif",

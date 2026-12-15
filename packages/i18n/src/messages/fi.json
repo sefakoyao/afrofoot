@@ -4427,7 +4427,9 @@
     "enrollError": "Kaksivaiheista kirjautumista ei voitu aloittaa. Yritä hetken päästä uudelleen.",
     "e_code": "Syötä sovelluksen 6 numeroa.",
     "e_wrong": "Koodi on väärä tai vanhentunut. Syötä sovelluksen uusin koodi.",
-    "e_failed": "Ei onnistunut. Yritä uudelleen."
+    "e_failed": "Ei onnistunut. Yritä uudelleen.",
+    "remember": "Muista tämä laite 7 päivää",
+    "rememberHint": "Pysyt kirjautuneena tällä puhelimella tai tietokoneella 7 päivää ilman koodia, vaikka olisit välillä poissa. Älä valitse tätä yhteiskäyttöisellä tietokoneella. Uloskirjautuminen unohtaa laitteen."
   },
   "squad": {
     "nav": "Kokoonpanosuunnittelu",

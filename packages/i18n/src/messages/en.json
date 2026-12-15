@@ -4427,7 +4427,9 @@
     "enrollError": "Two-step sign-in could not be started. Try again in a moment.",
     "e_code": "Enter the 6 digits from the app.",
     "e_wrong": "That code is not right or has expired. Enter the newest code from the app.",
-    "e_failed": "It did not work. Try again."
+    "e_failed": "It did not work. Try again.",
+    "remember": "Remember this device for 7 days",
+    "rememberHint": "You stay signed in on this phone or computer for 7 days without the code, even when you are away for a while. Do not tick this on a shared computer. Signing out forgets the device."
   },
   "squad": {
     "nav": "Squad planner",
