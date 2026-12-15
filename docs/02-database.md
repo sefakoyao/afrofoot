@@ -119,3 +119,6 @@ Release-log entry only (no schema change).
 - `public_open_events` (owner rights, approved in `F7_view_guard`): public events open for sign-up with places left; `public.sign_up_for_event` is the only website write (answers `ok` again for a repeated email).
 - Emails `event_signup` (confirmation) and `event_reminder` (day before, to yes answers and accepted applicants of a tryout date); pg_cron job `afrofoot-event-reminders`.
 
+## 0100 Player pass
+- `public.player_pass(p_player uuid default null)` (security definer, authenticated only): without an id the caller's own player record, with an id any player's for an admin (a non-admin only their own). Returns name, position, photo path, joined date, nationality, the TASO ID (`federation_players.external_id` of the linked record), this season's team and shirt number, and whether the record has an account. Players still cannot read `federation_players`. The card is drawn by `/api/pass` (app).
+

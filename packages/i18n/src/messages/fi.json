@@ -5017,5 +5017,25 @@
     "m_storage": "Kuvaa ei voitu tallentaa. Yritä uudelleen.",
     "m_title": "Muistiinpano on enintään 80 merkkiä.",
     "m_someAdded": "Osa kuvista lisättiin; yhtä ei voitu. Tarkista se ja yritä uudelleen."
+  },
+  "pass": {
+    "title": "Pelaajakorttini",
+    "lead": "Afro Foot Clubin pelaajakorttisi ja Palloliiton (TASO) pelaajatunnuksesi. Tallenna se puhelimeesi ja näytä, kun pelaajatunnustasi kysytään.",
+    "adminTitle": "Pelaajakortti: {name}",
+    "adminLead": "Kortti, jonka pelaaja näkee profiilissaan.",
+    "idLabel": "TASO-pelaajatunnus",
+    "idMissing": "Ei vielä yhdistetty. Seura lisää sen Palloliiton tulospalvelusta; kysy valmentajalta, jos tarvitset sen pian.",
+    "idMissingAdmin": "Tätä tietuetta ei ole vielä yhdistetty Palloliiton pelaajaan.",
+    "copy": "Kopioi",
+    "copied": "Kopioitu",
+    "download": "Tallenna puhelimeen",
+    "open": "Kortti",
+    "photoHint": "Kortissa on profiilikuvasi. Vaihda se alempana kohdassa Kuva.",
+    "imgAlt": "Afro Foot Clubin pelaajakortti: {name}",
+    "chip": "TASO",
+    "backToRecords": "Pelaajatietueet",
+    "linkHint": "Yhdistä tietue pelaajaan Palloliiton pelaajat -sivulla, niin TASO-tunnus näkyy.",
+    "linkHere": "Palloliiton pelaajat",
+    "openFull": "Koko koossa"
   }
 }
