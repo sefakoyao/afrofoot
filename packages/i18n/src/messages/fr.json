@@ -1805,7 +1805,8 @@
     "webHide": "Me retirer du site du club",
     "webSaved": "Enregistré. Le site affiche le changement d’ici une minute.",
     "birthDate": "Date de naissance",
-    "birthAskAdmin": "Erreur ? Contactez le club."
+    "birthAskAdmin": "Erreur ? Contactez le club.",
+    "e_photoNoAccount": "Ce joueur n’a pas encore de compte, la photo ne peut pas être enregistrée."
   },
   "teams": {
     "title": "Équipes",
@@ -5044,6 +5045,10 @@
     "faSave": "Enregistrer",
     "faPlaceholder": "ex. 35318892",
     "faTitle": "FA ID",
-    "faHint": "Le numéro du joueur dans TASO, le registre de la Palloliitto : TASO → Joukkue → Pelaajat, le numéro en fin de ligne du joueur. Videz le champ et enregistrez pour le retirer."
+    "faHint": "Le numéro du joueur dans TASO, le registre de la Palloliitto : TASO → Joukkue → Pelaajat, le numéro en fin de ligne du joueur. Videz le champ et enregistrez pour le retirer.",
+    "addPhoto": "Ajoutez votre photo à la carte",
+    "photoTitle": "Photo",
+    "photoAdminHint": "Le joueur peut ajouter sa photo sur son profil. Vous pouvez aussi l’ajouter ou la changer ici, par exemple avec une photo de la séance photo du club.",
+    "photoNoAccount": "Cette fiche n’a pas encore de compte, elle ne peut donc pas avoir de photo. Une fois le joueur inscrit, ajoutez la photo ici ou laissez-le l’ajouter."
   }
 }

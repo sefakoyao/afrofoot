@@ -36,7 +36,8 @@ export async function PassSection({ pass, player, admin = false }: { pass: Playe
             <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>{t('download')}</a>
           <a href={src} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-full border border-line px-5 font-bold hover:border-fg">{t('openFull')}</a>
         </div>
-        {!admin ? <p className="text-xs text-muted">{t('photoHint')}</p> : null}
+        {!admin ? (pass.photoPath ? <p className="text-xs text-muted">{t('photoHint')}</p>
+          : <a href="#photo" className="w-fit rounded-control bg-gold px-3 py-2 text-sm font-bold text-ink-950" data-pass-add-photo>{t('addPhoto')}</a>) : null}
       </div>
     </section>
   );

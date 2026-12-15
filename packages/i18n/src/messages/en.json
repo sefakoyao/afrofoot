@@ -1805,7 +1805,8 @@
     "webHide": "Remove me from the club website",
     "webSaved": "Saved. The website shows the change within a minute.",
     "birthDate": "Birth date",
-    "birthAskAdmin": "Wrong? Contact the club."
+    "birthAskAdmin": "Wrong? Contact the club.",
+    "e_photoNoAccount": "This player has no app account yet, so the photo cannot be saved."
   },
   "teams": {
     "title": "Teams",
@@ -5044,6 +5045,10 @@
     "faSave": "Save",
     "faPlaceholder": "e.g. 35318892",
     "faTitle": "FA ID",
-    "faHint": "The player's number in TASO, Palloliitto's registration system: TASO → Joukkue → Pelaajat, the number at the end of the player's row. Leave it empty and save to remove it."
+    "faHint": "The player's number in TASO, Palloliitto's registration system: TASO → Joukkue → Pelaajat, the number at the end of the player's row. Leave it empty and save to remove it.",
+    "addPhoto": "Add your photo to the pass",
+    "photoTitle": "Photo",
+    "photoAdminHint": "The player can add their own photo on their profile. You can also add or change it here, for example with a photo from the club's photo day.",
+    "photoNoAccount": "This record has no app account yet, so it cannot have a photo. Once the player signs up, add the photo here or let them add it."
   }
 }

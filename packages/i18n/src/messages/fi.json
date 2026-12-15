@@ -1805,7 +1805,8 @@
     "webHide": "Poista minut seuran verkkosivuilta",
     "webSaved": "Tallennettu. Muutos näkyy verkkosivuilla minuutin kuluessa.",
     "birthDate": "Syntymäaika",
-    "birthAskAdmin": "Väärin? Ota yhteys seuraan."
+    "birthAskAdmin": "Väärin? Ota yhteys seuraan.",
+    "e_photoNoAccount": "Pelaajalla ei ole vielä sovellustiliä, joten kuvaa ei voi tallentaa."
   },
   "teams": {
     "title": "Joukkueet",
@@ -5044,6 +5045,10 @@
     "faSave": "Tallenna",
     "faPlaceholder": "esim. 35318892",
     "faTitle": "FA ID",
-    "faHint": "Pelaajan numero TASOssa, Palloliiton rekisterissä: TASO → Joukkue → Pelaajat, numero pelaajan rivin lopussa. Tyhjennä ja tallenna poistaaksesi."
+    "faHint": "Pelaajan numero TASOssa, Palloliiton rekisterissä: TASO → Joukkue → Pelaajat, numero pelaajan rivin lopussa. Tyhjennä ja tallenna poistaaksesi.",
+    "addPhoto": "Lisää kuvasi korttiin",
+    "photoTitle": "Kuva",
+    "photoAdminHint": "Pelaaja voi lisätä kuvansa profiiliinsa. Voit myös lisätä tai vaihtaa sen täällä, esimerkiksi seuran kuvauspäivän kuvalla.",
+    "photoNoAccount": "Tällä tietueella ei ole vielä sovellustiliä, joten sille ei voi lisätä kuvaa. Kun pelaaja rekisteröityy, lisää kuva täällä tai anna hänen lisätä se."
   }
 }

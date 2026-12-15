@@ -14,7 +14,7 @@ async function shrink(file: File): Promise<File> {
   return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
 }
 
-export function PhotoForm({ current, name }: { current: string | null; name: string }) {
+export function PhotoForm({ current, name, player }: { current: string | null; name: string; /** an admin changing a player's photo (the record's id) */ player?: string }) {
   const t = useTranslations('pp');
   const [state, action, pending] = useActionState<PhotoState, FormData>(savePlayerPhoto, { status: 'idle' });
   const [preview, setPreview] = useState<string | null>(null);
@@ -28,6 +28,7 @@ export function PhotoForm({ current, name }: { current: string | null; name: str
         : <span className="flex size-24 items-center justify-center rounded-full bg-fg/10 font-display text-2xl font-black" aria-hidden>{name.split(' ').map((x) => x[0]).slice(0, 2).join('')}</span>}
       <div className="grid gap-2">
         <form action={action} className="flex flex-wrap items-center gap-2" encType="multipart/form-data">
+          {player ? <input type="hidden" name="player" value={player} /> : null}
           <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-accent px-5 font-display font-bold text-on-accent hover:brightness-110">
             {pending ? t('photoSaving') : shown ? t('photoChange') : t('photoAdd')}
             <input ref={input} type="file" name="photo" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={pending}
@@ -42,7 +43,7 @@ export function PhotoForm({ current, name }: { current: string | null; name: str
               }} />
           </label>
         </form>
-        {shown ? <form action={action}><input type="hidden" name="op" value="remove" /><button className="text-sm font-semibold text-danger underline">{t('photoRemove')}</button></form> : null}
+        {shown ? <form action={action}><input type="hidden" name="op" value="remove" />{player ? <input type="hidden" name="player" value={player} /> : null}<button className="text-sm font-semibold text-danger underline">{t('photoRemove')}</button></form> : null}
         <p className="text-xs text-muted">{t('photoNote')}</p>
         {state.status === 'ok' ? <p role="status" className="text-sm font-semibold text-pitch">{t('photoSaved')}</p> : null}
         {state.status === 'error' ? <p role="alert" className="text-sm font-semibold text-danger">{t(state.error as 'e_failed')}</p> : null}
