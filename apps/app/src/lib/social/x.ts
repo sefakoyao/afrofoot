@@ -57,6 +57,18 @@ export async function checkX(): Promise<{ ok: boolean; username?: string; error?
 }
 
 /** A post with the picture: upload it, then the text (at most 280 characters; X shortens the link). */
+/** Delete one of the club's posts on X (Admin → Social media → Remove, 0102). 'gone' when X no longer has it. */
+export async function removeX(id: string): Promise<'removed' | 'gone'> {
+  if (!/^\d{1,30}$/.test(id)) throw new SocialError('Not an X post id');
+  try {
+    const r = await x(`/2/tweets/${id}`, { method: 'DELETE' });
+    return (r.data as { deleted?: boolean } | undefined)?.deleted === false ? 'gone' : 'removed';
+  } catch (e) {
+    if (e instanceof SocialError && /not found|404|No status found/i.test(e.message)) return 'gone';
+    throw e;
+  }
+}
+
 export async function postX(text: string, jpeg: Buffer): Promise<Posted> {
   const form = new FormData();
   form.append('media', new Blob([new Uint8Array(jpeg)], { type: 'image/jpeg' }), 'afrofoot.jpg');

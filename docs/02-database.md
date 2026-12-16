@@ -126,3 +126,8 @@ Release-log entry only (no schema change).
 - `players.fa_id`: the player's number in TASO, Palloliitto's registration system (digits, 5–10; unique). It is not `federation_players.external_id`, which is the results service's own player id. Set by admins only (players' own updates are limited by `app.restrict_columns`, which does not list it); audited.
 - `public.player_pass` returns `fa_id` in place of the results-service id (the function was dropped and created again, because its columns changed).
 
+## 0102 Remove a social post
+- `social_posts.status` may be `removed` (only from `posted`), with `removed_at`, `removed_by` and `removed_how` (`platform`: deleted by the app on Facebook / X / LinkedIn; `by_hand`: deleted by an admin in Instagram or TikTok). A check keeps the three in step with the status.
+- `public.mark_social_removed(p_id, p_how, p_unpublish)`: admins only (app.is_admin). It uses the one-transaction switch of `mark_social_posted` (0081), so `app.guard_social_post` still refuses every other change. With `p_unpublish` the news article goes back to draft.
+- `social_posts_one_per_platform` ignores cancelled and removed posts, so a corrected post can be queued again.
+

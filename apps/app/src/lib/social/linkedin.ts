@@ -57,6 +57,18 @@ export async function checkLinkedIn(): Promise<{ ok: boolean; name?: string; err
 const escapeLittle = (s: string) => s.replace(/[\\|{}@[\]()<>#*_~]/g, (c) => `\\${c}`);
 
 /** An image post on the page: upload the picture, then the post with the caption (links in it are clickable). */
+/** Delete one of the club's LinkedIn posts by its URN (Admin → Social media → Remove, 0102). 'gone' when LinkedIn no longer has it. */
+export async function removeLinkedIn(urn: string): Promise<'removed' | 'gone'> {
+  if (!/^urn:li:(share|ugcPost):\d{1,30}$/.test(urn)) throw new SocialError('Not a LinkedIn post id');
+  try {
+    await li(`/rest/posts/${encodeURIComponent(urn)}`, { method: 'DELETE' });
+    return 'removed';
+  } catch (e) {
+    if (e instanceof SocialError && /404|not found/i.test(e.message)) return 'gone';
+    throw e;
+  }
+}
+
 export async function postLinkedIn(caption: string, jpeg: Buffer, alt: string): Promise<Posted> {
   const { org } = linkedinConfig();
   if (!org) throw new SocialError('LINKEDIN_ORGANIZATION_ID is not set');

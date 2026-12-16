@@ -14,6 +14,8 @@ import { tagLinks } from './utm';
  */
 export const AUTO_PLATFORMS = ['facebook', 'instagram', 'linkedin', 'x'] as const;
 export type AutoPlatform = (typeof AUTO_PLATFORMS)[number];
+/** Platforms where the app can delete the club's post itself (Remove, migration 0102); on the others the admin deletes it in the app. */
+export const REMOVABLE_BY_APP = ['facebook', 'x', 'linkedin'] as const;
 type Row = { id: string; platform: string; caption: string };
 
 export const appUrl = () => (process.env.APP_URL?.trim() || 'https://app.afrofoot.club').replace(/\/+$/, '');

@@ -3,6 +3,15 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Remove a social post (branch phase2/remove-post, release 0.115.0, migration 0102)
+- Admin → Website → Social media: a post that already went out has **Remove this post…**.
+  - **Facebook, X, LinkedIn:** the app deletes the post on the platform with the club's connection, then marks it removed. If the platform refuses (e.g. it was already deleted there), nothing changes; the admin can delete it by hand and tick "I have deleted it by hand".
+  - **Instagram, TikTok:** these do not let apps delete posts. The panel links to the post; the admin deletes it in the app, ticks "I have deleted it", and marks it removed.
+  - Optionally **take the news article off the website** at the same time (back to draft in Website → News).
+- A removed post stays in the list as **Removed**, with when, by whom and how; its View link is hidden. The corrected post can go out again on the same platform.
+- Migration 0102: `social_posts` status `removed` with `removed_at`, `removed_by`, `removed_how`; `public.mark_social_removed` (admins with the two-step sign-in, only a posted post); the one-post-per-article-and-platform rule ignores removed posts. Tests: `F18_remove_social_post.sql`.
+- Texts in en / fi / fr / ar.
+
 ## Unreleased – Tryout poster: choose the season and the pitch (branch phase2/poster-season, release 0.114.2, no migration)
 - **Season:** a new Season choice on the tryout poster (last, coming or next season, or none). It is shown after "New players wanted" and is the coming season by default (2027 now). Before, the year came from the tryout date, so a December tryout said 2026.
 - **Pitch:** a Pitch list of the club's saved places (Teams & events → Places). Choosing one fills the place and address on the poster, and the tryout date saved when publishing gets that place, with its map link on the calendar and the website. "Another place" keeps the typed place as before.
