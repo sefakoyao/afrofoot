@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Player pass: season 2027, ACTIVE tag, club phone (branch phase2/pass-footer, release 0.114.1, no migration)
+- The season on the pass is the coming one from October on (now **Season 2027**), the same rule as the posters.
+- An **ACTIVE** tag (green, with a check mark) after the season when the player's record is active.
+- The club's phone number after #afrofootclub in the footer, read from the club's contact settings (the same number as on the website).
+
 ## Unreleased – Remember this device for admins; the FA ID on the player pass (branch phase2/remember-device, release 0.114.0, migration 0101)
 - **Fix: the player pass showed the wrong ID.** It showed the player's id in the Palloliitto results service (e.g. 1236462), not the FA ID the club uses: the player's number in TASO, Palloliitto's registration system (e.g. 35318892), which the results service does not send. The FA ID is now kept on the player record (`players.fa_id`, migration 0101) and the pass, its QR code and the Player records chip show it.
 - **Admins add the FA ID** in Player records (a box on each record) or on the player's pass page, copied from TASO → Joukkue → Pelaajat. Digits only (5–10), one record per number; players cannot change it.

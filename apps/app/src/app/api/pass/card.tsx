@@ -11,6 +11,10 @@ export type PassCard = {
   nationality: string[]; since: string | null; faId: string | null; photo: string | null; crest: string; qr: string | null; sample: boolean;
   /** the Palloliitto crest (data URL) shown with the FA ID */
   fa: string | null;
+  /** the player record is active (players.status): an ACTIVE tag after the season */
+  active: boolean;
+  /** the club's phone number (site_settings contact) in the footer */
+  phone: string | null;
 };
 
 const POSITION: Record<string, string> = { goalkeeper: 'GOALKEEPER', defender: 'DEFENDER', midfielder: 'MIDFIELDER', forward: 'FORWARD' };
@@ -46,7 +50,15 @@ export function passCard(p: PassCard) {
       <img src={p.crest} alt="" width={crestW} height={crestH} style={{ position: 'absolute', right: pad - 8, top: 84, width: crestW, height: crestH, objectFit: 'contain' }} />
       <div style={{ position: 'absolute', left: pad, top: 104, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <span style={{ display: 'flex', fontSize: 64, fontWeight: 900, letterSpacing: -1, lineHeight: 1 }}>PLAYER PASS</span>
-        <span style={{ display: 'flex', fontSize: 24, fontWeight: 900, letterSpacing: 5, color: GREEN }}>{p.season ? `SEASON ${p.season.toUpperCase()}` : 'AFRO FOOT CLUB · HELSINKI'}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <span style={{ display: 'flex', fontSize: 24, fontWeight: 900, letterSpacing: 5, color: GREEN }}>{p.season ? `SEASON ${p.season.toUpperCase()}` : 'AFRO FOOT CLUB · HELSINKI'}</span>
+          {p.active ? (
+            <span style={{ display: 'flex', alignItems: 'center', gap: 7, height: 34, padding: '0 14px 0 10px', borderRadius: 999, background: GREEN, color: INK, fontSize: 18, fontWeight: 900, letterSpacing: 3 }}>
+              <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill={INK} /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke={GREEN} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              ACTIVE
+            </span>
+          ) : null}
+        </div>
       </div>
 
       {/* the photo (or the initials) with the shirt number */}
@@ -90,7 +102,7 @@ export function passCard(p: PassCard) {
 
       {p.sample ? <div style={{ position: 'absolute', right: pad, top: 250, display: 'flex', background: '#fff', color: INK, fontSize: 22, fontWeight: 900, letterSpacing: 4, padding: '4px 12px', borderRadius: 6 }}>SAMPLE</div> : null}
       <div style={{ position: 'absolute', left: 0, bottom: 0, width: W, height: 14, display: 'flex', backgroundImage: `linear-gradient(90deg, ${GREEN}, ${GOLD})` }} />
-      <span style={{ position: 'absolute', left: 0, right: 0, bottom: 28, display: 'flex', justifyContent: 'center', fontSize: 20, letterSpacing: 2, color: 'rgba(255,255,255,.7)' }}>www.afrofoot.club · #afrofootclub</span>
+      <span style={{ position: 'absolute', left: 0, right: 0, bottom: 28, display: 'flex', justifyContent: 'center', fontSize: 20, letterSpacing: 2, color: 'rgba(255,255,255,.7)' }}>{`www.afrofoot.club · #afrofootclub${p.phone ? ` · ${p.phone}` : ''}`}</span>
     </div>
   );
 }
