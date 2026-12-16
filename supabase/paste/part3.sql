@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, 20260101000092_expense_receipts.sql, 20260101000093_mobilepay.sql, 20260101000094_pitch_watch.sql, 20260101000095_merge_keeps_logins.sql, 20260101000096_merge_contracts.sql, 20260101000097_media_library.sql, 20260101000098_match_lineups.sql, 20260101000099_event_signups.sql, 20260101000100_player_pass.sql, 20260101000101_player_fa_id.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, 20260101000092_expense_receipts.sql, 20260101000093_mobilepay.sql, 20260101000094_pitch_watch.sql, 20260101000095_merge_keeps_logins.sql, 20260101000096_merge_contracts.sql, 20260101000097_media_library.sql, 20260101000098_match_lineups.sql, 20260101000099_event_signups.sql, 20260101000100_player_pass.sql, 20260101000101_player_fa_id.sql, 20260101000102_remove_social_post.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -8022,6 +8022,56 @@ grant execute on function public.player_pass(uuid) to authenticated;
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.114.0','fix','Remember this device; the FA ID on the player pass',
   'Admins can tick "Remember this device for 7 days" on the two-step sign-in. The player pass now shows the player''s FA ID, the number in TASO (Palloliitto''s registration system), instead of the id used by the results service. Admins add it to each player record in Player records.','2026-12-15')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000102_remove_social_post.sql =====
+-- 0102 Remove a social post that went out with wrong information (release 0.115.0). Admin → Website → Social media →
+-- a posted post → Remove. The app deletes it on the platform where the platform allows it (Facebook, X, LinkedIn);
+-- Instagram and TikTok posts are deleted by the admin in the app, then marked here. The post stays in the list as
+-- "removed", with when, by whom and how; optionally the news article goes back to draft (off the website).
+--  * social_posts.status 'removed' (only from 'posted'), removed_at, removed_by, removed_how ('platform' | 'by_hand').
+--  * public.mark_social_removed(post, how, unpublish): admins only (two-step sign-in, app.is_admin), through the same
+--    one-transaction switch as mark_social_posted (0081), so app.guard_social_post still refuses every other change.
+--  * A removed post no longer counts for "one post per article and platform", so the corrected one can be posted.
+-- Safe to run more than once.
+
+alter table social_posts drop constraint if exists social_posts_status_check;
+alter table social_posts add constraint social_posts_status_check check (status in ('waiting', 'scheduled', 'posting', 'posted', 'failed', 'cancelled', 'removed'));
+alter table social_posts add column if not exists removed_at timestamptz;
+alter table social_posts add column if not exists removed_by uuid references profiles(id) on delete set null;
+alter table social_posts add column if not exists removed_how text;
+alter table social_posts drop constraint if exists social_posts_removed_how;
+alter table social_posts add constraint social_posts_removed_how check (removed_how is null or removed_how in ('platform', 'by_hand'));
+alter table social_posts drop constraint if exists social_posts_removed_state;
+alter table social_posts add constraint social_posts_removed_state check ((status = 'removed') = (removed_at is not null and removed_how is not null));
+
+drop index if exists social_posts_one_per_platform;
+create unique index social_posts_one_per_platform on social_posts (news_post_id, platform) where status not in ('cancelled', 'removed');
+
+-- p_how: 'platform' (the app deleted it there) or 'by_hand' (the admin deleted it in the app); p_unpublish: the news
+-- article goes back to draft as well. Returns the news article's id.
+create or replace function public.mark_social_removed(p_id uuid, p_how text, p_unpublish boolean default false) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare v_news uuid;
+begin
+  if not app.is_admin() then raise exception 'admins only' using errcode = '42501'; end if;
+  if p_how is null or p_how not in ('platform', 'by_hand') then raise exception 'how: platform or by_hand' using errcode = '22023'; end if;
+  perform set_config('app.social_manual', 'on', true);
+  update social_posts set status = 'removed', removed_at = now(), removed_by = auth.uid(), removed_how = p_how
+   where id = p_id and status = 'posted'
+   returning news_post_id into v_news;
+  perform set_config('app.social_manual', 'off', true);
+  if v_news is null then raise exception 'not a posted post' using errcode = 'P0002'; end if;
+  if p_unpublish then update news_posts set status = 'draft' where id = v_news and status = 'published'; end if;
+  return v_news;
+end $$;
+revoke all on function public.mark_social_removed(uuid, text, boolean) from public, anon;
+grant execute on function public.mark_social_removed(uuid, text, boolean) to authenticated;
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.115.0','feature','Remove a social post',
+  'Admin → Website → Social media: a post that went out with wrong information can be removed. Facebook, X and LinkedIn posts are deleted by the app; Instagram and TikTok posts are deleted in the app and then marked as removed. The news article can be taken off the website at the same time, and the corrected post can go out again.','2026-12-16')
 on conflict (version) do nothing;
 
 
