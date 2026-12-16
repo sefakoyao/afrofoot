@@ -3,6 +3,17 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Adjust the photo on the pass and the tryout poster (branch phase2/photo-adjust, release 0.116.0, migration 0103)
+- **Player pass:** an **Adjust photo** panel under the pass, for the player on their profile and for admins on the player's pass page.
+  - Drag the photo on the card to move it (or use the arrow keys).
+  - **Size (zoom)**, **Opacity** and **Colour boost**.
+  - **Colour:** natural, club green or black and white.
+  - The preview is the real card with the values being tried; Save keeps them; "Back to automatic" finds the face again.
+- **Tryout poster:** the background photo gets the announcement posters' **drag-to-move and zoom**, plus **Photo opacity** and **Colour boost**, next to the existing scheme, tone, effect and shade.
+- Fix: the poster pages no longer fail when they open with a photo already chosen (the drag overlay read the form while the page was drawn on the server).
+- Migration 0103: `players.photo_zoom`, `photo_x`, `photo_y`, `photo_opacity`, `photo_vivid`, `photo_tone` (limits checked). Players may set them on their own record (restrict_columns), admins on any. Tests: `F19_pass_photo_frame.sql`.
+- Texts in en / fi / fr / ar.
+
 ## Unreleased – Remove a social post (branch phase2/remove-post, release 0.115.0, migration 0102)
 - Admin → Website → Social media: a post that already went out has **Remove this post…**.
   - **Facebook, X, LinkedIn:** the app deletes the post on the platform with the club's connection, then marks it removed. If the platform refuses (e.g. it was already deleted there), nothing changes; the admin can delete it by hand and tick "I have deleted it by hand".

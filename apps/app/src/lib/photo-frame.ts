@@ -8,11 +8,11 @@ const SIZES = { portrait: { w: 1080, h: 1350 }, story: { w: 1080, h: 1920 }, squ
 type Format = keyof typeof SIZES;
 export type Frame = { left: number; top: number; w: number; h: number; W: number; H: number };
 
-/** The photo frame in poster pixels: the whole poster for a contract extension, the right-hand block otherwise. */
+/** The photo frame in poster pixels: the whole poster for a contract extension and the tryout's background photo, the right-hand block otherwise. */
 export function photoFrame(kind: string, format: string): Frame {
   const f: Format = format in SIZES ? (format as Format) : 'portrait';
   const { w: W, h: H } = SIZES[f];
-  if (kind === 'extension') return { left: 0, top: 0, w: W, h: H, W, H };
+  if (kind === 'extension' || kind === 'tryout') return { left: 0, top: 0, w: W, h: H, W, H };
   const sq = f === 'square', story = f === 'story';
   const top = story ? 330 : sq ? 210 : 250, w = sq ? 600 : 760, h = H - top - (story ? 380 : sq ? 250 : 260);
   return { left: W - w, top, w, h, W, H };
@@ -29,10 +29,11 @@ export function cover(img: { w: number; h: number }, frame: { w: number; h: numb
 export const offset = (c: { spareX: number; spareY: number }, fx: number, fy: number) => ({ x: Math.round((c.spareX * fx) / 100), y: Math.round((c.spareY * fy) / 100) });
 
 /** Focus point from the query (px, py), else from the older presets (pos), else top centre (faces). */
-export function focus(q: { get(k: string): string | null }): { fx: number; fy: number } {
-  const n = (k: string) => { const v = Number(q.get(k)); return q.get(k) !== null && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : null; };
+export function focus(q: { get(k: string): string | null }, defaultY = 0): { fx: number; fy: number } {
+  const n = (k: string) => { const v = Number(q.get(k)); return q.get(k) !== null && q.get(k) !== '' && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : null; };
   const fx = n('px'), fy = n('py');
-  if (fx !== null || fy !== null) return { fx: fx ?? 50, fy: fy ?? 0 };
+  if (fx !== null || fy !== null) return { fx: fx ?? 50, fy: fy ?? defaultY };
+  if (defaultY !== 0 && !q.get('pos')) return { fx: 50, fy: defaultY };
   return ({ center: { fx: 50, fy: 50 }, bottom: { fx: 50, fy: 100 }, left: { fx: 0, fy: 50 }, right: { fx: 100, fy: 50 } } as Record<string, { fx: number; fy: number }>)[q.get('pos') ?? ''] ?? { fx: 50, fy: 0 };
 }
 export const zoomOf = (v: string | null) => (v === null ? 1 : Math.max(100, Math.min(200, Math.round(Number(v) || 100))) / 100);

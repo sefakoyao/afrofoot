@@ -131,3 +131,7 @@ Release-log entry only (no schema change).
 - `public.mark_social_removed(p_id, p_how, p_unpublish)`: admins only (app.is_admin). It uses the one-transaction switch of `mark_social_posted` (0081), so `app.guard_social_post` still refuses every other change. With `p_unpublish` the news article goes back to draft.
 - `social_posts_one_per_platform` ignores cancelled and removed posts, so a corrected post can be queued again.
 
+## 0103 The pass photo's framing
+- `players.photo_zoom` (100–200), `photo_x` / `photo_y` (focus point, 0–100), `photo_opacity` (30–100), `photo_vivid` (0–100), `photo_tone` (`natural` | `green` | `mono`); empty = the defaults (the face found automatically, full opacity, a light colour boost).
+- The player may change them on their own record: the `restrict_cols` trigger lists them with the other self-editable fields (0073). Admins change any. The FA ID stays admin-only.
+

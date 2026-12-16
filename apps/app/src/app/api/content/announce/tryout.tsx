@@ -20,7 +20,7 @@ const PALETTES: Record<Scheme, Palette> = {
 
 export type TryoutPoster = {
   format: PosterFormat; W: number; H: number; origin: string; crest: string | null;
-  photo: string | null; tone: Tone; scheme: Scheme; fx: Effect; strength: number; shade: number; ball: boolean;
+  photo: string | null; /** the photo's opacity, 30–100 % (the dark poster shows through) */ photoOpacity?: number; tone: Tone; scheme: Scheme; fx: Effect; strength: number; shade: number; ball: boolean;
   date: string; start: string; end: string; place: string; address: string; who: string; bring: string; message: string; signup: string;
   /** the season after NEW PLAYERS WANTED (e.g. "2027"), chosen on the page; empty = none */
   season: string;
@@ -69,7 +69,7 @@ export function tryoutPoster(p: TryoutPoster) {
     <div style={{ width: W, height: H, display: 'flex', position: 'relative', background: INK, color: '#fff', fontFamily: 'Figtree', fontWeight: 700 }}>
       {/* the club's photo, in its own colours, club green or black and white; or the floodlit pitch */}
       {p.photo ? (
-        <img src={p.photo} alt="" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, objectFit: 'cover', ...(p.tone === 'natural' ? {} : { filter: 'grayscale(100%) contrast(115%)' }) }} />
+        <img src={p.photo} alt="" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, objectFit: 'cover', opacity: (p.photoOpacity ?? 100) / 100, ...(p.tone === 'natural' ? {} : { filter: 'grayscale(100%) contrast(115%)' }) }} />
       ) : <img src={tryoutPitch(W, H)} alt="" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }} />}
       {p.photo && p.tone === 'green' ? <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, display: 'flex', backgroundImage: 'linear-gradient(160deg, rgba(61,175,44,.62), rgba(14,60,10,.78))' }} /> : null}
       {art ? <img src={art} alt="" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }} /> : null}

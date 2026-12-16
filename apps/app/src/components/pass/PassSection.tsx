@@ -1,6 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 import type { PlayerPass } from '@/lib/pass';
 import { CopyId } from './CopyId';
+import { PassPhotoEditor } from './PassPhotoEditor';
+import { passFrame } from '@/lib/pass';
+import { getSupabase } from '@/lib/supabase/server';
 
 /**
  * The player pass on a page (migration 0100): the card (/api/pass, drawn on the server), the player's FA ID as text to
@@ -11,6 +14,16 @@ export async function PassSection({ pass, player, admin = false }: { pass: Playe
   // the FA ID in the address too, so a browser never shows a card with an older number
   const src = `/api/pass?${new URLSearchParams({ ...(player ? { player } : {}), v: pass.faId ?? '-' })}`;
   const name = `${pass.firstName} ${pass.lastName}`;
+  // 0103: adjust the photo on the pass (the player their own, an admin any): the saved framing and the photo's address
+  const supabase = pass.photoPath ? await getSupabase() : null;
+  const [{ data: fr }, signed] = supabase ? await Promise.all([
+    supabase.from('players').select('photo_zoom, photo_x, photo_y, photo_opacity, photo_vivid, photo_tone').eq('id', pass.playerId).maybeSingle().then((r) => (r.error ? { data: null } : r)),
+    supabase.storage.from('player-photos').createSignedUrl(pass.photoPath!, 3600),
+  ]) : [{ data: null }, null];
+  const photoUrl = signed?.data?.signedUrl ?? null;
+  const row = (fr ?? null) as Record<string, unknown> | null;
+  const frame = passFrame({ get: (k) => row?.[`photo_${k}`] ?? null });
+  const ed = Object.fromEntries((['title', 'lead', 'zoom', 'opacity', 'vivid', 'tone', 'natural', 'green', 'mono', 'drag', 'auto', 'save', 'saved', 'reset', 'error', 'preview'] as const).map((k) => [k, t(`ed_${k}` as 'ed_title')])) as Parameters<typeof PassPhotoEditor>[0]['labels'];
   return (
     <section className="grid gap-5 overflow-hidden rounded-card border border-line bg-raised p-5 sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] sm:items-center sm:p-6" aria-labelledby="pass-h" data-player-pass={pass.faId ?? 'none'}>
       <a href={src} target="_blank" rel="noopener" className="mx-auto block w-full max-w-[17rem] overflow-hidden rounded-[1.4rem] shadow-[0_18px_40px_-12px_rgba(0,0,0,.55)] ring-1 ring-black/10 transition hover:-translate-y-0.5">
@@ -39,6 +52,12 @@ export async function PassSection({ pass, player, admin = false }: { pass: Playe
         {!admin ? (pass.photoPath ? <p className="text-xs text-muted">{t('photoHint')}</p>
           : <a href="#photo" className="w-fit rounded-control bg-gold px-3 py-2 text-sm font-bold text-ink-950" data-pass-add-photo>{t('addPhoto')}</a>) : null}
       </div>
+      {row && photoUrl ? (
+        <details className="rounded-card border border-line p-4 sm:col-span-2" data-pass-adjust>
+          <summary className="cursor-pointer font-display font-extrabold">{t('ed_open')}</summary>
+          <div className="mt-4"><PassPhotoEditor player={player} photoUrl={photoUrl} initial={frame} labels={ed} /></div>
+        </details>
+      ) : null}
     </section>
   );
 }

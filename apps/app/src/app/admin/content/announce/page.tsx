@@ -92,6 +92,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const fx: Effect = (EFFECTS as readonly string[]).includes(one(sp.fx)) ? (one(sp.fx) as Effect) : 'none';
   const pct = (k: string, d: number, max = 100) => (sp[k] !== undefined ? String(Math.max(0, Math.min(max, Math.round(Number(one(sp[k])) || 0)))) : String(d));
   const strength = pct('strength', DEFAULT_STRENGTH), shade = pct('shade', DEFAULT_SHADE, 90), vivid = pct('vivid', DEFAULT_VIVID);
+  // the tryout's background photo: opacity (30–100 %) and its own colour boost (0 by default: the tone sets the look)
+  const op = sp.op !== undefined ? String(Math.max(30, Math.min(100, Math.round(Number(one(sp.op)) || 100)))) : '100', tvivid = pct('tvivid', 0);
   const ball = one(sp.ball) === '1' || one(sp.ball) === '0' ? one(sp.ball) : bg ? '0' : '1';
   const result = one(sp.result);
   // Publish (0074): the article's title and text to start from, for the poster the page shows now
@@ -115,7 +117,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       ? { title: name ? `Welcome to Afro Foot Club, ${name}!` : 'Welcome to Afro Foot Club!', text: [fillName(msg || defaultMsg('welcome'), firstName || 'our new signing'), from ? `${name || 'Our new signing'} joins from ${from}.` : ''].filter(Boolean).join(' ') }
       : { title: name ? `Thank you, ${name}` : 'Thank you', text: msg || DEFAULT_MESSAGE.farewell };
   const isSample = kind !== 'tryout' && (asStaff ? staffId === SAMPLE_STAFF : player === SAMPLE_PLAYER);
-  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(kind === 'extension' && sponsor ? { sponsor } : {}),
+  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball, ...(bg && focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(bg && zoom !== '100' ? { zoom } : {}), ...(bg && op !== '100' ? { op } : {}), ...(bg && tvivid !== '0' ? { tvivid } : {}) } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(kind === 'extension' && sponsor ? { sponsor } : {}),
     ...(ROLE_KINDS.includes(kind) && role !== 'player' ? { role } : {}), ...(asStaff ? { staff: staffId } : {}), ...(kind === 'extension' && dark !== '100' ? { dark } : {}), ...(kind === 'extension' && !asStaff && stats !== 'season' ? { stats } : {}),
     ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)), ...(kind === 'tryout' && tryoutEvent ? { event: tryoutEvent.id } : {}), ...(kind === 'tryout' ? { season } : {}), ...(kind === 'tryout' && pitch ? { loc: pitch.id } : {}) });
   const pick = (name: string, value: string, checked: boolean, inner: React.ReactNode) => (
@@ -249,13 +251,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </div>
             <span className="text-xs text-muted">{t('photoHint')} <a href="/admin/content/media" className="font-semibold text-pitch underline">{t('photoLink')}</a></span>
           </fieldset>
-          <fieldset className="grid gap-2" data-announce-pos data-only="welcome extension farewell"><legend className="text-sm font-semibold">{t('pos')}</legend>
+          <fieldset className="grid gap-2" data-announce-pos data-only="welcome extension farewell tryout"><legend className="text-sm font-semibold">{t('pos')}</legend>
             <input type="hidden" name="px" defaultValue={focusPoint.px} /><input type="hidden" name="py" defaultValue={focusPoint.py} />
             <p className="rounded-control bg-accent/10 p-2 text-sm">{t('posHint')}</p>
             <label className="grid gap-1 text-sm font-semibold">{t('zoom')}
               <input type="range" name="zoom" min={100} max={200} step={10} defaultValue={zoom} className="w-full accent-accent" /></label>
             <button type="button" className="min-h-9 justify-self-start rounded-full border-2 border-fg px-4 text-sm font-bold" data-photo-reset>{t('posReset')}</button>
+            <span className="text-xs font-normal text-muted" data-only="tryout">{t('tPosHint')}</span>
           </fieldset>
+          <div className="grid gap-3" data-only="tryout" data-tryout-photo-adjust>
+            <label className="grid gap-1 text-sm font-semibold">{t('tOpacity')}
+              <input type="range" name="op" min={30} max={100} step={5} defaultValue={op} className="w-full accent-accent" data-tryout-opacity />
+              <span className="text-xs font-normal text-muted">{t('tOpacityHint')}</span></label>
+            <label className="grid gap-1 text-sm font-semibold">{t('vivid')}
+              <input type="range" name="tvivid" min={0} max={100} step={5} defaultValue={tvivid} className="w-full accent-accent" data-tryout-vivid />
+              <span className="text-xs font-normal text-muted">{t('vividHint')}</span></label>
+          </div>
           <label className="grid gap-1 text-sm font-semibold" data-only="extension" data-announce-dark>{t('dark')}
             <input type="range" name="dark" min={0} max={100} step={5} defaultValue={dark} className="w-full accent-accent" />
             <span className="text-xs font-normal text-muted">{t('darkHint')}</span></label>
@@ -267,7 +278,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <section className="grid justify-items-center gap-3 rounded-card border border-line bg-raised p-5" aria-label={t('preview')}>
           {result ? <p role={result === 'p_uploaded' || result === 'p_removed' ? 'status' : 'alert'} className={`w-full rounded-card p-3 text-sm font-semibold ${result === 'p_uploaded' || result === 'p_removed' ? 'bg-accent/15 text-pitch' : 'bg-danger/10 text-danger'}`} data-upload-result>{tp(result as 'p_uploaded')}</p> : null}
           <PosterPreview formId="announce-form" initial={q.toString()} alt={t('previewAlt')} download={t('download')} loading={t('loading')} story={format === 'story'} endpoint="/api/content/announce"
-            framing={{ kinds: ['welcome', 'extension', 'farewell'], mediaBase: base ? `${base}/storage/v1/object/public/public-media` : '', hint: t('dragHint'), label: t('pos') }} />
+            framing={{ kinds: ['welcome', 'extension', 'farewell', 'tryout'], mediaBase: base ? `${base}/storage/v1/object/public/public-media` : '', hint: t('dragHint'), label: t('pos') }} />
           <p className="max-w-xl rounded-card bg-gold p-2 text-center text-xs font-semibold text-ink-950" data-sample-note>{t('sampleNote')}</p>
           {pub.allowed ? <PublishPanel key={`${isSample}|${defaults.title}|${defaults.text}`} formId="announce-form" source="announce" defaults={defaults} platforms={pub.platforms} labels={pub.labels} siteUrl={pub.siteUrl} sample={isSample} /> : null}
           {kind === 'tryout' ? (

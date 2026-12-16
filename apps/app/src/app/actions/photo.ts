@@ -52,3 +52,29 @@ export async function savePlayerPhoto(_: PhotoState, fd: FormData): Promise<Phot
   revalidatePath('/me', 'layout'); revalidatePath('/coach', 'layout'); revalidatePath('/account'); revalidatePath('/admin/members/players', 'layout');
   return { status: 'ok' };
 }
+
+/**
+ * How the photo sits on the player pass (migration 0103): zoom, position (focus point), opacity, colour boost and tone.
+ * The player sets their own; an admin any player's (field `player`). Empty values = the defaults (op "reset" clears all).
+ * The table's checks mirror the limits here.
+ */
+const frameSchema = z.object({
+  zoom: z.coerce.number().int().min(100).max(200).nullable(), x: z.coerce.number().int().min(0).max(100).nullable(), y: z.coerce.number().int().min(0).max(100).nullable(),
+  opacity: z.coerce.number().int().min(30).max(100).nullable(), vivid: z.coerce.number().int().min(0).max(100).nullable(), tone: z.enum(['natural', 'green', 'mono']).nullable(),
+});
+export async function savePassFrame(input: { player?: string; reset?: boolean; zoom?: number | null; x?: number | null; y?: number | null; opacity?: number | null; vivid?: number | null; tone?: string | null }): Promise<{ ok: boolean }> {
+  const forId = input.player ? z.string().uuid().safeParse(input.player) : null;
+  if (forId && !forId.success) return { ok: false };
+  const member = await requireArea(forId ? 'admin' : 'me');
+  const blank = { zoom: null, x: null, y: null, opacity: null, vivid: null, tone: null };
+  const p = frameSchema.safeParse(input.reset ? blank : { ...blank, ...Object.fromEntries(Object.entries(input).filter(([k]) => k in blank).map(([k, v]) => [k, v ?? null])) });
+  if (!p.success) return { ok: false };
+  const supabase = await getSupabase();
+  if (!supabase) return { ok: false };
+  const v = p.data;
+  const q = supabase.from('players').update({ photo_zoom: v.zoom, photo_x: v.x, photo_y: v.y, photo_opacity: v.opacity, photo_vivid: v.vivid, photo_tone: v.tone });
+  const { data, error } = await (forId ? q.eq('id', forId.data) : q.eq('profile_id', member.id)).select('id');
+  if (error || !data?.length) { console.error('[photo] frame refused', { code: error?.code, message: error?.message }); return { ok: false }; }
+  revalidatePath('/me', 'layout'); revalidatePath('/admin/members/players', 'layout');
+  return { ok: true };
+}

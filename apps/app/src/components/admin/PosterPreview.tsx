@@ -42,7 +42,7 @@ export function PosterPreview({ formId, initial, alt, download, loading, story, 
     const onInput = (e: Event) => {
       const el = e.target as HTMLInputElement;
       // another photo starts from the default framing (top centre, no zoom)
-      if (el.name === 'photo' && e.type === 'change') for (const k of ['px', 'py']) { const h = form.elements.namedItem(k); if (h instanceof HTMLInputElement) h.value = ''; }
+      if ((el.name === 'photo' || el.name === 'bg') && e.type === 'change') for (const k of ['px', 'py']) { const h = form.elements.namedItem(k); if (h instanceof HTMLInputElement) h.value = ''; }
       if (el.type === 'range') { const out = el.parentElement?.querySelector('output'); if (out) out.textContent = `${el.value}%`; }
       update(el.type === 'range' ? 350 : 0);
     };
@@ -83,7 +83,9 @@ export function PosterPreview({ formId, initial, alt, download, loading, story, 
  */
 function PhotoDrag({ query, formId, framing }: { query: string; formId: string; framing: Framing }) {
   const q = new URLSearchParams(query);
-  const kind = q.get('kind') ?? '', photo = q.get('photo') ?? '';
+  // the tryout's background photo is "bg", and it is centred by default; the player photos start at the top centre
+  const kind = q.get('kind') ?? '', photo = q.get(kind === 'tryout' ? 'bg' : 'photo') ?? '';
+  const defaultY = kind === 'tryout' ? 50 : 0;
   const box = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState<{ src: string; c: ReturnType<typeof cover>; o: { x: number; y: number } } | null>(null);
   type Start = { x: number; y: number; ox: number; oy: number; c: ReturnType<typeof cover>; src: string };
@@ -93,10 +95,11 @@ function PhotoDrag({ query, formId, framing }: { query: string; formId: string; 
   const on = framing.kinds.includes(kind) && photo.startsWith('media:');
   const frame = photoFrame(kind, q.get('format') ?? 'portrait');
   const src = `${framing.mediaBase}/${photo.slice(6)}`;
-  const form = () => document.getElementById(formId) as HTMLFormElement | null;
+  // the settings form; none while the page is drawn on the server (the first render), so the defaults are used then
+  const form = () => (typeof document === 'undefined' ? null : (document.getElementById(formId) as HTMLFormElement | null));
   const field = (k: string) => form()?.elements.namedItem(k) as HTMLInputElement | null;
   const zoom = () => Math.max(1, Math.min(2, Number(field('zoom')?.value ?? 100) / 100));
-  const current = () => ({ px: field('px')?.value ? Number(field('px')!.value) : 50, py: field('py')?.value ? Number(field('py')!.value) : 0 });
+  const current = () => ({ px: field('px')?.value ? Number(field('px')!.value) : 50, py: field('py')?.value ? Number(field('py')!.value) : defaultY });
   const commit = (px: number, py: number) => {
     const a = field('px'), b = field('py');
     if (a) a.value = String(Math.round(px)); if (b) b.value = String(Math.round(py));

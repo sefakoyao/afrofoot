@@ -4358,7 +4358,10 @@
     "tSeasonHint": "Shown after \"New players wanted\". The coming season is chosen first.",
     "tPitchTyped": "Another place (type it below)",
     "tPitchHint": "One of the club's saved pitches fills the place and address, and the tryout date on the calendar gets its map link.",
-    "tPitchManage": "Manage pitches"
+    "tPitchManage": "Manage pitches",
+    "tPosHint": "Drag the photo on the preview to move it; the size slider zooms in.",
+    "tOpacity": "Photo opacity",
+    "tOpacityHint": "Lower lets the dark poster show through the photo."
   },
   "coachReply": {
     "title": "Will you be there?",
@@ -5072,6 +5075,23 @@
     "addPhoto": "Add your photo to the pass",
     "photoTitle": "Photo",
     "photoAdminHint": "The player can add their own photo on their profile. You can also add or change it here, for example with a photo from the club's photo day.",
-    "photoNoAccount": "This record has no app account yet, so it cannot have a photo. Once the player signs up, add the photo here or let them add it."
+    "photoNoAccount": "This record has no app account yet, so it cannot have a photo. Once the player signs up, add the photo here or let them add it.",
+    "ed_open": "Adjust photo",
+    "ed_title": "Photo on the pass",
+    "ed_lead": "Drag the photo to move it, then zoom, fade or colour it. The preview shows the real card; nothing changes until you save.",
+    "ed_zoom": "Size (zoom)",
+    "ed_opacity": "Opacity",
+    "ed_vivid": "Colour boost",
+    "ed_tone": "Colour",
+    "ed_natural": "Natural",
+    "ed_green": "Club green",
+    "ed_mono": "Black and white",
+    "ed_drag": "Drag the photo on the card to move it (or use the arrow keys).",
+    "ed_auto": "Automatic: the face is centred for you. Drag the photo on the card to place it yourself.",
+    "ed_save": "Save",
+    "ed_saved": "Saved. The pass uses it now.",
+    "ed_reset": "Back to automatic",
+    "ed_error": "Could not save. Please try again.",
+    "ed_preview": "Preview of the pass"
   }
 }
