@@ -15,6 +15,8 @@ export type PassCard = {
   active: boolean;
   /** the club's phone number (site_settings contact) in the footer */
   phone: string | null;
+  /** the photo's opacity, 30–100 % (0103) */
+  photoOpacity?: number;
 };
 
 const POSITION: Record<string, string> = { goalkeeper: 'GOALKEEPER', defender: 'DEFENDER', midfielder: 'MIDFIELDER', forward: 'FORWARD' };
@@ -63,7 +65,7 @@ export function passCard(p: PassCard) {
 
       {/* the photo (or the initials) with the shirt number */}
       <div style={{ position: 'absolute', left: (W - PHOTO_W) / 2, top: 290, width: PHOTO_W, height: PHOTO_H, display: 'flex', borderRadius: 44, overflow: 'hidden', border: `6px solid ${GREEN}`, background: '#1a1a1a' }}>
-        {p.photo ? <img src={p.photo} alt="" width={PHOTO_W} height={PHOTO_H} style={{ width: PHOTO_W, height: PHOTO_H, objectFit: 'cover' }} />
+        {p.photo ? <img src={p.photo} alt="" width={PHOTO_W} height={PHOTO_H} style={{ width: PHOTO_W, height: PHOTO_H, objectFit: 'cover', opacity: (p.photoOpacity ?? 100) / 100 }} />
           : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 220, fontWeight: 900, color: INK, backgroundImage: `linear-gradient(160deg, ${GREEN}, #1d6b13)` }}>{initials}</div>}
         <div style={{ position: 'absolute', left: 0, bottom: 0, width: PHOTO_W, height: 200, display: 'flex', backgroundImage: 'linear-gradient(180deg, rgba(11,11,11,0), rgba(11,11,11,.75))' }} />
       </div>

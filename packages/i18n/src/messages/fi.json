@@ -4358,7 +4358,10 @@
     "tSeasonHint": "Näkyy tekstin \"New players wanted\" perässä. Oletuksena tuleva kausi.",
     "tPitchTyped": "Muu paikka (kirjoita alle)",
     "tPitchHint": "Seuran tallennettu kenttä täyttää paikan ja osoitteen, ja kalenterin testitilaisuus saa sen karttalinkin.",
-    "tPitchManage": "Hallitse kenttiä"
+    "tPitchManage": "Hallitse kenttiä",
+    "tPosHint": "Siirrä kuvaa vetämällä esikatselussa; kokoliukusäädin zoomaa.",
+    "tOpacity": "Kuvan peittävyys",
+    "tOpacityHint": "Pienempi arvo näyttää tumman julisteen kuvan läpi."
   },
   "coachReply": {
     "title": "Oletko mukana?",
@@ -5072,6 +5075,23 @@
     "addPhoto": "Lisää kuvasi korttiin",
     "photoTitle": "Kuva",
     "photoAdminHint": "Pelaaja voi lisätä kuvansa profiiliinsa. Voit myös lisätä tai vaihtaa sen täällä, esimerkiksi seuran kuvauspäivän kuvalla.",
-    "photoNoAccount": "Tällä tietueella ei ole vielä sovellustiliä, joten sille ei voi lisätä kuvaa. Kun pelaaja rekisteröityy, lisää kuva täällä tai anna hänen lisätä se."
+    "photoNoAccount": "Tällä tietueella ei ole vielä sovellustiliä, joten sille ei voi lisätä kuvaa. Kun pelaaja rekisteröityy, lisää kuva täällä tai anna hänen lisätä se.",
+    "ed_open": "Säädä kuvaa",
+    "ed_title": "Kortin kuva",
+    "ed_lead": "Siirrä kuvaa vetämällä, sitten zoomaa, himmennä tai värisäädä. Esikatselu näyttää oikean kortin; mitään ei muuteta ennen tallennusta.",
+    "ed_zoom": "Koko (zoom)",
+    "ed_opacity": "Peittävyys",
+    "ed_vivid": "Värien voimakkuus",
+    "ed_tone": "Väri",
+    "ed_natural": "Luonnollinen",
+    "ed_green": "Seuran vihreä",
+    "ed_mono": "Mustavalkoinen",
+    "ed_drag": "Siirrä kuvaa vetämällä sitä kortilla (tai nuolinäppäimillä).",
+    "ed_auto": "Automaattinen: kasvot keskitetään puolestasi. Vedä kuvaa kortilla sijoittaaksesi sen itse.",
+    "ed_save": "Tallenna",
+    "ed_saved": "Tallennettu. Kortti käyttää sitä nyt.",
+    "ed_reset": "Takaisin automaattiseen",
+    "ed_error": "Tallennus epäonnistui. Yritä uudelleen.",
+    "ed_preview": "Kortin esikatselu"
   }
 }

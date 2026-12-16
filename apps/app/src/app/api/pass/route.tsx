@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
 import { getMember } from '@/lib/auth';
 import { FONT_BLACK_WOFF, FONT_BOLD } from '@/lib/invoice/assets';
-import { loadPass, passPhoto } from '@/lib/pass';
+import { loadPass, passFrame, passPhoto } from '@/lib/pass';
 import { qrDataUrl } from '@/lib/qr';
 import { comingSeason } from '@/lib/announce';
 import { getSupabase } from '@/lib/supabase/server';
@@ -34,17 +34,21 @@ export async function GET(req: NextRequest) {
   if (asked && !/^[0-9a-f-]{36}$/i.test(asked)) return new Response('Not found', { status: 404 });
   const pass = await loadPass(supabase, asked ?? undefined);
   if (!pass) return new Response('Not found', { status: 404 });
-  const [photo, crest, fa, { data: rec }, { data: contact }] = await Promise.all([
-    passPhoto(supabase, pass.photoPath, PHOTO_W, PHOTO_H), dataUrl(`${req.nextUrl.origin}/afc-logo.png`), dataUrl(`${req.nextUrl.origin}/images/palloliitto.png`),
-    // the record's status (players_self_read / admin_all) and the club's phone number (public site setting)
-    supabase.from('players').select('status').eq('id', pass.playerId).maybeSingle(),
-    supabase.from('site_settings').select('value').eq('key', 'contact').maybeSingle(),
+  // the record's status (players_self_read / admin_all) and how the photo sits (0103; before it, the defaults)
+  const { data: rec } = await supabase.from('players').select('status, photo_zoom, photo_x, photo_y, photo_opacity, photo_vivid, photo_tone').eq('id', pass.playerId).maybeSingle()
+    .then((r) => (r.error ? supabase.from('players').select('status').eq('id', pass.playerId).maybeSingle() : r));
+  const row = (rec ?? {}) as Record<string, unknown>;
+  // preview=1: the values being tried in the photo editor (nothing is saved); otherwise the saved ones
+  const frame = q.get('preview') === '1' ? passFrame(q) : passFrame({ get: (k) => row[`photo_${k}`] });
+  const [photo, crest, fa, { data: contact }] = await Promise.all([
+    passPhoto(supabase, pass.photoPath, PHOTO_W, PHOTO_H, frame), dataUrl(`${req.nextUrl.origin}/afc-logo.png`), dataUrl(`${req.nextUrl.origin}/images/palloliitto.png`),
+    supabase.from('site_settings').select('value').eq('key', 'contact').maybeSingle(),   // the club's phone number (public site setting)
   ]);
   const phone = typeof (contact?.value as { phone?: unknown } | null)?.phone === 'string' ? ((contact!.value as { phone: string }).phone).slice(0, 30) : null;
   const card = passCard({
     first: pass.firstName, last: pass.lastName, number: pass.number, position: pass.position, team: pass.team,
     // the season the pass is for: the coming one from October on, like the posters (lib/announce comingSeason)
-    season: String(comingSeason()), active: rec?.status === 'active', phone,
+    season: String(comingSeason()), active: row.status === 'active', phone, photoOpacity: frame.opacity ?? 100,
     nationality: pass.nationality, since: pass.joinedOn?.slice(0, 4) ?? null, faId: pass.faId, photo, crest,
     qr: pass.faId ? qrDataUrl(pass.faId) : null, sample: false, fa,
   });

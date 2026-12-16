@@ -4358,7 +4358,10 @@
     "tSeasonHint": "Affichée après « New players wanted ». La saison à venir est choisie par défaut.",
     "tPitchTyped": "Autre lieu (saisir ci-dessous)",
     "tPitchHint": "Un terrain enregistré du club remplit le lieu et l’adresse, et la date de détection du calendrier reçoit son lien de carte.",
-    "tPitchManage": "Gérer les terrains"
+    "tPitchManage": "Gérer les terrains",
+    "tPosHint": "Faites glisser la photo sur l’aperçu pour la déplacer ; le curseur de taille zoome.",
+    "tOpacity": "Opacité de la photo",
+    "tOpacityHint": "Plus bas, l’affiche sombre transparaît à travers la photo."
   },
   "coachReply": {
     "title": "Serez-vous là ?",
@@ -5072,6 +5075,23 @@
     "addPhoto": "Ajoutez votre photo à la carte",
     "photoTitle": "Photo",
     "photoAdminHint": "Le joueur peut ajouter sa photo sur son profil. Vous pouvez aussi l’ajouter ou la changer ici, par exemple avec une photo de la séance photo du club.",
-    "photoNoAccount": "Cette fiche n’a pas encore de compte, elle ne peut donc pas avoir de photo. Une fois le joueur inscrit, ajoutez la photo ici ou laissez-le l’ajouter."
+    "photoNoAccount": "Cette fiche n’a pas encore de compte, elle ne peut donc pas avoir de photo. Une fois le joueur inscrit, ajoutez la photo ici ou laissez-le l’ajouter.",
+    "ed_open": "Ajuster la photo",
+    "ed_title": "Photo sur la carte",
+    "ed_lead": "Faites glisser la photo pour la déplacer, puis zoomez, estompez ou réglez les couleurs. L’aperçu montre la vraie carte ; rien ne change avant d’enregistrer.",
+    "ed_zoom": "Taille (zoom)",
+    "ed_opacity": "Opacité",
+    "ed_vivid": "Renfort des couleurs",
+    "ed_tone": "Couleur",
+    "ed_natural": "Naturel",
+    "ed_green": "Vert du club",
+    "ed_mono": "Noir et blanc",
+    "ed_drag": "Faites glisser la photo sur la carte pour la déplacer (ou utilisez les flèches).",
+    "ed_auto": "Automatique : le visage est centré pour vous. Faites glisser la photo sur la carte pour la placer vous-même.",
+    "ed_save": "Enregistrer",
+    "ed_saved": "Enregistré. La carte l’utilise maintenant.",
+    "ed_reset": "Revenir à l’automatique",
+    "ed_error": "Enregistrement impossible. Réessayez.",
+    "ed_preview": "Aperçu de la carte"
   }
 }
