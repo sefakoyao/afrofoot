@@ -4,9 +4,9 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
 ## Unreleased – Home page: "Get involved" with football drawings (branch phase2/home-involved, release 0.117.1, no migration)
-- The three cards (Training schedule, Membership, Become a partner) are now all black, with green icons and green buttons, instead of black, green and yellow.
-- Each card has a faint football line drawing in its corner: a tactics board with players, a run and a pass; the club shirt with number 10; a goal with its net and a ball on its way in. The green parts are faded, so the text stays readable.
-- On hover the drawing lifts a little and a green line shows at the top of the card. The tactics board and the goal are mirrored in Arabic; the shirt is not, so its number reads correctly.
+- The three cards (Training schedule, Membership, Become a partner) are now all light (white, black text), with green icons and green buttons, instead of black, green and yellow.
+- Each card has a large football line drawing in its lower half, in grey with green touches: a tactics board with players, a run and a pass; the club shirt with number 10; a goal with its net and a ball on its way in. The drawings stay under the text, so it stays readable.
+- On hover the drawing lifts a little, gets darker, and the card's border turns green. The tactics board and the goal are mirrored in Arabic; the shirt is not, so its number reads correctly.
 
 ## Unreleased – Veo live streams on the website (branch phase2/veo-live, release 0.117.0, migration 0104)
 - **Admin or Coach → Palloliitto → Live streams (Veo):** the club's games from 3 days ago to 5 weeks ahead (from the Palloliitto results service), each with a box for its Veo link. Paste Veo's **embed code** (the whole `<iframe …>` is fine; its address is kept) or a **share link**. Only https veo.co addresses are accepted. Remove the stream with one click.

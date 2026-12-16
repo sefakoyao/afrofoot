@@ -1,7 +1,7 @@
 /**
  * Line drawings behind the home page's "Get involved" cards: a tactics board (training), a numbered shirt (membership)
- * and a goal with a ball (partner). Thin white strokes at low opacity, with one green accent each, so the cards stay
- * black and the text stays readable (the green parts are faded too). Decorative only (aria-hidden); mirrored in Arabic by the caller.
+ * and a goal with a ball (partner). Thin strokes in the text colour at low opacity (set by the caller), with green touches,
+ * so the drawings read clearly without covering the text. Decorative only (aria-hidden); mirrored in Arabic by the caller.
  */
 const S = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 
@@ -19,8 +19,8 @@ export function ArtTactics({ className = '' }: { className?: string }) {
       {[[70, 70], [70, 170], [118, 120], [205, 60]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="9" />)}
       {[[230, 150], [250, 95]].map(([x, y]) => <path key={`${x}${y}`} d={`M${x! - 7} ${y! - 7}l14 14M${x! + 7} ${y! - 7}l-14 14`} />)}
       {/* the run and the pass, in club green */}
-      <path d="M118 120c30-40 60-55 87-60" className="text-accent" stroke="currentColor" strokeDasharray="6 7" strokeWidth={2.5} opacity={0.55} />
-      <path d="M205 60l-11-1m11 1-6 9" className="text-accent" stroke="currentColor" strokeWidth={2.5} opacity={0.55} />
+      <path d="M118 120c30-40 60-55 87-60" className="text-accent" stroke="currentColor" strokeDasharray="6 7" strokeWidth={2.5} opacity={0.8} />
+      <path d="M205 60l-11-1m11 1-6 9" className="text-accent" stroke="currentColor" strokeWidth={2.5} opacity={0.8} />
       <path d="M70 170c40 10 90 5 140-20" strokeDasharray="2 8" />
     </svg>
   );
@@ -35,7 +35,7 @@ export function ArtShirt({ className = '' }: { className?: string }) {
       <path d="M58 94v-6m124 6v-6" />
       {/* the stripes of the club kit and a number */}
       <path d="M58 140h124M58 160h124" strokeDasharray="1 9" />
-      <text x="120" y="206" textAnchor="middle" fontSize="54" fontWeight="900" fill="currentColor" stroke="none" fontFamily="inherit" className="text-accent" opacity={0.4}>10</text>
+      <text x="120" y="206" textAnchor="middle" fontSize="54" fontWeight="900" fill="currentColor" stroke="none" fontFamily="inherit" className="text-accent" opacity={0.75}>10</text>
     </svg>
   );
 }
@@ -53,7 +53,7 @@ export function ArtGoal({ className = '' }: { className?: string }) {
       {/* the ball and its path, the path in club green */}
       <circle cx="214" cy="120" r="22" />
       <path d="M214 98l9 12-4 13h-10l-4-13zM223 110l12 4M219 123l6 13M209 123l-6 13M205 110l-12 4" strokeWidth={1.6} />
-      <path d="M40 226c40-20 100-60 150-96" className="text-accent" stroke="currentColor" strokeDasharray="6 7" strokeWidth={2.5} opacity={0.55} />
+      <path d="M40 226c40-20 100-60 150-96" className="text-accent" stroke="currentColor" strokeDasharray="6 7" strokeWidth={2.5} opacity={0.8} />
     </svg>
   );
 }
