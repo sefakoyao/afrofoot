@@ -135,3 +135,7 @@ Release-log entry only (no schema change).
 - `players.photo_zoom` (100–200), `photo_x` / `photo_y` (focus point, 0–100), `photo_opacity` (30–100), `photo_vivid` (0–100), `photo_tone` (`natural` | `green` | `mono`); empty = the defaults (the face found automatically, full opacity, a light colour boost).
 - The player may change them on their own record: the `restrict_cols` trigger lists them with the other self-editable fields (0073). Admins change any. The FA ID stays admin-only.
 
+## 0104 Veo live streams
+- `match_streams`: `match_external_id` (a Palloliitto game, `federation_matches.external_id`, cascade) and `url` (https on veo.co, no quotes or tags, at most 500 characters). RLS: `admin_all`, `coach_all` (the results service has no team owner, so coaches may set any club game). Audited.
+- `public_match_streams` (owner rights, anon and authenticated): the link of club games in competitions shown on the website; approved in `F7_view_guard`.
+

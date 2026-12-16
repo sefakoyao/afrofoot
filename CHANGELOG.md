@@ -3,6 +3,14 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Veo live streams on the website (branch phase2/veo-live, release 0.117.0, migration 0104)
+- **Admin or Coach → Palloliitto → Live streams (Veo):** the club's games from 3 days ago to 5 weeks ahead (from the Palloliitto results service), each with a box for its Veo link. Paste Veo's **embed code** (the whole `<iframe …>` is fine; its address is kept) or a **share link**. Only https veo.co addresses are accepted. Remove the stream with one click.
+- **Website, the game's page (/results/…):** a stream section under the scoreboard.
+  - The **Veo player** in the page for an embed link; a **Watch live on Veo** button for a share link.
+  - **LIVE** (red badge) from 30 minutes before kick-off until 2½ hours after; "Live from kick-off" before that; "Watch the game" (the recording) afterwards.
+- Migration 0104: `match_streams` (one Veo link per Palloliitto game; admins and coaches; audited); view `public_match_streams` (club games of competitions shown on the website, the link only). Tests: `F20_match_streams.sql`; `F7_view_guard` approves the view.
+- Texts in en / fi / fr / ar.
+
 ## Unreleased – Adjust the photo on the pass and the tryout poster (branch phase2/photo-adjust, release 0.116.0, migration 0103)
 - **Player pass:** an **Adjust photo** panel under the pass, for the player on their profile and for admins on the player's pass page.
   - Drag the photo on the card to move it (or use the arrow keys).

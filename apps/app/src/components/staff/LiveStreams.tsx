@@ -1,0 +1,61 @@
+import { getLocale, getTranslations } from 'next-intl/server';
+import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
+import { setMatchStream } from '@/app/actions/federation';
+import { webUrl } from '@/lib/env';
+import { getSupabase } from '@/lib/supabase/server';
+
+type Game = { external_id: string; kickoff_at: string | null; home_name: string; away_name: string; category: string | null; competition: string | null };
+
+/**
+ * Admin or Coach → Palloliitto → Live streams (migration 0104): the club's games from 3 days ago to 5 weeks ahead (the
+ * Palloliitto results service, as on the website), each with its Veo link. The game's page on the website shows it.
+ */
+export async function LiveStreams() {
+  const [t, rawLocale, supabase] = await Promise.all([getTranslations('fed'), getLocale(), getSupabase()]);
+  if (!supabase) return null;
+  const from = new Date(Date.now() - 3 * 86400000).toISOString(), to = new Date(Date.now() + 35 * 86400000).toISOString();
+  const [{ data: games }, { data: streams, error }] = await Promise.all([
+    supabase.from('public_league_fixtures').select('external_id, kickoff_at, home_name, away_name, category, competition').or('home_is_club.eq.true,away_is_club.eq.true')
+      .gte('kickoff_at', from).lte('kickoff_at', to).order('kickoff_at').limit(25),
+    supabase.from('match_streams').select('match_external_id, url'),
+  ]);
+  const tag = isLocale(rawLocale) ? LOCALE_LABELS[rawLocale].intl : 'en-GB';
+  const when = new Intl.DateTimeFormat(tag, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TIME_ZONE });
+  const url = new Map(((streams ?? []) as { match_external_id: string; url: string }[]).map((s) => [s.match_external_id, s.url]));
+  const list = (games ?? []) as Game[];
+  const field = 'min-h-10 w-full min-w-0 rounded-control border border-line bg-raised px-3 text-sm';
+  return (
+    <section id="live" className="scroll-mt-24 rounded-card border border-line bg-raised p-4 sm:p-6" aria-labelledby="live-h" data-live-streams>
+      <h2 id="live-h" className="font-display text-xl font-extrabold">{t('liveTitle')}</h2>
+      <p className="mt-1 text-sm text-muted">{t('liveLead')}</p>
+      {error ? <p className="mt-3 rounded-control bg-gold p-3 text-sm font-semibold text-ink-950">{t('liveNotReady')}</p>
+        : list.length === 0 ? <p className="mt-3 text-muted">{t('liveNone')}</p> : (
+          <ul className="mt-4 grid gap-3">
+            {list.map((g) => {
+              const current = url.get(g.external_id) ?? '';
+              return (
+                <li key={g.external_id} className={`grid gap-2 rounded-card border p-3 ${current ? 'border-accent bg-accent/5' : 'border-line'}`} data-live-game={g.external_id}>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <b className="font-display"><bdi>{g.home_name}</bdi> – <bdi>{g.away_name}</bdi></b>
+                    <span className="text-sm text-muted">{g.kickoff_at ? when.format(new Date(g.kickoff_at)) : ''}{g.category ?? g.competition ? ` · ${g.category ?? g.competition}` : ''}</span>
+                    {current ? <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-on-accent" data-live-set>{t('liveSet')}</span> : null}
+                    <a href={`${webUrl()}/results/${encodeURIComponent(g.external_id)}`} target="_blank" rel="noopener" className="ms-auto text-sm font-semibold text-pitch underline">{t('liveOnSite')} ↗</a>
+                  </div>
+                  <form action={setMatchStream} className="flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="game" value={g.external_id} />
+                    <input name="url" defaultValue={current} placeholder={t('livePlaceholder')} dir="ltr" className={`${field} flex-1 basis-72`} aria-label={t('liveLabel', { game: `${g.home_name} – ${g.away_name}` })} data-live-url />
+                    <button className="min-h-10 rounded-full bg-accent px-4 text-sm font-bold text-on-accent hover:brightness-110" data-live-save>{t('liveSave')}</button>
+                  </form>
+                  {current ? (
+                    <form action={setMatchStream}><input type="hidden" name="game" value={g.external_id} /><input type="hidden" name="url" value="" />
+                      <button className="text-sm font-semibold text-danger underline" data-live-remove>{t('liveRemove')}</button></form>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      <p className="mt-3 text-xs text-muted">{t('liveHow')}</p>
+    </section>
+  );
+}
