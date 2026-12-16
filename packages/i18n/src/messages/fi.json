@@ -4335,7 +4335,13 @@
     "tEventClosed": "ilmoittautuminen kiinni",
     "tEventFrom": "Päivä, aika ja paikka tulevat testitilaisuudesta.",
     "tEventEdit": "Muuta niitä Tapahtumissa",
-    "tEventHint": "Julkaisu tallentaa päivän kalenteriin testitilaisuutena, johon voi hakea. Julisteen QR-koodi avaa hakulomakkeen."
+    "tEventHint": "Julkaisu tallentaa päivän kalenteriin testitilaisuutena, johon voi hakea. Julisteen QR-koodi avaa hakulomakkeen.",
+    "tSeason": "Kausi",
+    "tSeasonNone": "Ei kautta julisteessa",
+    "tSeasonHint": "Näkyy tekstin \"New players wanted\" perässä. Oletuksena tuleva kausi.",
+    "tPitchTyped": "Muu paikka (kirjoita alle)",
+    "tPitchHint": "Seuran tallennettu kenttä täyttää paikan ja osoitteen, ja kalenterin testitilaisuus saa sen karttalinkin.",
+    "tPitchManage": "Hallitse kenttiä"
   },
   "coachReply": {
     "title": "Oletko mukana?",

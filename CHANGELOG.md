@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Tryout poster: choose the season and the pitch (branch phase2/poster-season, release 0.114.2, no migration)
+- **Season:** a new Season choice on the tryout poster (last, coming or next season, or none). It is shown after "New players wanted" and is the coming season by default (2027 now). Before, the year came from the tryout date, so a December tryout said 2026.
+- **Pitch:** a Pitch list of the club's saved places (Teams & events → Places). Choosing one fills the place and address on the poster, and the tryout date saved when publishing gets that place, with its map link on the calendar and the website. "Another place" keeps the typed place as before.
+- Texts in en / fi / fr / ar.
+
 ## Unreleased – Player pass: season 2027, ACTIVE tag, club phone (branch phase2/pass-footer, release 0.114.1, no migration)
 - The season on the pass is the coming one from October on (now **Season 2027**), the same rule as the posters.
 - An **ACTIVE** tag (green, with a check mark) after the season when the player's record is active.

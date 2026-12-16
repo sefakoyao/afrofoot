@@ -22,6 +22,8 @@ export type TryoutPoster = {
   format: PosterFormat; W: number; H: number; origin: string; crest: string | null;
   photo: string | null; tone: Tone; scheme: Scheme; fx: Effect; strength: number; shade: number; ball: boolean;
   date: string; start: string; end: string; place: string; address: string; who: string; bring: string; message: string; signup: string;
+  /** the season after NEW PLAYERS WANTED (e.g. "2027"), chosen on the page; empty = none */
+  season: string;
   /** a QR code (data URL) to the tryout's application page on the website, or null */
   qr: string | null;
 };
@@ -43,7 +45,8 @@ function when(iso: string) {
  */
 export function tryoutPoster(p: TryoutPoster) {
   const { W, H } = p, sq = p.format === 'square', story = p.format === 'story', pad = sq ? 56 : 64;
-  const { line: dateLine, year } = when(p.date);
+  const { line: dateLine } = when(p.date);
+  const year = p.season;
   const time = p.start ? (p.end ? `${p.start}–${p.end}` : p.start) : 'TIME TBA';
   const crestW = sq ? 104 : 128, crestH = Math.round(crestW * CREST_RATIO);
   // with the QR code the place gets its own line under date and time, so the bar is taller
