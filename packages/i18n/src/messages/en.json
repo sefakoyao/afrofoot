@@ -1369,7 +1369,15 @@
     "es_closes": "Sign-up closes {when}",
     "es_open_h": "Open for sign-up",
     "es_apply": "Apply",
-    "es_signup": "Sign up"
+    "es_signup": "Sign up",
+    "md_live": "LIVE",
+    "md_liveTitle": "Watch the game live",
+    "md_liveSoon": "Live from kick-off",
+    "md_watchTitle": "Watch the game",
+    "md_liveVeo": "Filmed with Veo",
+    "md_liveFrame": "Live stream: {home} – {away}",
+    "md_liveOnVeo": "Watch live on Veo",
+    "md_watchOnVeo": "Watch on Veo"
   },
   "admin": {
     "navOverview": "Overview",
@@ -3076,7 +3084,23 @@
     "r_shown": "Shown on the website again.",
     "coachLead": "The players registered with Palloliitto: shirt number, position, league and cup goals, and whether they show on the website. Linking players and hiding them is done by the club administrators.",
     "linkedTo": "In the app:",
-    "linkedOther": "a player in another team"
+    "linkedOther": "a player in another team",
+    "liveTitle": "Live streams (Veo)",
+    "liveLead": "Paste the Veo link of a club game: the game's page on the website shows the stream, marked LIVE around kick-off and as a recording afterwards.",
+    "liveNotReady": "Live streams need the database update of release 0.117.0.",
+    "liveNone": "No club games from the Palloliitto results service in the coming weeks.",
+    "liveSet": "Stream added",
+    "liveOnSite": "Game page on the website",
+    "livePlaceholder": "Veo link or embed code (https://app.veo.co/…)",
+    "liveLabel": "Veo link for {game}",
+    "liveSave": "Save",
+    "liveRemove": "Remove the stream",
+    "liveHow": "In Veo, open the game → Share. The embed code (Embed) shows the Veo player on the website; a share link shows a \"Watch live on Veo\" button. Only veo.co links are accepted.",
+    "r_streamSaved": "Stream saved. The game's page on the website shows it within a minute.",
+    "r_streamRemoved": "Stream removed.",
+    "r_streamLink": "That is not a Veo link. Paste the link or embed code from Veo (https://app.veo.co/…).",
+    "r_streamNotReady": "Live streams need the database update of release 0.117.0.",
+    "r_notAllowed": "You may not change this."
   },
   "signin": {
     "title": "Sign-in help",

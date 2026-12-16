@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { linkFederationPlayer, setFederationPlayerHidden } from '@/app/actions/federation';
 import { ResultBanner } from '@/components/ResultBanner';
+import { LiveStreams } from './LiveStreams';
 import type { Scope } from '@/lib/staff';
 import { getSupabase } from '@/lib/supabase/server';
 
@@ -46,6 +47,7 @@ export async function PalloliittoView({ sp, scope }: { sp: Record<string, string
         <p className="mt-1 text-muted">{admin ? t('linkLead') : t('coachLead')}</p>
       </header>
       <ResultBanner ns="fed" result={sp.result} />
+      <LiveStreams />
       {fedPlayers.length === 0 ? <p className="rounded-card border border-line bg-raised p-6 text-muted">{t('empty')}</p> : (
         <section className="rounded-card border border-line bg-raised p-4 sm:p-6" data-fed-players>
           <p className="mb-3 text-sm font-semibold" data-link-counts>{t('counts', { total: fedPlayers.length, linked, shown })}</p>

@@ -1369,7 +1369,15 @@
     "es_closes": "Inscriptions jusqu’au {when}",
     "es_open_h": "Inscriptions ouvertes",
     "es_apply": "Postuler",
-    "es_signup": "S’inscrire"
+    "es_signup": "S’inscrire",
+    "md_live": "EN DIRECT",
+    "md_liveTitle": "Regardez le match en direct",
+    "md_liveSoon": "En direct dès le coup d’envoi",
+    "md_watchTitle": "Revoir le match",
+    "md_liveVeo": "Filmé avec Veo",
+    "md_liveFrame": "Direct : {home} – {away}",
+    "md_liveOnVeo": "Regarder en direct sur Veo",
+    "md_watchOnVeo": "Regarder sur Veo"
   },
   "admin": {
     "navOverview": "Vue d’ensemble",
@@ -3076,7 +3084,23 @@
     "r_shown": "De nouveau affiché sur le site.",
     "coachLead": "Les joueurs enregistrés auprès de Palloliitto : numéro, poste, buts en championnat et en coupe, et s'ils apparaissent sur le site. Les administrateurs du club relient et masquent les joueurs.",
     "linkedTo": "Dans l'appli :",
-    "linkedOther": "un joueur d'une autre équipe"
+    "linkedOther": "un joueur d'une autre équipe",
+    "liveTitle": "Directs (Veo)",
+    "liveLead": "Collez le lien Veo d’un match du club : la page du match sur le site affiche le direct, marqué EN DIRECT autour du coup d’envoi puis en rediffusion.",
+    "liveNotReady": "Les directs nécessitent la mise à jour de la base de la version 0.117.0.",
+    "liveNone": "Aucun match du club dans le service de résultats Palloliitto ces prochaines semaines.",
+    "liveSet": "Direct ajouté",
+    "liveOnSite": "Page du match sur le site",
+    "livePlaceholder": "Lien Veo ou code d’intégration (https://app.veo.co/…)",
+    "liveLabel": "Lien Veo pour {game}",
+    "liveSave": "Enregistrer",
+    "liveRemove": "Retirer le direct",
+    "liveHow": "Dans Veo, ouvrez le match → Partager. Le code d’intégration (Embed) affiche le lecteur Veo sur le site ; un lien de partage affiche un bouton « Regarder en direct sur Veo ». Seuls les liens veo.co sont acceptés.",
+    "r_streamSaved": "Direct enregistré. La page du match l’affiche d’ici une minute.",
+    "r_streamRemoved": "Direct retiré.",
+    "r_streamLink": "Ce n’est pas un lien Veo. Collez le lien ou le code d’intégration de Veo (https://app.veo.co/…).",
+    "r_streamNotReady": "Les directs nécessitent la mise à jour de la base de la version 0.117.0.",
+    "r_notAllowed": "Vous ne pouvez pas modifier ceci."
   },
   "signin": {
     "title": "Aide à la connexion",

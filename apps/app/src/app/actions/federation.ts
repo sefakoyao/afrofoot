@@ -3,7 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { TorneopalClient, syncFromSettings } from '@afrofoot/federation';
-import { requireArea } from '@/lib/auth';
+import { isAdminRole } from '@afrofoot/db';
+import { requireArea, requireMember } from '@/lib/auth';
+import { veoAddress } from '@/lib/veo';
 import { getSupabase } from '@/lib/supabase/server';
 
 /**
@@ -59,4 +61,27 @@ export async function setFederationPlayerHidden(fd: FormData): Promise<void> {
   if (error || !data?.length) { if (error) console.error('[federation] hide refused', { code: error.code, message: error.message }); return back('r_invalid'); }
   revalidatePath('/admin/palloliitto');
   back(hidden ? 'r_hidden' : 'r_shown');
+}
+
+/**
+ * The Veo stream of a club game (migration 0104), shown on the game's page on the website. Veo's share link or its whole
+ * embed code (lib/veo); empty removes it. Admins and coaches (RLS admin_all / coach_all on match_streams).
+ */
+export async function setMatchStream(fd: FormData): Promise<void> {
+  const member = await requireMember();
+  const area = isAdminRole(member.role) ? 'admin' : 'coach';
+  const back = (r: string): never => redirect(`/${area}/palloliitto?result=${r}#live`);
+  const game = String(fd.get('game') ?? '');
+  if (!/^[\w:./-]{1,80}$/.test(game)) back('r_invalid');
+  const raw = String(fd.get('url') ?? '').slice(0, 4000);
+  const url = raw.trim() ? veoAddress(raw) : null;
+  if (raw.trim() && !url) back('r_streamLink');
+  const supabase = await getSupabase();
+  if (!supabase) return back('r_error');
+  const { error } = url
+    ? await supabase.from('match_streams').upsert({ match_external_id: game, url }, { onConflict: 'match_external_id' })
+    : await supabase.from('match_streams').delete().eq('match_external_id', game);
+  if (error) { console.error('[federation] stream refused', { code: error.code, message: error.message }); back(error.code === '42501' ? 'r_notAllowed' : error.code === '42P01' ? 'r_streamNotReady' : 'r_error'); }
+  revalidatePath(`/${area}/palloliitto`);
+  back(url ? 'r_streamSaved' : 'r_streamRemoved');
 }

@@ -21,14 +21,17 @@ type Ev = { seq: number; kind: 'goal' | 'yellow' | 'red'; minute: number | null;
 const ID = /^\d{1,12}$/;
 
 /** One game from the Palloliitto results service (views public_league_fixtures and public_league_match_events, migration 0047). */
-async function getGame(id: string): Promise<{ game: Game; events: Ev[] } | null> {
+async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: string | null } | null> {
   const db = getPublicClient();
   if (!db || !ID.test(id)) return null;
-  const [{ data: g }, { data: ev }] = await Promise.all([
+  const [{ data: g }, { data: ev }, { data: st }] = await Promise.all([
     db.from('public_league_fixtures').select('external_id, competition, category, season, kickoff_at, home_name, away_name, home_goals, away_goals, venue, status, home_is_club, away_is_club, ht_home, ht_away, attendance, home_logo, away_logo, has_details').eq('external_id', id).maybeSingle(),
     db.from('public_league_match_events').select('seq, kind, minute, side, is_club, player_name, score_home, score_away').eq('match_external_id', id).order('seq'),
+    // the club's Veo stream of this game (migration 0104); none before that migration
+    db.from('public_match_streams').select('url').eq('match_external_id', id).maybeSingle().then((r) => (r.error ? { data: null } : r)),
   ]);
-  return g ? { game: g as Game, events: (ev ?? []) as Ev[] } : null;
+  const stream = typeof st?.url === 'string' && /^https:\/\/([a-z0-9-]+\.)*veo\.co\//.test(st.url) ? st.url : null;
+  return g ? { game: g as Game, events: (ev ?? []) as Ev[], stream } : null;
 }
 
 const scoreOf = (g: Game) => (g.home_goals !== null && g.away_goals !== null ? `${g.home_goals} – ${g.away_goals}` : null);
@@ -53,7 +56,11 @@ export default async function GamePage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const x = await getGame(id);
   if (!x) notFound();
-  const { game: g, events } = x;
+  const { game: g, events, stream } = x;
+  // the stream: LIVE from 30 minutes before kick-off until 2½ hours after; before that "from kick-off", after it the recording
+  const ko = g.kickoff_at ? Date.parse(g.kickoff_at) : NaN, now = Date.now();
+  const phase = !stream ? null : Number.isNaN(ko) ? 'watch' : now < ko - 30 * 60000 ? 'soon' : now <= ko + 150 * 60000 ? 'live' : 'watch';
+  const embed = stream && /^https:\/\/[^/]+\/embed\//.test(stream) ? stream : null;
   const t = await getTranslations('site');
   const intl = LOCALE_LABELS[(locale in LOCALE_LABELS ? locale : 'en') as Locale].intl;
   const when = g.kickoff_at ? new Intl.DateTimeFormat(intl, { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Helsinki' }).format(new Date(g.kickoff_at)) : null;
@@ -89,6 +96,27 @@ export default async function GamePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
         </div>
+
+        {stream ? (
+          <section className="mt-5 overflow-hidden rounded-card border border-line bg-raised" aria-labelledby="live-h" data-stream={phase}>
+            <div className="flex flex-wrap items-center gap-3 p-4 sm:px-5">
+              {phase === 'live' ? <span className="inline-flex items-center gap-2 rounded-full bg-danger px-3 py-1 text-sm font-black tracking-wider text-white" data-live-badge><span aria-hidden className="size-2.5 animate-pulse rounded-full bg-white" />{t('md_live')}</span> : null}
+              <h2 id="live-h" className="font-display text-xl font-extrabold">{phase === 'live' ? t('md_liveTitle') : phase === 'soon' ? t('md_liveSoon') : t('md_watchTitle')}</h2>
+              <span className="text-sm text-muted">{t('md_liveVeo')}</span>
+            </div>
+            {embed ? (
+              <div className="relative aspect-video w-full bg-fg">
+                <iframe src={embed} title={t('md_liveFrame', { home: g.home_name, away: g.away_name })} className="absolute inset-0 size-full border-0"
+                  allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" loading="lazy" data-stream-player />
+              </div>
+            ) : (
+              <div className="px-4 pb-5 sm:px-5">
+                <a href={stream} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 font-display font-bold text-on-accent hover:brightness-110" data-stream-link>
+                  <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>{phase === 'watch' ? t('md_watchOnVeo') : t('md_liveOnVeo')}<span className="sr-only"> ({t('cal_newTab')})</span></a>
+              </div>
+            )}
+          </section>
+        ) : null}
 
         <div className="mt-5 grid gap-5 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <section className="rounded-card border border-line bg-raised p-5" aria-labelledby="tl-h" data-timeline>

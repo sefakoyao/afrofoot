@@ -1369,7 +1369,15 @@
     "es_closes": "Ilmoittautuminen päättyy {when}",
     "es_open_h": "Ilmoittautuminen auki",
     "es_apply": "Hae",
-    "es_signup": "Ilmoittaudu"
+    "es_signup": "Ilmoittaudu",
+    "md_live": "LIVE",
+    "md_liveTitle": "Katso ottelu suorana",
+    "md_liveSoon": "Suorana aloituspotkusta",
+    "md_watchTitle": "Katso ottelu",
+    "md_liveVeo": "Kuvattu Veolla",
+    "md_liveFrame": "Suora lähetys: {home} – {away}",
+    "md_liveOnVeo": "Katso suorana Veossa",
+    "md_watchOnVeo": "Katso Veossa"
   },
   "admin": {
     "navOverview": "Yleiskatsaus",
@@ -3076,7 +3084,23 @@
     "r_shown": "Näkyy taas verkkosivuilla.",
     "coachLead": "Palloliittoon rekisteröidyt pelaajat: pelinumero, pelipaikka, sarja- ja cup-maalit ja näkyykö pelaaja verkkosivuilla. Pelaajien yhdistämisestä ja piilottamisesta huolehtivat seuran ylläpitäjät.",
     "linkedTo": "Sovelluksessa:",
-    "linkedOther": "toisen joukkueen pelaaja"
+    "linkedOther": "toisen joukkueen pelaaja",
+    "liveTitle": "Suorat lähetykset (Veo)",
+    "liveLead": "Liitä seuran ottelun Veo-linkki: ottelun sivu verkkosivuilla näyttää lähetyksen, merkittynä LIVE aloituksen aikaan ja tallenteena sen jälkeen.",
+    "liveNotReady": "Suorat lähetykset tarvitsevat version 0.117.0 tietokantapäivityksen.",
+    "liveNone": "Ei seuran otteluita Palloliiton tulospalvelussa lähiviikkoina.",
+    "liveSet": "Lähetys lisätty",
+    "liveOnSite": "Ottelun sivu verkkosivuilla",
+    "livePlaceholder": "Veo-linkki tai upotuskoodi (https://app.veo.co/…)",
+    "liveLabel": "Veo-linkki: {game}",
+    "liveSave": "Tallenna",
+    "liveRemove": "Poista lähetys",
+    "liveHow": "Avaa ottelu Veossa → Jaa. Upotuskoodi (Embed) näyttää Veo-soittimen verkkosivuilla; jakolinkki näyttää painikkeen \"Katso suorana Veossa\". Vain veo.co-linkit hyväksytään.",
+    "r_streamSaved": "Lähetys tallennettu. Ottelun sivu näyttää sen minuutin sisällä.",
+    "r_streamRemoved": "Lähetys poistettu.",
+    "r_streamLink": "Se ei ole Veo-linkki. Liitä linkki tai upotuskoodi Veosta (https://app.veo.co/…).",
+    "r_streamNotReady": "Suorat lähetykset tarvitsevat version 0.117.0 tietokantapäivityksen.",
+    "r_notAllowed": "Sinulla ei ole oikeutta muuttaa tätä."
   },
   "signin": {
     "title": "Kirjautumisapu",
