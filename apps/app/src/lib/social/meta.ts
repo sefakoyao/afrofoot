@@ -17,7 +17,7 @@ export function metaConfig() {
 const base = () => `${(read('META_GRAPH_URL') ?? 'https://graph.facebook.com').replace(/\/+$/, '')}/${read('META_GRAPH_VERSION') ?? 'v23.0'}`;
 
 
-async function graph<T>(path: string, params: Record<string, string> = {}, method: 'GET' | 'POST' = 'GET', useToken?: string): Promise<T> {
+async function graph<T>(path: string, params: Record<string, string> = {}, method: 'GET' | 'POST' | 'DELETE' = 'GET', useToken?: string): Promise<T> {
   const token = useToken ?? metaConfig().token;
   if (!token) throw new SocialError('META_PAGE_ACCESS_TOKEN is not set');
   const qs = new URLSearchParams(params);
@@ -97,6 +97,21 @@ async function pageToken(): Promise<string | undefined> {
   if (!pageId) return undefined;
   const r = await graph<{ access_token?: string }>(pageId, { fields: 'access_token' }).catch(() => ({ access_token: undefined }));
   return r.access_token || undefined;
+}
+
+/**
+ * Delete a post from the club's Page (Admin → Social media → Remove, migration 0102), with the Page's token
+ * (pages_manage_posts). 'gone' when Meta no longer has it (someone deleted it on Facebook already).
+ */
+export async function removeFacebook(postId: string): Promise<'removed' | 'gone'> {
+  if (!/^[0-9_]{3,80}$/.test(postId)) throw new SocialError('Not a Facebook post id');
+  try {
+    await graph<{ success?: boolean }>(postId, {}, 'DELETE', await pageToken());
+    return 'removed';
+  } catch (e) {
+    if (e instanceof SocialError && /does not exist|cannot be loaded|Unsupported delete request|nonexisting field/i.test(e.message)) return 'gone';
+    throw e;
+  }
 }
 
 /** A photo post on the club's Page: the club's picture with the caption (links in it are clickable). */

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
-import { cancelPost, markPosted, postNow, retryPost, saveSocialSettings } from '@/app/actions/social';
+import { cancelPost, markPosted, postNow, removePost, retryPost, saveSocialSettings } from '@/app/actions/social';
+import { REMOVABLE_BY_APP } from '@/lib/social/publish';
 import { CopyButton } from '@/components/CopyButton';
 import { ResultBanner } from '@/components/ResultBanner';
 import { requireArea } from '@/lib/auth';
@@ -13,9 +14,10 @@ import { getSupabase } from '@/lib/supabase/server';
 export async function generateMetadata(): Promise<Metadata> { return { title: (await getTranslations('social'))('title') }; }
 
 type Platform = 'facebook' | 'instagram' | 'linkedin' | 'x' | 'tiktok';
-type Post = { id: string; platform: Platform; caption: string; status: string; post_at: string | null; posted_at: string | null; external_url: string | null; error: string | null; news_posts: { title: string } | null };
+type Post = { id: string; platform: Platform; caption: string; status: string; post_at: string | null; posted_at: string | null; external_url: string | null; error: string | null; news_posts: { title: string } | null;
+  /** 0102: a post taken down again */ external_id?: string | null; removed_at?: string | null; removed_how?: string | null; profiles?: { first_name: string; last_name: string } | null };
 const PF: Record<Platform, string> = { facebook: 'bg-[#1877F2] text-white', instagram: 'bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white', linkedin: 'bg-[#0A66C2] text-white', x: 'bg-ink-950 text-white', tiktok: 'bg-ink-950 text-white' };
-const CHIP: Record<string, string> = { posted: 'bg-accent/15 text-pitch', failed: 'bg-danger/10 text-danger', posting: 'bg-gold text-ink-950', waiting: 'bg-line/60', scheduled: 'bg-line/60', cancelled: 'bg-line/60 text-muted' };
+const CHIP: Record<string, string> = { posted: 'bg-accent/15 text-pitch', failed: 'bg-danger/10 text-danger', posting: 'bg-gold text-ink-950', waiting: 'bg-line/60', scheduled: 'bg-line/60', cancelled: 'bg-line/60 text-muted', removed: 'bg-ink-950 text-white' };
 
 /**
  * Admin → Website → Social media (content assistant step 2, migration 0071): the Facebook Page and Instagram account the
@@ -29,7 +31,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const [settings, job, posts] = supabase ? await Promise.all([
     supabase.from('site_settings').select('value').eq('key', 'social_posting').maybeSingle(),
     supabase.rpc('social_job_status'),
-    supabase.from('social_posts').select('id, platform, caption, status, post_at, posted_at, external_url, error, news_posts(title)').order('post_at', { ascending: false, nullsFirst: false }).limit(60),
+    // with who removed a post (0102); before that migration, without
+    supabase.from('social_posts').select('id, platform, caption, status, post_at, posted_at, external_url, external_id, error, removed_at, removed_how, news_posts(title), profiles:removed_by(first_name, last_name)').order('post_at', { ascending: false, nullsFirst: false }).limit(60)
+      .then((r) => (r.error ? supabase.from('social_posts').select('id, platform, caption, status, post_at, posted_at, external_url, error, news_posts(title)').order('post_at', { ascending: false, nullsFirst: false }).limit(60) : r)),
   ]) : [null, null, null];
   const on = (settings?.data?.value ?? {}) as Record<string, boolean>;
   const j = ((job?.data ?? []) as { secret_set: boolean; http_ready: boolean; scheduled: boolean }[])[0];
@@ -127,13 +131,39 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       </div>
                     </div>
                   ) : null}
+                  {p.status === 'removed' ? (
+                    <p className="text-sm text-muted" data-removed-note>{t(p.removed_how === 'platform' ? 'removedByApp' : 'removedByHand', { when: when(p.removed_at ?? null), who: p.profiles ? `${p.profiles.first_name} ${p.profiles.last_name}`.trim() : '–' })}</p>
+                  ) : null}
                   {p.status === 'failed' && p.error ? <p className="rounded-card bg-danger/10 p-2 text-sm text-danger" data-error>{t('why', { reason: p.error })}</p> : null}
                   <div className="flex flex-wrap gap-2">
-                    {p.external_url ? <a href={p.external_url} target="_blank" rel="noreferrer" className={btn} data-view>{t('view')}</a> : null}
+                    {p.external_url && p.status !== 'removed' ? <a href={p.external_url} target="_blank" rel="noreferrer" className={btn} data-view>{t('view')}</a> : null}
                     {canPost ? <form action={postNow}><input type="hidden" name="id" value={p.id} /><button className={btn} data-post-now>{t('postNow')}</button></form> : null}
                     {p.status === 'failed' ? <form action={retryPost}><input type="hidden" name="id" value={p.id} /><button className={btn} data-retry>{t('retry')}</button></form> : null}
                     {open ? <form action={cancelPost}><input type="hidden" name="id" value={p.id} /><button className={`${btn} text-danger`} data-cancel>{t('cancel')}</button></form> : null}
                   </div>
+                  {p.status === 'posted' ? (() => {
+                    // 0102: take a post down again (wrong information): the app deletes it where the platform allows, else the admin does in the app
+                    const viaApp = (REMOVABLE_BY_APP as readonly string[]).includes(p.platform) && !!p.external_id;
+                    return (
+                      <details className="group rounded-card border border-danger/30 open:bg-danger/5" data-remove-post>
+                        <summary className="flex min-h-10 cursor-pointer list-none items-center px-3 text-sm font-bold text-danger [&::-webkit-details-marker]:hidden">{t('removeOpen')}</summary>
+                        <form action={removePost} className="grid gap-3 px-3 pb-3 text-sm">
+                          <input type="hidden" name="id" value={p.id} />
+                          <p>{viaApp ? t('removeViaApp', { platform: t(`pf_${p.platform}`) }) : t('removeByHand', { platform: t(`pf_${p.platform}`) })}</p>
+                          {!viaApp ? (
+                            <>
+                              {p.external_url ? <a href={p.external_url} target="_blank" rel="noreferrer" className={`${btn} w-fit`} data-remove-open>{t('removeOpenPost', { platform: t(`pf_${p.platform}`) })} ↗</a> : null}
+                              <label className="flex items-start gap-2"><input type="checkbox" name="by_hand" required className="mt-0.5 size-5 accent-accent" data-remove-confirm /><span className="font-semibold">{t('removeConfirm', { platform: t(`pf_${p.platform}`) })}</span></label>
+                            </>
+                          ) : (
+                            <label className="flex items-start gap-2 text-xs text-muted"><input type="checkbox" name="by_hand" className="mt-0.5 size-4 accent-accent" data-remove-anyway /><span>{t('removeAnyway')}</span></label>
+                          )}
+                          <label className="flex items-start gap-2"><input type="checkbox" name="unpublish" className="mt-0.5 size-5 accent-accent" data-remove-unpublish /><span><span className="font-semibold">{t('removeUnpublish')}</span><span className="block text-xs text-muted">{t('removeUnpublishHint')}</span></span></label>
+                          <button className="min-h-10 w-fit rounded-full bg-danger px-5 font-bold text-white hover:brightness-110" data-remove-do>{viaApp ? t('removeDo', { platform: t(`pf_${p.platform}`) }) : t('removeMark')}</button>
+                        </form>
+                      </details>
+                    );
+                  })() : null}
                 </li>
               );
             })}
