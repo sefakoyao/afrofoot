@@ -4335,7 +4335,13 @@
     "tEventClosed": "sign-up closed",
     "tEventFrom": "Date, time and place come from the tryout date.",
     "tEventEdit": "Change them in Events",
-    "tEventHint": "Publishing saves this date as a tryout on the calendar, open for applications. The QR code on the poster opens the application form."
+    "tEventHint": "Publishing saves this date as a tryout on the calendar, open for applications. The QR code on the poster opens the application form.",
+    "tSeason": "Season",
+    "tSeasonNone": "No season on the poster",
+    "tSeasonHint": "Shown after \"New players wanted\". The coming season is chosen first.",
+    "tPitchTyped": "Another place (type it below)",
+    "tPitchHint": "One of the club's saved pitches fills the place and address, and the tryout date on the calendar gets its map link.",
+    "tPitchManage": "Manage pitches"
   },
   "coachReply": {
     "title": "Will you be there?",

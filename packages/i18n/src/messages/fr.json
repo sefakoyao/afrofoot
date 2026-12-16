@@ -4335,7 +4335,13 @@
     "tEventClosed": "inscriptions fermées",
     "tEventFrom": "La date, l’heure et le lieu viennent de la date de détection.",
     "tEventEdit": "Les modifier dans Évènements",
-    "tEventHint": "La publication enregistre cette date comme détection dans le calendrier, ouverte aux candidatures. Le QR code de l’affiche ouvre le formulaire."
+    "tEventHint": "La publication enregistre cette date comme détection dans le calendrier, ouverte aux candidatures. Le QR code de l’affiche ouvre le formulaire.",
+    "tSeason": "Saison",
+    "tSeasonNone": "Pas de saison sur l’affiche",
+    "tSeasonHint": "Affichée après « New players wanted ». La saison à venir est choisie par défaut.",
+    "tPitchTyped": "Autre lieu (saisir ci-dessous)",
+    "tPitchHint": "Un terrain enregistré du club remplit le lieu et l’adresse, et la date de détection du calendrier reçoit son lien de carte.",
+    "tPitchManage": "Gérer les terrains"
   },
   "coachReply": {
     "title": "Serez-vous là ?",

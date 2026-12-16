@@ -64,6 +64,8 @@ export async function publishPoster(_: PublishState, fd: FormData): Promise<Publ
     const ends = /^\d{2}:\d{2}$/.test(q.get('end') ?? '') && q.get('end')! > q.get('start')! ? helsinkiToIso(q.get('date')!, q.get('end')!) : new Date(Date.parse(starts) + 90 * 60000).toISOString();
     const { data: ev, error: evError } = await store.from('club_events').insert({
       kind: 'tryout', title: v.title.slice(0, 120), starts_at: starts, ends_at: ends, public: true, signup_open: true, signup_closes_at: starts,
+      // the saved pitch chosen on the page (Places), so the calendar and the website show it with its map link
+      location_id: /^[0-9a-f-]{36}$/i.test(q.get('loc') ?? '') ? q.get('loc') : null,
       description: [[q.get('place'), q.get('address')].filter(Boolean).join(', '), q.get('who'), q.get('bring')].filter(Boolean).join('\n').slice(0, 2000) || null,
     }).select('id').single();
     if (ev) { newEvent = ev.id as string; q.set('event', newEvent); } else console.error('[publish] tryout date refused', { code: evError?.code, message: evError?.message });

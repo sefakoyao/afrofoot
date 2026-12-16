@@ -6,7 +6,7 @@ import { PublishPanel } from '@/components/admin/PublishPanel';
 import { publishPanel } from '@/lib/publish-ui';
 import { SCHEMES, TONES } from '@/app/api/content/announce/tryout';
 import { DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, effect, type Effect } from '@/lib/poster-art';
-import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, ANNOUNCE_ROLES, DEFAULT_MESSAGE, ROLE_KINDS, SAMPLE_STAFF, SPONSOR_NONE, STAT_SCOPES, type StatScope, STAFF_MESSAGE, announceableStaff, type AnnounceRole, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceSponsors, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
+import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, ANNOUNCE_ROLES, DEFAULT_MESSAGE, ROLE_KINDS, SAMPLE_STAFF, SPONSOR_NONE, STAT_SCOPES, type StatScope, STAFF_MESSAGE, announceableStaff, type AnnounceRole, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceSponsors, comingSeason, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
 import { requireArea } from '@/lib/auth';
 import { MEDIA_KINDS, PLAYER_MEDIA_KINDS, mediaItems, type MediaKind } from '@/lib/media';
 import { focus } from '@/lib/photo-frame';
@@ -72,10 +72,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     .eq('kind', 'tryout').eq('status', 'scheduled').gt('starts_at', new Date().toISOString()).order('starts_at').limit(20).then((r) => (r.error ? { data: [] } : r));
   const tryoutEvents = (tryoutRows ?? []) as unknown as TryoutEvent[];
   const tryoutEvent = tryoutEvents.find((e) => e.id === one(sp.event)) ?? null;
+  // the place: one of the club's saved pitches (Teams & events → Places) fills the place and address; or typed in
+  const { data: pitchRows } = await supabase.from('locations').select('id, name, address, city').eq('active', true).order('name').then((r) => (r.error ? { data: [] } : r));
+  const pitches = (pitchRows ?? []) as { id: string; name: string; address: string | null; city: string | null }[];
+  const pitch = tryoutEvent ? null : pitches.find((x) => x.id === one(sp.loc)) ?? null;
+  if (pitch) Object.assign(tf, { place: pitch.name.slice(0, 80), address: [pitch.address, pitch.city].filter(Boolean).join(', ').slice(0, 80) });
   if (tryoutEvent) {
     const a = helsinkiParts(tryoutEvent.starts_at), b = helsinkiParts(tryoutEvent.ends_at);
     Object.assign(tf, { date: a.date, start: a.time, end: b.time }, tryoutEvent.locations ? { place: tryoutEvent.locations.name.slice(0, 80), address: [tryoutEvent.locations.address, tryoutEvent.locations.city].filter(Boolean).join(', ').slice(0, 80) } : {});
   }
+  // the season on the tryout poster (NEW PLAYERS WANTED · 2027): the coming one by default, or the admin's choice
+  const coming = comingSeason();
+  const seasonChoices = [coming - 1, coming, coming + 1];
+  const season = one(sp.season) === 'none' || seasonChoices.map(String).includes(one(sp.season)) ? one(sp.season) : String(coming);
   const evDay = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Helsinki' });
   const bg = bgPhotos.some((p) => `media:${p}` === one(sp.bg)) ? one(sp.bg) : '';
   const tone = (TONES as readonly string[]).includes(one(sp.tone)) ? one(sp.tone) : 'natural';
@@ -108,7 +117,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const isSample = kind !== 'tryout' && (asStaff ? staffId === SAMPLE_STAFF : player === SAMPLE_PLAYER);
   const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(kind === 'extension' && sponsor ? { sponsor } : {}),
     ...(ROLE_KINDS.includes(kind) && role !== 'player' ? { role } : {}), ...(asStaff ? { staff: staffId } : {}), ...(kind === 'extension' && dark !== '100' ? { dark } : {}), ...(kind === 'extension' && !asStaff && stats !== 'season' ? { stats } : {}),
-    ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)), ...(kind === 'tryout' && tryoutEvent ? { event: tryoutEvent.id } : {}) });
+    ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)), ...(kind === 'tryout' && tryoutEvent ? { event: tryoutEvent.id } : {}), ...(kind === 'tryout' ? { season } : {}), ...(kind === 'tryout' && pitch ? { loc: pitch.id } : {}) });
   const pick = (name: string, value: string, checked: boolean, inner: React.ReactNode) => (
     <label className="relative"><input type="radio" name={name} value={value} defaultChecked={checked} className="peer sr-only" />{inner}</label>
   );
@@ -153,13 +162,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                 {tryoutEvents.map((e) => <option key={e.id} value={e.id}>{evDay.format(new Date(e.starts_at))} · {e.title}{e.signup_open ? '' : ` (${t('tEventClosed')})`}</option>)}
               </select>
               <span className="text-xs font-normal text-muted">{tryoutEvent ? <>{t('tEventFrom')} <a href={`/admin/events/${tryoutEvent.id}`} className="font-semibold text-pitch underline">{t('tEventEdit')}</a></> : t('tEventHint')}</span></label>
+            <label className="grid gap-1 text-sm font-semibold">{t('tSeason')}
+              <select name="season" defaultValue={season} className={field} data-tryout-season>
+                {seasonChoices.map((y) => <option key={y} value={String(y)}>{y}</option>)}
+                <option value="none">{t('tSeasonNone')}</option>
+              </select>
+              <span className="text-xs font-normal text-muted">{t('tSeasonHint')}</span></label>
             <label className="grid gap-1 text-sm font-semibold">{t('tDate')}<input type="date" name="date" defaultValue={tf.date} readOnly={!!tryoutEvent} className={`${field} read-only:bg-surface`} data-tryout-date /></label>
             <div className="grid grid-cols-2 gap-3">
               <label className="grid gap-1 text-sm font-semibold">{t('tStart')}<input type="time" name="start" defaultValue={tf.start} readOnly={!!tryoutEvent} className={`${field} read-only:bg-surface`} /></label>
               <label className="grid gap-1 text-sm font-semibold">{t('tEnd')}<input type="time" name="end" defaultValue={tf.end} readOnly={!!tryoutEvent} className={`${field} read-only:bg-surface`} /></label>
             </div>
-            <label className="grid gap-1 text-sm font-semibold">{t('tPlace')}<input name="place" maxLength={ANNOUNCE_LIMITS.place} defaultValue={tf.place} className={field} placeholder={t('tPlaceHint')} /></label>
-            <label className="grid gap-1 text-sm font-semibold">{t('tAddress')}<input name="address" maxLength={ANNOUNCE_LIMITS.address} defaultValue={tf.address} className={field} placeholder={t('tAddressHint')} /></label>
+            {!tryoutEvent && pitches.length ? (
+              <label className="grid gap-1 text-sm font-semibold">{t('tPitch')}
+                <select name="loc" defaultValue={pitch?.id ?? ''} className={field} data-tryout-pitch>
+                  <option value="">{t('tPitchTyped')}</option>
+                  {pitches.map((x) => <option key={x.id} value={x.id}>{x.name}{x.city ? ` · ${x.city}` : ''}</option>)}
+                </select>
+                <span className="text-xs font-normal text-muted">{t('tPitchHint')} <a href="/admin/places" className="font-semibold text-pitch underline">{t('tPitchManage')}</a></span></label>
+            ) : null}
+            <label className="grid gap-1 text-sm font-semibold">{t('tPlace')}<input name="place" maxLength={ANNOUNCE_LIMITS.place} defaultValue={tf.place} readOnly={!!pitch || !!tryoutEvent} className={`${field} read-only:bg-surface`} placeholder={t('tPlaceHint')} /></label>
+            <label className="grid gap-1 text-sm font-semibold">{t('tAddress')}<input name="address" maxLength={ANNOUNCE_LIMITS.address} defaultValue={tf.address} readOnly={!!pitch || !!tryoutEvent} className={`${field} read-only:bg-surface`} placeholder={t('tAddressHint')} /></label>
             <label className="grid gap-1 text-sm font-semibold">{t('tWho')}<input name="who" maxLength={ANNOUNCE_LIMITS.who} defaultValue={tf.who} className={field} placeholder={TRYOUT_DEFAULTS.who} /></label>
             <label className="grid gap-1 text-sm font-semibold">{t('tBring')}<input name="bring" maxLength={ANNOUNCE_LIMITS.bring} defaultValue={tf.bring} className={field} placeholder={TRYOUT_DEFAULTS.bring} /></label>
             <label className="grid gap-1 text-sm font-semibold">{t('tSignup')}<input name="signup" maxLength={ANNOUNCE_LIMITS.signup} defaultValue={tf.signup} className={field} placeholder={TRYOUT_DEFAULTS.signup} /></label>

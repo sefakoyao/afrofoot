@@ -99,6 +99,8 @@ export async function GET(req: NextRequest) {
     const scheme: Scheme = (SCHEMES as readonly string[]).includes(q.get('scheme') ?? '') ? (q.get('scheme') as Scheme) : 'gold';   // the ball by default only without a photo
     return new ImageResponse(tryoutPoster({ format, W: TW, H: TH, origin: req.nextUrl.origin, crest: tCrest, photo: tPhoto, tone, scheme, fx, strength: pct('strength', DEFAULT_STRENGTH), shade: pct('shade', DEFAULT_SHADE, 90), ball,
       date, start: hhmm('start'), end: hhmm('end'),
+      // the season after NEW PLAYERS WANTED: chosen on the page (a year near the coming one, or "none"); the coming season by default
+      season: q.get('season') === 'none' ? '' : /^\d{4}$/.test(q.get('season') ?? '') && Math.abs(Number(q.get('season')) - comingSeason()) <= 2 ? q.get('season')! : String(comingSeason()),
       place: field('place'), address: field('address'), who: opt('who'), bring: opt('bring'), message: clean(q.get('msg'), ANNOUNCE_LIMITS.message) || DEFAULT_MESSAGE.tryout, signup: opt('signup'),
       // the QR code: the tryout date's application form (event = its id, migration 0099), else the Join page's form; qr=0 leaves it out
       qr: q.get('qr') === '0' ? null : qrDataUrl(`${webUrl()}/join${/^[0-9a-f-]{36}$/i.test(q.get('event') ?? '') ? `?tryout=${q.get('event')}` : ''}#tryout`) }),
