@@ -1377,7 +1377,10 @@
     "md_liveVeo": "Kuvattu Veolla",
     "md_liveFrame": "Suora lähetys: {home} – {away}",
     "md_liveOnVeo": "Katso suorana Veossa",
-    "md_watchOnVeo": "Katso Veossa"
+    "md_watchOnVeo": "Katso Veossa",
+    "md_liveYoutube": "Kuvattu Veolla · YouTubessa",
+    "md_ytChannel": "Seura YouTubessa",
+    "md_watchOnYoutube": "Katso tallenne YouTubessa"
   },
   "admin": {
     "navOverview": "Yleiskatsaus",
@@ -3100,7 +3103,18 @@
     "r_streamRemoved": "Lähetys poistettu.",
     "r_streamLink": "Se ei ole Veo-linkki. Liitä linkki tai upotuskoodi Veosta (https://app.veo.co/…).",
     "r_streamNotReady": "Suorat lähetykset tarvitsevat version 0.117.0 tietokantapäivityksen.",
-    "r_notAllowed": "Sinulla ei ole oikeutta muuttaa tätä."
+    "r_notAllowed": "Sinulla ei ole oikeutta muuttaa tätä.",
+    "ytTitle": "Seuran YouTube-kanava (automaattinen)",
+    "ytOn": "Käytössä",
+    "ytLead": "Tallenna seuran YouTube-kanava kerran. Kun Veo Live lähettää sinne, jokaisen seuran ottelun sivu verkkosivuilla näyttää suoran lähetyksen itsestään: ei linkkiä otteluittain.",
+    "ytOnLead": "Jokaisen seuran ottelun sivu näyttää kanavan suoran lähetyksen 30 minuuttia ennen aloitusta ja linkittää tallenteeseen kahden päivän ajan. Alla otteluun lisätty Veo-linkki korvaa sen kyseisessä ottelussa.",
+    "ytPlaceholder": "@afrofootclub, kanavan osoite tai kanavan tunnus (UC…)",
+    "ytHow": "Veon verkkosovelluksessa: Veo Live → yhdistä seuran YouTube-tili ja pidä lähetykset julkisina. Aloita lähetys sitten Veo Cam -sovelluksesta tavalliseen tapaan.",
+    "liveOrPerGame": "Tai Veo-linkki yhteen otteluun:",
+    "r_channelSaved": "YouTube-kanava tallennettu. Seuran ottelut näyttävät nyt sen suoran lähetyksen automaattisesti.",
+    "r_channelRemoved": "YouTube-kanava poistettu.",
+    "r_channelBad": "Se ei ole YouTube-kanava. Liitä @käsittelijä, kanavan osoite tai tunnus (UC…).",
+    "r_channelNotFound": "YouTube ei löytänyt kanavaa. Tarkista @käsittelijä tai liitä kanavan tunnus (UC…) kohdasta YouTube → Asetukset → Lisäasetukset."
   },
   "signin": {
     "title": "Kirjautumisapu",

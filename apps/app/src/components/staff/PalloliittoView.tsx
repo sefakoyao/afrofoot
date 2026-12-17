@@ -47,7 +47,7 @@ export async function PalloliittoView({ sp, scope }: { sp: Record<string, string
         <p className="mt-1 text-muted">{admin ? t('linkLead') : t('coachLead')}</p>
       </header>
       <ResultBanner ns="fed" result={sp.result} />
-      <LiveStreams />
+      <LiveStreams admin={admin} />
       {fedPlayers.length === 0 ? <p className="rounded-card border border-line bg-raised p-6 text-muted">{t('empty')}</p> : (
         <section className="rounded-card border border-line bg-raised p-4 sm:p-6" data-fed-players>
           <p className="mb-3 text-sm font-semibold" data-link-counts>{t('counts', { total: fedPlayers.length, linked, shown })}</p>
