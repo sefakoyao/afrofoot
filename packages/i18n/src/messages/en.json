@@ -1377,7 +1377,10 @@
     "md_liveVeo": "Filmed with Veo",
     "md_liveFrame": "Live stream: {home} – {away}",
     "md_liveOnVeo": "Watch live on Veo",
-    "md_watchOnVeo": "Watch on Veo"
+    "md_watchOnVeo": "Watch on Veo",
+    "md_liveYoutube": "Filmed with Veo · on YouTube",
+    "md_ytChannel": "The club on YouTube",
+    "md_watchOnYoutube": "Watch the recording on YouTube"
   },
   "admin": {
     "navOverview": "Overview",
@@ -3100,7 +3103,18 @@
     "r_streamRemoved": "Stream removed.",
     "r_streamLink": "That is not a Veo link. Paste the link or embed code from Veo (https://app.veo.co/…).",
     "r_streamNotReady": "Live streams need the database update of release 0.117.0.",
-    "r_notAllowed": "You may not change this."
+    "r_notAllowed": "You may not change this.",
+    "ytTitle": "Club YouTube channel (automatic)",
+    "ytOn": "On",
+    "ytLead": "Save the club's YouTube channel once. When Veo Live streams to it, every club game's page on the website plays the live stream by itself: no link per game.",
+    "ytOnLead": "Every club game's page plays this channel's live stream from 30 minutes before kick-off, and links to the recording for two days after. A Veo link on a game below replaces it for that game.",
+    "ytPlaceholder": "@afrofootclub, a channel address or a channel id (UC…)",
+    "ytHow": "In the Veo web app: Veo Live → connect the club's YouTube account, and keep the streams public. Then start the stream from the Veo Cam app as usual.",
+    "liveOrPerGame": "Or a Veo link for one game:",
+    "r_channelSaved": "YouTube channel saved. Club games now show its live stream automatically.",
+    "r_channelRemoved": "YouTube channel removed.",
+    "r_channelBad": "That is not a YouTube channel. Paste @handle, the channel address or its id (UC…).",
+    "r_channelNotFound": "YouTube did not find that channel. Check the @handle, or paste the channel id (UC…) from YouTube → Settings → Advanced."
   },
   "signin": {
     "title": "Sign-in help",

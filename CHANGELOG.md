@@ -3,6 +3,16 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Live games from the club's YouTube channel, automatically (branch phase2/youtube-live, release 0.117.2, no migration)
+- Veo has no public API or embed for its live streams, but Veo Live can stream to the club's YouTube channel. Admin → Palloliitto → Live streams now has **Club YouTube channel (automatic)**: save the channel once (its @handle, address or id).
+- From then on every club game's page on the website shows the channel without a link per game:
+  - its **live stream plays** from 30 minutes before kick-off until 2½ hours after, with the LIVE badge;
+  - in the week before the game, "Live from kick-off" with a button to the channel;
+  - for two days after the game, **Watch the recording on YouTube**.
+- A Veo link saved on one game still replaces the channel for that game.
+- Saved as the public site setting `live` (`youtube_channel`); an @handle is looked up on YouTube once when saving.
+- Texts in en / fi / fr / ar.
+
 ## Unreleased – Home page: "Get involved" with football drawings (branch phase2/home-involved, release 0.117.1, no migration)
 - The three cards (Training schedule, Membership, Become a partner) are now all light (white, black text), with green icons and green buttons, instead of black, green and yellow.
 - Each card has a large football line drawing in its lower half, in grey with green touches: a tactics board with players, a run and a pass; the club shirt with number 10; a goal with its net and a ball on its way in. The drawings stay under the text, so it stays readable.

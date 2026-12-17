@@ -1377,7 +1377,10 @@
     "md_liveVeo": "Filmé avec Veo",
     "md_liveFrame": "Direct : {home} – {away}",
     "md_liveOnVeo": "Regarder en direct sur Veo",
-    "md_watchOnVeo": "Regarder sur Veo"
+    "md_watchOnVeo": "Regarder sur Veo",
+    "md_liveYoutube": "Filmé avec Veo · sur YouTube",
+    "md_ytChannel": "Le club sur YouTube",
+    "md_watchOnYoutube": "Revoir sur YouTube"
   },
   "admin": {
     "navOverview": "Vue d’ensemble",
@@ -3100,7 +3103,18 @@
     "r_streamRemoved": "Direct retiré.",
     "r_streamLink": "Ce n’est pas un lien Veo. Collez le lien ou le code d’intégration de Veo (https://app.veo.co/…).",
     "r_streamNotReady": "Les directs nécessitent la mise à jour de la base de la version 0.117.0.",
-    "r_notAllowed": "Vous ne pouvez pas modifier ceci."
+    "r_notAllowed": "Vous ne pouvez pas modifier ceci.",
+    "ytTitle": "Chaîne YouTube du club (automatique)",
+    "ytOn": "Activé",
+    "ytLead": "Enregistrez une fois la chaîne YouTube du club. Quand Veo Live y diffuse, la page de chaque match du club sur le site lit le direct toute seule : aucun lien par match.",
+    "ytOnLead": "La page de chaque match du club lit le direct de cette chaîne dès 30 minutes avant le coup d’envoi, puis renvoie à la rediffusion pendant deux jours. Un lien Veo sur un match ci-dessous le remplace pour ce match.",
+    "ytPlaceholder": "@afrofootclub, l’adresse ou l’identifiant de la chaîne (UC…)",
+    "ytHow": "Dans l’app web Veo : Veo Live → connectez le compte YouTube du club et laissez les directs publics. Puis lancez le direct depuis l’app Veo Cam comme d’habitude.",
+    "liveOrPerGame": "Ou un lien Veo pour un seul match :",
+    "r_channelSaved": "Chaîne YouTube enregistrée. Les matchs du club affichent maintenant son direct automatiquement.",
+    "r_channelRemoved": "Chaîne YouTube retirée.",
+    "r_channelBad": "Ce n’est pas une chaîne YouTube. Collez le @nom, l’adresse de la chaîne ou son identifiant (UC…).",
+    "r_channelNotFound": "YouTube n’a pas trouvé cette chaîne. Vérifiez le @nom, ou collez l’identifiant (UC…) depuis YouTube → Paramètres → Paramètres avancés."
   },
   "signin": {
     "title": "Aide à la connexion",

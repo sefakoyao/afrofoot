@@ -6,6 +6,7 @@ import { TorneopalClient, syncFromSettings } from '@afrofoot/federation';
 import { isAdminRole } from '@afrofoot/db';
 import { requireArea, requireMember } from '@/lib/auth';
 import { veoAddress } from '@/lib/veo';
+import { channelIdOf, isChannelId, parseChannel } from '@/lib/youtube';
 import { getSupabase } from '@/lib/supabase/server';
 
 /**
@@ -84,4 +85,30 @@ export async function setMatchStream(fd: FormData): Promise<void> {
   if (error) { console.error('[federation] stream refused', { code: error.code, message: error.message }); back(error.code === '42501' ? 'r_notAllowed' : error.code === '42P01' ? 'r_streamNotReady' : 'r_error'); }
   revalidatePath(`/${area}/palloliitto`);
   back(url ? 'r_streamSaved' : 'r_streamRemoved');
+}
+
+/**
+ * The club's YouTube channel for live games (site setting "live", public: the website reads it). Admins only. The
+ * channel id, the channel's address or its @handle; empty removes it. Results: ?result=<key under fed.*>#live.
+ */
+export async function saveLiveChannel(fd: FormData): Promise<void> {
+  await requireArea('admin');
+  const back = (r: string): never => redirect(`/admin/palloliitto?result=${r}#live`);
+  const raw = String(fd.get('channel') ?? '').slice(0, 300).trim();
+  const supabase = await getSupabase();
+  if (!supabase) return back('r_error');
+  if (!raw) {
+    const { error } = await supabase.from('site_settings').upsert({ key: 'live', value: {}, is_public: true });
+    if (error) return back('r_error');
+    revalidatePath('/admin/palloliitto');
+    return back('r_channelRemoved');
+  }
+  const p = parseChannel(raw);
+  if (!p) return back('r_channelBad');
+  const id = 'id' in p ? p.id : await channelIdOf(p.handle);
+  if (!id || !isChannelId(id)) return back('r_channelNotFound');
+  const { error } = await supabase.from('site_settings').upsert({ key: 'live', value: { youtube_channel: id, youtube_label: 'handle' in p ? `@${p.handle}` : null }, is_public: true });
+  if (error) { console.error('[federation] live channel refused', { code: error.code, message: error.message }); return back(error.code === '42501' ? 'r_notAllowed' : 'r_error'); }
+  revalidatePath('/admin/palloliitto');
+  back('r_channelSaved');
 }
