@@ -9,12 +9,20 @@ import { cardImage } from '@/lib/content/card';
  * with the article's headline and, for a match report, the score. Only for a published article and a post that is not
  * cancelled; null otherwise. Served to Meta at /api/social/image/[id], uploaded directly to LinkedIn and X.
  */
-type Row = { status: string; image_path?: string | null; news_posts: { title: string; status: string } | null; article_suggestions: { kind: string; facts: Record<string, unknown> } | null };
+type Row = { status: string; image_path?: string | null; federation_matches?: { home_name: string; away_name: string } | null; news_posts: { title: string; status: string } | null; article_suggestions: { kind: string; facts: Record<string, unknown> } | null };
 
 export async function postImage(db: SupabaseClient, id: string, opts: { tall?: boolean } = {}): Promise<{ jpeg: Buffer; title: string } | null> {
-  const first = await db.from('social_posts').select('status, image_path, news_posts(title, status), article_suggestions(kind, facts)').eq('id', id).maybeSingle();
-  const { data } = first.error?.code === '42703' ? await db.from('social_posts').select('status, news_posts(title, status), article_suggestions(kind, facts)').eq('id', id).maybeSingle() : first;   // before 0074
+  const first = await db.from('social_posts').select('status, image_path, news_posts(title, status), article_suggestions(kind, facts), federation_matches(home_name, away_name)').eq('id', id).maybeSingle();
+  // before 0105 (no game) and before 0074 (no poster)
+  const second = first.error ? await db.from('social_posts').select('status, image_path, news_posts(title, status), article_suggestions(kind, facts)').eq('id', id).maybeSingle() : first;
+  const { data } = second.error?.code === '42703' ? await db.from('social_posts').select('status, news_posts(title, status), article_suggestions(kind, facts)').eq('id', id).maybeSingle() : second;
   const row = data as unknown as Row | null;
+  // a "We're LIVE" post (migration 0105): the club's card with LIVE and the two teams
+  if (row?.federation_matches && row.status !== 'cancelled') {
+    const m = row.federation_matches;
+    const png = Buffer.from(await cardImage({ title: `${m.home_name} – ${m.away_name}`, kind: 'LIVE', live: true, tall: opts.tall }).arrayBuffer());
+    return { jpeg: await sharp(png).flatten({ background: '#0b0b0b' }).jpeg({ quality: 90, mozjpeg: true }).toBuffer(), title: `LIVE: ${m.home_name} – ${m.away_name}` };
+  }
   if (!row || row.status === 'cancelled' || row.news_posts?.status !== 'published') return null;
   // a published poster (migration 0074): the poster itself is the picture
   if (row.image_path) {

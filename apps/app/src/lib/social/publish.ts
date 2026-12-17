@@ -6,6 +6,8 @@ import { linkedinConfig, postLinkedIn } from './linkedin';
 import { metaConfig, postFacebook, postInstagram } from './meta';
 import { postX, xMissing } from './x';
 import { tagLinks } from './utm';
+import { channelIsLive } from '@/lib/youtube';
+import { webUrl } from '@/lib/env';
 
 /**
  * Sends the queued social posts (social_posts, migrations 0064 and 0071) with the service role. A post is claimed in the
@@ -16,7 +18,7 @@ export const AUTO_PLATFORMS = ['facebook', 'instagram', 'linkedin', 'x'] as cons
 export type AutoPlatform = (typeof AUTO_PLATFORMS)[number];
 /** Platforms where the app can delete the club's post itself (Remove, migration 0102); on the others the admin deletes it in the app. */
 export const REMOVABLE_BY_APP = ['facebook', 'x', 'linkedin'] as const;
-type Row = { id: string; platform: string; caption: string };
+type Row = { id: string; platform: string; caption: string; match_external_id?: string | null };
 
 export const appUrl = () => (process.env.APP_URL?.trim() || 'https://app.afrofoot.club').replace(/\/+$/, '');
 /** The JPEG Meta downloads for a post (app/api/social/image/[id]). */
@@ -37,7 +39,39 @@ export async function switchedOn(db: SupabaseClient): Promise<AutoPlatform[]> {
   return AUTO_PLATFORMS.filter((p) => v[p] === true && configured(p));
 }
 
-async function send(db: SupabaseClient, row: Row): Promise<boolean> {
+/**
+ * A "We're LIVE" post (migration 0105) goes out only while the game is streamed: with its own Veo link at kick-off;
+ * with the club's YouTube channel once the channel is really live. Until then it waits (checked again every few
+ * minutes); an hour after kick-off without a stream it is not posted.
+ */
+async function liveGate(db: SupabaseClient, row: Row): Promise<'go' | 'wait' | 'drop'> {
+  const game = row.match_external_id!;
+  const [{ data: m }, { data: own }, { data: lv }] = await Promise.all([
+    db.from('federation_matches').select('kickoff_at, status').eq('external_id', game).maybeSingle(),
+    db.from('match_streams').select('url').eq('match_external_id', game).maybeSingle(),
+    db.from('site_settings').select('value').eq('key', 'live').maybeSingle(),
+  ]);
+  if (!m?.kickoff_at || (m.status ?? 'fixture') !== 'fixture') return 'drop';
+  if (own?.url) return 'go';
+  const ch = (lv?.value as { youtube_channel?: unknown } | null)?.youtube_channel;
+  if (typeof ch !== 'string') return 'drop';
+  if (await channelIsLive(ch)) return 'go';
+  return Date.now() > Date.parse(m.kickoff_at) + LIVE_WAIT_MS ? 'drop' : 'wait';
+}
+const LIVE_WAIT_MS = 60 * 60000;
+
+async function send(db: SupabaseClient, row: Row): Promise<boolean | 'waiting'> {
+  if (row.match_external_id) {
+    const gate = await liveGate(db, row);
+    if (gate === 'wait') {
+      await db.from('social_posts').update({ status: 'waiting', post_at: new Date(Date.now() + 4 * 60000).toISOString() }).eq('id', row.id);
+      return 'waiting';
+    }
+    if (gate === 'drop') {
+      await db.from('social_posts').update({ status: 'cancelled', error: 'Not posted: the game was not streamed live within an hour of kick-off.' }).eq('id', row.id);
+      return 'waiting';
+    }
+  }
   let r: Posted;
   const caption = tagLinks(row.caption, row.platform);   // campaign tags on the club's links (lib/social/utm.ts)
   try {
@@ -45,7 +79,7 @@ async function send(db: SupabaseClient, row: Row): Promise<boolean> {
     else if (row.platform === 'instagram') r = await postInstagram(caption, imageUrlFor(row.id));
     else if (row.platform === 'linkedin' || row.platform === 'x') {
       const img = await postImage(db, row.id);
-      if (!img) throw new SocialError('The article is not published');
+      if (!img) throw new SocialError(row.match_external_id ? 'The game was not found' : 'The article is not published');
       r = row.platform === 'linkedin' ? await postLinkedIn(caption, img.jpeg, img.title) : await postX(caption, img.jpeg);
     } else throw new SocialError('This platform is not connected yet');
   } catch (e) {
@@ -60,19 +94,30 @@ async function send(db: SupabaseClient, row: Row): Promise<boolean> {
 
 /** The scheduled run: every due post of the switched-on platforms (a few per run). */
 export async function publishDue(db: SupabaseClient, limit = 5): Promise<{ posted: number; failed: number; platforms: string[]; error?: string }> {
+  await queueLive(db);
   const platforms = await switchedOn(db);
   if (!platforms.length) return { posted: 0, failed: 0, platforms };
   const { data, error } = await db.rpc('claim_social_posts', { p_platforms: platforms, p_limit: limit });
   if (error) { console.error('[social] claim refused', { code: error.code, message: error.message }); return { posted: 0, failed: 0, platforms, error: error.code ?? 'claim' }; }
   let posted = 0, failed = 0;
-  for (const row of (data ?? []) as Row[]) (await send(db, row)) ? posted++ : failed++;
+  for (const row of (data ?? []) as Row[]) {
+    const r = await send(db, row);
+    if (r === true) posted++; else if (r === false) failed++;
+  }
   return { posted, failed, platforms };
 }
 
 /** "Post now" for one post (the caller has checked that the person may publish). */
-export async function publishOne(db: SupabaseClient, id: string): Promise<'posted' | 'failed' | 'busy'> {
+export async function publishOne(db: SupabaseClient, id: string): Promise<'posted' | 'failed' | 'busy' | 'waiting'> {
   const { data, error } = await db.rpc('claim_social_post', { p_id: id });
   const row = ((data ?? []) as Row[])[0];
   if (error || !row) return 'busy';
-  return (await send(db, row)) ? 'posted' : 'failed';
+  const r = await send(db, row);
+  return r === true ? 'posted' : r === false ? 'failed' : 'waiting';
+}
+
+/** Queues the "We're LIVE" posts of the coming games (migration 0105); also run when a stream or the channel is saved. */
+export async function queueLive(db: SupabaseClient): Promise<void> {
+  const { error } = await db.rpc('queue_live_posts', { p_site_url: webUrl() });
+  if (error && error.code !== 'PGRST202') console.error('[social] live posts not queued', { code: error.code, message: error.message });
 }

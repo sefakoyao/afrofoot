@@ -3114,7 +3114,18 @@
     "r_channelSaved": "YouTube channel saved. Club games now show its live stream automatically.",
     "r_channelRemoved": "YouTube channel removed.",
     "r_channelBad": "That is not a YouTube channel. Paste @handle, the channel address or its id (UC…).",
-    "r_channelNotFound": "YouTube did not find that channel. Check the @handle, or paste the channel id (UC…) from YouTube → Settings → Advanced."
+    "r_channelNotFound": "YouTube did not find that channel. Check the @handle, or paste the channel id (UC…) from YouTube → Settings → Advanced.",
+    "lpTitle": "Post “We’re LIVE” on social media at kick-off",
+    "lpLead": "When a club game is streamed (its Veo link or the YouTube channel), the app posts “LIVE NOW” with the link to the game’s page. With the YouTube channel it waits until the stream has really started; without a stream within an hour, nothing is posted. The posts are listed under Website → Social media, where you can cancel them.",
+    "lpPlatforms": "Posts to: {list}.",
+    "lpNoPlatforms": "No platform is switched on for automatic posting.",
+    "lpSocial": "Social media settings",
+    "lp_facebook": "Facebook",
+    "lp_instagram": "Instagram",
+    "lp_linkedin": "LinkedIn",
+    "lp_x": "X",
+    "r_livePostsOn": "“We’re LIVE” posts are on. The coming streamed games are queued.",
+    "r_livePostsOff": "“We’re LIVE” posts are off. The waiting ones were cancelled."
   },
   "signin": {
     "title": "Sign-in help",
@@ -4288,7 +4299,11 @@
     "s_removedUnpublished": "Post removed, and the news article is back to draft (off the website).",
     "s_removeFailed": "The platform refused to delete the post, so nothing was changed. Delete it in the app by hand, then tick \"I have deleted it\" and mark it as removed.",
     "s_removeConfirm": "Tick \"I have deleted it\" first.",
-    "removeAnyway": "The app could not delete it: I have deleted it by hand"
+    "removeAnyway": "The app could not delete it: I have deleted it by hand",
+    "liveTag": "LIVE",
+    "liveWhen": "Goes out at kick-off, once the stream is live.",
+    "liveNotPosted": "Not posted: the game was not streamed, or LIVE posts were switched off.",
+    "s_liveWaiting": "The stream has not started yet. The post goes out as soon as it is live."
   },
   "announce": {
     "title": "Player announcement",

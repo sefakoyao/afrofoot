@@ -8,6 +8,14 @@ import { requireArea, requireMember } from '@/lib/auth';
 import { veoAddress } from '@/lib/veo';
 import { channelIdOf, isChannelId, parseChannel } from '@/lib/youtube';
 import { getSupabase } from '@/lib/supabase/server';
+import { serviceClient } from '@/lib/supabase/service';
+import { queueLive } from '@/lib/social/publish';
+
+/** The "We're LIVE" posts follow the streams at once (migration 0105), not only at the next 10-minute run. */
+async function requeue(): Promise<void> {
+  const db = serviceClient();
+  if (db) await queueLive(db);
+}
 
 /**
  * Admin → "Update the league table now": the Palloliitto sync (migration 0040) run as the signed-in admin, whose rights
@@ -83,6 +91,7 @@ export async function setMatchStream(fd: FormData): Promise<void> {
     ? await supabase.from('match_streams').upsert({ match_external_id: game, url }, { onConflict: 'match_external_id' })
     : await supabase.from('match_streams').delete().eq('match_external_id', game);
   if (error) { console.error('[federation] stream refused', { code: error.code, message: error.message }); back(error.code === '42501' ? 'r_notAllowed' : error.code === '42P01' ? 'r_streamNotReady' : 'r_error'); }
+  await requeue();
   revalidatePath(`/${area}/palloliitto`);
   back(url ? 'r_streamSaved' : 'r_streamRemoved');
 }
@@ -100,6 +109,7 @@ export async function saveLiveChannel(fd: FormData): Promise<void> {
   if (!raw) {
     const { error } = await supabase.from('site_settings').upsert({ key: 'live', value: {}, is_public: true });
     if (error) return back('r_error');
+    await requeue();
     revalidatePath('/admin/palloliitto');
     return back('r_channelRemoved');
   }
@@ -109,6 +119,24 @@ export async function saveLiveChannel(fd: FormData): Promise<void> {
   if (!id || !isChannelId(id)) return back('r_channelNotFound');
   const { error } = await supabase.from('site_settings').upsert({ key: 'live', value: { youtube_channel: id, youtube_label: 'handle' in p ? `@${p.handle}` : null }, is_public: true });
   if (error) { console.error('[federation] live channel refused', { code: error.code, message: error.message }); return back(error.code === '42501' ? 'r_notAllowed' : 'r_error'); }
+  await requeue();
   revalidatePath('/admin/palloliitto');
   back('r_channelSaved');
+}
+
+/**
+ * "We're LIVE" posts at kick-off on or off (site setting "live_posts", not public; migration 0105). Admins only.
+ * Switching off cancels the LIVE posts that are still waiting.
+ */
+export async function saveLivePosts(fd: FormData): Promise<void> {
+  await requireArea('admin');
+  const back = (r: string): never => redirect(`/admin/palloliitto?result=${r}#live`);
+  const on = fd.get('on') === 'on';
+  const supabase = await getSupabase();
+  if (!supabase) return back('r_error');
+  const { error } = await supabase.from('site_settings').upsert({ key: 'live_posts', value: { on }, is_public: false });
+  if (error) { console.error('[federation] live posts switch refused', { code: error.code, message: error.message }); return back(error.code === '42501' ? 'r_notAllowed' : 'r_error'); }
+  await requeue();
+  revalidatePath('/admin/palloliitto');
+  back(on ? 'r_livePostsOn' : 'r_livePostsOff');
 }

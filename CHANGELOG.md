@@ -3,6 +3,13 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – "We're LIVE" posts at kick-off (branch phase2/live-post, release 0.118.0, migration 0105)
+- When a club game is streamed (its own Veo link, or the club's YouTube channel), the app posts **🔴 LIVE NOW: Afro Foot Club – Opponent** at kick-off to the social media accounts switched on for automatic posting (Facebook, Instagram, LinkedIn, X), with the link to the game's page on the website and a LIVE picture in the club's colours. Bilingual caption (English / Finnish); Instagram says "link in bio".
+- With the YouTube channel the app first checks that the channel is really live and waits until it is; if no stream starts within an hour of kick-off, nothing is posted.
+- The posts are queued up to two days ahead and listed under Website → Social media (with the game and a LIVE badge), where they can be posted now or cancelled. A cancelled one is not queued again; a moved kick-off moves the post.
+- Admin → Palloliitto → Live streams: **Post "We're LIVE" on social media at kick-off** (on by default), with the platforms it posts to. Switching it off cancels the waiting posts.
+- Database: migration 0105, test `F21_live_posts` (32 checks).
+
 ## Unreleased – Live games from the club's YouTube channel, automatically (branch phase2/youtube-live, release 0.117.2, no migration)
 - Veo has no public API or embed for its live streams, but Veo Live can stream to the club's YouTube channel. Admin → Palloliitto → Live streams now has **Club YouTube channel (automatic)**: save the channel once (its @handle, address or id).
 - From then on every club game's page on the website shows the channel without a link per game:

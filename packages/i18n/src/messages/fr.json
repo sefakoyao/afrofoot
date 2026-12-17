@@ -3114,7 +3114,18 @@
     "r_channelSaved": "Chaîne YouTube enregistrée. Les matchs du club affichent maintenant son direct automatiquement.",
     "r_channelRemoved": "Chaîne YouTube retirée.",
     "r_channelBad": "Ce n’est pas une chaîne YouTube. Collez le @nom, l’adresse de la chaîne ou son identifiant (UC…).",
-    "r_channelNotFound": "YouTube n’a pas trouvé cette chaîne. Vérifiez le @nom, ou collez l’identifiant (UC…) depuis YouTube → Paramètres → Paramètres avancés."
+    "r_channelNotFound": "YouTube n’a pas trouvé cette chaîne. Vérifiez le @nom, ou collez l’identifiant (UC…) depuis YouTube → Paramètres → Paramètres avancés.",
+    "lpTitle": "Publier « En direct » sur les réseaux sociaux au coup d’envoi",
+    "lpLead": "Quand un match du club est diffusé (son lien Veo ou la chaîne YouTube), l’app publie « LIVE NOW » avec le lien vers la page du match. Avec la chaîne YouTube, elle attend que le direct ait vraiment commencé ; sans direct dans l’heure, rien n’est publié. Les publications sont listées dans Site web → Réseaux sociaux, où vous pouvez les annuler.",
+    "lpPlatforms": "Publié sur : {list}.",
+    "lpNoPlatforms": "Aucune plateforme n’est activée pour la publication automatique.",
+    "lpSocial": "Réglages des réseaux sociaux",
+    "lp_facebook": "Facebook",
+    "lp_instagram": "Instagram",
+    "lp_linkedin": "LinkedIn",
+    "lp_x": "X",
+    "r_livePostsOn": "Les publications « En direct » sont activées. Les prochains matchs diffusés sont en file d’attente.",
+    "r_livePostsOff": "Les publications « En direct » sont désactivées. Celles en attente ont été annulées."
   },
   "signin": {
     "title": "Aide à la connexion",
@@ -4288,7 +4299,11 @@
     "s_removedUnpublished": "Publication retirée, et l’article est redevenu un brouillon (hors du site).",
     "s_removeFailed": "La plateforme a refusé de supprimer la publication, rien n’a changé. Supprimez-la à la main dans l’app, puis marquez-la comme retirée.",
     "s_removeConfirm": "Cochez d’abord « Je l’ai supprimée ».",
-    "removeAnyway": "L’app n’a pas pu la supprimer : je l’ai supprimée à la main"
+    "removeAnyway": "L’app n’a pas pu la supprimer : je l’ai supprimée à la main",
+    "liveTag": "LIVE",
+    "liveWhen": "Publié au coup d’envoi, une fois le direct lancé.",
+    "liveNotPosted": "Non publié : le match n’a pas été diffusé, ou les publications LIVE ont été désactivées.",
+    "s_liveWaiting": "Le direct n’a pas encore commencé. La publication part dès qu’il est en ligne."
   },
   "announce": {
     "title": "Annonce joueur",

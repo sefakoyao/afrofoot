@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
-import { saveLiveChannel, setMatchStream } from '@/app/actions/federation';
+import { saveLiveChannel, saveLivePosts, setMatchStream } from '@/app/actions/federation';
 import { webUrl } from '@/lib/env';
 import { getSupabase } from '@/lib/supabase/server';
 
@@ -14,12 +14,17 @@ export async function LiveStreams({ admin = false }: { admin?: boolean }) {
   const [t, rawLocale, supabase] = await Promise.all([getTranslations('fed'), getLocale(), getSupabase()]);
   if (!supabase) return null;
   const from = new Date(Date.now() - 3 * 86400000).toISOString(), to = new Date(Date.now() + 35 * 86400000).toISOString();
-  const [{ data: games }, { data: streams, error }, { data: liveRow }] = await Promise.all([
+  const [{ data: games }, { data: streams, error }, { data: liveRow }, { data: postsRow }, { data: socialRow }] = await Promise.all([
     supabase.from('public_league_fixtures').select('external_id, kickoff_at, home_name, away_name, category, competition').or('home_is_club.eq.true,away_is_club.eq.true')
       .gte('kickoff_at', from).lte('kickoff_at', to).order('kickoff_at').limit(25),
     supabase.from('match_streams').select('match_external_id, url'),
     supabase.from('site_settings').select('value').eq('key', 'live').maybeSingle(),
+    // "We're LIVE" posts (0105, not public: admins read them) and the platforms switched on for automatic posting (0071)
+    admin ? supabase.from('site_settings').select('value').eq('key', 'live_posts').maybeSingle() : Promise.resolve({ data: null }),
+    admin ? supabase.from('site_settings').select('value').eq('key', 'social_posting').maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const postsOn = (postsRow?.value as { on?: unknown } | null)?.on === true;
+  const platforms = Object.entries((socialRow?.value ?? {}) as Record<string, unknown>).filter(([, v]) => v === true).map(([k]) => k);
   // the club's YouTube channel: during a game its live stream plays on the game page, with no link per game
   const live = (liveRow?.value ?? {}) as { youtube_channel?: string; youtube_label?: string | null };
   const channel = typeof live.youtube_channel === 'string' && /^UC[\w-]{22}$/.test(live.youtube_channel) ? live.youtube_channel : null;
@@ -44,6 +49,22 @@ export async function LiveStreams({ admin = false }: { admin?: boolean }) {
         ) : null}
         <p className="text-xs text-muted">{t('ytHow')}</p>
       </div>
+      {admin && postsRow ? (
+        <form action={saveLivePosts} className={`mt-3 grid gap-2 rounded-card border-2 p-4 ${postsOn ? 'border-danger/60 bg-danger/5' : 'border-dashed border-line'}`} data-live-posts={postsOn ? 'on' : 'off'}>
+          <label className="flex items-start gap-3">
+            <input type="checkbox" name="on" defaultChecked={postsOn} className="mt-1 size-5 shrink-0 accent-accent" data-live-posts-on />
+            <span className="grid gap-1">
+              <span className="font-display font-extrabold"><span className="me-1 rounded-full bg-danger px-2 py-0.5 align-middle text-xs font-extrabold text-white">● LIVE</span> {t('lpTitle')}</span>
+              <span className="text-sm text-muted">{t('lpLead')}</span>
+            </span>
+          </label>
+          <p className="text-sm" data-live-posts-platforms>
+            {platforms.length ? t('lpPlatforms', { list: platforms.map((p) => t(`lp_${p}` as 'lp_facebook')).join(', ') }) : <span className="font-semibold text-danger">{t('lpNoPlatforms')}</span>}{' '}
+            <a href="/admin/content/social" className="font-semibold text-pitch underline">{t('lpSocial')}</a>
+          </p>
+          <button className="min-h-10 w-fit rounded-full bg-accent px-4 text-sm font-bold text-on-accent hover:brightness-110" data-live-posts-save>{t('liveSave')}</button>
+        </form>
+      ) : null}
       <p className="mt-4 text-sm font-semibold">{t('liveOrPerGame')}</p>
       {error ? <p className="mt-3 rounded-control bg-gold p-3 text-sm font-semibold text-ink-950">{t('liveNotReady')}</p>
         : list.length === 0 ? <p className="mt-3 text-muted">{t('liveNone')}</p> : (
