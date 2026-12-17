@@ -1727,7 +1727,10 @@
     "mpRefresh": "Tarkista uudelleen",
     "mpFailed": "Maksu jäi kesken",
     "mpTryAgain": "Yritä uudelleen",
-    "mpToMembership": "Jäsenyyteni"
+    "mpToMembership": "Jäsenyyteni",
+    "payQr": "Skannaa pankkisovelluksella: kaikki maksutiedot, myös saajan nimi.",
+    "payCopyAll": "Kopioi kaikki maksutiedot",
+    "payCopyAllNote": "Saaja, IBAN, BIC, summa, viitenumero ja eräpäivä liitettäväksi pankkiin tai viestiin."
   },
   "account": {
     "title": "Oma tili",

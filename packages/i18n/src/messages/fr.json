@@ -1727,7 +1727,10 @@
     "mpRefresh": "Vérifier à nouveau",
     "mpFailed": "Paiement non effectué",
     "mpTryAgain": "Réessayer",
-    "mpToMembership": "Mon adhésion"
+    "mpToMembership": "Mon adhésion",
+    "payQr": "Scannez avec votre appli bancaire : toutes les données de paiement, y compris le nom du bénéficiaire.",
+    "payCopyAll": "Copier toutes les données de paiement",
+    "payCopyAllNote": "Bénéficiaire, IBAN, BIC, montant, référence et échéance, à coller dans votre banque ou un message."
   },
   "account": {
     "title": "Mon compte",

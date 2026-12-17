@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Payment QR code with every payment detail (branch phase2/pay-qr, release 0.118.1, no migration)
+- The Finnish bank barcode (54 digits) has no room for the recipient's name. Invoices now also carry the **payment QR code** (the European EPC QR code that Finnish banking apps scan): recipient's name, IBAN, BIC, amount, reference number and the due date.
+- Invoice PDFs (membership and other invoices): the QR code fills the empty box of the transfer slip while something is due, with "Scan with your banking app". A paid invoice keeps the QR link to the player's page.
+- The player's payment box: the QR code next to each open invoice, and **Copy all payment details** (recipient, IBAN, BIC, amount, reference, due date and bank barcode as text).
+- Both are built from the billing details each time, so they always show the current account.
+
 ## Unreleased – "We're LIVE" posts at kick-off (branch phase2/live-post, release 0.118.0, migration 0105)
 - When a club game is streamed (its own Veo link, or the club's YouTube channel), the app posts **🔴 LIVE NOW: Afro Foot Club – Opponent** at kick-off to the social media accounts switched on for automatic posting (Facebook, Instagram, LinkedIn, X), with the link to the game's page on the website and a LIVE picture in the club's colours. Bilingual caption (English / Finnish); Instagram says "link in bio".
 - With the YouTube channel the app first checks that the channel is really live and waits until it is; if no stream starts within an hour of kick-off, nothing is posted.

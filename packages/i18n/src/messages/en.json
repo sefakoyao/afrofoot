@@ -1727,7 +1727,10 @@
     "mpRefresh": "Check again",
     "mpFailed": "Payment not completed",
     "mpTryAgain": "Try again",
-    "mpToMembership": "My membership"
+    "mpToMembership": "My membership",
+    "payQr": "Scan with your banking app: all payment details, including the recipient’s name.",
+    "payCopyAll": "Copy all payment details",
+    "payCopyAllNote": "Recipient, IBAN, BIC, amount, reference and due date, to paste into your bank or a message."
   },
   "account": {
     "title": "My account",
