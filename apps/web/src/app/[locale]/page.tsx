@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { LOCALE_LABELS, type Locale } from '@afrofoot/i18n';
 import { Faq } from '@/components/Faq';
 import { IconMembership, IconPartner, IconTraining } from '@/components/Icons';
+import { ArtGoal, ArtShirt, ArtTactics } from '@/components/InvolvedArt';
 import { NewsCard } from '@/components/NewsCard';
 import { getPosts, type Post } from '@/lib/news';
 import Image from 'next/image';
@@ -167,24 +168,28 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         ) : <p className="mt-4 text-muted">{t('news_empty')}</p>}
       </Section>
 
-      {/* Get involved: training (black), membership (green), partner (gold), each with its own button */}
+      {/* Get involved: three light cards, each with a large football line drawing behind it (a tactics board, a shirt, a
+          goal) in grey with green touches; black text, the club green for the icons and the buttons */}
       <Section>
         <p className="text-xs font-extrabold uppercase tracking-wider text-pitch">{t('gi_k')}</p>
-        <div className={`mt-3 grid gap-4 md:gap-5 ${appUrl ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+        <div className={`mt-3 grid gap-4 md:gap-5 ${appUrl ? 'md:grid-cols-3' : 'md:grid-cols-2'}`} data-involved>
           {[
-            ...(appUrl ? [{ href: appUrl, k: 'tile1', external: true, icon: <IconTraining />, box: 'bg-ink-950 text-white', chip: 'bg-white/10 text-accent', sub: 'text-white/75', btn: 'bg-accent text-on-accent' }] : []),
-            { href: '/membership', k: 'tile2', external: false, icon: <IconMembership />, box: 'bg-accent text-on-accent', chip: 'bg-black/10', sub: '', btn: 'bg-ink-950 text-white' },
-            { href: '/sponsors', k: 'tile3', external: false, icon: <IconPartner />, box: 'bg-gold text-ink-950', chip: 'bg-black/10', sub: '', btn: 'bg-ink-950 text-white' },
-          ].map(({ href, k, external, icon, box, chip, sub, btn }) => {
+            ...(appUrl ? [{ href: appUrl, k: 'tile1', external: true, icon: <IconTraining />, art: <ArtTactics className="rtl:-scale-x-100" /> }] : []),
+            { href: '/membership', k: 'tile2', external: false, icon: <IconMembership />, art: <ArtShirt /> },
+            { href: '/sponsors', k: 'tile3', external: false, icon: <IconPartner />, art: <ArtGoal className="rtl:-scale-x-100" /> },
+          ].map(({ href, k, external, icon, art }) => {
             const body = (
               <>
-                <span className={`grid size-14 place-items-center rounded-2xl transition duration-300 group-hover:rotate-3 motion-reduce:transition-none ${chip}`}>{icon}</span>
-                <h3 className="mt-4 font-display text-2xl font-extrabold">{t(k)}</h3>
-                <p className={`mt-1 flex-1 ${sub}`}>{t(`${k}p`)}</p>
-                <span className={`mt-5 inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 font-display font-bold transition-all group-hover:gap-3 ${btn}`}>{t(`${k}b`)} <span aria-hidden className="rtl:rotate-180">→</span></span>
+                {/* the drawing: the lower half of the card, under the text, moving a little on hover (mirrored in Arabic, except the shirt and its number) */}
+                <span aria-hidden className="pointer-events-none absolute bottom-0 end-0 flex h-[44%] max-w-[72%] items-end justify-end text-fg/[0.16] transition duration-500 group-hover:-translate-y-1 group-hover:text-fg/25 motion-reduce:transition-none [&_svg]:h-full [&_svg]:w-auto">{art}</span>
+                <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-accent opacity-0 transition duration-300 group-hover:opacity-100" />
+                <span className="relative grid size-14 place-items-center rounded-2xl bg-accent/10 text-pitch ring-1 ring-accent/20 transition duration-300 group-hover:rotate-3 motion-reduce:transition-none">{icon}</span>
+                <h3 className="relative mt-4 font-display text-2xl font-extrabold">{t(k)}</h3>
+                <p className="relative mt-1 max-w-[20rem] flex-1 text-muted">{t(`${k}p`)}</p>
+                <span className="relative mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-display font-bold text-on-accent transition-all group-hover:gap-3">{t(`${k}b`)} <span aria-hidden className="rtl:rotate-180">→</span></span>
               </>
             );
-            const cls = `group flex min-h-56 flex-col rounded-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none md:p-7 ${box}`;
+            const cls = 'group relative isolate flex min-h-72 flex-col overflow-hidden rounded-card border border-line bg-raised p-6 text-fg shadow-sm transition duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-xl motion-reduce:transition-none md:p-7';
             return external
               ? <a key={k} href={href} className={cls} data-tile={k}>{body}</a>
               : <Link key={k} href={href} className={cls} data-tile={k}>{body}</Link>;
