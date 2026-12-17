@@ -34,3 +34,18 @@ export async function channelIdOf(handle: string): Promise<string | null> {
     return m ? m[1]! : null;
   } catch { return null; }
 }
+
+/**
+ * Whether the channel is live right now (release 0.118.0, the "We're LIVE" post): YouTube's /live address of a channel
+ * shows the current live video ("isLive":true) and otherwise falls back to the channel page. null when YouTube did not
+ * answer, so the caller waits and asks again.
+ */
+export async function channelIsLive(id: string): Promise<boolean | null> {
+  if (!ID.test(id)) return false;
+  try {
+    const base = (process.env.YOUTUBE_URL?.trim() || 'https://www.youtube.com').replace(/\/+$/, '');   // a local stand-in in tests
+    const r = await fetch(`${base}/channel/${id}/live`, { headers: { 'Accept-Language': 'en' }, cache: 'no-store', signal: AbortSignal.timeout(10_000) });
+    if (!r.ok) return null;
+    return /"isLive(?:Now)?":true/.test(await r.text());
+  } catch { return null; }
+}

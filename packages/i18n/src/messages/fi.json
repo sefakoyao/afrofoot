@@ -3114,7 +3114,18 @@
     "r_channelSaved": "YouTube-kanava tallennettu. Seuran ottelut näyttävät nyt sen suoran lähetyksen automaattisesti.",
     "r_channelRemoved": "YouTube-kanava poistettu.",
     "r_channelBad": "Se ei ole YouTube-kanava. Liitä @käsittelijä, kanavan osoite tai tunnus (UC…).",
-    "r_channelNotFound": "YouTube ei löytänyt kanavaa. Tarkista @käsittelijä tai liitä kanavan tunnus (UC…) kohdasta YouTube → Asetukset → Lisäasetukset."
+    "r_channelNotFound": "YouTube ei löytänyt kanavaa. Tarkista @käsittelijä tai liitä kanavan tunnus (UC…) kohdasta YouTube → Asetukset → Lisäasetukset.",
+    "lpTitle": "Julkaise ”Suorana nyt” somessa ottelun alkaessa",
+    "lpLead": "Kun seuran ottelua striimataan (sen Veo-linkki tai YouTube-kanava), sovellus julkaisee ”LIVE NOW” -päivityksen ja linkin ottelun sivulle. YouTube-kanavan kanssa se odottaa, että lähetys on todella alkanut; jos lähetystä ei ole tunnin sisällä, mitään ei julkaista. Päivitykset näkyvät kohdassa Verkkosivu → Some, jossa voit perua ne.",
+    "lpPlatforms": "Julkaistaan: {list}.",
+    "lpNoPlatforms": "Automaattinen julkaisu ei ole päällä yhdessäkään palvelussa.",
+    "lpSocial": "Somen asetukset",
+    "lp_facebook": "Facebook",
+    "lp_instagram": "Instagram",
+    "lp_linkedin": "LinkedIn",
+    "lp_x": "X",
+    "r_livePostsOn": "”Suorana nyt” -päivitykset ovat päällä. Tulevat striimatut ottelut on jonossa.",
+    "r_livePostsOff": "”Suorana nyt” -päivitykset ovat pois päältä. Odottavat peruttiin."
   },
   "signin": {
     "title": "Kirjautumisapu",
@@ -4288,7 +4299,11 @@
     "s_removedUnpublished": "Julkaisu poistettu, ja uutinen on taas luonnos (ei verkkosivuilla).",
     "s_removeFailed": "Palvelu ei poistanut julkaisua, joten mitään ei muutettu. Poista se käsin sovelluksessa ja merkitse se sitten poistetuksi.",
     "s_removeConfirm": "Valitse ensin \"Olen poistanut sen\".",
-    "removeAnyway": "Sovellus ei voinut poistaa sitä: olen poistanut sen käsin"
+    "removeAnyway": "Sovellus ei voinut poistaa sitä: olen poistanut sen käsin",
+    "liveTag": "LIVE",
+    "liveWhen": "Julkaistaan ottelun alkaessa, kun lähetys on käynnissä.",
+    "liveNotPosted": "Ei julkaistu: ottelua ei striimattu, tai LIVE-päivitykset kytkettiin pois.",
+    "s_liveWaiting": "Lähetys ei ole vielä alkanut. Päivitys julkaistaan heti, kun se on käynnissä."
   },
   "announce": {
     "title": "Pelaajatiedote",

@@ -139,3 +139,10 @@ Release-log entry only (no schema change).
 - `match_streams`: `match_external_id` (a Palloliitto game, `federation_matches.external_id`, cascade) and `url` (https on veo.co, no quotes or tags, at most 500 characters). RLS: `admin_all`, `coach_all` (the results service has no team owner, so coaches may set any club game). Audited.
 - `public_match_streams` (owner rights, anon and authenticated): the link of club games in competitions shown on the website; approved in `F7_view_guard`.
 
+
+## 0105 "We're LIVE" posts
+- `social_posts.news_post_id` may now be empty; new `match_external_id` (a Palloliitto game, cascade). Check `social_posts_subject`: exactly one of the two. Unique `social_posts_one_live_per_platform` (game, platform) for posts that are not cancelled or removed.
+- Site setting `live_posts` (`{"on": true}`, not public).
+- `app.queue_live_posts(site_url)` (security definer; `public.queue_live_posts(site_url)` for the service role only): for public club games kicking off in the next two days that are streamed (their own `match_streams` link, or the YouTube channel in setting `live`), one waiting post per switched-on platform (`social_posting`) at kick-off. It never queues a game and platform again once a post exists (an admin's Cancel sticks), moves waiting posts when the kick-off moves, and cancels waiting posts when the game is no longer streamed, no longer a fixture, or the switch is off.
+- `app.ping_social_publisher()` (the 10-minute job) runs the queue first. The app sends a LIVE post at kick-off for a Veo link; for the YouTube channel only once the channel is really live (it waits, then gives up an hour after kick-off).
+- Tests: `F21_live_posts`.

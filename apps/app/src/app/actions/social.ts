@@ -46,7 +46,7 @@ export async function postNow(fd: FormData): Promise<void> {
   const db = serviceClient();
   if (!db) go('s_noService');
   const r = await publishOne(db!, id.data!);
-  done(r === 'posted' ? 's_posted' : r === 'failed' ? 's_failed' : 's_busy');
+  done(r === 'posted' ? 's_posted' : r === 'failed' ? 's_failed' : r === 'waiting' ? 's_liveWaiting' : 's_busy');
 }
 
 export async function retryPost(fd: FormData): Promise<void> {

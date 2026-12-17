@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> { return { title: (a
 
 type Platform = 'facebook' | 'instagram' | 'linkedin' | 'x' | 'tiktok';
 type Post = { id: string; platform: Platform; caption: string; status: string; post_at: string | null; posted_at: string | null; external_url: string | null; error: string | null; news_posts: { title: string } | null;
+  /** 0105: a "We're LIVE" post of a game */ match_external_id?: string | null; federation_matches?: { home_name: string; away_name: string } | null;
   /** 0102: a post taken down again */ external_id?: string | null; removed_at?: string | null; removed_how?: string | null; profiles?: { first_name: string; last_name: string } | null };
 const PF: Record<Platform, string> = { facebook: 'bg-[#1877F2] text-white', instagram: 'bg-gradient-to-r from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white', linkedin: 'bg-[#0A66C2] text-white', x: 'bg-ink-950 text-white', tiktok: 'bg-ink-950 text-white' };
 const CHIP: Record<string, string> = { posted: 'bg-accent/15 text-pitch', failed: 'bg-danger/10 text-danger', posting: 'bg-gold text-ink-950', waiting: 'bg-line/60', scheduled: 'bg-line/60', cancelled: 'bg-line/60 text-muted', removed: 'bg-ink-950 text-white' };
@@ -32,7 +33,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     supabase.from('site_settings').select('value').eq('key', 'social_posting').maybeSingle(),
     supabase.rpc('social_job_status'),
     // with who removed a post (0102); before that migration, without
-    supabase.from('social_posts').select('id, platform, caption, status, post_at, posted_at, external_url, external_id, error, removed_at, removed_how, news_posts(title), profiles:removed_by(first_name, last_name)').order('post_at', { ascending: false, nullsFirst: false }).limit(60)
+    // and with the game of a "We're LIVE" post (0105)
+    supabase.from('social_posts').select('id, platform, caption, status, post_at, posted_at, external_url, external_id, error, removed_at, removed_how, match_external_id, news_posts(title), federation_matches(home_name, away_name), profiles:removed_by(first_name, last_name)').order('post_at', { ascending: false, nullsFirst: false }).limit(60)
+      .then((r) => (r.error ? supabase.from('social_posts').select('id, platform, caption, status, post_at, posted_at, external_url, external_id, error, removed_at, removed_how, news_posts(title), profiles:removed_by(first_name, last_name)').order('post_at', { ascending: false, nullsFirst: false }).limit(60) : r))
       .then((r) => (r.error ? supabase.from('social_posts').select('id, platform, caption, status, post_at, posted_at, external_url, error, news_posts(title)').order('post_at', { ascending: false, nullsFirst: false }).limit(60) : r)),
   ]) : [null, null, null];
   const on = (settings?.data?.value ?? {}) as Record<string, boolean>;
@@ -105,7 +108,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${CHIP[p.status] ?? ''}`}>{p.status === 'waiting' && p.platform === 'tiktok' ? t('st_byHand') : p.status === 'waiting' && !on[p.platform] ? t('st_waitingConnection') : t(`st_${p.status}` as 'st_posted')}</span>
                     <span className="text-sm text-muted">{p.status === 'posted' ? when(p.posted_at) : when(p.post_at)}</span>
                   </div>
-                  <p className="font-bold">{p.news_posts?.title}</p>
+                  {p.match_external_id ? (
+                    <p className="flex flex-wrap items-center gap-2 font-bold" data-live-post={p.match_external_id}>
+                      <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-extrabold text-white">● {t('liveTag')}</span>
+                      {p.federation_matches ? <span><bdi>{p.federation_matches.home_name}</bdi> – <bdi>{p.federation_matches.away_name}</bdi></span> : null}
+                    </p>
+                  ) : <p className="font-bold">{p.news_posts?.title}</p>}
+                  {p.match_external_id && ['waiting', 'scheduled'].includes(p.status) ? <p className="text-xs text-muted">{t('liveWhen')}</p> : null}
                   <p className="line-clamp-3 whitespace-pre-line text-sm text-muted" dir="auto">{p.caption}</p>
                   {open && p.platform === 'tiktok' ? (
                     // 0081: TikTok by hand until it is connected: the tall picture, the caption, TikTok, then mark as posted
@@ -134,6 +143,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                   {p.status === 'removed' ? (
                     <p className="text-sm text-muted" data-removed-note>{t(p.removed_how === 'platform' ? 'removedByApp' : 'removedByHand', { when: when(p.removed_at ?? null), who: p.profiles ? `${p.profiles.first_name} ${p.profiles.last_name}`.trim() : '–' })}</p>
                   ) : null}
+                  {p.status === 'cancelled' && p.match_external_id && p.error ? <p className="text-sm text-muted" data-error>{t('liveNotPosted')}</p> : null}
                   {p.status === 'failed' && p.error ? <p className="rounded-card bg-danger/10 p-2 text-sm text-danger" data-error>{t('why', { reason: p.error })}</p> : null}
                   <div className="flex flex-wrap gap-2">
                     {p.external_url && p.status !== 'removed' ? <a href={p.external_url} target="_blank" rel="noreferrer" className={btn} data-view>{t('view')}</a> : null}

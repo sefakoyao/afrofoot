@@ -87,3 +87,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F17_player_pass.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F18_remove_social_post.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F19_pass_photo_frame.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F20_match_streams.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F21_live_posts.sql
