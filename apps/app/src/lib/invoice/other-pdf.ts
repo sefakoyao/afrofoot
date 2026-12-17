@@ -5,6 +5,7 @@ import { PDFDocument, rgb, type PDFFont } from 'pdf-lib';
 import { FONT_BOLD, FONT_REGULAR, LOGO_PNG } from './assets';
 import { finnishBarcode, formatIban, formatReference } from './barcode';
 import type { Billing } from './pdf';
+import { drawQr, epcPayload } from './epcqr';
 
 /**
  * An invoice to a sponsor, partner or other customer (Admin → Finance → Other invoices, migration 0085) as a one-page A4
@@ -23,13 +24,13 @@ const L = {
   en: { title: 'INVOICE', billTo: 'BILL TO', businessId: 'Business ID', vatId: 'VAT ID', number: 'Invoice number:', date: 'Invoice date:', terms: 'Payment terms:', days: 'days',
     due: 'Due date:', interest: 'Late payment interest:', ref: 'Viitenumero (Finland):', desc: 'Description', dateCol: 'Date', qty: 'Qty', unit: 'Unit', price: 'Unit price', vat: 'VAT %', total: 'Total',
     net: 'Total excl. VAT', vatRow: 'VAT', due2: 'Total amount due', paid: 'PAID', cancelled: 'CANCELLED', company: 'Company', address: 'Address', companyNo: 'Company number', tel: 'Tel.', email: 'E-mail',
-    acct: "Recipient's\naccount\nnumber", recipient: 'Recipient', payer: "Payer's name\nand address", questions: 'Questions about this invoice:', payHint: ['Pay by bank transfer with the', 'reference number below.'],
+    acct: "Recipient's\naccount\nnumber", recipient: 'Recipient', payer: "Payer's name\nand address", questions: 'Questions about this invoice:', payHint: ['Pay by bank transfer with the', 'reference number below.'], qrPay: ['Scan with your', 'banking app:', 'all payment details.'],
     sign: 'Signature', refNo: 'Ref. No.', from: 'From account\nno.', dueDate: 'Due Date', totalSlip: 'Total',
     legal: ['The payment will be cleared for the recipient in accordance with the', 'General terms for payment transmission and only on the basis of the', 'account number given by the payer.'] },
   fi: { title: 'LASKU', billTo: 'LASKUTETAAN', businessId: 'Y-tunnus', vatId: 'ALV-tunnus', number: 'Laskun numero:', date: 'Laskun päivämäärä:', terms: 'Maksuehto:', days: 'päivää',
     due: 'Eräpäivä:', interest: 'Viivästyskorko:', ref: 'Viitenumero:', desc: 'Kuvaus', dateCol: 'Päivä', qty: 'Määrä', unit: 'Yksikkö', price: 'À-hinta', vat: 'Alv %', total: 'Yhteensä',
     net: 'Yhteensä (alv 0 %)', vatRow: 'Alv', due2: 'Maksettava yhteensä', paid: 'MAKSETTU', cancelled: 'MITÄTÖITY', company: 'Yritys', address: 'Osoite', companyNo: 'Y-tunnus', tel: 'Puh.', email: 'Sähköposti',
-    acct: 'Saajan\ntilinumero', recipient: 'Saaja', payer: 'Maksajan\nnimi ja\nosoite', questions: 'Kysyttävää laskusta:', payHint: ['Maksa pankkisiirrolla alla', 'olevalla viitenumerolla.'],
+    acct: 'Saajan\ntilinumero', recipient: 'Saaja', payer: 'Maksajan\nnimi ja\nosoite', questions: 'Kysyttävää laskusta:', payHint: ['Maksa pankkisiirrolla alla', 'olevalla viitenumerolla.'], qrPay: ['Skannaa', 'pankkisovelluksella:', 'kaikki maksutiedot.'],
     sign: 'Allekirjoitus', refNo: 'Viitenro', from: 'Tililtä nro', dueDate: 'Eräpäivä', totalSlip: 'Euro',
     legal: ['Maksu välitetään saajalle maksujenvälityksen ehtojen mukaisesti ja vain', 'maksajan ilmoittaman tilinumeron perusteella.'] },
 } as const;
@@ -118,9 +119,18 @@ export async function renderOtherInvoicePdf(billing: Billing, inv: OtherInvoiceP
   [billing.legal_name, billing.street, billing.postal_city].filter(Boolean).forEach((s, i) => text(fit(s, regular, 9, 250), 89, 604 + i * 13, 9));
   line(29, 647, 346, 647); label(t.payer, 651);
   [c.name, c.street, postal].filter((x): x is string => !!x).forEach((s, i) => text(fit(s, regular, 9, 250), 89, 652 + i * 13, 9));
-  text(t.questions, 352, 612, 7.5, bold);
-  [inv.contactPerson, billing.phone, billing.email].filter(Boolean).forEach((s, i) => text(s, 352, 624 + i * 10, 7.5));
-  t.payHint.forEach((s, i) => text(s, 352, 664 + i * 9, 7, regular, { color: MUTED }));
+  // the empty box of the slip: the payment QR code of an unpaid invoice (EPC, release 0.118.1), then who to ask
+  const pay = inv.status === 'unpaid' ? epcPayload({ name: billing.legal_name, iban: billing.iban, bic: billing.bic, amountCents: total, reference: inv.reference, dueOn: inv.dueOn }) : null;
+  if (pay) {
+    drawQr(page, pay, 350, 602, 104, rgb(0, 0, 0), rgb(1, 1, 1));
+    t.qrPay.forEach((s, i) => text(s, 458, 608 + i * 10, 7.5, i < 2 ? bold : regular));
+    text(t.questions, 458, 650, 6.5, bold);
+    [inv.contactPerson, billing.phone, billing.email].filter(Boolean).forEach((s, i) => text(fit(s, regular, 6.5, 108), 458, 660 + i * 8, 6.5));
+  } else {
+    text(t.questions, 352, 612, 7.5, bold);
+    [inv.contactPerson, billing.phone, billing.email].filter(Boolean).forEach((s, i) => text(s, 352, 624 + i * 10, 7.5));
+    t.payHint.forEach((s, i) => text(s, 352, 664 + i * 9, 7, regular, { color: MUTED }));
+  }
   line(346, 725, 570, 725); label(t.sign, 728); line(89, 737, 340, 737);
   text(t.refNo, 349, 729, 6.5); line(389, 725, 389, 749); text(formatReference(inv.reference), 393, 733, 9);
   line(29, 749, 570, 749); label(t.from, 752);

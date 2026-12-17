@@ -5,6 +5,7 @@ import { CURRENCY, LOCALE_LABELS, isLocale } from '@afrofoot/i18n';
 import { startMobilePay } from '@/app/actions/pay';
 import { CopyButton } from '@/components/CopyButton';
 import { finnishBarcode, formatIban, formatReference } from '@/lib/invoice/barcode';
+import { epcPayload, qrSvg } from '@/lib/invoice/epcqr';
 
 export interface PayBilling { legal_name: string; iban: string; bic: string; email: string; phone: string }
 export interface PayItem { id: string; invoiceNumber: string | null; reference: string; amountCents: number; dueOn: string | null; overdue: boolean }
@@ -14,6 +15,8 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
 /**
  * How to pay by bank transfer: the club's account (public billing setting, migration 0027) and, for a signed-in player,
  * one card per open invoice with reference number, amount, due date and the bank barcode, each with a copy button.
+ * Each card also has the payment QR code (EPC, release 0.118.1) that banking apps scan, with every payment detail
+ * (recipient's name, IBAN, BIC, amount, reference, due date), and a button that copies all of them as text.
  * With mobilePay set (MobilePay configured, 0093) each card also has a "Pay with MobilePay" button.
  */
 export async function PayDetails({ billing, items, mobilePay }: { billing: PayBilling; items?: PayItem[]; mobilePay?: 'pay' | 'me' }) {
@@ -44,15 +47,37 @@ export async function PayDetails({ billing, items, mobilePay }: { billing: PayBi
         <ul className="grid gap-3">
           {items.map((i) => {
             const code = finnishBarcode(billing.iban, i.amountCents, i.reference, i.dueOn);
+            const epc = epcPayload({ name: billing.legal_name, iban: billing.iban, bic: billing.bic, amountCents: i.amountCents, reference: i.reference, dueOn: i.dueOn });
+            const all = [
+              billing.legal_name ? `${t('payRecipient')}: ${billing.legal_name}` : '',
+              `IBAN: ${formatIban(billing.iban)}`,
+              billing.bic ? `BIC: ${billing.bic}` : '',
+              `${t('colAmount')}: ${(i.amountCents / 100).toFixed(2).replace('.', ',')} €`,
+              `${t('payReference')}: ${formatReference(i.reference)}`,
+              i.dueOn ? `${t('payDue')}: ${i.dueOn.split('-').reverse().map((x) => String(Number(x))).join('.')}` : '',
+              code ? `${t('payBarcode')}: ${code}` : '',
+            ].filter(Boolean).join('\n');
             return (
               <li key={i.id} data-pay-item={i.invoiceNumber ?? i.reference} className={`rounded-card border-2 p-4 ${i.overdue ? 'border-danger/40 bg-danger/5' : 'border-accent/50'}`}>
                 <p className="font-display text-lg font-extrabold">{i.invoiceNumber ? `${t('invoiceNo')} ${i.invoiceNumber}` : t('payment')}</p>
+                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
                 <dl className="divide-y divide-line">
                   <Row k={t('payReference')} v={formatReference(i.reference)} copy={i.reference.replace(/\s+/g, '')} />
                   <Row k={t('colAmount')} v={money.format(i.amountCents / 100)} copy={(i.amountCents / 100).toFixed(2).replace('.', ',')} />
                   {i.dueOn ? <Row k={t('payDue')} v={date.format(day(i.dueOn))} /> : null}
                   {code ? <Row k={t('payBarcode')} v={code} copy={code} mono /> : null}
                 </dl>
+                {epc ? (
+                  <figure className="grid justify-items-center gap-2 justify-self-center rounded-card bg-white p-3 text-center text-ink-950 ring-1 ring-line" data-pay-qr>
+                    <span className="block size-44" dangerouslySetInnerHTML={{ __html: qrSvg(epc, t('payQr')) }} />
+                    <figcaption className="max-w-44 text-xs font-semibold">{t('payQr')}</figcaption>
+                  </figure>
+                ) : null}
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2" data-pay-copy-all>
+                  <CopyButton value={all} label={t('payCopyAll')} wide />
+                  <span className="text-xs text-muted">{t('payCopyAllNote')}</span>
+                </div>
                 {mobilePay ? (
                   <form action={startMobilePay} className="mt-3 grid gap-1">
                     <input type="hidden" name="payment" value={i.id} />

@@ -4,6 +4,7 @@ import bwipjs from 'bwip-js/node';
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import { FONT_BOLD, FONT_REGULAR, LOGO_PNG } from './assets';
 import { finnishBarcode, formatIban, formatReference } from './barcode';
+import { drawQr, epcPayload } from './epcqr';
 
 /**
  * Membership invoice as a one-page A4 PDF, laid out like the club's existing invoices: logo and payer, invoice details,
@@ -29,13 +30,13 @@ const P = {
   en: { title: 'INVOICE', number: 'Invoice number:', date: 'Invoice date:', terms: 'Payment terms:', days: 'days', due: 'Due date:', interest: 'Late payment interest:', ref: 'Viitenumero (Finland):',
     paid: 'PAID', desc: 'Description', dateCol: 'Date', qty: 'Qty', unit: 'Unit', price: 'Unit price', vat: 'VAT %', total: 'Total', net: 'Total excl. VAT', vatRow: 'VAT',
     invTotal: 'Invoice total', paidSoFar: 'Paid so far', stillDue: 'Amount still due', due2: 'Total amount due', company: 'Company', address: 'Address', companyNo: 'Company number', tel: 'Tel.', email: 'E-mail',
-    acct: "Recipient's\naccount\nnumber", recipient: 'Recipient', payer: "Payer's name\nand address", status: 'Your invoices and payment status:', payHint: ['Pay by bank transfer with the', 'reference number below.'],
+    acct: "Recipient's\naccount\nnumber", recipient: 'Recipient', payer: "Payer's name\nand address", status: 'Your invoices and payment status:', payHint: ['Pay by bank transfer with the', 'reference number below.'], qrPay: ['Scan with your', 'banking app:', 'all payment details.'], qrStatus: 'Your invoices:',
     sign: 'Signature', refNo: 'Ref. No.', from: 'From account\nno.', dueDate: 'Due Date', totalSlip: 'Total',
     legal: ['The payment will be cleared for the recipient in accordance with the', 'General terms for payment transmission and only on the basis of the', 'account number given by the payer.'] },
   fi: { title: 'LASKU', number: 'Laskun numero:', date: 'Laskun päivämäärä:', terms: 'Maksuehto:', days: 'päivää', due: 'Eräpäivä:', interest: 'Viivästyskorko:', ref: 'Viitenumero:',
     paid: 'MAKSETTU', desc: 'Kuvaus', dateCol: 'Päivä', qty: 'Määrä', unit: 'Yksikkö', price: 'À-hinta', vat: 'Alv %', total: 'Yhteensä', net: 'Yhteensä (alv 0 %)', vatRow: 'Alv',
     invTotal: 'Laskun summa', paidSoFar: 'Maksettu', stillDue: 'Maksettavaa jäljellä', due2: 'Maksettava yhteensä', company: 'Yritys', address: 'Osoite', companyNo: 'Y-tunnus', tel: 'Puh.', email: 'Sähköposti',
-    acct: 'Saajan\ntilinumero', recipient: 'Saaja', payer: 'Maksajan\nnimi ja\nosoite', status: 'Laskusi ja maksujen tila:', payHint: ['Maksa pankkisiirrolla alla', 'olevalla viitenumerolla.'],
+    acct: 'Saajan\ntilinumero', recipient: 'Saaja', payer: 'Maksajan\nnimi ja\nosoite', status: 'Laskusi ja maksujen tila:', payHint: ['Maksa pankkisiirrolla alla', 'olevalla viitenumerolla.'], qrPay: ['Skannaa', 'pankkisovelluksella:', 'kaikki maksutiedot.'], qrStatus: 'Laskusi:',
     sign: 'Allekirjoitus', refNo: 'Viitenro', from: 'Tililtä nro', dueDate: 'Eräpäivä', totalSlip: 'Euro',
     legal: ['Maksu välitetään saajalle maksujenvälityksen ehtojen mukaisesti ja vain', 'maksajan ilmoittaman tilinumeron perusteella.'] },
 } as const;
@@ -139,13 +140,22 @@ export async function renderInvoicePdf(billing: Billing, inv: InvoiceData, lang:
   // payer
   label(t.payer, 651);
   [inv.payer.name, inv.payer.street, inv.payer.postalCity].filter((s): s is string => !!s).forEach((s, i) => text(fit(s, regular, 9, 250), 89, 652 + i * 13, 9));
-  // link to the player's page (the empty box of the slip)
-  const qr = await bwipjs.toBuffer({ bcid: 'qrcode', text: inv.playerUrl, scale: 4 }); // error correction M (the default)
-  page.drawImage(await doc.embedPng(qr), { x: 352, y: H - 606 - 72, width: 72, height: 72 });
-  text(t.status, 432, 612, 7.5, bold);
+  // the empty box of the slip: while something is due, the payment QR code (EPC, release 0.118.1) with every payment
+  // detail (recipient's name, IBAN, BIC, amount, reference, due date); else the QR link to the player's page
   const url = inv.playerUrl.replace(/^https?:\/\//, '');
-  (url.match(/.{1,30}/g) ?? [url]).forEach((part, i) => text(part, 432, 624 + i * 10, 7.5, regular, { color: GREEN }));
-  t.payHint.forEach((h, i) => text(h, 432, 650 + i * 9, 7, regular, { color: MUTED }));
+  const pay = dueCents > 0 ? epcPayload({ name: billing.legal_name, iban: billing.iban, bic: billing.bic, amountCents: dueCents, reference: inv.reference, dueOn: inv.dueOn }) : null;
+  if (pay) {
+    drawQr(page, pay, 350, 602, 104, rgb(0, 0, 0), rgb(1, 1, 1));
+    t.qrPay.forEach((h, i) => text(h, 458, 608 + i * 10, 7.5, i < 2 ? bold : regular));
+    text(t.qrStatus, 458, 650, 6.5, regular, { color: MUTED });
+    (url.match(/.{1,26}/g) ?? [url]).slice(0, 4).forEach((part, i) => text(part, 458, 660 + i * 8, 6.5, regular, { color: GREEN }));
+  } else {
+    const qr = await bwipjs.toBuffer({ bcid: 'qrcode', text: inv.playerUrl, scale: 4 }); // error correction M (the default)
+    page.drawImage(await doc.embedPng(qr), { x: 352, y: H - 606 - 72, width: 72, height: 72 });
+    text(t.status, 432, 612, 7.5, bold);
+    (url.match(/.{1,30}/g) ?? [url]).forEach((part, i) => text(part, 432, 624 + i * 10, 7.5, regular, { color: GREEN }));
+    t.payHint.forEach((h, i) => text(h, 432, 650 + i * 9, 7, regular, { color: MUTED }));
+  }
   // signature, reference, due date, total
   line(346, 725, 570, 725);
   label(t.sign, 728); line(89, 737, 340, 737);
