@@ -3,6 +3,13 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Players added back to a team can answer its trainings (branch phase2/rejoin-replies, release 0.118.2, migration 0106)
+- Fix: a player who had left a team, or whose record was archived and restored, and was then added back saw the team's trainings and games but had no "I'm in / Maybe / Can't" buttons. Adding someone back reopens their old team row, and the answer rows of upcoming events were only made for new rows. They are now made when a row is reopened too, and when an event moves to another team.
+- The migration gives every current team member the answer rows they are missing for upcoming trainings and games, so the players affected so far can answer at once.
+- A player who left a team (or an archived record) no longer sees that team's coming events on Home and in the calendar; past events stay.
+- Home card: "Who's coming" no longer runs into "See names" on a narrow phone.
+- Database: migration 0106, test `F22_rejoin_replies` (10 checks).
+
 ## Unreleased – Payment QR code with every payment detail (branch phase2/pay-qr, release 0.118.1, no migration)
 - The Finnish bank barcode (54 digits) has no room for the recipient's name. Invoices now also carry the **payment QR code** (the European EPC QR code that Finnish banking apps scan): recipient's name, IBAN, BIC, amount, reference number and the due date.
 - Invoice PDFs (membership and other invoices): the QR code fills the empty box of the transfer slip while something is due, with "Scan with your banking app". A paid invoice keeps the QR link to the player's page.
