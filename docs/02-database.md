@@ -146,3 +146,9 @@ Release-log entry only (no schema change).
 - `app.queue_live_posts(site_url)` (security definer; `public.queue_live_posts(site_url)` for the service role only): for public club games kicking off in the next two days that are streamed (their own `match_streams` link, or the YouTube channel in setting `live`), one waiting post per switched-on platform (`social_posting`) at kick-off. It never queues a game and platform again once a post exists (an admin's Cancel sticks), moves waiting posts when the kick-off moves, and cancels waiting posts when the game is no longer streamed, no longer a fixture, or the switch is off.
 - `app.ping_social_publisher()` (the 10-minute job) runs the queue first. The app sends a LIVE post at kick-off for a Veo link; for the YouTube channel only once the channel is really live (it waits, then gives up an hour after kick-off).
 - Tests: `F21_live_posts`.
+
+## 0106 Answer rows for players added back
+- Trigger `roster_backfill` on `team_players` now runs `after insert or update of left_on, team_season_id` (it was insert only), so a reopened or moved roster row gets the answer rows of the team's upcoming scheduled trainings and games.
+- New triggers `seed_attendance_moved` (training_sessions) and `seed_availability_moved` (matches): when an event moves to another team season, its players get answer rows; the old answers stay.
+- Once: missing `session_attendance` / `match_availability` rows are inserted for every current team member and upcoming scheduled event.
+- Tests: `F22_rejoin_replies`.

@@ -49,12 +49,18 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
     // cancelled events are left out of the player's list; postponed ones stay, marked, until they get a new date
     supabase.from('team_schedule').select('*').gte('starts_at', from).lt('starts_at', to).neq('status', 'cancelled').order('starts_at'),
     // the next four: the first is "Next up" (Alternative A home card), the others "Coming up"; and this week for the week strip
-    supabase.from('team_schedule').select('*').gte('starts_at', new Date().toISOString()).not('status', 'in', '(cancelled,postponed)').order('starts_at').limit(4),
+    supabase.from('team_schedule').select('*').gte('starts_at', new Date().toISOString()).not('status', 'in', '(cancelled,postponed)').order('starts_at').limit(12),
     // My replies (sign in / out): RLS returns only the player's own rows (migration 0008); rows exist for roster players.
     supabase.from('players').select('id').eq('profile_id', member.id).maybeSingle(),
   ]) : [{ data: [] }, { data: [] }, { data: null }];
-  const events = (monthData as Event[] | null) ?? [];
-  const upcoming = (nextData as Event[] | null) ?? [];
+  // 0.118.2: the teams the player is in now. A team the player left (or an archived record, migration 0084) still shows
+  // its past events, but no longer its coming ones: there is nothing to answer there.
+  const { data: nowRows } = supabase && me ? await supabase.from('team_players').select('team_season_id').eq('player_id', me.id).is('left_on', null) : { data: [] };
+  const inTeamNow = new Set(((nowRows ?? []) as { team_season_id: string }[]).map((r) => r.team_season_id));
+  const nowIsoStart = new Date().toISOString();
+  const current = (e: Event) => !e.team_season_id || inTeamNow.has(e.team_season_id) || e.starts_at < nowIsoStart;
+  const events = ((monthData as Event[] | null) ?? []).filter(current);
+  const upcoming = ((nextData as Event[] | null) ?? []).filter(current).slice(0, 4);
   const next = upcoming[0] ?? null;
   const coming = upcoming.slice(1);
   const all = [...events, ...upcoming];
@@ -292,18 +298,18 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
     ) : null;
     return (
       <details className={`group mt-3 rounded-2xl ${dark ? 'bg-white/[.07]' : 'bg-surface/70'} p-3`} data-who={`${yes.length}/${no.length}/${maybe.length}/${waiting}`}>
-        <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 [&::-webkit-details-marker]:hidden">
           <span className="flex shrink-0 -space-x-2 rtl:space-x-reverse" aria-hidden>
             {yes.slice(0, 5).map((m) => <span key={m.display_name} className={`grid size-8 place-items-center rounded-full text-[11px] font-black ring-2 ${ring} ${m.is_me ? 'bg-gold text-ink-950' : 'bg-accent text-on-accent'}`}>{initials(m.display_name)}</span>)}
             {yes.length > 5 ? <span dir="ltr" className={`grid size-8 place-items-center rounded-full text-[11px] font-black ring-2 ${ring} ${dark ? 'bg-white text-ink-950' : 'bg-fg text-raised'}`}>+{yes.length - 5}</span> : null}
             {yes.length === 0 ? <span className={`grid size-8 place-items-center rounded-full ring-2 ${ring} ${dark ? 'bg-white/15' : 'bg-line'}`}>?</span> : null}
           </span>
-          <span className="grid min-w-0 flex-1 leading-tight">
+          <span className="grid min-w-[7.5rem] flex-1 leading-tight">
             <span className="text-sm font-extrabold">{t('whoTitle')}</span>
             <span className={`truncate text-xs ${dark ? 'text-white/70' : 'text-muted'}`}>{t('countIn', { count: yes.length })} · {t('countOut', { count: no.length })}{maybe.length ? <> · {t('countMaybe', { count: maybe.length })}</> : null} · {t('countWaiting', { count: waiting })}</span>
           </span>
-          <span className={`shrink-0 text-xs font-bold underline underline-offset-2 group-open:hidden ${dark ? 'text-accent' : 'text-pitch'}`}>{t('whoSee')}</span>
-          <span className={`hidden shrink-0 text-xs font-bold underline underline-offset-2 group-open:inline ${dark ? 'text-accent' : 'text-pitch'}`}>{t('whoHide')}</span>
+          <span className={`ms-auto shrink-0 text-xs font-bold underline underline-offset-2 group-open:hidden ${dark ? 'text-accent' : 'text-pitch'}`}>{t('whoSee')}</span>
+          <span className={`ms-auto hidden shrink-0 text-xs font-bold underline underline-offset-2 group-open:inline ${dark ? 'text-accent' : 'text-pitch'}`}>{t('whoHide')}</span>
         </summary>
         <div className="mt-3 grid gap-3">
           {group(yes, t('whoIn'), dark ? 'text-accent' : 'text-pitch')}
