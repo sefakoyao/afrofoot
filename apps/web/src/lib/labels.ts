@@ -16,6 +16,8 @@ export const FORM_KEYS = [
   'sp_company', 'sp_contact', 'sp_pkg', 'sp_send', 'sp_ok', 'sp_err',
   'tr_date', 'tr_date_any', 'tr_e_date',
   'es_first', 'es_last', 'es_email', 'es_phone', 'es_note', 'es_send', 'es_ok', 'es_full', 'es_closed', 'es_err',
+  'ji_child', 'ji_choose', 'ji_cname', 'ji_year', 'ji_year_h', 'ji_gender', 'ji_gender_h', 'ji_g_none', 'ji_g_girl', 'ji_g_boy', 'ji_you', 'ji_gname', 'ji_lang',
+  'ji_l_fi', 'ji_l_en', 'ji_l_fr', 'ji_l_ar', 'ji_l_sv', 'ji_l_other', 'ji_trial', 'ji_help', 'ji_msg', 'ji_privacy', 'ji_send', 'ji_ok', 'ji_err', 'ji_e_year',
 ] as const;
 
 export const FEE_KEYS = [

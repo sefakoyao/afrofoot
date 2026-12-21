@@ -152,3 +152,10 @@ Release-log entry only (no schema change).
 - New triggers `seed_attendance_moved` (training_sessions) and `seed_availability_moved` (matches): when an event moves to another team season, its players get answer rows; the old answers stay.
 - Once: missing `session_attendance` / `match_availability` rows are inserted for every current team member and upcoming scheduled event.
 - Tests: `F22_rejoin_replies`.
+
+## 0107 Junior interest
+- `junior_interest`: `child_first_name` (1–60), `child_birth_year` (2014–2023), `child_gender` (girl | boy | null), `guardian_name` (2–120), `guardian_email`, `guardian_phone` (+country code), `contact_language` (fi, en, fr, ar, sv, other), `wants_trial`, `can_help`, `message` (≤ 1000), `privacy_accepted` (must be true), `source` (utm_source, `[a-z0-9_.-]{1,40}`), `locale`, `robot_nonce` (unique), `status` (new, contacted, registered, declined), `notes` (≤ 1000, admins), `reviewed_by`.
+- One open entry (new or contacted) per guardian email, child's first name and birth year (`junior_interest_one_open`).
+- RLS: `public_insert` for anon and authenticated (status new, no admin fields); `admin_all`. Audited with `app.audit('redact')`.
+- `app.email_on_request` now also alerts the club for `junior_interest` (kind "junior interest", the child's first name and birth year, link to /admin/juniors).
+- Tests: `F23_junior_interest`.

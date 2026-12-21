@@ -5,7 +5,7 @@ import type { FormState } from '@/lib/formState';
 import { getPublicClient } from '@/lib/supabase';
 import { planId } from '@/lib/plans';
 import { verify } from '@/lib/robot';
-import { contactSchema, enrolmentSchema, eventSignupSchema, invoiceSchema, tryoutSchema } from '@/lib/schemas';
+import { contactSchema, enrolmentSchema, eventSignupSchema, invoiceSchema, juniorInterestSchema, tryoutSchema } from '@/lib/schemas';
 
 
 const text = (fd: FormData) => Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === 'string')) as Record<string, string>;
@@ -84,6 +84,19 @@ export async function submitInvoice(_: FormState, fd: FormData): Promise<FormSta
   const id = await planId(plan);
   if (!id) return bad('inv_err');
   return insert('invoice_requests', { ...d, plan_id: id, consent: true }, 'inv_err');
+}
+
+/**
+ * A parent registers interest in the junior group (Juniors page → Register your interest, migration 0107), with the robot
+ * check of the contact form. The same child again (unique index) answers like a success.
+ */
+export async function submitJuniorInterest(_: FormState, fd: FormData): Promise<FormState> {
+  const p = parse(juniorInterestSchema, text(fd));
+  if ('state' in p) return p.state;
+  const r = robot(fd);
+  if ('error' in r) return bad(r.error);
+  const { privacy: _p, wants_trial, can_help, ...d } = p.data;
+  return insert('junior_interest', { ...d, wants_trial: wants_trial === 'on', can_help: can_help === 'on', privacy_accepted: true, robot_nonce: r.nonce }, 'ji_err');
 }
 
 /** Sponsor enquiries are stored as contact messages with topic "partnership" and the company name. */

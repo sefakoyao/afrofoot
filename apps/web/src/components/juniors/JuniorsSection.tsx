@@ -1,17 +1,19 @@
 import { getTranslations } from 'next-intl/server';
 import { CLUB_EMAIL, encodeEmail } from '@afrofoot/ui/email';
 import { ProtectedEmail } from '@afrofoot/ui/protected-email';
-import { Link } from '@/i18n/routing';
 import { Faq } from '@/components/Faq';
 import { ButtonLink, Card, Check, H2, Section, Tag } from '@/components/Page';
+import { JuniorInterestForm } from '@/components/forms/Forms';
+import { FORM_KEYS, pick } from '@/lib/labels';
 
 /**
- * Afro Foot Club Juniors (Myllypuro, girls and boys aged 6–9, from April 2027), from the club's project plan. Shown only in
- * preview mode until the club makes it public (migration 0080; the public /juniors page stays as it was). The plan's
- * internal parts (budget, paid roles, risks, targets) are not on the website.
+ * Afro Foot Club Juniors (Myllypuro, girls and boys aged 6–9, from April 2027), from the club's project plan. Public since
+ * release 0.119.0, with the "Register your interest" form (migration 0107); in preview mode (migration 0080) it carries
+ * the preview banner. The plan's internal parts (budget, paid roles, risks, targets) are not on the website.
  */
-export async function JuniorsSection({ locale }: { locale: string }) {
+export async function JuniorsSection({ locale, preview = false }: { locale: string; preview?: boolean }) {
   const t = await getTranslations('site');
+  const labels = pick(t as unknown as (k: string) => string, FORM_KEYS);
   const n = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => t(`${prefix}${i + 1}` as never));
   const facts = [['age', '6–9'], ['where', '📍'], ['when', '⏱'], ['fee', '€'], ['lang', '🌍']] as const;
   const steps = [1, 2, 3, 4];
@@ -19,12 +21,12 @@ export async function JuniorsSection({ locale }: { locale: string }) {
   const exitTo = locale === 'en' ? '/juniors' : `/${locale}/juniors`;
   return (
     <>
-      <div className="sticky top-0 z-50 bg-gold text-black" role="note" data-preview-banner>
+      {preview ? <div className="sticky top-0 z-50 bg-gold text-black" role="note" data-preview-banner>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm font-semibold">
           <span>{t('jr_pv')}</span>
           <a href={`/api/preview/exit?to=${encodeURIComponent(exitTo)}`} className="rounded-full border-2 border-black px-3 py-0.5 font-bold hover:bg-black/10" data-preview-exit>{t('jr_pvExit')}</a>
         </div>
-      </div>
+      </div> : null}
 
       <section className="relative overflow-hidden bg-ink-950 text-white" data-juniors-hero>
         <div aria-hidden className="pointer-events-none absolute -end-24 -top-24 size-96 rounded-full border-[28px] border-accent/25" />
@@ -35,7 +37,7 @@ export async function JuniorsSection({ locale }: { locale: string }) {
           <p className="mt-3 inline-block rounded-full border border-accent px-3 py-1 text-sm font-bold text-accent">{t('jr_start')}</p>
           <p className="mt-4 max-w-2xl text-lg text-white/80">{t('jr_lead')}</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/join#enrolment" className="inline-block rounded-full bg-accent px-6 py-2.5 font-display font-bold text-on-accent hover:brightness-110" data-juniors-cta>{t('jr_cta1')} →</Link>
+            <a href="#register" className="inline-block rounded-full bg-accent px-6 py-2.5 font-display font-bold text-on-accent hover:brightness-110" data-juniors-cta>{t('jr_cta1')} →</a>
             <a href="#trials" className="inline-block rounded-full border-2 border-white px-6 py-2.5 font-display font-bold hover:bg-white hover:text-black">{t('jr_cta2')}</a>
           </div>
           <p className="mt-8 font-display text-sm font-bold uppercase tracking-widest text-white/60">{t('jr_motto')}</p>
@@ -99,6 +101,18 @@ export async function JuniorsSection({ locale }: { locale: string }) {
         </div>
       </Section>
 
+      <Section id="register">
+        <div className="grid gap-6 rounded-card border-2 border-accent bg-raised p-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:p-8" data-juniors-register>
+          <div className="grid content-start gap-3">
+            <span className="w-fit rounded-full bg-gold px-3 py-1 text-xs font-bold text-black">{t('jr_regTag')}</span>
+            <H2>{t('jr_regH')}</H2>
+            <p className="text-muted">{t('jr_regLead')}</p>
+            <Check items={[t('jr_reg1'), t('jr_reg2'), t('jr_reg3')]} />
+          </div>
+          <JuniorInterestForm labels={labels} locale={locale} privacyHref="/privacy" />
+        </div>
+      </Section>
+
       <Section id="help">
         <H2>{t('jr_helpH')}</H2>
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
@@ -127,7 +141,7 @@ export async function JuniorsSection({ locale }: { locale: string }) {
         <H2>{t('jr_faqH')}</H2>
         <div className="mt-4"><Faq items={[1, 2, 3, 4, 5, 6].map((i) => ({ q: t(`jr_q${i}` as never), a: t(`jr_a${i}` as never) }))} /></div>
         <div className="mt-6 flex flex-wrap gap-3">
-          <ButtonLink href="/join#enrolment">{t('jr_cta1')} →</ButtonLink>
+          <ButtonLink href="#register">{t('jr_cta1')} →</ButtonLink>
           <ButtonLink href="/contact" ghost>{t('jr_ask')}</ButtonLink>
         </div>
       </Section>

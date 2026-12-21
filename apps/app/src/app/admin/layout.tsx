@@ -11,6 +11,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const pending = supabase ? (await supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'pending')).count ?? 0 : 0;
   const toCountersign = supabase ? (await supabase.from('player_contracts').select('id', { count: 'exact', head: true }).eq('status', 'player_signed')).count ?? 0 : 0;
   const requests = supabase ? await newRequestCount(supabase) : 0;
+  // new families on the juniors page (migration 0107); none before that migration
+  const juniors = supabase ? (await supabase.from('junior_interest').select('id', { count: 'exact', head: true }).eq('status', 'new')).count ?? 0 : 0;
+  const tji = await getTranslations('jri');
   const newSuggestions = supabase ? (await supabase.from('article_suggestions').select('id', { count: 'exact', head: true }).eq('status', 'new')).count ?? 0 : 0;
   // pairs of accounts sharing an email or phone (migration 0065: Merge accounts)
   const duplicates = supabase ? ((await supabase.rpc('duplicate_accounts')).data as unknown[] | null)?.length ?? 0 : 0;
@@ -30,6 +33,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     { href: '/admin/members/permissions', label: tp('nav'), group: people, icon: 'team' },
     { href: '/admin/members/merge', label: tg('navMerge'), badge: duplicates, group: people, icon: 'merge' },
     { href: '/admin/members/players', label: tg('navPlayerRecords'), group: people, icon: 'users' },
+    { href: '/admin/juniors', label: tji('nav'), badge: juniors, group: people, icon: 'star' },
     { href: '/admin/contracts', label: t('navContracts'), badge: toCountersign, group: people, icon: 'contract' },
     { href: '/admin/teams', label: t('navTeams'), group: teamsGroup, icon: 'team', groupIcon: 'ball' },
     { href: '/admin/events', label: t('navEvents'), group: teamsGroup, icon: 'calendar' },

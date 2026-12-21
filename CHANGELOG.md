@@ -3,6 +3,22 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – The juniors page is public, with a form for parents (branch phase2/juniors-public, release 0.119.0, migration 0107)
+- afrofoot.club/juniors now shows the new junior section to everyone (girls and boys aged 6–9 in Myllypuro, from April 2027). The preview banner shows only in preview mode.
+- New **Register your interest** form on the page, in all four languages. It asks for:
+  - the child's first name, birth year (2014–2023, the group is 2018–2021) and, optionally, girl or boy;
+  - the guardian's name, email, phone (with country code) and the language to contact them in;
+  - whether they want the trial dates or could help.
+  - It has the robot check and a privacy consent. There is no account and no payment, and sending the same child again answers like a success.
+- The ad's `utm_source` (for example `?utm_source=facebook`) is stored with each entry, so the club sees which ads bring families.
+- Admin → People → **Junior interest** (with a badge for new entries):
+  - totals, by birth year, girls and boys, trial and helper counts, and sources;
+  - each family's contact details with tel and WhatsApp links;
+  - status (new, contacted, registered, declined) and an admin note;
+  - **Copy emails** for the trial invitation.
+- Each new entry emails the club (request alert, without the family's contact details).
+- Database: migration 0107 (`junior_interest`, RLS: visitors insert only, admins all; audited with personal data redacted), test `F23_junior_interest` (23 checks).
+
 ## Unreleased – Players added back to a team can answer its trainings (branch phase2/rejoin-replies, release 0.118.2, migration 0106)
 - Fix: a player who had left a team, or whose record was archived and restored, and was then added back saw the team's trainings and games but had no "I'm in / Maybe / Can't" buttons. Adding someone back reopens their old team row, and the answer rows of upcoming events were only made for new rows. They are now made when a row is reopened too, and when an event moves to another team.
 - The migration gives every current team member the answer rows they are missing for upcoming trainings and games, so the players affected so far can answer at once.
