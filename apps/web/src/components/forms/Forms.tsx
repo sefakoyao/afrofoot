@@ -341,7 +341,7 @@ export function JuniorInterestForm({ labels, locale, privacyHref }: { labels: La
       <div className="mt-4"><Field label={labels.ji_msg}><TextArea name="message" rows={3} maxLength={1000} /></Field></div>
       <label className="mt-3 flex items-start gap-2 text-sm">
         <input type="checkbox" name="privacy" required className="mt-1 size-4 accent-[rgb(var(--accent))]" />
-        <span>{labels.ji_privacy} <Link href={privacyHref} className="font-semibold text-pitch underline underline-offset-2">{labels.priv_read}</Link> *</span>
+        <span>{labels.ji_privacy} <Link href={privacyHref} target="_blank" className="font-semibold text-pitch underline underline-offset-2">{labels.priv_read}</Link> *</span>
       </label>
       <RobotCheck labels={labels} round={state} error={state.status === 'error' && state.error.startsWith('rc_')} />
       <Result state={state} labels={labels} okKey="ji_ok" />
