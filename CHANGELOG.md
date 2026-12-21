@@ -3,6 +3,15 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Edit the website's texts in the admin (branch phase2/page-texts, release 0.120.0, migration 0108)
+- Admin → Website → **Page texts**: every text the website shows (727 texts, in English, Finnish, French and Arabic side by side), by page or form group (Home, Menu/footer/search, Juniors, Membership, Join, Forms, Men's team, Women, Calendar, Game pages, News, Sponsors, Staff, Contact, Privacy).
+  - **Search** in every language at once, to find a word or a misspelling.
+  - **Save** changes one text. The website shows it within about a minute, with no deploy; every website page is now refreshed at most once a minute.
+  - **Reset to original**, a list of **changed texts**, and the **latest changes** with **Undo**.
+  - **Safeguards:** placeholders such as {count} and the half-time tag must stay; plain text only; a broken {plural} message is refused, naming the language. All four languages are checked before anything is saved.
+- The texts in packages/i18n stay the defaults; saved texts are laid over them. Which page a text is on comes from `packages/i18n/src/site-pages.json`, made from the website's code by `pnpm texts:pages` (run it after adding website texts).
+- Database: migration 0108 (`site_texts`, readable by everyone, written by admins and the communications people; `site_text_history`, written only by its trigger), test `F24_site_texts` (24 checks).
+
 ## Unreleased – The juniors page is public, with a form for parents (branch phase2/juniors-public, release 0.119.0, migration 0107)
 - afrofoot.club/juniors now shows the new junior section to everyone (girls and boys aged 6–9 in Myllypuro, from April 2027). The preview banner shows only in preview mode.
 - New **Register your interest** form on the page, in all four languages. It asks for:

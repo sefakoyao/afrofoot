@@ -2,6 +2,7 @@ import type { AbstractIntlMessages } from 'next-intl';
 import { getRequestConfig } from 'next-intl/server';
 import { isLocale, type Locale } from '@afrofoot/i18n';
 import { routing } from './routing';
+import { withSiteTexts } from '@/lib/site-texts';
 
 // Static imports per locale: webpack cannot resolve a template-string import through the package "exports" wildcard.
 const loaders: Record<Locale, () => Promise<{ default: AbstractIntlMessages }>> = {
@@ -16,6 +17,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const locale = isLocale(requested) ? requested : routing.defaultLocale;
   return {
     locale,
-    messages: (await loaders[locale]()).default,
+    // texts edited in Admin → Website → Page texts (migration 0108) over the defaults
+    messages: await withSiteTexts(locale, (await loaders[locale]()).default),
   };
 });

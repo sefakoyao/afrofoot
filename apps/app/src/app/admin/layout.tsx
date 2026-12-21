@@ -46,6 +46,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     { href: '/admin/tasks', label: t('navTasks'), group: teamsGroup, icon: 'tasks' },
     { href: '/admin/content', label: tc('navSuggestions'), badge: newSuggestions, group: tc('navGroup'), exact: true, icon: 'star', groupIcon: 'star' },
     { href: '/admin/content/news', label: tc('navNews'), group: tc('navGroup'), icon: 'list' },
+    { href: '/admin/content/texts', label: tc('navTexts'), group: tc('navGroup'), icon: 'list' },
     { href: '/admin/content/poster', label: tc('navPoster'), group: tc('navGroup'), icon: 'image' },
     { href: '/admin/content/announce', label: tc('navAnnounce'), group: tc('navGroup'), icon: 'user' },
     { href: '/admin/content/media', label: tc('navMedia'), group: tc('navGroup'), icon: 'image' },

@@ -25,6 +25,9 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^1.11.0
         version: 1.11.0(zod@3.25.76)
+      '@formatjs/icu-messageformat-parser':
+        specifier: 2.11.4
+        version: 2.11.4
       '@pdf-lib/fontkit':
         specifier: 1.1.1
         version: 1.1.1

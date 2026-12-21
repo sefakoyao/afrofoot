@@ -49,6 +49,10 @@ const CLUB_LD = {
   sameAs: SOCIAL_LINKS,
 };
 
+// Every page is rebuilt at most once a minute, so texts edited in Admin → Website → Page texts (migration 0108) show
+// without a deploy. Pages that are always fresh (force-dynamic) stay so.
+export const revalidate = 60;
+
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
