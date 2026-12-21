@@ -5,6 +5,7 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 
 ## Unreleased – Juniors form: clearer heading for the parent's step (branch phase2/juniors-fixes, release 0.122.2, no migration)
 - Register your interest, step 2: "How do we reach you?" is now "Parent or guardian's details" (all four languages).
+- The language question is now "Preferred language", with only the website's languages: Finnish, English, French and Arabic. Entries already received stay as they are.
 
 ## Unreleased – Juniors: only ages 6–9, and no prices under Get involved (branch phase2/juniors-fixes, release 0.122.1, no migration)
 - Register your interest takes only the group's birth years, 2018–2021 ("Other year" is gone); the server refuses other years too. Entries already received stay as they are.

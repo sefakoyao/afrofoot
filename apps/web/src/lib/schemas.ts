@@ -109,7 +109,7 @@ export const juniorInterestSchema = z.object({
   child_gender: z.enum(['girl', 'boy', '']).catch('').transform((v) => v || undefined),
   guardian_name: z.string().trim().min(2, 'tr_e_req').max(120, 'tr_e_req'),
   guardian_email: email, guardian_phone: phone,
-  contact_language: z.enum(['fi', 'en', 'fr', 'ar', 'sv', 'other']).catch('en'),
+  contact_language: z.enum(['fi', 'en', 'fr', 'ar']).catch('en'),   // the website's languages (the table also allows sv and other)
   wants_trial: z.string().optional(), can_help: z.string().optional(),
   message: optional(1000),
   privacy: z.literal('on', { errorMap: () => ({ message: 'tr_e_c' }) }),
