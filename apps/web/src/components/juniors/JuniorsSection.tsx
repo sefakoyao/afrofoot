@@ -16,8 +16,8 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
   const t = await getTranslations('site');
   const labels = pick(t as unknown as (k: string) => string, FORM_KEYS);
   const n = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => t(`${prefix}${i + 1}` as never));
-  // the facts as bright cards: yellow, green, pale green, black, white (club colours; yellow only with black text)
-  const facts = [['age', 'bg-gold text-ink-950'], ['where', 'bg-accent text-ink-950'], ['when', 'bg-[#e9f7e6] text-ink-950'], ['fee', 'bg-ink-950 text-white'], ['lang', 'border-[3px] border-ink-950 bg-white text-ink-950']] as const;
+  // the facts as bright cards: yellow, green, pale green, pale yellow, white (club colours; no black panels on the children's page)
+  const facts = [['age', 'bg-gold text-ink-950'], ['where', 'bg-accent text-ink-950'], ['when', 'bg-[#e9f7e6] text-ink-950'], ['fee', 'bg-[#f7fab8] text-ink-950'], ['lang', 'border-[3px] border-ink-950 bg-white text-ink-950']] as const;
   const steps = [1, 2, 3, 4];
   const exitTo = locale === 'en' ? '/juniors' : `/${locale}/juniors`;
   return (
@@ -62,14 +62,14 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
       </Section>
 
       <Section id="why">
-        <div className="grid gap-6 rounded-card bg-ink-950 p-6 text-white md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:p-8">
+        <div className="grid gap-6 rounded-[32px] bg-[#e9f7e6] p-6 text-ink-950 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:p-8">
           <div>
-            <h2 className="font-display text-3xl font-extrabold text-accent">{t('jr_whyH')}</h2>
-            <p className="mt-3 text-white/80">{t('jr_whyLead')}</p>
+            <h2 className="font-display text-3xl font-extrabold text-[#25791a]">{t('jr_whyH')}</h2>
+            <p className="mt-3 text-lg">{t('jr_whyLead')}</p>
           </div>
           <dl className="grid grid-cols-2 gap-4">
-            {[['2020', 'jr_s1'], ['100+', 'jr_s2'], ['40+', 'jr_s3'], ['4', 'jr_s4']].map(([v, k]) => (
-              <div key={k} className="rounded-card bg-white/5 p-4"><dt className="sr-only">{t(k as never)}</dt><dd><span className="block font-display text-4xl font-black text-gold">{v}</span><span className="text-sm text-white/80">{t(k as never)}</span></dd></div>
+            {[['2020', 'jr_s1', 'bg-gold'], ['100+', 'jr_s2', 'bg-accent'], ['40+', 'jr_s3', 'bg-accent'], ['4', 'jr_s4', 'bg-gold']].map(([v, k, cls]) => (
+              <div key={k} className={`rounded-[24px] p-4 ${cls}`}><dt className="sr-only">{t(k as never)}</dt><dd><span className="block font-display text-4xl font-black">{v}</span><span className="text-sm font-semibold">{t(k as never)}</span></dd></div>
             ))}
           </dl>
         </div>

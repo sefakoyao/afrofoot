@@ -6,6 +6,7 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 ## Unreleased – Juniors: only ages 6–9, and no prices under Get involved (branch phase2/juniors-fixes, release 0.122.1, no migration)
 - Register your interest takes only the group's birth years, 2018–2021 ("Other year" is gone); the server refuses other years too. Entries already received stay as they are.
 - The question about 5- and 10-year-olds now points to the contact page instead of the form.
+- No black panels on the page: "Why Afro Foot Club" and the monthly fee card are now in light and bright club colours.
 - **Get involved** has no sponsor amounts any more: four ways to help (coach, help at sessions, football clothes, equipment) and a **Contact us** button.
 
 ## Unreleased – Register your interest in three steps, and juniors page fixes (branch phase2/juniors-fixes, release 0.122.0, no migration)
