@@ -3,6 +3,15 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – New signing poster in the contract extension design, with colour choice (branch phase2/signing-poster, release 0.120.1, no migration)
+- Admin → Website → Player announcement → **New signing** now uses the Contract extension design:
+  - the photo fills the whole poster, with "WELCOME TO AFRO FOOT" on the tilted band and the name on the band under it;
+  - the contract year (or the coming season) in the tab at the top right;
+  - shirt number, position and country as chips, "Joins from … · contract until …", the message, and the sponsor's card (automatic, chosen or none);
+  - the dark shade slider, as on the extension.
+- **Colours**: New signing and Contract extension can use the Tryout poster's four schemes (yellow, green, white, night). Green, the original look, is the default.
+- Farewell and Tryout posters are unchanged.
+
 ## Unreleased – Edit the website's texts in the admin (branch phase2/page-texts, release 0.120.0, migration 0108)
 - Admin → Website → **Page texts**: every text the website shows (727 texts, in English, Finnish, French and Arabic side by side), by page or form group (Home, Menu/footer/search, Juniors, Membership, Join, Forms, Men's team, Women, Calendar, Game pages, News, Sponsors, Staff, Contact, Privacy).
   - **Search** in every language at once, to find a word or a misspelling.
