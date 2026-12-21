@@ -21,7 +21,8 @@ const optTime = z.union([z.literal(''), hhmm]);
 
 function back(fd: FormData, result: string, hash = ''): never {
   const raw = String(fd.get('back') ?? '');
-  const url = new URL(raw.startsWith('/coach') ? raw : '/coach', 'http://x');
+  // the coach's pages, or the admin's page of a game (Goals and assists, 0109)
+  const url = new URL(raw.startsWith('/coach') || raw.startsWith('/admin/matches/') ? raw : '/coach', 'http://x');
   url.searchParams.set('result', result);
   redirect(url.pathname + url.search + hash);
 }
@@ -212,4 +213,38 @@ export async function voidMatchEvent(fd: FormData): Promise<void> {
   if (!data?.length) back(fd, 'r_notYourTeam', '#timeline');
   refresh(parsed.data.match_id);
   back(fd, 'r_evVoided', '#timeline');
+}
+
+/**
+ * After the game: each player's goals and assists, typed in on the game page ("Goals and assists", migration 0109). The
+ * website's squad cards count the assists. A row is written for every player with a goal or an assist, and kept (set to
+ * the numbers given) for anyone who already has one; the database marks them as typed in, so recomputing the match
+ * statistics from its events keeps them. Coaches of the team and admins (RLS stats_coach); only after kick-off.
+ */
+export async function saveMatchGoals(fd: FormData): Promise<void> {
+  const match = uuid.safeParse(fd.get('match_id'));
+  if (!match.success) back(fd, 'r_invalid', '#goals');
+  // from the admin's page of the game (Admin → Events) an admin, from the coach's game page a coach of the team
+  const fromAdmin = String(fd.get('back') ?? '').startsWith('/admin/');
+  await requireArea(fromAdmin ? 'admin' : 'coach');
+  const supabase = await getSupabase();
+  if (!supabase) back(fd, 'r_error', '#goals');
+  const { data: m } = await supabase.from('matches').select('id, kickoff_at').eq('id', match.data!).maybeSingle();
+  if (!m || Date.parse(m.kickoff_at) > Date.now()) back(fd, 'r_goalsEarly', '#goals');
+  const { data: existing } = await supabase.from('match_player_stats').select('player_id').eq('match_id', match.data!);
+  const has = new Set((existing ?? []).map((r) => r.player_id));
+  const count = z.coerce.number().int().min(0).max(20);
+  const rows: { match_id: string; player_id: string; goals: number; assists: number }[] = [];
+  for (const pid of fd.getAll('player').map(String)) {
+    if (!uuid.safeParse(pid).success) back(fd, 'r_invalid', '#goals');
+    const g = count.safeParse(fd.get(`g_${pid}`) || 0), a = count.safeParse(fd.get(`a_${pid}`) || 0);
+    if (!g.success || !a.success) back(fd, 'r_goalsInvalid', '#goals');
+    if (g.data! > 0 || a.data! > 0 || has.has(pid)) rows.push({ match_id: match.data!, player_id: pid, goals: g.data!, assists: a.data! });
+  }
+  if (rows.length) {
+    const { error } = await supabase.from('match_player_stats').upsert(rows, { onConflict: 'match_id,player_id' });
+    if (error) { console.error('[match] goals refused', { code: error.code, message: error.message }); back(fd, error.code === '42501' ? 'r_notYourTeam' : 'r_error', '#goals'); }
+  }
+  revalidatePath(`/coach/matches/${match.data}`); revalidatePath(`/admin/matches/${match.data}`);
+  back(fd, 'r_goalsSaved', '#goals');
 }

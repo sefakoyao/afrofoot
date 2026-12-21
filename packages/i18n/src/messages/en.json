@@ -1160,7 +1160,7 @@
     "th_goals": "Goals",
     "sq_stats": "{goals, plural, one {# goal} other {# goals}} · {games, plural, one {# game} other {# games}} · {season}",
     "sq_empty": "The squad appears here after the next update from Palloliitto.",
-    "sq_source": "From the Palloliitto player register. A player who prefers not to be listed can remove themselves in the member app or write to the club.",
+    "sq_source": "From the Palloliitto player register: games and goals are Palloliitto’s league statistics, assists come from the club’s own game records. A player who prefers not to be listed can remove themselves in the member app or write to the club.",
     "res_w": "W",
     "res_d": "D",
     "res_l": "L",
@@ -1413,7 +1413,15 @@
     "jr_reg1": "No account and no payment now",
     "jr_reg2": "One form per child",
     "jr_reg3": "We only use your details to contact you about the juniors",
-    "ji_choose": "Choose…"
+    "ji_choose": "Choose…",
+    "sq_filter": "Position",
+    "sq_games": "games",
+    "sq_goals": "goals",
+    "sq_assists": "assists",
+    "sq_open": "Open to offers",
+    "sq_contact": "Contact the club about this player",
+    "sq_season": "{season} season",
+    "sq_value": "Value {value}"
   },
   "admin": {
     "navOverview": "Overview",
@@ -2812,7 +2820,20 @@
     "seeLineup": "See the lineup",
     "lineupPendingTitle": "Lineup coming soon",
     "lineupPendingText": "The starting lineup and the bench appear here as soon as the coach publishes them.",
-    "nav_tasks": "Tasks"
+    "nav_tasks": "Tasks",
+    "gaTitle": "Goals and assists",
+    "gaLead": "After the game, type each player’s goals and assists, or correct them. The website’s squad cards count the assists; numbers typed here stay even when the match statistics are recalculated.",
+    "gaNotInSquad": "not in the squad",
+    "gaSave": "Save goals and assists",
+    "r_goalsSaved": "Goals and assists saved.",
+    "r_goalsEarly": "Goals and assists can be entered after kick-off.",
+    "r_goalsInvalid": "Use whole numbers from 0 to 20.",
+    "gaBack": "Events",
+    "gaTeam": "The team page",
+    "gaRecent": "Recent games",
+    "gaRecentLead": "Type each player’s goals and assists after the game. The website’s squad cards count the assists.",
+    "gaFilled": "{count, plural, one {# player with numbers} other {# players with numbers}}",
+    "gaEmpty": "Not filled in yet"
   },
   "privacyPolicy": {
     "title": "Privacy policy",
@@ -3161,7 +3182,12 @@
     "lp_linkedin": "LinkedIn",
     "lp_x": "X",
     "r_livePostsOn": "“We’re LIVE” posts are on. The coming streamed games are queued.",
-    "r_livePostsOff": "“We’re LIVE” posts are off. The waiting ones were cancelled."
+    "r_livePostsOff": "“We’re LIVE” posts are off. The waiting ones were cancelled.",
+    "mValue": "Market value (€)",
+    "mPublic": "Show the value on the website (only with the player’s OK; a guardian’s for under-18s)",
+    "mOpen": "Open to offers (a tag and a \"Contact the club\" link on the website)",
+    "r_valueSaved": "Market value saved.",
+    "r_valueBad": "Type the value in whole euros, e.g. 15000."
   },
   "signin": {
     "title": "Sign-in help",

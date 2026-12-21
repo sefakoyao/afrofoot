@@ -1160,7 +1160,7 @@
     "th_goals": "Buts",
     "sq_stats": "{goals, plural, one {# but} other {# buts}} · {games, plural, one {# match} other {# matchs}} · {season}",
     "sq_empty": "L’effectif apparaît ici après la prochaine mise à jour depuis Palloliitto.",
-    "sq_source": "D’après le registre des joueurs de Palloliitto. Un joueur qui préfère ne pas figurer peut se retirer dans l’application ou écrire au club.",
+    "sq_source": "Issu du registre des joueurs de Palloliitto : matchs et buts sont les statistiques de championnat de Palloliitto, les passes décisives viennent des feuilles de match du club. Un joueur qui ne veut pas figurer sur la liste peut se retirer dans l’app membre ou écrire au club.",
     "res_w": "V",
     "res_d": "N",
     "res_l": "D",
@@ -1413,7 +1413,15 @@
     "jr_reg1": "Ni compte ni paiement maintenant",
     "jr_reg2": "Un formulaire par enfant",
     "jr_reg3": "Vos données servent uniquement à vous contacter au sujet des juniors",
-    "ji_choose": "Choisir…"
+    "ji_choose": "Choisir…",
+    "sq_filter": "Poste",
+    "sq_games": "matchs",
+    "sq_goals": "buts",
+    "sq_assists": "passes déc.",
+    "sq_open": "Ouvert aux offres",
+    "sq_contact": "Contacter le club au sujet de ce joueur",
+    "sq_season": "Saison {season}",
+    "sq_value": "Valeur {value}"
   },
   "admin": {
     "navOverview": "Vue d’ensemble",
@@ -2812,7 +2820,20 @@
     "seeLineup": "Voir la composition",
     "lineupPendingTitle": "Composition bientôt disponible",
     "lineupPendingText": "Le onze de départ et le banc s'afficheront ici dès que l'entraîneur les publiera.",
-    "nav_tasks": "Tâches"
+    "nav_tasks": "Tâches",
+    "gaTitle": "Buts et passes décisives",
+    "gaLead": "Après le match, saisissez ou corrigez les buts et passes décisives de chaque joueur. Les cartes joueurs du site comptent les passes ; les chiffres saisis ici restent même si les statistiques du match sont recalculées.",
+    "gaNotInSquad": "hors effectif du match",
+    "gaSave": "Enregistrer buts et passes",
+    "r_goalsSaved": "Buts et passes enregistrés.",
+    "r_goalsEarly": "Les buts et passes se saisissent après le coup d’envoi.",
+    "r_goalsInvalid": "Utilisez des nombres entiers de 0 à 20.",
+    "gaBack": "Événements",
+    "gaTeam": "La page de l’équipe",
+    "gaRecent": "Matchs récents",
+    "gaRecentLead": "Saisissez les buts et passes de chaque joueur après le match. Les cartes joueurs du site comptent les passes.",
+    "gaFilled": "{count, plural, one {# joueur renseigné} other {# joueurs renseignés}}",
+    "gaEmpty": "Pas encore rempli"
   },
   "privacyPolicy": {
     "title": "Politique de confidentialité",
@@ -3161,7 +3182,12 @@
     "lp_linkedin": "LinkedIn",
     "lp_x": "X",
     "r_livePostsOn": "Les publications « En direct » sont activées. Les prochains matchs diffusés sont en file d’attente.",
-    "r_livePostsOff": "Les publications « En direct » sont désactivées. Celles en attente ont été annulées."
+    "r_livePostsOff": "Les publications « En direct » sont désactivées. Celles en attente ont été annulées.",
+    "mValue": "Valeur marchande (€)",
+    "mPublic": "Afficher la valeur sur le site (seulement avec l’accord du joueur ; d’un tuteur pour les moins de 18 ans)",
+    "mOpen": "Ouvert aux offres (une étiquette et un lien « Contacter le club » sur le site)",
+    "r_valueSaved": "Valeur enregistrée.",
+    "r_valueBad": "Saisissez la valeur en euros entiers, par ex. 15000."
   },
   "signin": {
     "title": "Aide à la connexion",

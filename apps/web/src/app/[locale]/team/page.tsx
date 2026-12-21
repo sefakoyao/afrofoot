@@ -21,14 +21,17 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 // Rebuilt at most once a minute, so a player's choice to appear (or not), new results and Palloliitto statistics show without a deploy.
 export const revalidate = 60;
 
-type SquadRow = { id: string; display_name: string; position: string | null; shirt_number: number | null; goals: number | null; appearances: number | null; stats_season: number | null };
+type SquadRow = { id: string; display_name: string; position: string | null; shirt_number: number | null; goals: number | null; appearances: number | null; stats_season: number | null;
+  /** migration 0109: assists from the club's game records, the public market value, open to offers */ assists?: number | null; market_value?: number | null; open_to_offers?: boolean };
 
 async function getTeamData(): Promise<{ squad: SquadRow[]; scorers: Awaited<ReturnType<typeof getTopScorers>> }> {
   const db = getPublicClient();
   if (!db) return { squad: [], scorers: [] };
   const [sq, scorers] = await Promise.all([
     // The club's current Palloliitto roster minus anyone who opted out or was hidden (view public_squad, migration 0042).
-    db.from('public_squad').select('id,display_name,position,shirt_number,goals,appearances,stats_season').order('shirt_number', { ascending: true, nullsFirst: false }),
+    // with assists, the public market value and "Open to offers" (0109); before that migration without them
+    db.from('public_squad').select('id,display_name,position,shirt_number,goals,appearances,stats_season,assists,market_value,open_to_offers').order('shirt_number', { ascending: true, nullsFirst: false })
+      .then((r) => (r.error ? db.from('public_squad').select('id,display_name,position,shirt_number,goals,appearances,stats_season').order('shirt_number', { ascending: true, nullsFirst: false }) : r)),
     getTopScorers(),
   ]);
   return { squad: (sq.data ?? []) as SquadRow[], scorers };
@@ -44,9 +47,13 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
   const intl = LOCALE_LABELS[(locale in LOCALE_LABELS ? locale : 'en') as Locale].intl;
   const day = new Intl.DateTimeFormat(intl, { dateStyle: 'long', timeZone: 'Europe/Helsinki' });
   const short = new Intl.DateTimeFormat(intl, { day: '2-digit', month: '2-digit', timeZone: 'Europe/Helsinki' });
+  const money = new Intl.NumberFormat(intl, { style: 'currency', currency: 'EUR', notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 });
   const squad: SquadPlayer[] = rows.map((p) => ({
     id: p.id, display_name: p.display_name, position: p.position, jersey_number: p.shirt_number, nationality: null,
-    stats: p.appearances != null && p.stats_season ? t('sq_stats', { goals: p.goals ?? 0, games: p.appearances, season: p.stats_season }) : null,
+    games: p.appearances, goals: p.goals, assists: p.assists ?? null,
+    season: p.stats_season ? t('sq_season', { season: p.stats_season }) : null,
+    value: p.market_value != null && p.market_value > 0 ? t('sq_value', { value: money.format(p.market_value) }) : null,
+    open: p.open_to_offers === true,
   }));
   const { table, tableInfo, clubRow, results, syncedAt } = league;
   const comp = tableInfo ? `${tableInfo.category ?? tableInfo.competition}${tableInfo.group_name ? ` · ${t('st_group', { group: tableInfo.group_name })}` : ''}` : null;
@@ -115,7 +122,7 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
         <h2 className="font-display text-3xl font-extrabold">{t('sq_h')}</h2>
         {/* The club's players as registered with Palloliitto (public register), minus anyone who opted out (migration 0042). */}
         {squad.length ? (
-          <Squad players={squad} labels={pick(t, ['sq_all', 'position_gk', 'position_df', 'position_mf', 'position_fw'])} />
+          <Squad players={squad} labels={pick(t, ['sq_all', 'sq_filter', 'position_gk', 'position_df', 'position_mf', 'position_fw', 'sq_games', 'sq_goals', 'sq_assists', 'sq_open', 'sq_contact'])} />
         ) : <p className="mt-3 rounded-card border border-line bg-raised p-5 text-muted" data-squad-empty>{t('sq_empty')}</p>}
         <p className="mt-3 text-xs text-muted" data-squad-source>{t('sq_source')}</p>
       </Section>
