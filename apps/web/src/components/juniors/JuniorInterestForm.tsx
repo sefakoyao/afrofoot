@@ -10,7 +10,7 @@ import { JUNIOR_YEARS, juniorInterestSchema } from '@/lib/schemas';
 import { ClubShirt } from './ClubShirt';
 
 const YEARS = Array.from({ length: JUNIOR_YEARS.last - JUNIOR_YEARS.first + 1 }, (_, i) => String(JUNIOR_YEARS.first + i));   // the group, one tap each
-const LANGS = [['fi', 'ji_l_fi'], ['en', 'ji_l_en'], ['fr', 'ji_l_fr'], ['ar', 'ji_l_ar'], ['sv', 'ji_l_sv'], ['other', 'ji_l_other']] as const;
+const LANGS = [['fi', 'ji_l_fi'], ['en', 'ji_l_en'], ['fr', 'ji_l_fr'], ['ar', 'ji_l_ar']] as const;   // the website's languages
 const GENDERS = [['girl', 'ji_g_girl'], ['boy', 'ji_g_boy'], ['', 'ji_g_none']] as const;
 const BALL_AT = ['0%', '42%', 'calc(100% - 88px)'];
 
@@ -161,7 +161,6 @@ export function JuniorInterestForm({ labels, locale, privacyHref }: { labels: La
               <div className="mt-2 flex flex-wrap gap-2">
                 {LANGS.map(([v, k]) => <Chip key={v} name="contact_language" value={v} label={labels[k]} checked={lang === v} onPick={() => setLang(v)} />)}
               </div>
-              {lang === 'other' ? <small className="mt-2 block text-muted">{labels.ji_l_note}</small> : null}
             </fieldset>
           </div>
 
