@@ -3,7 +3,13 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
-## Unreleased – Juniors page fixes (branch phase2/juniors-fixes, release 0.121.2, no migration)
+## Unreleased – Register your interest in three steps, and juniors page fixes (branch phase2/juniors-fixes, release 0.122.0, no migration)
+- **Register your interest** (Juniors page) is now three small steps: the child, the parent, sending.
+  - A club shirt on top gets the child's name and birth year as they are filled in, and a ball rolls to the goal.
+  - Birth year, girl or boy and language are big buttons to tap; "Other year" opens the rest (2014–2023).
+  - Each step says what is missing before going on; going back loses nothing.
+  - After sending: "Goal!", with **Add another child**, which keeps the parent's own details.
+  - The same details are collected as before, with the same robot check.
 - **Privacy policy** (all four languages): covers the junior interest form: what it collects, why (consent), and how long it is kept (12 months when it does not lead to membership). Deleting is by hand, as for the other periods (RUNNING).
 - Juniors form: "Read the privacy policy" opens in a new tab, so the parent keeps what was typed.
 - Changing the language keeps the address's query, so the ad's `utm_source` is still stored with the entry.

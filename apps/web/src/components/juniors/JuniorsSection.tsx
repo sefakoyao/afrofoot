@@ -3,8 +3,8 @@ import { CLUB_EMAIL, encodeEmail } from '@afrofoot/ui/email';
 import { ProtectedEmail } from '@afrofoot/ui/protected-email';
 import { Faq } from '@/components/Faq';
 import { ButtonLink, Card, Check, H2, Section, Tag } from '@/components/Page';
-import { JuniorInterestForm } from '@/components/forms/Forms';
 import { FORM_KEYS, pick } from '@/lib/labels';
+import { JuniorInterestForm } from './JuniorInterestForm';
 import { KidsPlaying, PitchBackdrop } from './JuniorsArt';
 
 /**
