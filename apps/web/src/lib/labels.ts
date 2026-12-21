@@ -19,6 +19,16 @@ export const FORM_KEYS = [
   'ji_cname', 'ji_year', 'ji_year_h', 'ji_gender', 'ji_gender_h', 'ji_g_none', 'ji_g_girl', 'ji_g_boy', 'ji_gname', 'ji_lang',
   'ji_l_fi', 'ji_l_en', 'ji_l_fr', 'ji_l_ar', 'ji_trial', 'ji_help', 'ji_msg', 'ji_privacy', 'ji_send', 'ji_ok', 'ji_err', 'ji_e_year',
   'ji_s1', 'ji_s2', 'ji_s3', 'ji_shirt', 'ji_e_name', 'ji_e_gname', 'ji_done_h', 'ji_more', 'ji_more_h', 'jr_regH',
+  'jr_hm_hi', 'jr_w1', 'jr_w2', 'jr_w3', 'jr_w4', 'jr_tag',
+] as const;
+
+/** Juniors page: the group at a glance, how it starts, get involved. */
+export const JUNIOR_KEYS = [
+  'jr_f_age', 'jr_f_age_v', 'jr_f_where', 'jr_f_where_v', 'jr_f_when', 'jr_f_when_v', 'jr_f_fee', 'jr_f_fee_v', 'jr_f_lang', 'jr_f_lang_v',
+  'jr_gl_born', 'jr_gl_tapY', 'jr_gl_winter', 'jr_gl_summer', 'jr_gl_hall', 'jr_gl_turf', 'jr_gl_week', 'jr_gl_feeQ', 'jr_gl_fee1', 'jr_gl_fee2',
+  'jr_step1', 'jr_step1_s', 'jr_step1_v', 'jr_step2', 'jr_step2_s', 'jr_step2_v', 'jr_step3', 'jr_step3_s', 'jr_step3_v', 'jr_step4', 'jr_step4_s', 'jr_step4_v',
+  'jr_st_pass', 'jr_st_back', 'jr_v1', 'jr_v1_v', 'jr_v2', 'jr_v2_v', 'jr_v3', 'jr_v3_v', 'jr_v4', 'jr_v4_v',
+  'jr_r1', 'jr_r2', 'jr_r3', 'jr_r4', 'jr_c1', 'jr_c2', 'jr_c3', 'jr_c4',
 ] as const;
 
 export const FEE_KEYS = [
