@@ -97,3 +97,21 @@ export const invoiceSchema = z.object({
   consent: z.literal('on', { errorMap: () => ({ message: 'tr_e_c' }) }),
   locale,
 });
+
+/**
+ * A parent's interest in the junior group (table junior_interest, migration 0107; the same rules as the table). The birth
+ * years 2014–2023 cover the group (2018–2021) and the brothers and sisters the club may plan for.
+ */
+export const juniorInterestSchema = z.object({
+  child_first_name: required(60),
+  child_birth_year: z.coerce.number({ invalid_type_error: 'ji_e_year' }).int('ji_e_year').min(2014, 'ji_e_year').max(2023, 'ji_e_year'),
+  child_gender: z.enum(['girl', 'boy', '']).catch('').transform((v) => v || undefined),
+  guardian_name: z.string().trim().min(2, 'tr_e_req').max(120, 'tr_e_req'),
+  guardian_email: email, guardian_phone: phone,
+  contact_language: z.enum(['fi', 'en', 'fr', 'ar', 'sv', 'other']).catch('en'),
+  wants_trial: z.string().optional(), can_help: z.string().optional(),
+  message: optional(1000),
+  privacy: z.literal('on', { errorMap: () => ({ message: 'tr_e_c' }) }),
+  source: z.string().trim().toLowerCase().max(40).catch('').transform((v) => (/^[a-z0-9_.-]{1,40}$/.test(v) ? v : undefined)),
+  locale,
+});

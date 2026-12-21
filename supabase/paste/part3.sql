@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, 20260101000092_expense_receipts.sql, 20260101000093_mobilepay.sql, 20260101000094_pitch_watch.sql, 20260101000095_merge_keeps_logins.sql, 20260101000096_merge_contracts.sql, 20260101000097_media_library.sql, 20260101000098_match_lineups.sql, 20260101000099_event_signups.sql, 20260101000100_player_pass.sql, 20260101000101_player_fa_id.sql, 20260101000102_remove_social_post.sql, 20260101000103_pass_photo_frame.sql, 20260101000104_match_streams.sql, 20260101000105_live_posts.sql, 20260101000106_rejoin_replies.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, 20260101000092_expense_receipts.sql, 20260101000093_mobilepay.sql, 20260101000094_pitch_watch.sql, 20260101000095_merge_keeps_logins.sql, 20260101000096_merge_contracts.sql, 20260101000097_media_library.sql, 20260101000098_match_lineups.sql, 20260101000099_event_signups.sql, 20260101000100_player_pass.sql, 20260101000101_player_fa_id.sql, 20260101000102_remove_social_post.sql, 20260101000103_pass_photo_frame.sql, 20260101000104_match_streams.sql, 20260101000105_live_posts.sql, 20260101000106_rejoin_replies.sql, 20260101000107_junior_interest.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -8290,6 +8290,84 @@ on conflict do nothing;
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.118.2','fix','Players added back to a team can reply to its trainings',
   'A player who had left a team and was added back saw the team''s trainings and games but could not answer them. They now get the upcoming events when they are added back, and the players affected so far have them already. An event moved to another team is offered to that team''s players too.','2026-12-19')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000107_junior_interest.sql =====
+-- 0107 Junior interest (release 0.119.0). The juniors page goes public, with a short form for parents before registration
+-- opens: the child's first name and birth year, the guardian's name, email and phone, the language to contact them in,
+-- and whether they want the free trial dates or could help. Admin → People → Junior interest lists them.
+--  * junior_interest: visitors may only insert a new row (status 'new', no admin fields); admins see and handle all.
+--    No account, no plan, no terms: it is an expression of interest, not a membership.
+--  * One open entry per guardian email, child's first name and birth year: sending again answers like a success.
+--  * The robot check's nonce is unique, as for contact messages (0058); the campaign source (utm_source) is kept, so
+--    the club sees which ads bring families.
+--  * Audited with personal data redacted; each new entry emails the club (request alert, 0048).
+-- Safe to run more than once.
+
+create table if not exists junior_interest (
+  id uuid primary key default gen_random_uuid(),
+  child_first_name text not null check (char_length(btrim(child_first_name)) between 1 and 60),
+  child_birth_year int not null check (child_birth_year between 2014 and 2023),
+  child_gender text check (child_gender in ('girl', 'boy')),
+  guardian_name text not null check (char_length(btrim(guardian_name)) between 2 and 120),
+  guardian_email citext not null check (guardian_email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' and char_length(guardian_email) <= 200),
+  guardian_phone text not null check (regexp_replace(guardian_phone, '[ ()-]', '', 'g') ~ '^\+[1-9][0-9]{6,14}$'),
+  contact_language text not null default 'en' check (contact_language in ('fi', 'en', 'fr', 'ar', 'sv', 'other')),
+  wants_trial boolean not null default true,
+  can_help boolean not null default false,
+  message text check (char_length(message) <= 1000),
+  privacy_accepted boolean not null check (privacy_accepted),
+  source text check (source is null or source ~ '^[a-z0-9_.-]{1,40}$'),
+  locale text not null default 'en' check (locale in ('en', 'fi', 'fr', 'ar')),
+  robot_nonce text check (robot_nonce is null or char_length(robot_nonce) between 8 and 40),
+  status text not null default 'new' check (status in ('new', 'contacted', 'registered', 'declined')),
+  notes text check (notes is null or char_length(notes) <= 1000),
+  reviewed_by uuid references profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists junior_interest_one_open on junior_interest (lower(guardian_email::text), lower(btrim(child_first_name)), child_birth_year)
+  where status in ('new', 'contacted');
+create unique index if not exists junior_interest_robot_nonce on junior_interest (robot_nonce) where robot_nonce is not null;
+create index if not exists junior_interest_created on junior_interest (created_at desc);
+
+alter table junior_interest enable row level security;
+drop policy if exists admin_all on junior_interest;
+create policy admin_all on junior_interest for all to authenticated using (app.is_admin()) with check (app.is_admin());
+drop policy if exists public_insert on junior_interest;
+create policy public_insert on junior_interest for insert to anon, authenticated
+  with check (status = 'new' and reviewed_by is null and notes is null);
+revoke all on junior_interest from anon;
+grant insert on junior_interest to anon;
+grant select, insert, update, delete on junior_interest to authenticated;
+
+drop trigger if exists touch on junior_interest;
+create trigger touch before update on junior_interest for each row execute function app.touch_updated_at();
+drop trigger if exists audit on junior_interest;
+create trigger audit after insert or update or delete on junior_interest for each row execute function app.audit('redact');
+
+-- the club's request alert (0048), with the junior interest as its own kind
+create or replace function app.email_on_request() returns trigger language plpgsql security definer set search_path = public as $$
+declare v_kind text; v_name text; v_to text := coalesce(app.email_setting('alert_to'), 'info@afrofoot.club'); v_path text := '/admin/requests';
+begin
+  v_kind := case tg_table_name when 'tryout_requests' then 'tryout request' when 'player_enrolments' then 'team enrolment'
+                               when 'invoice_requests' then 'invoice request' when 'junior_interest' then 'junior interest' else 'message' end;
+  v_name := case tg_table_name when 'invoice_requests' then to_jsonb(new) ->> 'full_name' when 'contact_messages' then to_jsonb(new) ->> 'name'
+                 when 'junior_interest' then concat(to_jsonb(new) ->> 'child_first_name', ' (', to_jsonb(new) ->> 'child_birth_year', ')')
+                 else concat_ws(' ', to_jsonb(new) ->> 'first_name', to_jsonb(new) ->> 'last_name') end;
+  if tg_table_name = 'contact_messages' and to_jsonb(new) ->> 'topic' = 'partnership' then v_kind := 'sponsor enquiry'; end if;
+  if tg_table_name = 'junior_interest' then v_path := '/admin/juniors'; end if;
+  perform app.queue_email('request_alert', v_to, 'en', jsonb_build_object('kind', v_kind, 'name', v_name), new.id, null,
+    coalesce(app.email_setting('app_url'), 'https://app.afrofoot.club') || v_path);
+  return new;
+end $$;
+drop trigger if exists email_on_request on junior_interest;
+create trigger email_on_request after insert on junior_interest for each row execute function app.email_on_request();
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.119.0','feature','The juniors page is public, with a form for parents',
+  'afrofoot.club/juniors now shows the new junior section (girls and boys aged 6–9 in Myllypuro, from April 2027) with a short "Register your interest" form: the child''s first name and birth year, the guardian''s contact details and language, and whether they want the free trial dates or could help. Admin → People → Junior interest lists the families, with the birth years, girls and boys, and where they heard of us; mark each as contacted, registered or declined, and copy all the emails for the trial invitation.','2026-12-21')
 on conflict (version) do nothing;
 
 

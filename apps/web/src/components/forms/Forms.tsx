@@ -1,7 +1,7 @@
 'use client';
 
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from 'react';
-import { submitContact, submitEnrolment, submitEventSignup, submitInvoice, submitSponsor, submitTryout } from '@/app/actions';
+import { submitContact, submitEnrolment, submitEventSignup, submitInvoice, submitJuniorInterest, submitSponsor, submitTryout } from '@/app/actions';
 import { Link } from '@/i18n/routing';
 import { IDLE, type FormState } from '@/lib/formState';
 import { ageOn } from '@/lib/schemas';
@@ -286,6 +286,66 @@ export function EventSignupForm({ labels, locale, event }: { labels: Labels; loc
       <RobotCheck labels={labels} round={state} error={state.status === 'error' && state.error.startsWith('rc_')} />
       <Result state={state} labels={labels} okKey="es_ok" />
       <SubmitRow pending={pending} label={labels.es_send} />
+    </form>
+  );
+}
+
+const JR_YEARS = Array.from({ length: 10 }, (_, i) => 2023 - i);   // 2023 … 2014, as in the database (0107)
+const JR_LANGS = [['fi', 'ji_l_fi'], ['en', 'ji_l_en'], ['fr', 'ji_l_fr'], ['ar', 'ji_l_ar'], ['sv', 'ji_l_sv'], ['other', 'ji_l_other']] as const;
+
+/**
+ * Juniors page → Register your interest (table junior_interest, migration 0107): the child's first name and birth year,
+ * the guardian's contact details and language, trial dates and helping, with the robot check. The campaign source
+ * (?utm_source=… of the ad that brought the visitor) goes with it, so the club sees which ads work.
+ */
+export function JuniorInterestForm({ labels, locale, privacyHref }: { labels: Labels; locale: string; privacyHref: string }) {
+  const { state, pending, ref, onSubmit } = useKeptForm(submitJuniorInterest);
+  const [source, setSource] = useState('');
+  useEffect(() => {
+    try { setSource((new URLSearchParams(window.location.search).get('utm_source') ?? '').toLowerCase().slice(0, 40)); } catch { /* no source */ }
+  }, []);
+  const lang = (['fi', 'en', 'fr', 'ar'] as const).includes(locale as 'fi') ? locale : 'en';
+  return (
+    <form ref={ref} onSubmit={onSubmit} className="relative" data-junior-form>
+      <input type="hidden" name="locale" value={locale} /><input type="hidden" name="source" value={source} /><Honeypot />
+      <fieldset className="grid gap-3">
+        <legend className="mb-2 font-display text-lg font-extrabold">{labels.ji_child}</legend>
+        <div className={grid}>
+          <Field label={labels.ji_cname} required><TextInput name="child_first_name" autoComplete="off" maxLength={60} required /></Field>
+          <Field label={labels.ji_year} required hint={labels.ji_year_h}>
+            <Select name="child_birth_year" required defaultValue="">
+              <option value="">{labels.ji_choose}</option>
+              {JR_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+            </Select>
+          </Field>
+          <Field label={labels.ji_gender} hint={labels.ji_gender_h}>
+            <Select name="child_gender" defaultValue="">
+              <option value="">{labels.ji_g_none}</option><option value="girl">{labels.ji_g_girl}</option><option value="boy">{labels.ji_g_boy}</option>
+            </Select>
+          </Field>
+        </div>
+      </fieldset>
+      <fieldset className="mt-5 grid gap-3">
+        <legend className="mb-2 font-display text-lg font-extrabold">{labels.ji_you}</legend>
+        <div className={grid}>
+          <Field label={labels.ji_gname} required><TextInput name="guardian_name" autoComplete="name" maxLength={120} required /></Field>
+          <Field label={labels.tr_email} required><TextInput name="guardian_email" type="email" autoComplete="email" maxLength={200} required /></Field>
+          <Field label={labels.tr_phone} required><PhoneInput name="guardian_phone" labels={labels} required /></Field>
+          <Field label={labels.ji_lang}>
+            <Select name="contact_language" defaultValue={lang}>{JR_LANGS.map(([v, k]) => <option key={v} value={v}>{labels[k]}</option>)}</Select>
+          </Field>
+        </div>
+      </fieldset>
+      <label className="mt-4 flex items-start gap-2 text-sm"><input type="checkbox" name="wants_trial" defaultChecked className="mt-1 size-4 accent-[rgb(var(--accent))]" /><span>{labels.ji_trial}</span></label>
+      <label className="mt-2 flex items-start gap-2 text-sm"><input type="checkbox" name="can_help" className="mt-1 size-4 accent-[rgb(var(--accent))]" /><span>{labels.ji_help}</span></label>
+      <div className="mt-4"><Field label={labels.ji_msg}><TextArea name="message" rows={3} maxLength={1000} /></Field></div>
+      <label className="mt-3 flex items-start gap-2 text-sm">
+        <input type="checkbox" name="privacy" required className="mt-1 size-4 accent-[rgb(var(--accent))]" />
+        <span>{labels.ji_privacy} <Link href={privacyHref} className="font-semibold text-pitch underline underline-offset-2">{labels.priv_read}</Link> *</span>
+      </label>
+      <RobotCheck labels={labels} round={state} error={state.status === 'error' && state.error.startsWith('rc_')} />
+      <Result state={state} labels={labels} okKey="ji_ok" />
+      <SubmitRow pending={pending} label={labels.ji_send} />
     </form>
   );
 }
