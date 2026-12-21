@@ -1421,7 +1421,8 @@
     "sq_open": "Avoin tarjouksille",
     "sq_contact": "Ota yhteyttä seuraan tästä pelaajasta",
     "sq_season": "Kausi {season}",
-    "sq_value": "Arvo {value}"
+    "sq_value": "Arvo {value}",
+    "jr_kidH": "Pelataan jalkapalloa!"
   },
   "admin": {
     "navOverview": "Yleiskatsaus",

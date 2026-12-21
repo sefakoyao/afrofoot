@@ -3,6 +3,14 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Kid-friendly juniors page (branch phase2/juniors-kids, release 0.121.1, no migration)
+- afrofoot.club/juniors gets the "Sunny pitch" design, made for children as much as parents:
+  - **Hero:** a bright pitch under a yellow sun with four drawn children in the club's green and yellow kit (two girls, one with braids and one in a headscarf, and two boys). The same kit for girls and boys, no pink and blue split.
+  - **Headline:** "Let's play football!" (in all four languages), with bigger, friendlier buttons.
+  - **The group at a glance:** bright cards in the club colours.
+  - **How it starts:** numbered steps on a pale green band.
+- The form, safety, help and questions stay as they were. The button arrow now points the right way in Arabic.
+
 ## Unreleased – Squad cards, assists and market value (branch phase2/squad-cards, release 0.121.0, migration 0109)
 - Website → team page → **Meet the squad**: a card per player in the club's poster style.
   - Position tag, first name and surname, the shirt number large behind, then games and goals (Palloliitto) and **assists** (the club's own game records).

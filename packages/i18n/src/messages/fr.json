@@ -1421,7 +1421,8 @@
     "sq_open": "Ouvert aux offres",
     "sq_contact": "Contacter le club au sujet de ce joueur",
     "sq_season": "Saison {season}",
-    "sq_value": "Valeur {value}"
+    "sq_value": "Valeur {value}",
+    "jr_kidH": "On joue au foot !"
   },
   "admin": {
     "navOverview": "Vue d’ensemble",
