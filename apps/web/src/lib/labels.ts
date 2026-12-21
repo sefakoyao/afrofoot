@@ -28,7 +28,7 @@ export const JUNIOR_KEYS = [
   'jr_gl_born', 'jr_gl_tapY', 'jr_gl_winter', 'jr_gl_summer', 'jr_gl_hall', 'jr_gl_turf', 'jr_gl_week', 'jr_gl_feeQ', 'jr_gl_fee1', 'jr_gl_fee2',
   'jr_step1', 'jr_step1_s', 'jr_step1_v', 'jr_step2', 'jr_step2_s', 'jr_step2_v', 'jr_step3', 'jr_step3_s', 'jr_step3_v', 'jr_step4', 'jr_step4_s', 'jr_step4_v',
   'jr_st_pass', 'jr_st_back', 'jr_v1', 'jr_v1_v', 'jr_v2', 'jr_v2_v', 'jr_v3', 'jr_v3_v', 'jr_v4', 'jr_v4_v',
-  'jr_hm_h', 'jr_hm_tap', 'jr_hm_hi', 'jr_hm_send', 'jr_helpCta', 'jr_w1', 'jr_w2', 'jr_w3', 'jr_w4',
+  'jr_r1', 'jr_r2', 'jr_r3', 'jr_r4', 'jr_c1', 'jr_c2', 'jr_c3', 'jr_c4',
 ] as const;
 
 export const FEE_KEYS = [

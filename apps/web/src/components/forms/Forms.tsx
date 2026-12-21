@@ -39,7 +39,7 @@ const PositionSelect = ({ labels }: { labels: Labels }) => (
   </Select>
 );
 
-/** Coming from Juniors → Get involved (?juniors=1,3): the message is already written, and stays editable. */
+/** Coming from Juniors → Get involved (?juniors=1): the message is already written, and stays editable. */
 function JuniorHelpMessage({ form, labels, intl }: { form: RefObject<HTMLFormElement | null>; labels: Labels; intl: string }) {
   const ways = useSearchParams().get(HELP_PARAM);
   useEffect(() => {

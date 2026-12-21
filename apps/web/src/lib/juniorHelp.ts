@@ -1,6 +1,6 @@
 /**
- * Juniors page → Get involved (release 0.123.0): the ways to help the visitor picked travel to the contact page as
- * numbers (?juniors=1,3), and the message is written there from the club's own texts. Nothing else is read from the
+ * Juniors page → Get involved (release 0.123.0): the job the visitor picked travels to the contact page as
+ * a number (?juniors=1; several work too), and the message is written there from the club's own texts. Nothing else is read from the
  * address, so a link cannot put someone else's words in the message.
  */
 export const HELP_WAYS = [1, 2, 3, 4] as const;

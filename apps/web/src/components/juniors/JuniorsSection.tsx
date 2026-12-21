@@ -114,7 +114,7 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
       <Section id="help">
         <H2>{t('jr_helpH')}</H2>
         <p className="mt-2 max-w-3xl text-muted">{t('jr_helpLead')}</p>
-        <JuniorHelp labels={lively} intl={intl} />
+        <JuniorHelp labels={lively} />
         <p className="mt-4 text-sm text-muted">{t('jr_contact')} <ProtectedEmail code={encodeEmail(CLUB_EMAIL)} fallback={t('mail_js')} className="font-semibold text-pitch underline underline-offset-2" /></p>
       </Section>
 
