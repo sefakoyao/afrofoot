@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, 20260101000092_expense_receipts.sql, 20260101000093_mobilepay.sql, 20260101000094_pitch_watch.sql, 20260101000095_merge_keeps_logins.sql, 20260101000096_merge_contracts.sql, 20260101000097_media_library.sql, 20260101000098_match_lineups.sql, 20260101000099_event_signups.sql, 20260101000100_player_pass.sql, 20260101000101_player_fa_id.sql, 20260101000102_remove_social_post.sql, 20260101000103_pass_photo_frame.sql, 20260101000104_match_streams.sql, 20260101000105_live_posts.sql, 20260101000106_rejoin_replies.sql, 20260101000107_junior_interest.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, 20260101000092_expense_receipts.sql, 20260101000093_mobilepay.sql, 20260101000094_pitch_watch.sql, 20260101000095_merge_keeps_logins.sql, 20260101000096_merge_contracts.sql, 20260101000097_media_library.sql, 20260101000098_match_lineups.sql, 20260101000099_event_signups.sql, 20260101000100_player_pass.sql, 20260101000101_player_fa_id.sql, 20260101000102_remove_social_post.sql, 20260101000103_pass_photo_frame.sql, 20260101000104_match_streams.sql, 20260101000105_live_posts.sql, 20260101000106_rejoin_replies.sql, 20260101000107_junior_interest.sql, 20260101000108_site_texts.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -8368,6 +8368,82 @@ create trigger email_on_request after insert on junior_interest for each row exe
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.119.0','feature','The juniors page is public, with a form for parents',
   'afrofoot.club/juniors now shows the new junior section (girls and boys aged 6–9 in Myllypuro, from April 2027) with a short "Register your interest" form: the child''s first name and birth year, the guardian''s contact details and language, and whether they want the free trial dates or could help. Admin → People → Junior interest lists the families, with the birth years, girls and boys, and where they heard of us; mark each as contacted, registered or declined, and copy all the emails for the trial invitation.','2026-12-21')
+on conflict (version) do nothing;
+
+
+-- ===== 20260101000108_site_texts.sql =====
+-- 0108 Page texts (release 0.120.0). Admins edit the website's texts in Admin → Website → Page texts, in all four
+-- languages, without a code change. The texts in packages/i18n stay the defaults; a saved text replaces its default on
+-- the website (within about a minute); deleting it brings the default back.
+--  * site_texts: one row per language and text key ("site.jr_h", "privacyPolicy.contact"). Everyone may read them (they
+--    are on the public website); publishers (admins and the communications people, app.can_publish) write them.
+--  * Plain text only: no markup, except the <s>…</s> tag one text uses for the half-time score. The app also checks that
+--    placeholders like {count} stay and that the text is a valid message.
+--  * site_text_history: every change with the text before and after (null = the default), who and when, so a change can
+--    be undone. Written only by the trigger. Also in the audit trail.
+-- Safe to run more than once.
+
+create table if not exists site_texts (
+  locale text not null check (locale in ('en', 'fi', 'fr', 'ar')),
+  key text not null check (key ~ '^(site|nav|events|privacyPolicy)\.[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*$' and char_length(key) <= 160),
+  value text not null check (char_length(btrim(value)) between 1 and 4000 and regexp_replace(value, '</?s>', '', 'g') !~ '[<>]'),
+  updated_by uuid default auth.uid() references profiles(id) on delete set null,
+  updated_at timestamptz not null default now(),
+  primary key (locale, key)
+);
+alter table site_texts enable row level security;
+drop policy if exists public_read on site_texts;
+create policy public_read on site_texts for select to anon, authenticated using (true);
+drop policy if exists publishers_write on site_texts;
+create policy publishers_write on site_texts for all to authenticated using (app.can_publish()) with check (app.can_publish());
+revoke all on site_texts from anon;
+grant select on site_texts to anon;
+grant select, insert, update, delete on site_texts to authenticated;
+
+create or replace function app.stamp_site_text() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  new.updated_at := now();
+  new.updated_by := coalesce(auth.uid(), new.updated_by);
+  return new;
+end $$;
+revoke all on function app.stamp_site_text() from public, anon, authenticated;
+drop trigger if exists stamp on site_texts;
+create trigger stamp before insert or update on site_texts for each row execute function app.stamp_site_text();
+drop trigger if exists audit on site_texts;
+create trigger audit after insert or update or delete on site_texts for each row execute function app.audit();
+
+create table if not exists site_text_history (
+  id bigint generated always as identity primary key,
+  locale text not null,
+  key text not null,
+  old_value text,
+  new_value text,
+  changed_by uuid references profiles(id) on delete set null,
+  changed_at timestamptz not null default now()
+);
+create index if not exists site_text_history_recent on site_text_history (changed_at desc);
+alter table site_text_history enable row level security;
+drop policy if exists publishers_read on site_text_history;
+create policy publishers_read on site_text_history for select to authenticated using (app.can_publish());
+revoke all on site_text_history from anon, authenticated;
+grant select on site_text_history to authenticated;
+
+create or replace function app.log_site_text() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and new.value is not distinct from old.value then return new; end if;
+  insert into site_text_history (locale, key, old_value, new_value, changed_by)
+  values (coalesce(new.locale, old.locale), coalesce(new.key, old.key),
+          case when tg_op = 'INSERT' then null else old.value end,
+          case when tg_op = 'DELETE' then null else new.value end, auth.uid());
+  return coalesce(new, old);
+end $$;
+revoke all on function app.log_site_text() from public, anon, authenticated;
+drop trigger if exists history on site_texts;
+create trigger history after insert or update or delete on site_texts for each row execute function app.log_site_text();
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.120.0','feature','Edit the website''s texts',
+  'Admin → Website → Page texts: every text on the website, by page and in all four languages, with a search to find a word or a misspelling. Save and the website shows it within about a minute; Reset brings back the original. Placeholders like {count} are protected, and every change is kept in a history with Undo.','2026-12-21')
 on conflict (version) do nothing;
 
 

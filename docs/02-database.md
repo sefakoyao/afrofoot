@@ -159,3 +159,8 @@ Release-log entry only (no schema change).
 - RLS: `public_insert` for anon and authenticated (status new, no admin fields); `admin_all`. Audited with `app.audit('redact')`.
 - `app.email_on_request` now also alerts the club for `junior_interest` (kind "junior interest", the child's first name and birth year, link to /admin/juniors).
 - Tests: `F23_junior_interest`.
+
+## 0108 Page texts
+- `site_texts` (locale, key) → `value`: a website text edited in Admin → Website → Page texts, laid over the default in packages/i18n by the website (`apps/web/src/lib/site-texts.ts`, cached for 60 s). The key is `site.*`, `nav.*`, `events.*` or `privacyPolicy.*`; the value is 1–4000 characters of plain text (only the `<s>` tag allowed). RLS: `public_read` for everyone, `publishers_write` for `app.can_publish()`. Audited.
+- `site_text_history`: every insert, change and delete of a text (old and new value, null = the default), by whom. Written only by the trigger `app.log_site_text`; readable by publishers.
+- Tests: `F24_site_texts`.
