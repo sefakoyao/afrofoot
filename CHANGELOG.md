@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Juniors: only ages 6–9, and no prices under Get involved (branch phase2/juniors-fixes, release 0.122.1, no migration)
+- Register your interest takes only the group's birth years, 2018–2021 ("Other year" is gone); the server refuses other years too. Entries already received stay as they are.
+- The question about 5- and 10-year-olds now points to the contact page instead of the form.
+- **Get involved** has no sponsor amounts any more: four ways to help (coach, help at sessions, football clothes, equipment) and a **Contact us** button.
+
 ## Unreleased – Register your interest in three steps, and juniors page fixes (branch phase2/juniors-fixes, release 0.122.0, no migration)
 - **Register your interest** (Juniors page) is now three small steps: the child, the parent, sending.
   - A club shirt on top gets the child's name and birth year as they are filled in, and a ball rolls to the goal.

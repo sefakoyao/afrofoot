@@ -99,12 +99,13 @@ export const invoiceSchema = z.object({
 });
 
 /**
- * A parent's interest in the junior group (table junior_interest, migration 0107; the same rules as the table). The birth
- * years 2014–2023 cover the group (2018–2021) and the brothers and sisters the club may plan for.
+ * A parent's interest in the junior group (table junior_interest, migration 0107; the same rules as the table). Only the
+ * group's own birth years (ages 6–9 in 2027) are taken since release 0.122.1; the table still allows 2014–2023.
  */
+export const JUNIOR_YEARS = { first: 2018, last: 2021 };
 export const juniorInterestSchema = z.object({
   child_first_name: required(60),
-  child_birth_year: z.coerce.number({ invalid_type_error: 'ji_e_year' }).int('ji_e_year').min(2014, 'ji_e_year').max(2023, 'ji_e_year'),
+  child_birth_year: z.coerce.number({ invalid_type_error: 'ji_e_year' }).int('ji_e_year').min(JUNIOR_YEARS.first, 'ji_e_year').max(JUNIOR_YEARS.last, 'ji_e_year'),
   child_gender: z.enum(['girl', 'boy', '']).catch('').transform((v) => v || undefined),
   guardian_name: z.string().trim().min(2, 'tr_e_req').max(120, 'tr_e_req'),
   guardian_email: email, guardian_phone: phone,

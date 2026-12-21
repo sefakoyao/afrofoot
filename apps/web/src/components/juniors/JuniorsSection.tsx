@@ -19,7 +19,6 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
   // the facts as bright cards: yellow, green, pale green, black, white (club colours; yellow only with black text)
   const facts = [['age', 'bg-gold text-ink-950'], ['where', 'bg-accent text-ink-950'], ['when', 'bg-[#e9f7e6] text-ink-950'], ['fee', 'bg-ink-950 text-white'], ['lang', 'border-[3px] border-ink-950 bg-white text-ink-950']] as const;
   const steps = [1, 2, 3, 4];
-  const partners = [['coach', '€4,200'], ['kit', '€600–1,000'], ['equip', '€800–1,200']] as const;
   const exitTo = locale === 'en' ? '/juniors' : `/${locale}/juniors`;
   return (
     <>
@@ -120,24 +119,12 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
 
       <Section id="help">
         <H2>{t('jr_helpH')}</H2>
-        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-          <Card className="grid content-start gap-2 bg-accent/10">
-            <b className="font-display text-lg">{t('jr_vol')}</b>
-            <p className="text-sm text-muted">{t('jr_vol_v')}</p>
-          </Card>
-          <div className="grid gap-4 sm:grid-cols-3" data-juniors-partners>
-            {partners.map(([k, price]) => (
-              <Card key={k} className="grid content-start gap-1">
-                <span className="font-display text-2xl font-black text-pitch">{price}</span>
-                <b className="font-display">{t(`jr_p_${k}` as never)}</b>
-                <span className="text-sm text-muted">{t(`jr_p_${k}_v` as never)}</span>
-              </Card>
-            ))}
-          </div>
+        <p className="mt-2 max-w-3xl text-muted">{t('jr_helpLead')}</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-juniors-help>
+          {[1, 2, 3, 4].map((i) => <Card key={i}><b className="font-display text-lg">{t(`jr_v${i}` as never)}</b><p className="mt-1 text-sm text-muted">{t(`jr_v${i}_v` as never)}</p></Card>)}
         </div>
-        <p className="mt-4 rounded-card bg-surface p-4 text-sm"><b>{t('jr_pGetH')}</b> {t('jr_pGet')}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <ButtonLink href="/sponsors">{t('jr_pCta')}</ButtonLink>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <ButtonLink href="/contact">{t('jr_helpCta')} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></ButtonLink>
           <span className="text-sm text-muted">{t('jr_contact')} <ProtectedEmail code={encodeEmail(CLUB_EMAIL)} fallback={t('mail_js')} className="font-semibold text-pitch underline underline-offset-2" /></span>
         </div>
       </Section>

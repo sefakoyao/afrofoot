@@ -2,15 +2,14 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from 'react';
 import { submitJuniorInterest } from '@/app/actions';
-import { Field, Honeypot, type Labels, PhoneInput, Select, TextArea, TextInput } from '@/components/forms/fields';
+import { Field, Honeypot, type Labels, PhoneInput, TextArea, TextInput } from '@/components/forms/fields';
 import { RobotCheck } from '@/components/forms/RobotCheck';
 import { Link } from '@/i18n/routing';
 import { IDLE } from '@/lib/formState';
-import { juniorInterestSchema } from '@/lib/schemas';
+import { JUNIOR_YEARS, juniorInterestSchema } from '@/lib/schemas';
 import { ClubShirt } from './ClubShirt';
 
-const GROUP_YEARS = ['2018', '2019', '2020', '2021'];                      // the group, one tap each
-const OTHER_YEARS = ['2014', '2015', '2016', '2017', '2022', '2023'];      // the rest of what the database takes (0107)
+const YEARS = Array.from({ length: JUNIOR_YEARS.last - JUNIOR_YEARS.first + 1 }, (_, i) => String(JUNIOR_YEARS.first + i));   // the group, one tap each
 const LANGS = [['fi', 'ji_l_fi'], ['en', 'ji_l_en'], ['fr', 'ji_l_fr'], ['ar', 'ji_l_ar'], ['sv', 'ji_l_sv'], ['other', 'ji_l_other']] as const;
 const GENDERS = [['girl', 'ji_g_girl'], ['boy', 'ji_g_boy'], ['', 'ji_g_none']] as const;
 const BALL_AT = ['0%', '42%', 'calc(100% - 88px)'];
@@ -55,7 +54,6 @@ export function JuniorInterestForm({ labels, locale, privacyHref }: { labels: La
   const [child, setChild] = useState(0);          // counts the children sent: clears the per-child fields below
   const [name, setName] = useState('');
   const [year, setYear] = useState('');
-  const [other, setOther] = useState(false);
   const [gender, setGender] = useState('');
   const [lang, setLang] = useState<string>((['fi', 'en', 'fr', 'ar'] as const).includes(locale as 'fi') ? locale : 'en');
   const [source, setSource] = useState('');
@@ -83,7 +81,7 @@ export function JuniorInterestForm({ labels, locale, privacyHref }: { labels: La
     for (const [field, message] of STEPS[step] ?? []) {
       if (rules[field].safeParse(fd.get(field) ?? undefined).success) continue;
       setErr(message);
-      const first = field === 'child_birth_year' ? (other ? 'year_other' : 'year_pick') : field;
+      const first = field === 'child_birth_year' ? 'year_pick' : field;
       form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
@@ -93,7 +91,7 @@ export function JuniorInterestForm({ labels, locale, privacyHref }: { labels: La
     startTransition(() => run(fd));
   };
   const another = () => {
-    setName(''); setYear(''); setOther(false); setGender(''); setChild((n) => n + 1); setDone(false);
+    setName(''); setYear(''); setGender(''); setChild((n) => n + 1); setDone(false);
     go(0);
   };
 
@@ -139,19 +137,11 @@ export function JuniorInterestForm({ labels, locale, privacyHref }: { labels: La
             <Field label={labels.ji_cname} required><TextInput name="child_first_name" autoComplete="off" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></Field>
             <fieldset>
               <legend className={group}>{labels.ji_year} *</legend>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {GROUP_YEARS.map((y) => <Chip key={y} name="year_pick" value={y} label={y} checked={!other && year === y} onPick={() => { setOther(false); setYear(y); }} />)}
-                <Chip name="year_pick" value="other" label={labels.ji_other} checked={other} onPick={() => { setOther(true); setYear(''); }} />
+              <div className="mt-2 grid w-fit grid-cols-2 gap-2 sm:grid-cols-4">
+                {YEARS.map((y) => <Chip key={y} name="year_pick" value={y} label={y} checked={year === y} onPick={() => setYear(y)} />)}
               </div>
+              <small className="mt-2 block text-muted">{labels.ji_year_h}</small>
             </fieldset>
-            {other ? (
-              <Field label={labels.ji_which} required hint={labels.ji_year_h}>
-                <Select name="year_other" value={year} onChange={(e) => setYear(e.target.value)}>
-                  <option value="">{labels.ji_choose}</option>
-                  {OTHER_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-                </Select>
-              </Field>
-            ) : null}
             <fieldset>
               <legend className={group}>{labels.ji_gender}</legend>
               <div className="mt-2 flex flex-wrap gap-2">
