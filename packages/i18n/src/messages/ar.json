@@ -1421,7 +1421,8 @@
     "sq_open": "متاح للعروض",
     "sq_contact": "تواصل مع النادي بشأن هذا اللاعب",
     "sq_season": "موسم {season}",
-    "sq_value": "القيمة {value}"
+    "sq_value": "القيمة {value}",
+    "jr_kidH": "هيا نلعب كرة القدم!"
   },
   "admin": {
     "navOverview": "نظرة عامة",

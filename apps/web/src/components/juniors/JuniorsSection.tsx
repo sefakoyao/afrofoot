@@ -5,6 +5,7 @@ import { Faq } from '@/components/Faq';
 import { ButtonLink, Card, Check, H2, Section, Tag } from '@/components/Page';
 import { JuniorInterestForm } from '@/components/forms/Forms';
 import { FORM_KEYS, pick } from '@/lib/labels';
+import { KidsPlaying, PitchBackdrop } from './JuniorsArt';
 
 /**
  * Afro Foot Club Juniors (Myllypuro, girls and boys aged 6–9, from April 2027), from the club's project plan. Public since
@@ -15,7 +16,8 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
   const t = await getTranslations('site');
   const labels = pick(t as unknown as (k: string) => string, FORM_KEYS);
   const n = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => t(`${prefix}${i + 1}` as never));
-  const facts = [['age', '6–9'], ['where', '📍'], ['when', '⏱'], ['fee', '€'], ['lang', '🌍']] as const;
+  // the facts as bright cards: yellow, green, pale green, black, white (club colours; yellow only with black text)
+  const facts = [['age', 'bg-gold text-ink-950'], ['where', 'bg-accent text-ink-950'], ['when', 'bg-[#e9f7e6] text-ink-950'], ['fee', 'bg-ink-950 text-white'], ['lang', 'border-[3px] border-ink-950 bg-white text-ink-950']] as const;
   const steps = [1, 2, 3, 4];
   const partners = [['coach', '€4,200'], ['kit', '€600–1,000'], ['equip', '€800–1,200']] as const;
   const exitTo = locale === 'en' ? '/juniors' : `/${locale}/juniors`;
@@ -28,31 +30,34 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
         </div>
       </div> : null}
 
-      <section className="relative overflow-hidden bg-ink-950 text-white" data-juniors-hero>
-        <div aria-hidden className="pointer-events-none absolute -end-24 -top-24 size-96 rounded-full border-[28px] border-accent/25" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-32 end-40 size-72 rounded-full border-[20px] border-gold/20" />
-        <div className="relative mx-auto max-w-6xl px-4 py-14 md:py-20">
-          <span className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-black">{t('jr_tag')}</span>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-black md:text-6xl">{t('jr_h')}</h1>
-          <p className="mt-3 inline-block rounded-full border border-accent px-3 py-1 text-sm font-bold text-accent">{t('jr_start')}</p>
-          <p className="mt-4 max-w-2xl text-lg text-white/80">{t('jr_lead')}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a href="#register" className="inline-block rounded-full bg-accent px-6 py-2.5 font-display font-bold text-on-accent hover:brightness-110" data-juniors-cta>{t('jr_cta1')} →</a>
-            <a href="#trials" className="inline-block rounded-full border-2 border-white px-6 py-2.5 font-display font-bold hover:bg-white hover:text-black">{t('jr_cta2')}</a>
+      {/* "Sunny pitch" (release 0.121.1): a bright pitch with girls and boys playing, for children as much as parents */}
+      <section className="relative isolate overflow-hidden bg-[#e9f7e6] text-ink-950" data-juniors-hero>
+        <PitchBackdrop />
+        <div className="relative mx-auto grid max-w-6xl gap-6 px-4 pb-0 pt-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:items-end md:pt-16">
+          <div className="grid content-start gap-4 pb-6 md:pb-24">
+            <span className="w-fit rounded-full bg-gold px-3.5 py-1.5 text-sm font-black text-ink-950">{t('jr_tag')}</span>
+            <h1 className="font-display text-5xl font-black leading-[1.02] tracking-tight md:text-7xl">{t('jr_kidH')}</h1>
+            <p className="font-display text-xl font-extrabold md:text-2xl">{t('jr_h')}</p>
+            <p className="w-fit rounded-full bg-white px-3.5 py-1 text-sm font-black text-pitch shadow-sm">{t('jr_start')}</p>
+            <p className="max-w-xl text-lg font-semibold">{t('jr_lead')}</p>
+            <div className="mt-1 flex flex-wrap gap-3">
+              <a href="#register" className="inline-block rounded-full bg-ink-950 px-7 py-3.5 font-display text-lg font-black text-white hover:bg-pitch" data-juniors-cta>{t('jr_cta1')} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></a>
+              <a href="#trials" className="inline-block rounded-full border-[3px] border-ink-950 bg-white px-6 py-3 font-display text-lg font-extrabold hover:bg-gold">{t('jr_cta2')}</a>
+            </div>
           </div>
-          <p className="mt-8 font-display text-sm font-bold uppercase tracking-widest text-white/60">{t('jr_motto')}</p>
+          <KidsPlaying className="mx-auto block h-auto w-full max-w-[640px] self-end" />
         </div>
       </section>
 
       <Section id="facts">
         <div className="flex flex-wrap items-center justify-between gap-2"><H2>{t('jr_factsH')}</H2><Tag>{t('jr_plan')}</Tag></div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" data-juniors-facts>
-          {facts.map(([k, icon]) => (
-            <Card key={k} className="grid content-start gap-2">
-              <span aria-hidden className="grid size-11 place-items-center rounded-full bg-accent/15 font-display text-sm font-black text-pitch">{icon}</span>
-              <b className="font-display text-lg">{t(`jr_f_${k}` as never)}</b>
-              <span className="text-sm text-muted">{t(`jr_f_${k}_v` as never)}</span>
-            </Card>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" data-juniors-facts>
+          {facts.map(([k, cls], i) => (
+            <div key={k} className={`grid content-start gap-2 rounded-[28px] p-6 ${cls}`} data-fact={k}>
+              {i === 0 ? <span className="font-display text-5xl font-black leading-none">6–9</span> : null}
+              <b className="font-display text-xl font-black leading-tight">{t(`jr_f_${k}` as never)}</b>
+              <span className="text-[15px] leading-relaxed opacity-90">{t(`jr_f_${k}_v` as never)}</span>
+            </div>
           ))}
         </div>
       </Section>
@@ -89,10 +94,10 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
           </div>
           <div id="trials" className="scroll-mt-28">
             <H2>{t('jr_stepsH')}</H2>
-            <ol className="mt-4 grid gap-3" data-juniors-steps>
+            <ol className="mt-4 grid gap-3 rounded-[32px] bg-[#e9f7e6] p-4 sm:p-5" data-juniors-steps>
               {steps.map((i) => (
-                <li key={i} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-card border border-line bg-raised p-4">
-                  <span className="grid size-10 place-items-center rounded-full bg-accent font-display font-black text-on-accent">{i}</span>
+                <li key={i} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-[24px] bg-white p-4 text-ink-950 shadow-sm">
+                  <span className={`grid size-12 place-items-center rounded-full font-display text-xl font-black text-ink-950 ${i < 3 ? 'bg-gold' : 'bg-accent'}`}>{i}</span>
                   <span><b className="block">{t(`jr_step${i}` as never)}</b><span className="text-sm text-muted">{t(`jr_step${i}_v` as never)}</span></span>
                 </li>
               ))}
@@ -141,7 +146,7 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
         <H2>{t('jr_faqH')}</H2>
         <div className="mt-4"><Faq items={[1, 2, 3, 4, 5, 6].map((i) => ({ q: t(`jr_q${i}` as never), a: t(`jr_a${i}` as never) }))} /></div>
         <div className="mt-6 flex flex-wrap gap-3">
-          <ButtonLink href="#register">{t('jr_cta1')} →</ButtonLink>
+          <ButtonLink href="#register">{t('jr_cta1')} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></ButtonLink>
           <ButtonLink href="/contact" ghost>{t('jr_ask')}</ButtonLink>
         </div>
       </Section>

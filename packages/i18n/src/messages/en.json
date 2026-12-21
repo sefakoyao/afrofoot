@@ -1421,7 +1421,8 @@
     "sq_open": "Open to offers",
     "sq_contact": "Contact the club about this player",
     "sq_season": "{season} season",
-    "sq_value": "Value {value}"
+    "sq_value": "Value {value}",
+    "jr_kidH": "Let’s play football!"
   },
   "admin": {
     "navOverview": "Overview",
