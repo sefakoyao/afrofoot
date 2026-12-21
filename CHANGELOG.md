@@ -3,6 +3,19 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Register your interest in three steps, and juniors page fixes (branch phase2/juniors-fixes, release 0.122.0, no migration)
+- **Register your interest** (Juniors page) is now three small steps: the child, the parent, sending.
+  - A club shirt on top gets the child's name and birth year as they are filled in, and a ball rolls to the goal.
+  - Birth year, girl or boy and language are big buttons to tap; "Other year" opens the rest (2014–2023).
+  - Each step says what is missing before going on; going back loses nothing.
+  - After sending: "Goal!", with **Add another child**, which keeps the parent's own details.
+  - The same details are collected as before, with the same robot check.
+- **Privacy policy** (all four languages): covers the junior interest form: what it collects, why (consent), and how long it is kept (12 months when it does not lead to membership). Deleting is by hand, as for the other periods (RUNNING).
+- Juniors form: "Read the privacy policy" opens in a new tab, so the parent keeps what was typed.
+- Changing the language keeps the address's query, so the ad's `utm_source` is still stored with the entry.
+- Website forms: fields next to each other line up when only one has a hint.
+- French: the "!" of the juniors headline stays on the line of the last word.
+
 ## Unreleased – Kid-friendly juniors page (branch phase2/juniors-kids, release 0.121.1, no migration)
 - afrofoot.club/juniors gets the "Sunny pitch" design, made for children as much as parents:
   - **Hero:** a bright pitch under a yellow sun with four drawn children in the club's green and yellow kit (two girls, one with braids and one in a headscarf, and two boys). The same kit for girls and boys, no pink and blue split.

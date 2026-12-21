@@ -7,7 +7,7 @@ import { Link, usePathname, useRouter } from '@/i18n/routing';
 
 /**
  * Language choice as one compact drop-down (all four languages, each in its own language). Choosing one opens the same
- * page in that language. Without JavaScript the plain links below are shown instead.
+ * page in that language, with its query (filters, and the utm_source of an ad, which the juniors form stores). Without JavaScript the plain links below are shown instead.
  */
 export function LanguageSwitcher({ label = 'Language', tone = 'dark' }: { label?: string; tone?: 'dark' | 'light' }) {
   const light = tone === 'light';
@@ -23,7 +23,7 @@ export function LanguageSwitcher({ label = 'Language', tone = 'dark' }: { label?
           <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z" />
         </svg>
         <select value={locale} disabled={pending} data-language-select
-          onChange={(e) => { const next = e.target.value as Locale; start(() => router.replace(pathname, { locale: next })); }}
+          onChange={(e) => { const next = e.target.value as Locale; start(() => router.replace(`${pathname}${window.location.search}`, { locale: next })); }}
           className={`min-h-9 cursor-pointer appearance-none rounded-full border py-1 pe-8 ps-9 text-sm font-bold hover:border-accent focus:border-accent disabled:opacity-60 ${light ? 'border-line bg-raised text-fg' : 'border-white/40 bg-black text-white'}`}>
           {LOCALES.map((l) => <option key={l} value={l} lang={l}>{LOCALE_LABELS[l].native}</option>)}
         </select>

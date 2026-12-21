@@ -8,7 +8,7 @@ const input = 'w-full rounded-control border border-line bg-raised px-3 py-2 tex
 
 export function Field({ label, required, hint, wide, children }: { label: string | undefined; required?: boolean; hint?: string; wide?: boolean; children: ReactNode }) {
   return (
-    <label className={`grid gap-1 text-sm font-semibold ${wide ? 'sm:col-span-2' : ''}`}>
+    <label className={`grid content-start gap-1 text-sm font-semibold ${wide ? 'sm:col-span-2' : ''}`}>
       <span>{label}{required ? ' *' : ''}</span>
       {children}
       {hint ? <small className="font-normal text-muted">{hint}</small> : null}
