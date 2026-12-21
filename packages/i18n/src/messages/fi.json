@@ -1160,7 +1160,7 @@
     "th_goals": "Maalit",
     "sq_stats": "{goals, plural, one {# maali} other {# maalia}} · {games, plural, one {# ottelu} other {# ottelua}} · {season}",
     "sq_empty": "Pelaajalista näkyy tässä seuraavan Palloliitto-päivityksen jälkeen.",
-    "sq_source": "Palloliiton pelaajarekisteristä. Pelaaja, joka ei halua näkyä listalla, voi poistaa itsensä jäsensovelluksessa tai kirjoittaa seuralle.",
+    "sq_source": "Palloliiton pelaajarekisteristä: ottelut ja maalit ovat Palloliiton sarjatilastoja, maalisyötöt seuran omista ottelukirjauksista. Pelaaja, joka ei halua näkyä listalla, voi poistaa itsensä jäsensovelluksessa tai kirjoittaa seuralle.",
     "res_w": "V",
     "res_d": "T",
     "res_l": "H",
@@ -1413,7 +1413,15 @@
     "jr_reg1": "Ei tunnusta eikä maksua nyt",
     "jr_reg2": "Yksi lomake lasta kohden",
     "jr_reg3": "Käytämme tietojasi vain junioriasioihin liittyvään yhteydenottoon",
-    "ji_choose": "Valitse…"
+    "ji_choose": "Valitse…",
+    "sq_filter": "Pelipaikka",
+    "sq_games": "ottelua",
+    "sq_goals": "maalia",
+    "sq_assists": "syöttöä",
+    "sq_open": "Avoin tarjouksille",
+    "sq_contact": "Ota yhteyttä seuraan tästä pelaajasta",
+    "sq_season": "Kausi {season}",
+    "sq_value": "Arvo {value}"
   },
   "admin": {
     "navOverview": "Yleiskatsaus",
@@ -2812,7 +2820,20 @@
     "seeLineup": "Näytä kokoonpano",
     "lineupPendingTitle": "Kokoonpano tulossa",
     "lineupPendingText": "Avauskokoonpano ja vaihtopenkki näkyvät tässä heti, kun valmentaja julkaisee ne.",
-    "nav_tasks": "Tehtävät"
+    "nav_tasks": "Tehtävät",
+    "gaTitle": "Maalit ja syötöt",
+    "gaLead": "Kirjaa ottelun jälkeen jokaisen pelaajan maalit ja maalisyötöt tai korjaa niitä. Verkkosivun pelaajakortit laskevat syötöt; tähän kirjatut luvut säilyvät, vaikka ottelun tilastot laskettaisiin uudelleen.",
+    "gaNotInSquad": "ei kokoonpanossa",
+    "gaSave": "Tallenna maalit ja syötöt",
+    "r_goalsSaved": "Maalit ja syötöt tallennettu.",
+    "r_goalsEarly": "Maalit ja syötöt voi kirjata ottelun alettua.",
+    "r_goalsInvalid": "Käytä kokonaislukuja 0–20.",
+    "gaBack": "Tapahtumat",
+    "gaTeam": "Joukkueen sivu",
+    "gaRecent": "Viimeisimmät ottelut",
+    "gaRecentLead": "Kirjaa jokaisen pelaajan maalit ja syötöt ottelun jälkeen. Verkkosivun pelaajakortit laskevat syötöt.",
+    "gaFilled": "{count, plural, one {# pelaajalla luvut} other {# pelaajalla luvut}}",
+    "gaEmpty": "Ei vielä kirjattu"
   },
   "privacyPolicy": {
     "title": "Tietosuojaseloste",
@@ -3161,7 +3182,12 @@
     "lp_linkedin": "LinkedIn",
     "lp_x": "X",
     "r_livePostsOn": "”Suorana nyt” -päivitykset ovat päällä. Tulevat striimatut ottelut on jonossa.",
-    "r_livePostsOff": "”Suorana nyt” -päivitykset ovat pois päältä. Odottavat peruttiin."
+    "r_livePostsOff": "”Suorana nyt” -päivitykset ovat pois päältä. Odottavat peruttiin.",
+    "mValue": "Markkina-arvo (€)",
+    "mPublic": "Näytä arvo verkkosivulla (vain pelaajan luvalla; alle 18-vuotiaalla huoltajan)",
+    "mOpen": "Avoin tarjouksille (merkintä ja ”Ota yhteyttä seuraan” -linkki verkkosivulla)",
+    "r_valueSaved": "Markkina-arvo tallennettu.",
+    "r_valueBad": "Kirjoita arvo kokonaisina euroina, esim. 15000."
   },
   "signin": {
     "title": "Kirjautumisapu",

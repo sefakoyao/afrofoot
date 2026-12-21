@@ -31,13 +31,13 @@ const KEYS = {
     err: ['r_invalid', 'r_error', 'r_title', 'r_date', 'r_time', 'r_endAfterStart', 'r_repeat', 'r_notYourTeam', 'r_cancelled', 'r_tooEarly', 'r_replyByLate'],
   },
   match: {
-    ok: ['r_matchCreated', 'r_protocolSaved', 'r_planSaved', 'r_styleApplied', 'r_lineupSaved', 'r_published', 'r_unpublished', 'r_evAdded', 'r_evVoided', 'r_kickoff', 'r_half_time', 'r_second_half', 'r_full_time'],
+    ok: ['r_goalsSaved', 'r_matchCreated', 'r_protocolSaved', 'r_planSaved', 'r_styleApplied', 'r_lineupSaved', 'r_published', 'r_unpublished', 'r_evAdded', 'r_evVoided', 'r_kickoff', 'r_half_time', 'r_second_half', 'r_full_time'],
     err: ['r_invalid', 'r_error', 'r_notYourTeam', 'r_opponent', 'r_division', 'r_date', 'r_time', 'r_protocolTimes', 'r_planLong', 'r_lineupInvalid', 'r_lineupLocked', 'r_notRoster', 'r_rotationInvalid',
-      'r_evInvalid', 'r_evPlayer', 'r_evNotSquad', 'r_evNotOnPitch', 'r_evAlreadyPlayed', 'r_evOnlySub', 'r_evFinished', 'r_phaseOrder'],
+      'r_goalsEarly', 'r_goalsInvalid', 'r_evInvalid', 'r_evPlayer', 'r_evNotSquad', 'r_evNotOnPitch', 'r_evAlreadyPlayed', 'r_evOnlySub', 'r_evFinished', 'r_phaseOrder'],
   },
   fed: {
-    ok: ['r_synced', 'r_disabled', 'r_linked', 'r_hidden', 'r_shown', 'r_streamSaved', 'r_streamRemoved', 'r_channelSaved', 'r_channelRemoved', 'r_livePostsOn', 'r_livePostsOff'],
-    err: ['r_noKey', 'r_refused', 'r_failed', 'r_settings', 'r_error', 'r_taken', 'r_invalid', 'r_streamLink', 'r_streamNotReady', 'r_notAllowed', 'r_channelBad', 'r_channelNotFound'],
+    ok: ['r_synced', 'r_disabled', 'r_linked', 'r_hidden', 'r_shown', 'r_streamSaved', 'r_streamRemoved', 'r_channelSaved', 'r_channelRemoved', 'r_livePostsOn', 'r_livePostsOff', 'r_valueSaved'],
+    err: ['r_noKey', 'r_refused', 'r_failed', 'r_settings', 'r_error', 'r_taken', 'r_invalid', 'r_streamLink', 'r_streamNotReady', 'r_notAllowed', 'r_channelBad', 'r_channelNotFound', 'r_valueBad'],
   },
   places: {
     ok: ['r_created', 'r_saved', 'r_hidden', 'r_shown', 'r_deleted'],

@@ -73,6 +73,28 @@ export async function setFederationPlayerHidden(fd: FormData): Promise<void> {
 }
 
 /**
+ * A linked player's market value, whether it is shown on the website, and "Open to offers" (migration 0109). Admins only
+ * (the database refuses anyone else). The value in whole euros; empty removes it (and so hides it).
+ */
+export async function setPlayerMarket(fd: FormData): Promise<void> {
+  await requireArea('admin');
+  const external = String(fd.get('external_id') ?? '');
+  const back = (r: string): never => redirect(`/admin/palloliitto?result=${r}&player=${encodeURIComponent(external)}#fp-${encodeURIComponent(external)}`);
+  const player = String(fd.get('player_id') ?? '');
+  if (!/^\d{1,12}$/.test(external) || !/^[0-9a-f-]{36}$/.test(player)) return back('r_invalid');
+  const raw = String(fd.get('value') ?? '').replace(/[\s€.,]/g, '').replace(/k$/i, '000');
+  if (raw && !/^\d{1,9}$/.test(raw)) return back('r_valueBad');
+  const value = raw ? Number(raw) : null;
+  if (value !== null && value > 100_000_000) return back('r_valueBad');
+  const supabase = await getSupabase();
+  if (!supabase) return back('r_error');
+  const { data, error } = await supabase.from('players').update({ market_value_eur: value, market_value_public: value !== null && fd.get('public') === 'on', open_to_offers: fd.get('open') === 'on' }).eq('id', player).select('id');
+  if (error || !data?.length) { if (error) console.error('[federation] market value refused', { code: error.code, message: error.message }); return back(error?.code === '42703' ? 'r_streamNotReady' : 'r_invalid'); }
+  revalidatePath('/admin/palloliitto');
+  back('r_valueSaved');
+}
+
+/**
  * The Veo stream of a club game (migration 0104), shown on the game's page on the website. Veo's share link or its whole
  * embed code (lib/veo); empty removes it. Admins and coaches (RLS admin_all / coach_all on match_streams).
  */

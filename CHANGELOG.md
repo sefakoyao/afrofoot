@@ -3,6 +3,18 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Squad cards, assists and market value (branch phase2/squad-cards, release 0.121.0, migration 0109)
+- Website → team page → **Meet the squad**: a card per player in the club's poster style.
+  - Position tag, first name and surname, the shirt number large behind, then games and goals (Palloliitto) and **assists** (the club's own game records).
+  - The position filter shows only positions the squad has.
+- **Goals and assists after the game**: the coach's game page, and Admin → Events → Recent games → the game, have a table with one row per player.
+  - Typed-in numbers are kept when the match statistics are recalculated from the events; the website counts the assists of the season.
+- **Market value and "Open to offers"** (Admin → Palloliitto → Squad, linked players, admins only).
+  - The value is shown on the website only when "Show the value on the website" is ticked, rounded (€25k).
+  - "Open to offers" adds a tag and a "Contact the club about this player" link.
+- Fix: a squad player without a position made the match statistics fail to compute.
+- Database: migration 0109, test `F25_squad_cards` (22 checks).
+
 ## Unreleased – New signing poster in the contract extension design, with colour choice (branch phase2/signing-poster, release 0.120.1, no migration)
 - Admin → Website → Player announcement → **New signing** now uses the Contract extension design:
   - the photo fills the whole poster, with "WELCOME TO AFRO FOOT" on the tilted band and the name on the band under it;

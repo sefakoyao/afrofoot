@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
 import { publishLineup, saveProtocol, voidMatchEvent } from '@/app/actions/match';
+import { GoalsAssists } from '@/components/match/GoalsAssists';
 import { LineupBoard, type BoardPlayer } from '@/components/match/LineupBoard';
 import { LiveConsole } from '@/components/match/LiveConsole';
 import { EventTasks } from '@/components/events/EventTasks';
@@ -214,6 +215,9 @@ export default async function MatchDayPage({ params, searchParams }: { params: P
         )}
         {m.live_state === 'full_time' ? <p className="mt-3 text-xs text-muted">{t('finishedNote')}</p> : null}
       </section>
+
+      {/* after kick-off: each player's goals and assists (0109); the website's squad cards count the assists */}
+      <GoalsAssists supabase={supabase} matchId={id} teamSeasonId={m.team_season_id} kickoffAt={m.kickoff_at} back={back} />
 
       {m.live_state === 'full_time' && (stats ?? []).length ? (
         <section aria-labelledby="stats-h" className="rounded-card border border-line bg-raised p-6" data-stats>

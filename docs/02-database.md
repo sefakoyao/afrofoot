@@ -164,3 +164,9 @@ Release-log entry only (no schema change).
 - `site_texts` (locale, key) → `value`: a website text edited in Admin → Website → Page texts, laid over the default in packages/i18n by the website (`apps/web/src/lib/site-texts.ts`, cached for 60 s). The key is `site.*`, `nav.*`, `events.*` or `privacyPolicy.*`; the value is 1–4000 characters of plain text (only the `<s>` tag allowed). RLS: `public_read` for everyone, `publishers_write` for `app.can_publish()`. Audited.
 - `site_text_history`: every insert, change and delete of a text (old and new value, null = the default), by whom. Written only by the trigger `app.log_site_text`; readable by publishers.
 - Tests: `F24_site_texts`.
+
+## 0109 Squad cards: assists, market value
+- `players.market_value_eur` (0–100 000 000), `market_value_public`, `open_to_offers`: only admins change them (triggers `guard_market`, `guard_market_insert`).
+- `match_player_stats.edited_at`: set when a person changes goals or assists (trigger `stamp_edit`); `app.finalize_match_stats` keeps goals and assists of edited rows (and marks its own run with the setting `app.recompute`, so it never stamps). Fix: clean_sheet is false, not null, for a squad player without a position.
+- `public_squad` adds `assists` (sum of the linked player's `match_player_stats.assists` in the year of the shown league season; null when not linked), `market_value` (only when public) and `open_to_offers`.
+- Tests: `F25_squad_cards`.

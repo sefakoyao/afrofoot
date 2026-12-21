@@ -1,12 +1,12 @@
 import { getTranslations } from 'next-intl/server';
-import { linkFederationPlayer, setFederationPlayerHidden } from '@/app/actions/federation';
+import { linkFederationPlayer, setFederationPlayerHidden, setPlayerMarket } from '@/app/actions/federation';
 import { ResultBanner } from '@/components/ResultBanner';
 import { LiveStreams } from './LiveStreams';
 import type { Scope } from '@/lib/staff';
 import { getSupabase } from '@/lib/supabase/server';
 
 type FedPlayer = { external_id: string; display_name: string; shirt_number: number | null; position: string | null; player_id: string | null; hidden: boolean; on_roster: boolean };
-type AppPlayer = { id: string; first_name: string; last_name: string; website_hidden: boolean; status: string };
+type AppPlayer = { id: string; first_name: string; last_name: string; website_hidden: boolean; status: string; market_value_eur?: number | null; market_value_public?: boolean; open_to_offers?: boolean };
 
 /** Letters only, lower case, without accents: "Jäkälä-Ahmed" and "jakala ahmed" compare equal. */
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).sort().join(' ');
@@ -21,7 +21,11 @@ export async function PalloliittoView({ sp, scope }: { sp: Record<string, string
   const [t, supabase] = await Promise.all([getTranslations('fed'), getSupabase()]);
   const [{ data: fed }, { data: app }, { data: stats }] = supabase ? await Promise.all([
     supabase.from('federation_players').select('external_id, display_name, shirt_number, position, player_id, hidden, on_roster').order('on_roster', { ascending: false }).order('shirt_number', { nullsFirst: false }).order('display_name'),
-    supabase.from('players').select('id, first_name, last_name, website_hidden, status').neq('status', 'alumni').order('last_name'),
+    // with the market value and "Open to offers" (0109) for admins; before that migration without them
+    admin
+      ? supabase.from('players').select('id, first_name, last_name, website_hidden, status, market_value_eur, market_value_public, open_to_offers').neq('status', 'alumni').order('last_name')
+        .then(async (r) => (r.error ? { data: (await supabase.from('players').select('id, first_name, last_name, website_hidden, status').neq('status', 'alumni').order('last_name')).data as AppPlayer[] | null } : { data: r.data as AppPlayer[] | null }))
+      : supabase.from('players').select('id, first_name, last_name, website_hidden, status').neq('status', 'alumni').order('last_name'),
     supabase.from('federation_player_stats').select('player_external_id, goals, appearances'),
   ]) : [{ data: [] }, { data: [] }, { data: [] }];
   const fedPlayers = (fed ?? []) as FedPlayer[];
@@ -85,6 +89,19 @@ export async function PalloliittoView({ sp, scope }: { sp: Record<string, string
                     </select>
                     <button className="min-h-10 shrink-0 rounded-full bg-accent px-4 text-sm font-bold text-on-accent hover:brightness-110" data-link-save>{t('save')}</button>
                   </form>}
+                  {/* the market value and "Open to offers" (0109), for a player linked to the club's records */}
+                  {admin && current && 'market_value_eur' in current ? (
+                    <form action={setPlayerMarket} id={`fp-${f.external_id}`} className="grid scroll-mt-24 gap-2 rounded-control bg-surface p-3 sm:col-span-2 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] sm:items-center" data-market-form={f.display_name}>
+                      <input type="hidden" name="external_id" value={f.external_id} /><input type="hidden" name="player_id" value={current.id} />
+                      <label className="grid gap-1 text-xs font-semibold">{t('mValue')}
+                        <input name="value" inputMode="numeric" defaultValue={current.market_value_eur ?? ''} placeholder="15000" maxLength={12} className={select} data-market-value /></label>
+                      <div className="grid gap-1 text-sm">
+                        <label className="flex items-start gap-2"><input type="checkbox" name="public" defaultChecked={!!current.market_value_public} className="mt-1 size-4 accent-accent" data-market-public /><span>{t('mPublic')}</span></label>
+                        <label className="flex items-start gap-2"><input type="checkbox" name="open" defaultChecked={!!current.open_to_offers} className="mt-1 size-4 accent-accent" data-market-open /><span>{t('mOpen')}</span></label>
+                      </div>
+                      <button className="min-h-10 rounded-full border-2 border-fg px-4 text-sm font-bold hover:border-accent" data-market-save>{t('save')}</button>
+                    </form>
+                  ) : null}
                 </li>
               );
             })}
