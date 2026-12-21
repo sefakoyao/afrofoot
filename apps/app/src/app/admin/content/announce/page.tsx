@@ -21,6 +21,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 const chip = 'flex min-h-10 cursor-pointer flex-col items-center justify-center rounded-control border-2 border-line px-3 py-1 text-sm font-bold peer-checked:border-accent peer-checked:bg-accent/10 peer-focus-visible:ring-2 peer-focus-visible:ring-accent';
 const tile = 'flex overflow-hidden rounded-control border-2 border-line bg-cover bg-center peer-checked:border-accent peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent';
 const field = 'min-h-11 w-full min-w-0 rounded-control border border-line bg-raised px-3 font-normal';
+const SWATCH: Record<string, string> = { gold: 'linear-gradient(90deg,#0b0b0b 0 30%,#EDF70F 30%)', green: 'linear-gradient(90deg,#0b0b0b 0 30%,#3DAF2C 30%)', white: 'linear-gradient(90deg,#0b0b0b 0 30%,#ffffff 30%)', night: 'linear-gradient(90deg,#3DAF2C 0 12%,#0b0b0b 12%)' };
 
 /**
  * Admin → Website → Player announcement: a "New signing", "Contract extension" or "Farewell" poster for one player, with
@@ -89,6 +90,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const bg = bgPhotos.some((p) => `media:${p}` === one(sp.bg)) ? one(sp.bg) : '';
   const tone = (TONES as readonly string[]).includes(one(sp.tone)) ? one(sp.tone) : 'natural';
   const scheme = (SCHEMES as readonly string[]).includes(one(sp.scheme)) ? one(sp.scheme) : 'gold';
+  // the colours of the new signing and extension posters (release 0.120.1): the tryout's schemes, green by default
+  const pscheme = (SCHEMES as readonly string[]).includes(one(sp.pscheme)) ? one(sp.pscheme) : 'green';
+  const both = kind === 'welcome' || kind === 'extension';
   const fx: Effect = (EFFECTS as readonly string[]).includes(one(sp.fx)) ? (one(sp.fx) as Effect) : 'none';
   const pct = (k: string, d: number, max = 100) => (sp[k] !== undefined ? String(Math.max(0, Math.min(max, Math.round(Number(one(sp[k])) || 0)))) : String(d));
   const strength = pct('strength', DEFAULT_STRENGTH), shade = pct('shade', DEFAULT_SHADE, 90), vivid = pct('vivid', DEFAULT_VIVID);
@@ -117,8 +121,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       ? { title: name ? `Welcome to Afro Foot Club, ${name}!` : 'Welcome to Afro Foot Club!', text: [fillName(msg || defaultMsg('welcome'), firstName || 'our new signing'), from ? `${name || 'Our new signing'} joins from ${from}.` : ''].filter(Boolean).join(' ') }
       : { title: name ? `Thank you, ${name}` : 'Thank you', text: msg || DEFAULT_MESSAGE.farewell };
   const isSample = kind !== 'tryout' && (asStaff ? staffId === SAMPLE_STAFF : player === SAMPLE_PLAYER);
-  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball, ...(bg && focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(bg && zoom !== '100' ? { zoom } : {}), ...(bg && op !== '100' ? { op } : {}), ...(bg && tvivid !== '0' ? { tvivid } : {}) } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(kind === 'extension' && sponsor ? { sponsor } : {}),
-    ...(ROLE_KINDS.includes(kind) && role !== 'player' ? { role } : {}), ...(asStaff ? { staff: staffId } : {}), ...(kind === 'extension' && dark !== '100' ? { dark } : {}), ...(kind === 'extension' && !asStaff && stats !== 'season' ? { stats } : {}),
+  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball, ...(bg && focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(bg && zoom !== '100' ? { zoom } : {}), ...(bg && op !== '100' ? { op } : {}), ...(bg && tvivid !== '0' ? { tvivid } : {}) } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(both && sponsor ? { sponsor } : {}), ...(both && pscheme !== 'green' ? { pscheme } : {}),
+    ...(ROLE_KINDS.includes(kind) && role !== 'player' ? { role } : {}), ...(asStaff ? { staff: staffId } : {}), ...(both && dark !== '100' ? { dark } : {}), ...(kind === 'extension' && !asStaff && stats !== 'season' ? { stats } : {}),
     ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)), ...(kind === 'tryout' && tryoutEvent ? { event: tryoutEvent.id } : {}), ...(kind === 'tryout' ? { season } : {}), ...(kind === 'tryout' && pitch ? { loc: pitch.id } : {}) });
   const pick = (name: string, value: string, checked: boolean, inner: React.ReactNode) => (
     <label className="relative"><input type="radio" name={name} value={value} defaultChecked={checked} className="peer sr-only" />{inner}</label>
@@ -204,7 +208,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <label className="grid gap-1 text-sm font-semibold" data-only="welcome">{t('from')}<input name="from" maxLength={ANNOUNCE_LIMITS.from} defaultValue={from} className={field} placeholder={t('fromHint')} /></label>
             <label className="grid gap-1 text-sm font-semibold"><span data-only="welcome">{t('until')}</span><span data-only="extension">{t('untilExt')}</span><input name="until" maxLength={ANNOUNCE_LIMITS.until} defaultValue={until} className={field} placeholder={t('untilHint')} /></label>
           </div>
-          <label className="grid gap-1 text-sm font-semibold" data-only="extension">{t('sponsor')}
+          <label className="grid gap-1 text-sm font-semibold" data-only="welcome extension">{t('sponsor')}
             <select name="sponsor" defaultValue={sponsor} className={field} data-announce-sponsor>
               <option value="">{t('sponsorAuto')}</option>
               {sponsors.map((s) => <option key={s.id} value={s.id}>{s.name}{s.tier === 'main' && s.main_year ? ` (${s.main_year})` : ''}</option>)}
@@ -216,9 +220,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <div className="flex flex-wrap gap-2">{(Object.keys(POSTER_FORMATS) as PosterFormat[]).map((f) => pick('format', f, f === format,
               <span className={chip}>{t(`f_${f}`)}<span className="text-xs font-normal text-muted">{POSTER_FORMATS[f].w}×{POSTER_FORMATS[f].h}</span></span>))}</div>
           </fieldset>
+          <fieldset className="grid gap-2" data-only="welcome extension" data-player-scheme><legend className="text-sm font-semibold">{t('tScheme')}</legend>
+            <div className="grid grid-cols-4 gap-2">{SCHEMES.map((x) => pick('pscheme', x, x === pscheme, <span className={`${chip} gap-1`}><span aria-hidden className="h-3 w-full rounded-full border border-line" style={{ background: SWATCH[x] }} />{t(`scheme_${x}`)}</span>))}</div>
+          </fieldset>
           <div className="grid gap-4" data-only="tryout" id="tryout-photo">
             <fieldset className="grid gap-2" data-tryout-scheme><legend className="text-sm font-semibold">{t('tScheme')}</legend>
-              <div className="grid grid-cols-4 gap-2">{SCHEMES.map((x) => pick('scheme', x, x === scheme, <span className={`${chip} gap-1`}><span aria-hidden className="h-3 w-full rounded-full border border-line" style={{ background: ({ gold: 'linear-gradient(90deg,#0b0b0b 0 30%,#EDF70F 30%)', green: 'linear-gradient(90deg,#0b0b0b 0 30%,#3DAF2C 30%)', white: 'linear-gradient(90deg,#0b0b0b 0 30%,#ffffff 30%)', night: 'linear-gradient(90deg,#3DAF2C 0 12%,#0b0b0b 12%)' })[x] }} />{t(`scheme_${x}`)}</span>))}</div>
+              <div className="grid grid-cols-4 gap-2">{SCHEMES.map((x) => pick('scheme', x, x === scheme, <span className={`${chip} gap-1`}><span aria-hidden className="h-3 w-full rounded-full border border-line" style={{ background: SWATCH[x] }} />{t(`scheme_${x}`)}</span>))}</div>
             </fieldset>
             <fieldset className="grid gap-2" data-tryout-bg><legend className="text-sm font-semibold">{t('tBackground')}</legend>
               <div className="grid grid-cols-3 gap-2">
@@ -267,7 +274,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               <input type="range" name="tvivid" min={0} max={100} step={5} defaultValue={tvivid} className="w-full accent-accent" data-tryout-vivid />
               <span className="text-xs font-normal text-muted">{t('vividHint')}</span></label>
           </div>
-          <label className="grid gap-1 text-sm font-semibold" data-only="extension" data-announce-dark>{t('dark')}
+          <label className="grid gap-1 text-sm font-semibold" data-only="welcome extension" data-announce-dark>{t('dark')}
             <input type="range" name="dark" min={0} max={100} step={5} defaultValue={dark} className="w-full accent-accent" />
             <span className="text-xs font-normal text-muted">{t('darkHint')}</span></label>
           <label className="grid gap-1 text-sm font-semibold" data-only="welcome extension farewell" data-announce-vivid>{t('vivid')}

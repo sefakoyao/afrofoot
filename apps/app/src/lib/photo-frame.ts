@@ -12,7 +12,7 @@ export type Frame = { left: number; top: number; w: number; h: number; W: number
 export function photoFrame(kind: string, format: string): Frame {
   const f: Format = format in SIZES ? (format as Format) : 'portrait';
   const { w: W, h: H } = SIZES[f];
-  if (kind === 'extension' || kind === 'tryout') return { left: 0, top: 0, w: W, h: H, W, H };
+  if (kind === 'extension' || kind === 'welcome' || kind === 'tryout') return { left: 0, top: 0, w: W, h: H, W, H };
   const sq = f === 'square', story = f === 'story';
   const top = story ? 330 : sq ? 210 : 250, w = sq ? 600 : 760, h = H - top - (story ? 380 : sq ? 250 : 260);
   return { left: W - w, top, w, h, W, H };

@@ -152,20 +152,24 @@ export async function GET(req: NextRequest) {
   const zoom = zoomOf(q.get('zoom'));
   const photoUrl = MEDIA_PATH.test(photoPath) && base ? `${base}/storage/v1/object/public/public-media/${photoPath}` : null;
   const fileName = `${p.lastName.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').slice(0, 30)}-${format}.png`;
-  if (kind === 'extension') {
+  if (kind === 'extension' || kind === 'welcome') {
+    // the new signing shares the extension's design (release 0.120.1); both in the colour scheme chosen on the page
+    // (pscheme: gold, green, white or night, as on the tryout poster; green by default, the original look)
+    const pScheme: Scheme = (SCHEMES as readonly string[]).includes(q.get('pscheme') ?? '') ? (q.get('pscheme') as Scheme) : 'green';
     // the sponsor: the main sponsor of the contract's year (or of the coming season) unless the admin picked one or none
     const sponsorRow = supabase ? pickSponsor(await announceSponsors(supabase), q.get('sponsor') ?? SPONSOR_AUTO, Number(untilYear(until)) || comingSeason()) : null;
-    // the figures: a player's games, goals and assists, a goalkeeper's games and clean sheets (none for staff)
+    // the figures (extension only): a player's games, goals and assists, a goalkeeper's games and clean sheets (none for staff)
     const scope: StatScope = (STAT_SCOPES as readonly string[]).includes(q.get('stats') ?? '') ? (q.get('stats') as StatScope) : 'season';
     const keeper = role === 'keeper' || found.position === 'goalkeeper';
-    const stats = staff ? null : isSample ? (scope === 'none' ? null : samplePosterStats(keeper, scope)) : supabase ? await loadPosterStats(supabase, id, keeper, scope) : null;
+    const stats = kind !== 'extension' || staff ? null : isSample ? (scope === 'none' ? null : samplePosterStats(keeper, scope)) : supabase ? await loadPosterStats(supabase, id, keeper, scope) : null;
     const [xPhoto, xCrest, xLogo] = await Promise.all([photoDataUrl(photoUrl, vivid, { ...extensionFrame(W, H), fx, fy, zoom }), dataUrl(`${origin}/afc-logo.png`),
       sponsorRow && base && SPONSOR_LOGO.test(sponsorRow.logo_path) ? sponsorLogo(`${base}/storage/v1/object/public/public-media/${sponsorRow.logo_path}`) : null]);
-    return new ImageResponse(extensionPoster({ format, W, H, origin, crest: xCrest, photo: xPhoto, preview: q.get('download') !== '1',
+    return new ImageResponse(extensionPoster({ variant: kind === 'welcome' ? 'welcome' : 'extension', scheme: pScheme, country, detail: kind === 'welcome' ? detail : '', season: comingSeason(),
+      format, W, H, origin, crest: xCrest, photo: xPhoto, preview: q.get('download') !== '1',
       first: p.firstName.toUpperCase(), surname: p.lastName.toUpperCase(), shirt: p.shirt, position: p.position ? POSITION[p.position] ?? p.position.toUpperCase() : null,
       until, since: p.seasons?.from ?? null, message, sample: isSample, shade: q.has('dark') ? Math.max(0, Math.min(100, Math.round(Number(q.get('dark')) || 0))) : 100, sponsor: sponsorRow && xLogo ? { ...xLogo, label: sponsorRow.label } : null, stats }),
     { width: W, height: H, fonts: FONTS, headers: q.get('download') === '1'
-      ? { 'Content-Disposition': `attachment; filename="extension-${fileName}"`, 'Cache-Control': 'no-store' }
+      ? { 'Content-Disposition': `attachment; filename="${kind === 'welcome' ? 'new-signing' : 'extension'}-${fileName}"`, 'Cache-Control': 'no-store' }
       // the figures as text too, URL-encoded ("·" and "–" are not allowed in a header); read by the browser tests
       : { 'Cache-Control': 'private, max-age=60', 'X-Poster-Stats': encodeURIComponent(stats ? [stats.caption, ...stats.items.map((i) => `${i.value} ${i.label}`)].join(' | ') : 'none') } });
   }
