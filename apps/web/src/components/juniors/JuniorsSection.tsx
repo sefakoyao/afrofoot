@@ -1,10 +1,15 @@
 import { getTranslations } from 'next-intl/server';
+import { LOCALE_LABELS, type Locale } from '@afrofoot/i18n';
 import { CLUB_EMAIL, encodeEmail } from '@afrofoot/ui/email';
 import { ProtectedEmail } from '@afrofoot/ui/protected-email';
 import { Faq } from '@/components/Faq';
 import { ButtonLink, Card, Check, H2, Section, Tag } from '@/components/Page';
-import { FORM_KEYS, pick } from '@/lib/labels';
+import { FORM_KEYS, JUNIOR_KEYS, pick } from '@/lib/labels';
+import { JUNIOR_YEARS } from '@/lib/schemas';
+import { JuniorGlance } from './JuniorGlance';
+import { JuniorHelp } from './JuniorHelp';
 import { JuniorInterestForm } from './JuniorInterestForm';
+import { JuniorSteps } from './JuniorSteps';
 import { KidsPlaying, PitchBackdrop } from './JuniorsArt';
 
 /**
@@ -16,9 +21,11 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
   const t = await getTranslations('site');
   const labels = pick(t as unknown as (k: string) => string, FORM_KEYS);
   const n = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => t(`${prefix}${i + 1}` as never));
-  // the facts as bright cards: yellow, green, pale green, pale yellow, white (club colours; no black panels on the children's page)
-  const facts = [['age', 'bg-gold text-ink-950'], ['where', 'bg-accent text-ink-950'], ['when', 'bg-[#e9f7e6] text-ink-950'], ['fee', 'bg-[#f7fab8] text-ink-950'], ['lang', 'border-[3px] border-ink-950 bg-white text-ink-950']] as const;
-  const steps = [1, 2, 3, 4];
+  const intl = LOCALE_LABELS[locale as Locale]?.intl ?? 'en-GB';
+  const lively = pick(t as unknown as (k: string) => string, JUNIOR_KEYS);
+  // the ages the group's children turn in its first year, and Monday to Friday in the page's language (1 Jan 2024 was a Monday)
+  const ages = Array.from({ length: JUNIOR_YEARS.last - JUNIOR_YEARS.first + 1 }, (_, i) => JUNIOR_YEARS.first + i).map((y) => ({ year: String(y), text: t('jr_gl_ok', { age: String(2027 - y) }) }));
+  const days = [1, 2, 3, 4, 5].map((d) => new Intl.DateTimeFormat(intl, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, d)));
   const exitTo = locale === 'en' ? '/juniors' : `/${locale}/juniors`;
   return (
     <>
@@ -50,15 +57,8 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
 
       <Section id="facts">
         <div className="flex flex-wrap items-center justify-between gap-2"><H2>{t('jr_factsH')}</H2><Tag>{t('jr_plan')}</Tag></div>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" data-juniors-facts>
-          {facts.map(([k, cls], i) => (
-            <div key={k} className={`grid content-start gap-2 rounded-[28px] p-6 ${cls}`} data-fact={k}>
-              {i === 0 ? <span className="font-display text-5xl font-black leading-none">6–9</span> : null}
-              <b className="font-display text-xl font-black leading-tight">{t(`jr_f_${k}` as never)}</b>
-              <span className="text-[15px] leading-relaxed opacity-90">{t(`jr_f_${k}_v` as never)}</span>
-            </div>
-          ))}
-        </div>
+        <p className="mt-2 text-muted">{t('jr_gl_tap')}</p>
+        <JuniorGlance labels={lively} ages={ages} days={days} />
       </Section>
 
       <Section id="why">
@@ -93,14 +93,8 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
           </div>
           <div id="trials" className="scroll-mt-28">
             <H2>{t('jr_stepsH')}</H2>
-            <ol className="mt-4 grid gap-3 rounded-[32px] bg-[#e9f7e6] p-4 sm:p-5" data-juniors-steps>
-              {steps.map((i) => (
-                <li key={i} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-[24px] bg-white p-4 text-ink-950 shadow-sm">
-                  <span className={`grid size-12 place-items-center rounded-full font-display text-xl font-black text-ink-950 ${i < 3 ? 'bg-gold' : 'bg-accent'}`}>{i}</span>
-                  <span><b className="block">{t(`jr_step${i}` as never)}</b><span className="text-sm text-muted">{t(`jr_step${i}_v` as never)}</span></span>
-                </li>
-              ))}
-            </ol>
+            <p className="mt-2 text-muted">{t('jr_st_lead')}</p>
+            <JuniorSteps labels={lively} />
           </div>
         </div>
       </Section>
@@ -120,13 +114,8 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
       <Section id="help">
         <H2>{t('jr_helpH')}</H2>
         <p className="mt-2 max-w-3xl text-muted">{t('jr_helpLead')}</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-juniors-help>
-          {[1, 2, 3, 4].map((i) => <Card key={i}><b className="font-display text-lg">{t(`jr_v${i}` as never)}</b><p className="mt-1 text-sm text-muted">{t(`jr_v${i}_v` as never)}</p></Card>)}
-        </div>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <ButtonLink href="/contact">{t('jr_helpCta')} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></ButtonLink>
-          <span className="text-sm text-muted">{t('jr_contact')} <ProtectedEmail code={encodeEmail(CLUB_EMAIL)} fallback={t('mail_js')} className="font-semibold text-pitch underline underline-offset-2" /></span>
-        </div>
+        <JuniorHelp labels={lively} intl={intl} />
+        <p className="mt-4 text-sm text-muted">{t('jr_contact')} <ProtectedEmail code={encodeEmail(CLUB_EMAIL)} fallback={t('mail_js')} className="font-semibold text-pitch underline underline-offset-2" /></p>
       </Section>
 
       <Section id="faq">

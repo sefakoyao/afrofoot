@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Livelier juniors page (branch phase2/juniors-lively, release 0.123.0, no migration)
+- **The group at a glance:** five pictures to tap and a big scene that changes. Parents can tap their child's birth year, winter or summer for the venue, and the age for the planned fee. The week with two training evenings is marked as an example, as the days are not decided.
+- **How it starts:** a pitch where the ball is passed from step 1 to step 4 towards the goal (mirrored in Arabic).
+- **Get involved:** picture cards to pick, one or more, and the message to the club writes itself. The button opens the contact page with that message filled in, still editable; only the picked numbers travel in the address.
+- Moves stop for visitors who asked their device for less motion.
+
 ## Unreleased – Juniors form: clearer heading for the parent's step (branch phase2/juniors-fixes, release 0.122.2, no migration)
 - Register your interest, step 2: "How do we reach you?" is now "Parent or guardian's details" (all four languages).
 - The language question is now "Preferred language", with only the website's languages: Finnish, English, French and Arabic. Entries already received stay as they are.

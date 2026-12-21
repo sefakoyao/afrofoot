@@ -1,9 +1,11 @@
 'use client';
 
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Suspense, startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { submitContact, submitEnrolment, submitEventSignup, submitInvoice, submitSponsor, submitTryout } from '@/app/actions';
 import { Link } from '@/i18n/routing';
 import { IDLE, type FormState } from '@/lib/formState';
+import { HELP_PARAM, helpMessage, helpWays } from '@/lib/juniorHelp';
 import { ageOn } from '@/lib/schemas';
 import { RobotCheck } from './RobotCheck';
 import { Check, DatePicker, Field, Honeypot, type Labels, PhoneInput, Result, Select, SubmitRow, TextArea, TextInput } from './fields';
@@ -37,10 +39,22 @@ const PositionSelect = ({ labels }: { labels: Labels }) => (
   </Select>
 );
 
-export function ContactForm({ labels, locale }: Common) {
+/** Coming from Juniors → Get involved (?juniors=1,3): the message is already written, and stays editable. */
+function JuniorHelpMessage({ form, labels, intl }: { form: RefObject<HTMLFormElement | null>; labels: Labels; intl: string }) {
+  const ways = useSearchParams().get(HELP_PARAM);
+  useEffect(() => {
+    const box = form.current?.querySelector<HTMLTextAreaElement>('[name="message"]');
+    const text = helpMessage(labels, helpWays(ways), intl);
+    if (box && text && !box.value) box.value = `${text}\n\n(${labels.jr_tag})`;
+  }, [form, labels, intl, ways]);
+  return null;
+}
+
+export function ContactForm({ labels, locale, intl }: Common) {
   const { state, pending, ref, onSubmit } = useKeptForm(submitContact);
   return (
     <form ref={ref} onSubmit={onSubmit} className="relative">
+      <Suspense fallback={null}><JuniorHelpMessage form={ref} labels={labels} intl={intl} /></Suspense>
       <input type="hidden" name="locale" value={locale} /><Honeypot />
       <div className={grid}>
         <Field label={labels.ct_name} required><TextInput name="name" autoComplete="name" maxLength={120} required /></Field>

@@ -14,3 +14,8 @@ body[data-surface='public'] {
     radial-gradient(900px 560px at 0% 82%, rgb(var(--accent) / 0.09), transparent 66%);
 }
 @media (min-width: 768px) and (hover: hover) { body[data-surface='public'] { background-attachment: fixed; } }
+
+/* Juniors page: a tapped picture's scene and text come in with a small hop (not with reduced motion). */
+.jr-pop { animation: jr-pop .4s ease-out; }
+@keyframes jr-pop { from { transform: translateY(12px); opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .jr-pop { animation: none; } }

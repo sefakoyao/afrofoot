@@ -18,10 +18,10 @@ export function PitchBackdrop() {
 const EYES = (x1: number, x2: number, y: number, r = 4) => <><circle cx={x1} cy={y} r={r} fill="#0b0b0b" /><circle cx={x2} cy={y} r={r} fill="#0b0b0b" /></>;
 const SMILE = (x1: number, x2: number, y: number) => <path d={`M${x1} ${y} Q${(x1 + x2) / 2} ${y + 10} ${x2} ${y}`} stroke="#0b0b0b" strokeWidth="4" fill="none" strokeLinecap="round" />;
 
-/** The four children and a ball, about 720 × 340. */
-export function KidsPlaying({ className = '' }: { className?: string }) {
+/** The four children and a ball, about 720 × 340, to place in a drawing. */
+export function Kids() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 720 340" className={className}>
+    <>
       {/* boy with an afro, green #5 */}
       <g transform="translate(0 100)">
         <ellipse cx="70" cy="226" rx="48" ry="8" fill="#1f7a14" opacity=".35" />
@@ -76,9 +76,13 @@ export function KidsPlaying({ className = '' }: { className?: string }) {
         <circle cx="30" cy="30" r="28" fill="#ffffff" stroke="#0b0b0b" strokeWidth="4" />
         <path d="M30 15 L43 24 L38 39 L22 39 L17 24 Z" fill="#0b0b0b" />
       </g>
-    </svg>
+    </>
   );
 }
+
+export const KidsPlaying = ({ className = '' }: { className?: string }) => (
+  <svg aria-hidden="true" viewBox="0 0 720 340" className={className}><Kids /></svg>
+);
 
 /** A football for the facts. */
 export const BallIcon = () => (
