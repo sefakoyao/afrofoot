@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Home page: line under the slogan removed (branch phase2/remove-hero-line, release 0.127.0, no migration)
+- The line "A no-nation, no-color team: …" is gone from the home page, in all four languages.
+
 ## Unreleased – News: green background, no emojis (branch phase2/news-background, release 0.126.0, no migration)
 - **News cards:** a poster stands on the club's green background instead of a blurred copy of itself (home page and News page).
 - **Articles on the website** show no emojis, and "fancy" letters pasted from social media become ordinary letters (`apps/web/src/lib/plain-post.ts`). Saved articles and social media posts are unchanged. The writing assistant no longer puts emojis in website articles.

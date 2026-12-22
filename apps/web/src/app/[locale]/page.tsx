@@ -57,7 +57,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <h1 className="font-display text-5xl font-black leading-[1.02] md:text-7xl">
                 {t('h1a')} <span className="text-accent">{t('h1b')}</span> {t('h1c')}
               </h1>
-              <p className="max-w-xl text-lg text-white/80">{t('lead')}</p>
               <div className="flex flex-wrap gap-3">
                 <Link href="/join" className="rounded-full bg-accent px-7 py-3 font-display font-bold text-on-accent hover:brightness-110">{t('join')}</Link>
                 <Link href="/sponsors#enquiry" className="rounded-full border-2 border-white px-7 py-3 font-display font-bold hover:bg-white hover:text-black">{t('partner')}</Link>
