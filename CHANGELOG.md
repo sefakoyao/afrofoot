@@ -5,7 +5,7 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 
 ## Unreleased – New slogan, social icons, Palloliitto players under People (branch phase2/slogan-footer, release 0.125.0, no migration)
 - **Slogan** on the home page: "Where the world plays as one, and grows as one" (also in Finnish and Arabic; the French page keeps the English slogan, as before).
-- **Footer:** the club's social media as round icons without names (the name is read out by screen readers and shows on hover).
+- **Footer:** Facebook, Instagram, LinkedIn, TikTok and X as round icons without names (the name is read out by screen readers and shows on hover).
 - **Admin menu:** Palloliitto players moved from Teams & events to People. Its address is the same.
 
 ## Unreleased – Bigger player cards with a picture (branch phase2/player-cards, release 0.124.0, migration 0110)

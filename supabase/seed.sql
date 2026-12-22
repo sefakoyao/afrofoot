@@ -9,6 +9,6 @@ on conflict (name) do nothing;
 insert into site_settings (key, value, is_public) values
  ('club', '{"name":"Afro Foot Club","legal_name":"Afro Foot Club ry","tagline":"Where the world plays as one, and grows as one","founded":2020,"country":"Finland","fifa_id":"149PZFE"}', true),
  ('contact', '{"email":"info@afrofoot.club","phone":"+358 50 477 3030","contact_person":"Sefako Yao, GM"}', true),
- ('social', '{"facebook":"https://facebook.com/afrofootclub","twitter":"https://twitter.com/AfroFootClub","instagram":"https://instagram.com/afrofootclub"}', true),
+ ('social', '{"facebook":"https://www.facebook.com/afrofootclub","twitter":"https://x.com/AfroFootClub","instagram":"https://www.instagram.com/afrofootfc/"}', true),
  ('locale', '{"timezone":"Europe/Helsinki","currency":"EUR","languages":["en","fi","fr"]}', true)
 on conflict (key) do nothing;
