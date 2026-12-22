@@ -49,41 +49,37 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <HeroSlider
+        photo={{ src: '/images/hero-squad.jpg', alt: t('hero_photo_alt') }}
         labels={{ prev: t('hs_prev'), next: t('hs_next'), pause: t('hs_pause'), play: '▶' }}
         slides={[
-          <div key="intro" className="grid items-center gap-8 md:grid-cols-[1.2fr_1fr]">
-            <div className="grid gap-6">
-              <span className="w-fit rounded-full bg-accent px-3 py-1 text-xs font-bold text-on-accent">{t('since')}</span>
-              <h1 className="font-display text-5xl font-black leading-[1.02] md:text-7xl">
-                {t('h1a')} <span className="text-accent">{t('h1b')}</span> {t('h1c')}
-              </h1>
-              <div className="flex flex-wrap gap-3">
-                <Link href="/join" className="rounded-full bg-accent px-7 py-3 font-display font-bold text-on-accent hover:brightness-110">{t('join')}</Link>
-                <Link href="/sponsors#enquiry" className="rounded-full border-2 border-white px-7 py-3 font-display font-bold hover:bg-white hover:text-black">{t('partner')}</Link>
-                <Link href="/join#tryout" className="rounded-full border-2 border-white px-7 py-3 font-display font-bold hover:bg-white hover:text-black">{t('btn_tr')}</Link>
-              </div>
-              <dl className="flex flex-wrap gap-x-10 gap-y-3">
-                {([['100+', 'players'], ['40+', 'nations'], ['2020', 'founded']] as const).map(([n, k]) => (
-                  <div key={k}><dt className="font-display text-4xl font-black text-accent">{n}</dt><dd className="text-white/70">{t(k)}</dd></div>
-                ))}
-              </dl>
+          <div key="intro" className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-x-10">
+            <span className="w-fit rounded-full bg-accent px-3 py-1 text-xs font-bold text-on-accent lg:col-span-2">{t('since')}</span>
+            <h1 className="text-balance font-display text-[2.75rem] font-black leading-[1.04] md:text-6xl lg:col-span-2 lg:text-[clamp(2.5rem,4.1vw,3rem)]">
+              {t('h1a')} <span className="text-accent">{t('h1b')}</span> {t('h1c')}
+            </h1>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/join" className="rounded-full bg-accent px-7 py-3 font-display font-bold text-on-accent hover:brightness-110">{t('join')}</Link>
+              <Link href="/sponsors#enquiry" className="rounded-full border-2 border-white px-7 py-3 font-display font-bold hover:bg-white hover:text-black">{t('partner')}</Link>
+              <Link href="/join#tryout" className="rounded-full border-2 border-white px-7 py-3 font-display font-bold hover:bg-white hover:text-black">{t('btn_tr')}</Link>
             </div>
-            <div className="relative hidden aspect-[4/3] overflow-hidden rounded-card md:block">
-              <Image src="/images/hero-team.jpg" alt={t('hero_photo_alt')} fill sizes="(min-width: 768px) 40vw, 0px" className="object-cover" priority />
-            </div>
+            <dl className="flex flex-wrap gap-x-10 gap-y-3">
+              {([['100+', 'players'], ['40+', 'nations'], ['2020', 'founded']] as const).map(([n, k]) => (
+                <div key={k}><dt className="font-display text-4xl font-black text-accent">{n}</dt><dd className="text-white/70">{t(k)}</dd></div>
+              ))}
+            </dl>
           </div>,
           ...(next ? [
             <div key="next" className="grid gap-4">
               <span className="w-fit rounded-full bg-accent px-3 py-1 text-xs font-bold text-on-accent">{t('hs_k2')} · {next.tag}</span>
-              <h2 className="font-display text-5xl font-black md:text-6xl" dir="ltr">{next.label}</h2>
+              <h2 className="text-balance font-display text-[2.75rem] font-black leading-[1.04] md:text-6xl lg:text-5xl" dir="ltr">{next.label}</h2>
               <p className="text-lg text-white/80">{when.format(new Date(next.kickoff_at))}{next.place ? ` · ${next.place}` : ''}</p>
               <div><Link href="/calendar" className="inline-block rounded-full bg-accent px-7 py-3 font-display font-bold text-on-accent">{t('cal')}</Link></div>
             </div>,
           ] : [
             <div key="next" className="grid gap-4" data-next-placeholder="hero">
               <span className="w-fit rounded-full bg-accent px-3 py-1 text-xs font-bold text-on-accent">{t('hs_k2')}</span>
-              <h2 className="font-display text-5xl font-black md:text-6xl">{t('nm_soon_h')}</h2>
-              <p className="max-w-xl text-lg text-white/80">{t('nm_soon_p')}</p>
+              <h2 className="text-balance font-display text-[2.75rem] font-black leading-[1.04] md:text-6xl lg:text-5xl">{t('nm_soon_h')}</h2>
+              <p className="max-w-xl text-lg text-white/80 lg:max-w-3xl">{t('nm_soon_p')}</p>
               <div className="flex flex-wrap gap-3">
                 <Link href="/calendar" className="rounded-full bg-accent px-7 py-3 font-display font-bold text-on-accent">{t('cal')}</Link>
                 <Link href="/join#tryout" className="rounded-full border-2 border-white px-7 py-3 font-display font-bold">{t('btn_tr')}</Link>
@@ -93,7 +89,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           ...(results[0] ? [
             <div key="result" className="grid gap-4">
               <span className="w-fit rounded-full bg-accent px-3 py-1 text-xs font-bold text-on-accent">{t('hs_k3')} · {results[0].tag}</span>
-              <h2 className="font-display text-5xl font-black md:text-6xl" dir="ltr" data-latest-result>{results[0].label} <span className="text-accent">{results[0].score}</span></h2>
+              <h2 className="text-balance font-display text-[2.75rem] font-black leading-[1.04] md:text-6xl lg:text-5xl" dir="ltr" data-latest-result>{results[0].label} <span className="text-accent">{results[0].score}</span></h2>
               <p className="text-lg text-white/80">{day.format(new Date(results[0].kickoff_at))}</p>
               <div className="flex flex-wrap gap-3">
                 {results[0].href ? <Link href={results[0].href} className="rounded-full bg-accent px-7 py-3 font-display font-bold text-on-accent" data-hero-game>{t('md_details')}</Link> : null}
@@ -103,8 +99,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           ] : []),
           <div key="tryout" className="grid gap-4">
             <span className="w-fit rounded-full bg-accent px-3 py-1 text-xs font-bold text-on-accent">{t('hs_k4')}</span>
-            <h2 className="font-display text-5xl font-black md:text-6xl">{t('n3')}</h2>
-            <p className="max-w-xl text-lg text-white/80">{t('n3b')}</p>
+            <h2 className="text-balance font-display text-[2.75rem] font-black leading-[1.04] md:text-6xl lg:text-5xl">{t('n3')}</h2>
+            <p className="max-w-xl text-lg text-white/80 lg:max-w-3xl">{t('n3b')}</p>
             <div className="flex flex-wrap gap-3">
               <Link href="/join#tryout" className="rounded-full bg-accent px-7 py-3 font-display font-bold text-on-accent">{t('btn_tr')}</Link>
               <Link href="/join" className="rounded-full border-2 border-white px-7 py-3 font-display font-bold">{t('join')}</Link>
