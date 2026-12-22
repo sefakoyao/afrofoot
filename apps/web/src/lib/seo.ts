@@ -89,7 +89,7 @@ export function jsonLd(data: unknown): string {
  */
 const SOCIAL_BASE = [
   'https://www.facebook.com/afrofootclub', 'https://www.instagram.com/afrofootfc/', 'https://www.linkedin.com/company/afrofootclub',
-  'https://www.tiktok.com/@afrofootclub', 'https://x.com/AfroFootClub',
+  'https://www.tiktok.com/@afrofootclub', 'https://x.com/AfroFootClub', 'https://www.youtube.com/@AfroFootClub',
 ];
 export const SOCIAL_LINKS: string[] = [...new Set([...SOCIAL_BASE, ...(process.env.NEXT_PUBLIC_SOCIAL_LINKS ?? '').split(',').map((x) => x.trim())]
   .filter((u) => /^https:\/\/[^\s]+$/.test(u)))];
