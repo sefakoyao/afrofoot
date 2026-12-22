@@ -3,7 +3,7 @@ import { LOCALE_LABELS, type Locale } from '@afrofoot/i18n';
 import { CLUB_EMAIL, encodeEmail } from '@afrofoot/ui/email';
 import { ProtectedEmail } from '@afrofoot/ui/protected-email';
 import { Faq } from '@/components/Faq';
-import { ButtonLink, Card, Check, H2, Section, Tag } from '@/components/Page';
+import { ButtonLink, Check, H2, Section, Tag } from '@/components/Page';
 import { FORM_KEYS, JUNIOR_KEYS, pick } from '@/lib/labels';
 import { JUNIOR_YEARS } from '@/lib/schemas';
 import { JuniorGlance } from './JuniorGlance';
@@ -11,6 +11,8 @@ import { JuniorHelp } from './JuniorHelp';
 import { JuniorInterestForm } from './JuniorInterestForm';
 import { JuniorScreenFree } from './JuniorScreenFree';
 import { JuniorSteps } from './JuniorSteps';
+import { JuniorTogether, JuniorWhy } from './JuniorTogether';
+import { LivelyPicture } from './LivelyPictures';
 import { KidsPlaying, PitchBackdrop } from './JuniorsArt';
 
 /** The Olympic Committee's digital recommendations for children's sport (April 2026), in Finnish and in English. */
@@ -69,25 +71,15 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
       </Section>
 
       <Section id="why">
-        <div className="grid gap-6 rounded-[32px] bg-[#e9f7e6] p-6 text-ink-950 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:p-8">
-          <div>
-            <h2 className="font-display text-3xl font-extrabold text-[#25791a]">{t('jr_whyH')}</h2>
-            <p className="mt-3 text-lg">{t('jr_whyLead')}</p>
-          </div>
-          <dl className="grid grid-cols-2 gap-4">
-            {[['2020', 'jr_s1', 'bg-gold'], ['100+', 'jr_s2', 'bg-accent'], ['40+', 'jr_s3', 'bg-accent'], ['4', 'jr_s4', 'bg-gold']].map(([v, k, cls]) => (
-              <div key={k} className={`rounded-[24px] p-4 ${cls}`}><dt className="sr-only">{t(k as never)}</dt><dd><span className="block font-display text-4xl font-black">{v}</span><span className="text-sm font-semibold">{t(k as never)}</span></dd></div>
-            ))}
-          </dl>
-        </div>
+        <H2>{t('jr_whyH')}</H2>
+        <p className="mt-2 max-w-3xl text-muted">{t('jr_whyLead')}</p>
+        <JuniorWhy cheer={t('jr_cheer')} facts={([['2020', 'cake'], ['100+', 'team'], ['40+', 'globe'], ['4', 'talk']] as const).map(([value, art], i) => ({ value, text: t(`jr_s${i + 1}` as never), icon: <LivelyPicture name={art} /> }))} />
       </Section>
 
       <Section id="girls-and-boys">
         <H2>{t('jr_gbH')}</H2>
         <p className="mt-2 max-w-3xl text-muted">{t('jr_gbLead')}</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => <Card key={i}><b className="font-display">{t(`jr_gb${i}` as never)}</b><p className="mt-1 text-sm text-muted">{t(`jr_gb${i}_v` as never)}</p></Card>)}
-        </div>
+        <JuniorTogether pass={t('jr_st_pass')} points={(['womancoach', 'friends', 'goal', 'girls'] as const).map((art, i) => ({ title: t(`jr_gb${i + 1}` as never), text: t(`jr_gb${i + 1}_v` as never), icon: <LivelyPicture name={art} /> }))} />
       </Section>
 
       <Section id="safety">
