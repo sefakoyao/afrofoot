@@ -684,7 +684,7 @@
     "tr_req": "* required",
     "sq_h": "Meet the squad",
     "sq_all": "All",
-    "sq_hint": "Tap a card to see the stats.",
+    "sq_hint": "Point at or tap a player for more stats.",
     "cd_h": "Kick-off in",
     "cd_d": "days",
     "cd_hr": "hours",
@@ -1456,7 +1456,13 @@
     "sq_contact": "Contact the club about this player",
     "sq_season": "{season} season",
     "sq_value": "Value {value}",
-    "jr_kidH": "Let’s play football!"
+    "jr_kidH": "Let’s play football!",
+    "sq_more": "More stats for {name}",
+    "sq_minutes": "Minutes",
+    "sq_gpg": "Goals per game",
+    "sq_clean": "Clean sheets",
+    "sq_allGames": "All-time games",
+    "sq_allGoals": "All-time goals"
   },
   "admin": {
     "navOverview": "Overview",
@@ -1896,7 +1902,13 @@
     "webSaved": "Saved. The website shows the change within a minute.",
     "birthDate": "Birth date",
     "birthAskAdmin": "Wrong? Contact the club.",
-    "e_photoNoAccount": "This player has no app account yet, so the photo cannot be saved."
+    "e_photoNoAccount": "This player has no app account yet, so the photo cannot be saved.",
+    "wpTitle": "Website picture",
+    "wpAgree": "The player agreed to this picture on the public website (a guardian for under-18s).",
+    "wpNote": "Best: a portrait photo, head and shoulders, with some space above the head. Without a picture the card shows the club shirt.",
+    "wpSaved": "Saved. The website shows it within a minute.",
+    "wpRemoved": "Picture removed from the website.",
+    "wpAgreeFirst": "Tick that the player agreed first."
   },
   "teams": {
     "title": "Teams",

@@ -684,7 +684,7 @@
     "tr_req": "* pakollinen",
     "sq_h": "Tutustu joukkueeseen",
     "sq_all": "Kaikki",
-    "sq_hint": "Napauta korttia nähdäksesi tilastot.",
+    "sq_hint": "Vie osoitin pelaajan päälle tai napauta, niin näet lisää tilastoja.",
     "cd_h": "Ottelun alkuun",
     "cd_d": "pv",
     "cd_hr": "h",
@@ -1456,7 +1456,13 @@
     "sq_contact": "Ota yhteyttä seuraan tästä pelaajasta",
     "sq_season": "Kausi {season}",
     "sq_value": "Arvo {value}",
-    "jr_kidH": "Pelataan jalkapalloa!"
+    "jr_kidH": "Pelataan jalkapalloa!",
+    "sq_more": "Lisää tilastoja: {name}",
+    "sq_minutes": "Minuutit",
+    "sq_gpg": "Maalia / ottelu",
+    "sq_clean": "Nollapelit",
+    "sq_allGames": "Kaikki ottelut",
+    "sq_allGoals": "Kaikki maalit"
   },
   "admin": {
     "navOverview": "Yleiskatsaus",
@@ -1896,7 +1902,13 @@
     "webSaved": "Tallennettu. Muutos näkyy verkkosivuilla minuutin kuluessa.",
     "birthDate": "Syntymäaika",
     "birthAskAdmin": "Väärin? Ota yhteys seuraan.",
-    "e_photoNoAccount": "Pelaajalla ei ole vielä sovellustiliä, joten kuvaa ei voi tallentaa."
+    "e_photoNoAccount": "Pelaajalla ei ole vielä sovellustiliä, joten kuvaa ei voi tallentaa.",
+    "wpTitle": "Kuva verkkosivuille",
+    "wpAgree": "Pelaaja on antanut luvan näyttää tämän kuvan julkisilla verkkosivuilla (alle 18-vuotiaalla huoltaja).",
+    "wpNote": "Paras on pystykuva, jossa näkyvät pää ja hartiat ja pään yläpuolella on hieman tilaa. Ilman kuvaa kortissa näkyy seuran paita.",
+    "wpSaved": "Tallennettu. Kuva näkyy verkkosivuilla minuutin sisällä.",
+    "wpRemoved": "Kuva on poistettu verkkosivuilta.",
+    "wpAgreeFirst": "Merkitse ensin, että pelaaja on antanut luvan."
   },
   "teams": {
     "title": "Joukkueet",

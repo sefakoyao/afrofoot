@@ -3,6 +3,13 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Bigger player cards with a picture (branch phase2/player-cards, release 0.124.0, migration 0110)
+- **Meet the squad** (Team page): bigger cards, four in a row at most (three on a tablet, one on a phone), with the shirt number on the player's picture and games, goals and assists below.
+- Pointing at a card, tapping it or pressing Enter opens **more stats**: minutes, goals per game (clean sheets for goalkeepers), all-time games and goals. A number the club does not have is left out; minutes and clean sheets show only when every game Palloliitto counts is recorded in the app.
+- **No yellow or red cards** in the squad: opponents could use them against the team. They are not in the website's squad data either.
+- **Website picture** (Admin → Palloliitto players): an admin adds, changes or removes each player's public picture, after ticking that the player (a guardian for an under-18) agreed. It is separate from the private profile photo. Without one the card shows the club shirt.
+- A player whom Palloliitto lists with number 0 has no number on the card and comes last.
+
 ## Unreleased – Livelier juniors page (branch phase2/juniors-lively, release 0.123.0, no migration)
 - **The group at a glance:** five pictures to tap and a big scene that changes. Parents can tap their child's birth year, winter or summer for the venue, and the age for the planned fee. The week with two training evenings is marked as an example, as the days are not decided.
 - **How it starts:** a pitch where the ball is passed from step 1 to step 4 towards the goal (mirrored in Arabic).

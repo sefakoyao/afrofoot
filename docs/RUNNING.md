@@ -223,6 +223,7 @@ The team page refreshes every minute.
 2. **Admin → League table → Update the league table now:** fetches the roster again, so removed or inactive players are marked and positions are stored in the club's four words.
 3. www.afrofoot.club/team#squad then lists every player on the current roster (refreshes every minute).
 4. A player who prefers not to be listed: **My profile → Remove me from the club website** (needs their account linked under Admin → Palloliitto players), or an admin clicks **Hide** on that page.
+5. A picture on a player's card: **Admin → Palloliitto players**, tick that the player agreed (a guardian for an under-18), then **Add a photo**. When a player changes their mind: **Remove photo**; the file is deleted too.
 
 ## 3u. All-time top scorers (migration 0043, release 0.31.0)
 1. **Database:** paste `supabase/migrations/20260101000043_top_scorers.sql` into Supabase → SQL Editor (project of the website) and run it once (after 0042).
