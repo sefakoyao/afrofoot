@@ -18,6 +18,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
+    qualities: [75, 88], // 88: the home page hero
     remotePatterns: storageHosts.map((u) => ({ protocol: u.protocol.replace(':', '') as 'http' | 'https', hostname: u.hostname, port: u.port, pathname: '/storage/v1/object/public/**' })),
   },
   env: { NEXT_PUBLIC_RELEASE: release, NEXT_PUBLIC_COMMIT: commit },
@@ -28,6 +29,9 @@ const config: NextConfig = {
       { source: '/category/:path*', destination: '/news', permanent: true },
       { source: '/tag/:path*', destination: '/news', permanent: true },
       { source: '/feed', destination: '/news', permanent: false },
+      // the pictures of link previews until release 0.130.0, still named in links shared before
+      { source: '/og-image.jpg', destination: '/images/share-club.jpg', permanent: true },
+      { source: '/images/hero-team.jpg', destination: '/images/share-club.jpg', permanent: true },
     ];
   },
   async headers() {

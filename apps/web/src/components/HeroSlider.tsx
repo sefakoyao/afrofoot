@@ -28,7 +28,7 @@ export function HeroSlider({ slides, labels, photo }: { photo: { src: string; al
   return (
     <section className="relative isolate overflow-hidden bg-ink-950 text-white" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
       <div className="absolute inset-x-0 top-0 -z-10 aspect-[16/10] lg:inset-0 lg:aspect-auto" data-hero-photo>
-        <Image src={photo.src} alt={photo.alt} fill sizes="100vw" priority className="object-cover object-[50%_38%]" />
+        <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 100vw, 112vw" quality={88} priority className="object-cover object-[50%_38%]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,rgb(11_15_10)_100%)] lg:bg-[linear-gradient(180deg,rgb(5_12_5/.12)_0%,rgb(5_12_5/.05)_36%,rgb(5_12_5/.8)_62%,rgb(5_12_5/.96)_100%)]" aria-hidden />
       </div>
       <div className="mx-auto grid max-w-6xl px-4 pb-24 pt-[60vw] lg:pt-[min(27vw,27rem)]">

@@ -23,7 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMeta({
     locale, path: `/news/${slug}`, title,
     description: excerpt || plainText(post.body_md ?? '') || title,
-    image: { url: img.src, alt: title },
+    // without a cover: the club's sharing picture (the page's stand-in photo is too heavy for chat apps)
+    image: post.cover_path ? { url: img.src, alt: title } : undefined,
     article: { publishedTime: post.published_at },
   });
 }

@@ -5,7 +5,12 @@ import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from '@afrofoot/i18n';
 /** Public address of the website, used for canonical links, the sitemap and link previews. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.afrofoot.club').replace(/\/$/, '');
 export const SITE_NAME = 'Afro Foot Club';
-export const OG_IMAGE = { url: '/og-image.jpg', width: 1200, height: 630, alt: 'Afro Foot Club' };
+/**
+ * Link previews (1200 × 630). Chat apps show only a square from the middle in small previews, so what matters is there.
+ * Apps keep a preview by its address: give a changed picture a new file name.
+ */
+export const OG_IMAGE = { url: '/images/share-club.jpg', width: 1200, height: 630, alt: 'Afro Foot Club' };
+export const OG_JUNIORS = { ...OG_IMAGE, url: '/images/share-juniors.jpg' };
 
 const OG_LOCALE: Record<Locale, string> = { en: 'en_GB', fi: 'fi_FI', fr: 'fr_FR', ar: 'ar_AR' };
 
@@ -57,9 +62,9 @@ export function pageMeta({ locale, path, title, description, image, article }: P
 }
 
 /** Metadata of a fixed page from two message keys (title and description) in the "site" namespace. */
-export async function staticPageMeta(locale: string, path: string, titleKey: string | null, descKey: string): Promise<Metadata> {
+export async function staticPageMeta(locale: string, path: string, titleKey: string | null, descKey: string, image?: PageMetaInput['image']): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'site' });
-  return pageMeta({ locale, path, title: titleKey ? t(titleKey as 'seo_home') : undefined, description: t(descKey as 'seo_home') });
+  return pageMeta({ locale, path, title: titleKey ? t(titleKey as 'seo_home') : undefined, description: t(descKey as 'seo_home'), image });
 }
 
 /** Plain text of a Markdown article, for a description when the post has no excerpt. */

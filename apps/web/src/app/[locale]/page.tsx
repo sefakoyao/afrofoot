@@ -49,7 +49,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <HeroSlider
-        photo={{ src: '/images/hero-squad-2.jpg', alt: t('hero_photo_alt') }}
+        photo={{ src: '/images/hero-squad-3.jpg', alt: t('hero_photo_alt') }}
         labels={{ prev: t('hs_prev'), next: t('hs_next'), pause: t('hs_pause'), play: '▶' }}
         slides={[
           <div key="intro" className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-x-10">
