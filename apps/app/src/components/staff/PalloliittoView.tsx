@@ -14,7 +14,7 @@ type AppPlayer = { id: string; first_name: string; last_name: string; website_hi
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).sort().join(' ');
 
 /**
- * Teams & events → Palloliitto players (migration 0041): the players registered with Palloliitto. Admins link each one to
+ * Admin → People, coach → Teams & events: Palloliitto players (migration 0041): the players registered with Palloliitto. Admins link each one to
  * the app player (a same-name player is suggested, nothing is linked until saved) and hide or show them on the website;
  * coaches see the list, numbers, goals and who is linked (RLS: coach_read; only admins write).
  */

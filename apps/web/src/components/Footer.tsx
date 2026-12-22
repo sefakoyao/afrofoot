@@ -4,6 +4,7 @@ import { CLUB_EMAIL, encodeEmail } from '@afrofoot/ui/email';
 import { FifaBadge } from '@afrofoot/ui/fifa-badge';
 import { ProtectedEmail } from '@afrofoot/ui/protected-email';
 import { CRAFTED_BY, releaseLabel, yearNow } from '@afrofoot/ui/release';
+import { SocialIcon } from '@/components/SocialIcon';
 import { Link } from '@/i18n/routing';
 import { SOCIAL_LINKS, socialName } from '@/lib/seo';
 
@@ -31,7 +32,10 @@ export async function Footer() {
             <p className="mt-2 text-white/80"><ProtectedEmail code={encodeEmail(CLUB_EMAIL)} fallback={t('mail_js')} className="hover:text-accent" /><br /><a href="tel:+358504773030" className="hover:text-accent" dir="ltr">+358 50 477 3030</a></p>
             {SOCIAL_LINKS.length ? (
               <p className="mt-3 flex flex-wrap gap-2" data-social-links>
-                {SOCIAL_LINKS.map((u) => <a key={u} href={u} target="_blank" rel="noopener me" className="rounded-full border border-white/30 px-3 py-1 text-sm font-semibold text-white/90 hover:border-accent hover:text-accent">{socialName(u)}</a>)}
+                {SOCIAL_LINKS.map((u) => (
+                  <a key={u} href={u} target="_blank" rel="noopener me" aria-label={socialName(u)} title={socialName(u)}
+                    className="grid size-11 place-items-center rounded-full border border-white/30 text-white hover:border-accent hover:bg-accent hover:text-on-accent"><SocialIcon name={socialName(u)} /></a>
+                ))}
               </p>
             ) : null}
           </div>

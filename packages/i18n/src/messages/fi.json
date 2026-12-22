@@ -212,7 +212,7 @@
     "country": "Maa"
   },
   "public": {
-    "tagline": "Missä maailma pelaa yhtenä.",
+    "tagline": "Missä maailma pelaa yhtenä ja kasvaa yhtenä",
     "nextMatch": "Seuraava ottelu",
     "standings": "Sarjataulukko",
     "partners": "Kumppanimme",
@@ -337,8 +337,8 @@
     "n_contact": "Yhteystiedot",
     "since": "Suomi · vuodesta 2020",
     "h1a": "Missä maailma",
-    "h1b": "pelaa",
-    "h1c": "yhtenä.",
+    "h1b": "pelaa yhtenä",
+    "h1c": "ja kasvaa yhtenä",
     "lead": "Seura ilman kansallisuutta ja väriä: yli 100 pelaajaa yli 40 kansalaisuudesta, yhdistettynä jalkapallolla.",
     "join": "Liity seuraan",
     "partner": "Ryhdy kumppaniksi",
