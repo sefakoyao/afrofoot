@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – New pictures in link previews and a sharper home page photo (branch phase2/share-pictures, release 0.130.0, no migration)
+- **Sharing a link** (WhatsApp, Messages, Facebook, LinkedIn, X): the juniors page shows the drawn children, every other page the current team photo, both with the club's crest. News articles still show their own cover.
+- **The old photo is gone** from the website; news posts without a cover use the current team photo. The old addresses lead to the new picture.
+- **Home page:** the team photo is sharper: prepared larger and gently sharpened from the club's file, with lighter compression, and in the right size for phones.
+
 ## Unreleased – Juniors: livelier "Why Afro Foot Club" and "Girls and boys play together" (branch phase2/junior-lively, release 0.129.0, no migration)
 - **Juniors page:** both sections have the look of "Phones away, football on": children on the pitch, a button (cheer, pass the ball) and a drawn icon for each point. The icons move once when they come into view, and again when touched; nothing moves for visitors who prefer reduced motion. The texts are the same.
 

@@ -6,7 +6,7 @@ import { getPublicClient } from './supabase';
 export interface Post { id: string; slug: string; title: string; excerpt: string | null; body_md?: string; cover_path: string | null; published_at: string; translations: Translations | null }
 
 /** Club photos used until a post has its own cover picture. */
-const FALLBACKS = ['/images/hero-team.jpg', '/images/montel-deal.jpg'];
+const FALLBACKS = ['/images/hero-squad-3.jpg', '/images/montel-deal.jpg'];
 
 /**
  * Cover picture: a picture shipped with the site ("/news/…", e.g. the articles imported from the old website), the uploaded
