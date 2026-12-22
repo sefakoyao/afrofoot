@@ -9,8 +9,15 @@ import { JUNIOR_YEARS } from '@/lib/schemas';
 import { JuniorGlance } from './JuniorGlance';
 import { JuniorHelp } from './JuniorHelp';
 import { JuniorInterestForm } from './JuniorInterestForm';
+import { JuniorScreenFree } from './JuniorScreenFree';
 import { JuniorSteps } from './JuniorSteps';
 import { KidsPlaying, PitchBackdrop } from './JuniorsArt';
+
+/** The Olympic Committee's digital recommendations for children's sport (April 2026), in Finnish and in English. */
+const SCREEN_FREE_SOURCE = {
+  fi: 'https://www.olympiakomitea.fi/ajankohtaista/uutiset/digisuositukset-lasten-urheilu-ja-liikuntaharrastuksiin-harrastukset-ovat-ruudutonta-aikaa/',
+  en: 'https://www.olympiakomitea.fi/en/current/news/digital-recommendations-for-childrens-sports-and-physical-activity-leisure-time-should-be-screen-free/',
+};
 
 /**
  * Afro Foot Club Juniors (Myllypuro, girls and boys aged 6–9, from April 2027), from the club's project plan. Public since
@@ -99,6 +106,13 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
         </div>
       </Section>
 
+      <Section id="screen-free">
+        <H2>{t('jr_sfH')}</H2>
+        <p className="mt-2 max-w-3xl text-muted">{t('jr_sfLead')}</p>
+        <JuniorScreenFree labels={lively} />
+        <p className="mt-4 text-sm"><a href={locale === 'fi' ? SCREEN_FREE_SOURCE.fi : SCREEN_FREE_SOURCE.en} target="_blank" rel="noopener" className="font-semibold text-pitch underline underline-offset-2" data-screen-free-source>{t('jr_sfLink')} ↗</a></p>
+      </Section>
+
       <Section id="register">
         <div className="grid gap-6 rounded-card border-2 border-accent bg-raised p-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:p-8" data-juniors-register>
           <div className="grid content-start gap-3">
@@ -120,7 +134,7 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
 
       <Section id="faq">
         <H2>{t('jr_faqH')}</H2>
-        <div className="mt-4"><Faq items={[1, 2, 3, 4, 5, 6].map((i) => ({ q: t(`jr_q${i}` as never), a: t(`jr_a${i}` as never) }))} /></div>
+        <div className="mt-4"><Faq items={[1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ q: t(`jr_q${i}` as never), a: t(`jr_a${i}` as never) }))} /></div>
         <div className="mt-6 flex flex-wrap gap-3">
           <ButtonLink href="#register">{t('jr_cta1')} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></ButtonLink>
           <ButtonLink href="/contact" ghost>{t('jr_ask')}</ButtonLink>

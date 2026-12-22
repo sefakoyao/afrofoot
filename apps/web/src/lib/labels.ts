@@ -29,6 +29,7 @@ export const JUNIOR_KEYS = [
   'jr_step1', 'jr_step1_s', 'jr_step1_v', 'jr_step2', 'jr_step2_s', 'jr_step2_v', 'jr_step3', 'jr_step3_s', 'jr_step3_v', 'jr_step4', 'jr_step4_s', 'jr_step4_v',
   'jr_st_pass', 'jr_st_back', 'jr_v1', 'jr_v1_v', 'jr_v2', 'jr_v2_v', 'jr_v3', 'jr_v3_v', 'jr_v4', 'jr_v4_v',
   'jr_r1', 'jr_r2', 'jr_r3', 'jr_r4', 'jr_c1', 'jr_c2', 'jr_c3', 'jr_c4',
+  'jr_sf_btn', 'jr_sf_done', 'jr_sf1', 'jr_sf1_v', 'jr_sf2', 'jr_sf2_v', 'jr_sf3', 'jr_sf3_v', 'jr_sf4', 'jr_sf4_v',
 ] as const;
 
 export const FEE_KEYS = [

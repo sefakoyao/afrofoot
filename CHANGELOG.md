@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Juniors: "Phones away, football on" (branch phase2/junior-screen-free, release 0.128.0, no migration)
+- **Juniors page:** a new block above the registration. A button puts the phone to sleep in the bag; beside it are four rules (phones in the bag, play and talk together, messages to parents, ask before photos), with a link to the Olympic Committee's recommendations.
+- **Questions from parents:** two new ones, about bringing a phone and filming at training.
+
 ## Unreleased – Home page: the better team photo (branch phase2/hero-photo, release 0.127.1, no migration)
 - The hero uses the sharper team photo; 0.127.0 went out with the first one. New file name, so no one keeps the old picture from a cache.
 
