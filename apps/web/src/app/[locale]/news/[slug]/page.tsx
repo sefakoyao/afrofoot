@@ -38,6 +38,10 @@ export default async function NewsPostPage({ params }: { params: Promise<{ local
   const date = new Intl.DateTimeFormat(LOCALE_LABELS[l].intl, { dateStyle: 'long', timeZone: 'Europe/Helsinki' }).format(new Date(post.published_at));
   const img = cover(post, 0);
   const title = localized(post.title, post.translations, l, 'title');
+  // an article published with a poster has its own first lines as the excerpt: don't print them twice
+  const bare = (x: string) => x.replace(/\s+/g, '');
+  const excerpt = post.excerpt ? localized(post.excerpt, post.translations, l, 'excerpt') : '';
+  const intro = excerpt && !bare(post.body_md ?? '').startsWith(bare(excerpt)) ? excerpt : null;
   const abs = (u: string) => (u.startsWith('http') ? u : SITE_URL + u);
   const article = {
     '@context': 'https://schema.org', '@type': 'NewsArticle',
@@ -59,7 +63,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ local
         ) : <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-card">
           <Image src={img.src} alt="" fill sizes="(min-width: 768px) 768px, 100vw" className="object-cover" priority />
         </div>}
-        {post.excerpt ? <p dir="auto" className="mt-6 text-xl text-muted">{localized(post.excerpt, post.translations, l, 'excerpt')}</p> : null}
+        {intro ? <p dir="auto" className="mt-6 text-xl text-muted" data-article-intro>{intro}</p> : null}
         <ArticleBody markdown={post.body_md ?? ''} />
       </article>
     </Section>

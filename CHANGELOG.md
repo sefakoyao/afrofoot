@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – News: green background, no emojis (branch phase2/news-background, release 0.126.0, no migration)
+- **News cards:** a poster stands on the club's green background instead of a blurred copy of itself (home page and News page).
+- **Articles on the website** show no emojis, and "fancy" letters pasted from social media become ordinary letters (`apps/web/src/lib/plain-post.ts`). Saved articles and social media posts are unchanged. The writing assistant no longer puts emojis in website articles.
+- **Article page:** the opening of a poster article is no longer printed twice.
+- **Typeface:** the website always ends up in the club's font; before, a slow first visit stayed in a look-alike.
+
 ## Unreleased – New slogan, social icons, Palloliitto players under People (branch phase2/slogan-footer, release 0.125.0, no migration)
 - **Slogan** on the home page: "Where the world plays as one, and grows as one" (also in Finnish and Arabic; the French page keeps the English slogan, as before).
 - **Footer:** Facebook, Instagram, LinkedIn, TikTok and X as round icons without names (the name is read out by screen readers and shows on hover).

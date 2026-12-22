@@ -46,7 +46,7 @@ Rules:
   - tiktok: one short line per language and 3-6 hashtags including #afrofootclub. No link.
   - linkedin: 2-4 sentences per language in a slightly more formal tone (community, volunteers, partners), ending with the article link written exactly as {link}.
   - x: one post of at most 200 characters in total: one short sentence in Finnish, one in English, then {link} and #afrofootclub.
-- Use emojis sparingly (at most 2 per post). No hashtags in the website article.`;
+- Social posts: use emojis sparingly (at most 2 per post). The website article has no emojis and no hashtags.`;
 
 let client: Anthropic | null = null;
 // read at request time (a computed key, so the value is never fixed at build time) and trimmed

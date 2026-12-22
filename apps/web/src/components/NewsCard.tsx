@@ -22,9 +22,9 @@ export function NewsCard({ post, index, locale, date, readMore, variant, badge }
     <article className={`group overflow-hidden rounded-card border border-line bg-raised shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none ${side ? 'grid grid-cols-[7.5rem_minmax(0,1fr)] sm:grid-cols-[10rem_minmax(0,1fr)]' : 'flex flex-col'}`} data-news-card={variant ?? 'card'}>
       <Link href={`/news/${post.slug}`} className={`relative block overflow-hidden ${side ? 'min-h-40' : lead ? 'aspect-[16/10] md:aspect-auto md:h-80' : 'aspect-[16/9]'}`} tabIndex={-1} aria-hidden>
         {img.poster ? (
-          // a published poster: whole, over a blurred copy of itself (never cropped); the copy is tiny, it is blurred anyway
+          // a published poster: whole, over the club's green background (never cropped)
           <>
-            <Image src={img.src} alt="" fill sizes="64px" quality={40} priority={first} className="scale-110 object-cover opacity-70 blur-xl" />
+            <Image src="/images/news-background.jpg" alt="" fill sizes={sizes} priority={first} className="object-cover" data-card-background />
             <Image src={img.src} alt="" fill sizes={sizes} priority={first} className="object-contain drop-shadow-2xl transition duration-500 group-hover:scale-105 motion-reduce:transition-none" data-card-poster />
           </>
         ) : <Image src={img.src} alt="" fill sizes={sizes} priority={first} className="object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none" />}
