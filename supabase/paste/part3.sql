@@ -1,5 +1,5 @@
 -- Afro Foot 2.0 database setup, part 3 of 3. Paste into Supabase > SQL Editor and click Run. Run the parts in order, once each.
--- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, 20260101000092_expense_receipts.sql, 20260101000093_mobilepay.sql, 20260101000094_pitch_watch.sql, 20260101000095_merge_keeps_logins.sql, 20260101000096_merge_contracts.sql, 20260101000097_media_library.sql, 20260101000098_match_lineups.sql, 20260101000099_event_signups.sql, 20260101000100_player_pass.sql, 20260101000101_player_fa_id.sql, 20260101000102_remove_social_post.sql, 20260101000103_pass_photo_frame.sql, 20260101000104_match_streams.sql, 20260101000105_live_posts.sql, 20260101000106_rejoin_replies.sql, 20260101000107_junior_interest.sql, 20260101000108_site_texts.sql, 20260101000109_squad_cards.sql, seed.sql
+-- Contains: 20260101000015_locations_events_enrolment.sql, 20260101000016_versions_revisions.sql, 20260101000017_membership_fees.sql, 20260101000018_release_0_11_0.sql, 20260101000019_fees_invoices_sponsor_packages.sql, 20260101000020_release_0_12_1.sql, 20260101000021_insurance_prices.sql, 20260101000022_fee_status_signin_block.sql, 20260101000023_lineup_templates.sql, 20260101000024_phone_country_code.sql, 20260101000025_enrolment_nationality_code.sql, 20260101000026_release_0_15_0.sql, 20260101000027_automatic_invoices.sql, 20260101000028_code_of_conduct.sql, 20260101000029_event_replies.sql, 20260101000030_player_contracts.sql, 20260101000031_match_day.sql, 20260101000032_lineup_board.sql, 20260101000033_social_sign_in.sql, 20260101000034_events_public_schedule.sql, 20260101000035_phone_sign_up.sql, 20260101000036_invoice_after_consents.sql, 20260101000037_automatic_contracts.sql, 20260101000038_amateur_contract.sql, 20260101000039_saved_places.sql, 20260101000040_federation_sync.sql, 20260101000041_squad_consent_stats.sql, 20260101000042_squad_from_palloliitto.sql, 20260101000043_top_scorers.sql, 20260101000044_signin_help.sql, 20260101000045_player_coach.sql, 20260101000046_requests_inbox.sql, 20260101000047_match_details.sql, 20260101000048_email_notifications.sql, 20260101000049_football_quiz.sql, 20260101000050_quiz_more.sql, 20260101000051_signin_log.sql, 20260101000052_contract_signatory.sql, 20260101000053_past_due_lines.sql, 20260101000054_finance.sql, 20260101000055_balance_invoices.sql, 20260101000056_partial_payments.sql, 20260101000057_shirt_numbers.sql, 20260101000058_contact_robot_check.sql, 20260101000059_shirt_set.sql, 20260101000060_invoice_schedule.sql, 20260101000061_opponents.sql, 20260101000062_event_tasks.sql, 20260101000063_season_invoices.sql, 20260101000064_content_assistant.sql, 20260101000065_merge_accounts.sql, 20260101000066_coach_requests.sql, 20260101000067_duplicate_accounts.sql, 20260101000068_minor_contracts.sql, 20260101000069_reply_counts.sql, 20260101000070_coach_permissions.sql, 20260101000071_social_publishing.sql, 20260101000072_coach_replies.sql, 20260101000073_birth_date_self.sql, 20260101000074_publish_posters.sql, 20260101000075_admin_mfa.sql, 20260101000076_squad_planner.sql, 20260101000077_event_guests.sql, 20260101000078_merge_by_name.sql, 20260101000079_shirt_paperwork.sql, 20260101000080_site_previews.sql, 20260101000081_social_manual.sql, 20260101000082_applicant_messages.sql, 20260101000083_invoice_emails.sql, 20260101000084_player_records.sql, 20260101000085_other_invoices.sql, 20260101000086_invoice_language.sql, 20260101000087_staff_page.sql, 20260101000088_club_awards.sql, 20260101000089_sponsors_admin.sql, 20260101000090_season_top_scorer.sql, 20260101000091_event_teammates.sql, 20260101000092_expense_receipts.sql, 20260101000093_mobilepay.sql, 20260101000094_pitch_watch.sql, 20260101000095_merge_keeps_logins.sql, 20260101000096_merge_contracts.sql, 20260101000097_media_library.sql, 20260101000098_match_lineups.sql, 20260101000099_event_signups.sql, 20260101000100_player_pass.sql, 20260101000101_player_fa_id.sql, 20260101000102_remove_social_post.sql, 20260101000103_pass_photo_frame.sql, 20260101000104_match_streams.sql, 20260101000105_live_posts.sql, 20260101000106_rejoin_replies.sql, 20260101000107_junior_interest.sql, 20260101000108_site_texts.sql, 20260101000109_squad_cards.sql, 20260101000110_player_cards.sql, seed.sql
 
 
 -- ===== 20260101000015_locations_events_enrolment.sql =====
@@ -8557,6 +8557,65 @@ insert into app_releases (version, kind, title, notes, released_at) values
   'The website''s "Meet the squad" shows a card per player in the club''s poster style, with games and goals (Palloliitto) and assists from our own game records. After a game, coaches type each player''s goals and assists on the game page. Admins can enter a market value and mark a player "Open to offers" in Palloliitto → Squad; the value is shown on the website only when "Show on the website" is ticked.','2026-12-21')
 on conflict (version) do nothing;
 
+
+-- ===== 20260101000110_player_cards.sql =====
+-- 0110 Player cards with a picture and more statistics (release 0.124.0).
+--  * federation_players.website_photo: a picture for the website's "Meet the squad", uploaded by an admin (Admin →
+--    Palloliitto players) into public-media/squad/<player>/. Separate from the player's profile photo (player-photos,
+--    private). website_photo_agreed_at: when the admin confirmed that the player (a guardian for an under-18) agreed; a
+--    picture cannot be stored without it. The Palloliitto sync never touches either column.
+--  * public_squad gains photo, all-time games and goals (league and cup, as public_top_scorers), and minutes and clean
+--    sheets from the club's own game records. Those two are shown only when the records cover at least as many games as
+--    Palloliitto counts, so a season recorded in part never shows a too low number.
+--  * Yellow and red cards are deliberately left out: opponents could use them against the team.
+-- Safe to run more than once.
+
+alter table federation_players add column if not exists website_photo text;
+alter table federation_players add column if not exists website_photo_agreed_at timestamptz;
+alter table federation_players drop constraint if exists federation_players_website_photo;
+alter table federation_players add constraint federation_players_website_photo check (website_photo is null or
+  (website_photo_agreed_at is not null and website_photo ~ '^squad/[0-9]{1,12}/[0-9a-f-]{36}\.jpg$'));
+
+create or replace view public_squad as
+select fp.external_id as id, fp.display_name, fp.shirt_number, fp.position, st.goals, st.appearances, st.season as stats_season,
+  case when p.id is null then null else (
+    select coalesce(sum(ms.assists), 0)::int from match_player_stats ms join matches m on m.id = ms.match_id
+     where ms.player_id = p.id and extract(year from m.kickoff_at at time zone 'Europe/Helsinki') = coalesce(st.season, extract(year from now() at time zone 'Europe/Helsinki'))
+  ) end as assists,
+  case when p.market_value_public then p.market_value_eur end as market_value,
+  coalesce(p.open_to_offers, false) as open_to_offers,
+  fp.website_photo as photo, al.games as all_games, al.goals as all_goals, own.minutes,
+  case when fp.position = 'goalkeeper' then own.clean_sheets end as clean_sheets
+from federation_players fp
+join federation_teams ft on ft.external_id = fp.team_external_id and ft.is_club
+left join players p on p.id = fp.player_id
+left join lateral (
+  select fs.goals, fs.appearances, c.season
+  from federation_player_stats fs
+  join federation_competitions c on c.external_id = fs.competition_external_id and c.kind = 'league' and c.show_publicly
+  where fs.player_external_id = fp.external_id
+  order by c.season desc nulls last, fs.appearances desc
+  limit 1
+) st on true
+left join lateral (
+  select sum(fs.appearances)::int as games, sum(fs.goals)::int as goals
+  from federation_player_stats fs
+  join federation_competitions c on c.external_id = fs.competition_external_id and c.kind in ('league', 'cup') and c.show_publicly
+  where fs.player_external_id = fp.external_id
+) al on true
+left join lateral (
+  select sum(ms.minutes)::int as minutes, count(*) filter (where ms.clean_sheet)::int as clean_sheets
+  from match_player_stats ms join matches m on m.id = ms.match_id
+  where ms.player_id = p.id and ms.minutes > 0 and extract(year from m.kickoff_at at time zone 'Europe/Helsinki') = st.season
+  having count(*) >= st.appearances and count(*) > 0
+) own on true
+where fp.on_roster and not fp.hidden and not coalesce(p.website_hidden, false);
+grant select on public_squad to anon, authenticated;
+
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.124.0','feature','Bigger player cards with a picture',
+  'The website''s "Meet the squad" shows bigger cards, four in a row at most, with the shirt number on the player''s picture and games, goals and assists below. Pointing at or tapping a card opens more statistics. Admins add the pictures in Palloliitto → Squad, once the player has agreed.','2026-12-22')
+on conflict (version) do nothing;
 
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).

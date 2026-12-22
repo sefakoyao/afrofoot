@@ -170,3 +170,8 @@ Release-log entry only (no schema change).
 - `match_player_stats.edited_at`: set when a person changes goals or assists (trigger `stamp_edit`); `app.finalize_match_stats` keeps goals and assists of edited rows (and marks its own run with the setting `app.recompute`, so it never stamps). Fix: clean_sheet is false, not null, for a squad player without a position.
 - `public_squad` adds `assists` (sum of the linked player's `match_player_stats.assists` in the year of the shown league season; null when not linked), `market_value` (only when public) and `open_to_offers`.
 - Tests: `F25_squad_cards`.
+
+## 0110 Player cards
+- `federation_players.website_photo` (`squad/<player>/<uuid>.jpg` in public-media) with `website_photo_agreed_at`: the public picture on the website's player card, only by admins and never without the time the player's agreement was confirmed (check `federation_players_website_photo`). The sync never writes them.
+- `public_squad` adds `photo`, `all_games` and `all_goals` (league and cup), `minutes` and `clean_sheets` (goalkeepers), the last two only when the club's records cover at least as many games as Palloliitto counts. Yellow and red cards are deliberately not in the view.
+- Tests: `F26_player_cards`.

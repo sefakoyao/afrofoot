@@ -684,7 +684,7 @@
     "tr_req": "* obligatoire",
     "sq_h": "Découvrez l’équipe",
     "sq_all": "Tous",
-    "sq_hint": "Touchez une carte pour voir les stats.",
+    "sq_hint": "Survolez ou touchez un joueur pour voir plus de stats.",
     "cd_h": "Coup d’envoi dans",
     "cd_d": "jours",
     "cd_hr": "heures",
@@ -1456,7 +1456,13 @@
     "sq_contact": "Contacter le club au sujet de ce joueur",
     "sq_season": "Saison {season}",
     "sq_value": "Valeur {value}",
-    "jr_kidH": "On joue au foot !"
+    "jr_kidH": "On joue au foot !",
+    "sq_more": "Plus de stats : {name}",
+    "sq_minutes": "Minutes",
+    "sq_gpg": "Buts par match",
+    "sq_clean": "Sans but encaissé",
+    "sq_allGames": "Matchs au total",
+    "sq_allGoals": "Buts au total"
   },
   "admin": {
     "navOverview": "Vue d’ensemble",
@@ -1896,7 +1902,13 @@
     "webSaved": "Enregistré. Le site affiche le changement d’ici une minute.",
     "birthDate": "Date de naissance",
     "birthAskAdmin": "Erreur ? Contactez le club.",
-    "e_photoNoAccount": "Ce joueur n’a pas encore de compte, la photo ne peut pas être enregistrée."
+    "e_photoNoAccount": "Ce joueur n’a pas encore de compte, la photo ne peut pas être enregistrée.",
+    "wpTitle": "Photo pour le site",
+    "wpAgree": "Le joueur accepte que cette photo soit publiée sur le site public (un tuteur pour les moins de 18 ans).",
+    "wpNote": "Idéal : un portrait vertical, tête et épaules, avec un peu d’espace au-dessus de la tête. Sans photo, la carte montre le maillot du club.",
+    "wpSaved": "Enregistré. Le site l’affiche dans la minute.",
+    "wpRemoved": "Photo retirée du site.",
+    "wpAgreeFirst": "Cochez d’abord que le joueur est d’accord."
   },
   "teams": {
     "title": "Équipes",

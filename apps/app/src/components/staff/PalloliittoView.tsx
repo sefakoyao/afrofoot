@@ -2,7 +2,9 @@ import { getTranslations } from 'next-intl/server';
 import { linkFederationPlayer, setFederationPlayerHidden, setPlayerMarket } from '@/app/actions/federation';
 import { ResultBanner } from '@/components/ResultBanner';
 import { LiveStreams } from './LiveStreams';
+import { WebsitePhotoForm } from './WebsitePhotoForm';
 import type { Scope } from '@/lib/staff';
+import { mediaUrl as publicUrl } from '@/lib/media';
 import { getSupabase } from '@/lib/supabase/server';
 
 type FedPlayer = { external_id: string; display_name: string; shirt_number: number | null; position: string | null; player_id: string | null; hidden: boolean; on_roster: boolean };
@@ -28,6 +30,9 @@ export async function PalloliittoView({ sp, scope }: { sp: Record<string, string
       : supabase.from('players').select('id, first_name, last_name, website_hidden, status').neq('status', 'alumni').order('last_name'),
     supabase.from('federation_player_stats').select('player_external_id, goals, appearances'),
   ]) : [{ data: [] }, { data: [] }, { data: [] }];
+  // the website pictures (0110), read on their own: before that migration the page works without them
+  const pics = admin && supabase ? await supabase.from('federation_players').select('external_id, website_photo') : null;
+  const picture = pics && !pics.error ? new Map((pics.data as { external_id: string; website_photo: string | null }[]).map((r) => [r.external_id, r.website_photo])) : null;
   const fedPlayers = (fed ?? []) as FedPlayer[];
   const appPlayers = (app ?? []) as AppPlayer[];
   const byId = new Map(appPlayers.map((p) => [p.id, p]));
@@ -89,6 +94,8 @@ export async function PalloliittoView({ sp, scope }: { sp: Record<string, string
                     </select>
                     <button className="min-h-10 shrink-0 rounded-full bg-accent px-4 text-sm font-bold text-on-accent hover:brightness-110" data-link-save>{t('save')}</button>
                   </form>}
+                  {/* the picture on the website's player card (0110) */}
+                  {picture && f.on_roster ? <WebsitePhotoForm player={f.external_id} name={f.display_name} current={picture.get(f.external_id) ? publicUrl(picture.get(f.external_id)!) : null} /> : null}
                   {/* the market value and "Open to offers" (0109), for a player linked to the club's records */}
                   {admin && current && 'market_value_eur' in current ? (
                     <form action={setPlayerMarket} id={`fp-${f.external_id}`} className="grid scroll-mt-24 gap-2 rounded-control bg-surface p-3 sm:col-span-2 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] sm:items-center" data-market-form={f.display_name}>
