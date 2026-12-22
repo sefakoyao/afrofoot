@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import type { Translations } from '@afrofoot/i18n';
+import { plainPost } from './plain-post';
 import { getPublicClient } from './supabase';
 
 export interface Post { id: string; slug: string; title: string; excerpt: string | null; body_md?: string; cover_path: string | null; published_at: string; translations: Translations | null }
@@ -19,6 +20,18 @@ export function cover(post: Pick<Post, 'cover_path'>, index: number): { src: str
   return { src: FALLBACKS[index % FALLBACKS.length]!, remote: false, poster: false };
 }
 
+/** The post as the website shows it: every text, in every language, without emojis (lib/plain-post.ts). */
+function forWebsite(p: Post): Post {
+  const tr = p.translations && Object.fromEntries(Object.entries(p.translations).map(([l, fields]) =>
+    [l, fields && Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, typeof v === 'string' ? plainPost(v) : v]))])) as Translations;
+  return {
+    ...p, translations: tr,
+    title: plainPost(p.title) || p.title,
+    excerpt: p.excerpt && plainPost(p.excerpt),
+    ...(p.body_md === undefined ? {} : { body_md: plainPost(p.body_md ?? '') }),
+  };
+}
+
 export const POST_COLUMNS = 'id,slug,title,excerpt,cover_path,published_at,translations';
 
 export async function getPosts(limit: number): Promise<Post[]> {
@@ -26,7 +39,7 @@ export async function getPosts(limit: number): Promise<Post[]> {
   if (!db) return [];
   // Row Level Security already limits this to published posts; the filter keeps the intent visible.
   const { data } = await db.from('news_posts').select(POST_COLUMNS).eq('status', 'published').order('published_at', { ascending: false }).limit(limit);
-  return (data ?? []) as Post[];
+  return ((data ?? []) as Post[]).map(forWebsite);
 }
 
 /** Articles per page on the News page. */
@@ -40,7 +53,7 @@ export async function getPostsPage(page: number): Promise<{ posts: Post[]; total
   const { data, count } = await db.from('news_posts').select(POST_COLUMNS, { count: 'exact' }).eq('status', 'published')
     .order('published_at', { ascending: false }).range(from, from + NEWS_PER_PAGE - 1);
   const total = count ?? 0;
-  return { posts: (data ?? []) as Post[], total, pages: Math.max(1, Math.ceil(total / NEWS_PER_PAGE)) };
+  return { posts: ((data ?? []) as Post[]).map(forWebsite), total, pages: Math.max(1, Math.ceil(total / NEWS_PER_PAGE)) };
 }
 
 /** One published post; cached per request, so the page and its metadata share one query. */
@@ -48,5 +61,5 @@ export const getPost = cache(async (slug: string): Promise<Post | null> => {
   const db = getPublicClient();
   if (!db) return null;
   const { data } = await db.from('news_posts').select(`${POST_COLUMNS},body_md`).eq('status', 'published').eq('slug', slug).maybeSingle();
-  return (data as Post | null) ?? null;
+  return data ? forWebsite(data as Post) : null;
 });

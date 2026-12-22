@@ -12,10 +12,10 @@ import { OG_IMAGE, SITE_NAME, SITE_URL, SOCIAL_LINKS, jsonLd, pageMeta } from '@
 import '../globals.css';
 import { Telemetry } from '@/components/Telemetry';
 
-// display 'optional': no late swap that moves the page (layout shift); the metric-matched fallback stays when the font
-// is late on a first visit, and the font comes from the cache after that
-const figtree = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-body', display: 'optional' });
-const cairo = Cairo({ subsets: ['arabic', 'latin'], variable: '--font-arabic', display: 'optional' });
+// display 'swap': every visit ends in the club's typeface, also when the font arrives late ('optional' left such a page in
+// the fallback, an Arial look-alike); the fallback has matching metrics, so the page hardly moves
+const figtree = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-body', display: 'swap' });
+const cairo = Cairo({ subsets: ['arabic', 'latin'], variable: '--font-arabic', display: 'swap' });
 
 // Optional: the code Google Search Console gives for the "HTML tag" check (the DNS check needs no code).
 const GOOGLE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
