@@ -13,19 +13,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 // Rebuilt at most once a minute, so new articles show without a deploy.
 export const revalidate = 60;
 
-/** News, page 1: the 9 newest articles; the rest on /news/page/2, 3 … */
+/** News, page 1: the newest story and the 8 after it; the rest on /news/page/2, 3 … */
 export default async function NewsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('site');
   const l = (locale in LOCALE_LABELS ? locale : 'en') as Locale;
   const { posts, pages } = await getPostsPage(1);
+  if (posts.length) return <NewsList posts={posts} page={1} pages={pages} locale={l} />;
   return (
     <>
       <Hero title={t('n_news')} />
-      <Section>
-        {posts.length === 0 ? <p className="text-muted">{t('news_empty')}</p> : <NewsList posts={posts} page={1} pages={pages} locale={l} />}
-      </Section>
+      <Section><p className="text-muted">{t('news_empty')}</p></Section>
     </>
   );
 }
