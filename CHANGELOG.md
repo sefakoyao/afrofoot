@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – New slogan, social icons, Palloliitto players under People (branch phase2/slogan-footer, release 0.125.0, no migration)
+- **Slogan** on the home page: "Where the world plays as one, and grows as one" (also in Finnish and Arabic; the French page keeps the English slogan, as before).
+- **Footer:** Facebook, Instagram, LinkedIn, TikTok and X as round icons without names (the name is read out by screen readers and shows on hover).
+- **Admin menu:** Palloliitto players moved from Teams & events to People. Its address is the same.
+
 ## Unreleased – Bigger player cards with a picture (branch phase2/player-cards, release 0.124.0, migration 0110)
 - **Meet the squad** (Team page): bigger cards, four in a row at most (three on a tablet, one on a phone), with the shirt number on the player's picture and games, goals and assists below.
 - Pointing at a card, tapping it or pressing Enter opens **more stats**: minutes, goals per game (clean sheets for goalkeepers), all-time games and goals. A number the club does not have is left out; minutes and clean sheets show only when every game Palloliitto counts is recorded in the app.

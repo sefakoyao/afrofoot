@@ -82,7 +82,10 @@ export function jsonLd(data: unknown): string {
  * The club's social media profiles: links in the footer and "sameAs" in the structured data, so search engines connect
  * the site with them. More can be added without a code change in NEXT_PUBLIC_SOCIAL_LINKS (comma-separated https links).
  */
-const SOCIAL_BASE = ['https://www.facebook.com/afrofootclub'];
+const SOCIAL_BASE = [
+  'https://www.facebook.com/afrofootclub', 'https://www.instagram.com/afrofootfc/', 'https://www.linkedin.com/company/afrofootclub',
+  'https://www.tiktok.com/@afrofootclub', 'https://x.com/AfroFootClub',
+];
 export const SOCIAL_LINKS: string[] = [...new Set([...SOCIAL_BASE, ...(process.env.NEXT_PUBLIC_SOCIAL_LINKS ?? '').split(',').map((x) => x.trim())]
   .filter((u) => /^https:\/\/[^\s]+$/.test(u)))];
 const NETWORKS: [RegExp, string][] = [[/facebook\.com/, 'Facebook'], [/instagram\.com/, 'Instagram'], [/tiktok\.com/, 'TikTok'], [/linkedin\.com/, 'LinkedIn'], [/(^|\.)x\.com|twitter\.com/, 'X'], [/youtube\.com/, 'YouTube'], [/threads\.net/, 'Threads']];
