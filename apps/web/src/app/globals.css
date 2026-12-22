@@ -27,3 +27,26 @@ body[data-surface='public'] {
 .jr-ball { transform: translate(392px, 236px) rotate(0deg); transition: transform .8s ease-out; }
 .jr-ball-in { transform: translate(364px, 236px) rotate(-340deg); }
 @media (prefers-reduced-motion: reduce) { .jr-phone-away { animation: none; } .jr-ball { transition: none; } }
+
+/* Juniors, "Why Afro Foot Club" and "Girls and boys play together": short movements inside .jr-play (JuniorTogether) */
+.jr-pass { transform: translate(172px, 262px); transition: transform .7s ease-in-out; }
+.jr-pass-right { transform: translate(278px, 262px) rotate(360deg); }
+.jr-hop, .jr-jump, .jr-wiggle, .jr-puff, .jr-flame, .jr-spin, .jr-sway { transform-box: fill-box; transform-origin: 50% 50%; }
+.jr-sway { transform-origin: 50% 0; }
+.jr-flame { transform-origin: 50% 100%; }
+.jr-play .jr-hop { animation: jr-hop .5s ease-in-out 2; }
+.jr-play .jr-jump { animation: jr-jump .5s ease-in-out 2; }
+.jr-play .jr-wiggle { animation: jr-wiggle .25s ease-in-out 4; }
+.jr-play .jr-puff { animation: jr-puff .45s ease-out backwards; }
+.jr-play .jr-flame { animation: jr-flame .3s ease-in-out 5; }
+.jr-play .jr-spin { animation: jr-spin 1.2s ease-in-out; }
+.jr-play .jr-sway { animation: jr-wiggle .5s ease-in-out 3; }
+.jr-play .jr-roll { animation: jr-roll .9s ease-out; }
+@keyframes jr-hop { 45% { transform: translateY(-9px); } }
+@keyframes jr-jump { 45% { transform: translateY(-26px); } }
+@keyframes jr-wiggle { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes jr-puff { from { transform: scale(.2); opacity: 0; } 70% { transform: scale(1.1); opacity: 1; } }
+@keyframes jr-flame { 50% { transform: scale(.8, 1.2); } }
+@keyframes jr-spin { to { transform: rotate(360deg); } }
+@keyframes jr-roll { from { transform: translateX(-64px) rotate(-400deg); } }
+@media (prefers-reduced-motion: reduce) { .jr-play * { animation: none !important; } .jr-pass { transition: none; } }

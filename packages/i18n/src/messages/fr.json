@@ -1478,7 +1478,8 @@
     "jr_q7": "Mon enfant peut-il apporter un téléphone ?",
     "jr_a7": "Oui, mais il reste dans le sac pendant l’entraînement. Si votre enfant en a besoin pour sa santé ou sa sécurité, dites-le à l’entraîneur.",
     "jr_q8": "Puis-je filmer mon enfant à l’entraînement ?",
-    "jr_a8": "Demandez d’abord à l’entraîneur et ne filmez que votre enfant. Ne partagez pas d’images d’autres enfants sans l’accord de leurs parents. Il est toujours interdit de filmer dans les vestiaires."
+    "jr_a8": "Demandez d’abord à l’entraîneur et ne filmez que votre enfant. Ne partagez pas d’images d’autres enfants sans l’accord de leurs parents. Il est toujours interdit de filmer dans les vestiaires.",
+    "jr_cheer": "On fête ça !"
   },
   "admin": {
     "navOverview": "Vue d’ensemble",

@@ -1478,7 +1478,8 @@
     "jr_q7": "Can my child bring a phone?",
     "jr_a7": "Yes, but it stays in the bag during training. If your child needs it for health or safety, tell the coach.",
     "jr_q8": "Can I film my child at training?",
-    "jr_a8": "Please ask the coach first, and film only your own child. Don’t share pictures of other children without their parents’ permission. Filming is never allowed in the changing rooms."
+    "jr_a8": "Please ask the coach first, and film only your own child. Don’t share pictures of other children without their parents’ permission. Filming is never allowed in the changing rooms.",
+    "jr_cheer": "Let’s cheer!"
   },
   "admin": {
     "navOverview": "Overview",

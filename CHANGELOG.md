@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Juniors: livelier "Why Afro Foot Club" and "Girls and boys play together" (branch phase2/junior-lively, release 0.129.0, no migration)
+- **Juniors page:** both sections have the look of "Phones away, football on": children on the pitch, a button (cheer, pass the ball) and a drawn icon for each point. The icons move once when they come into view, and again when touched; nothing moves for visitors who prefer reduced motion. The texts are the same.
+
 ## Unreleased – Juniors: "Phones away, football on" (branch phase2/junior-screen-free, release 0.128.0, no migration)
 - **Juniors page:** a new block above the registration. A button puts the phone to sleep in the bag; beside it are four rules (phones in the bag, play and talk together, messages to parents, ask before photos), with a link to the Olympic Committee's recommendations.
 - **Questions from parents:** two new ones, about bringing a phone and filming at training.
