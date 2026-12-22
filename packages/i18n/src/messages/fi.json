@@ -1479,7 +1479,8 @@
     "jr_a7": "Kyllä, mutta se pysyy laukussa harjoitusten ajan. Jos lapsesi tarvitsee sitä terveyden tai turvallisuuden vuoksi, kerro siitä valmentajalle.",
     "jr_q8": "Voinko kuvata lastani harjoituksissa?",
     "jr_a8": "Kysy ensin valmentajalta ja kuvaa vain omaa lastasi. Älä jaa kuvia muista lapsista ilman heidän vanhempiensa lupaa. Pukuhuoneessa kuvaaminen on aina kielletty.",
-    "jr_cheer": "Hurrataan!"
+    "jr_cheer": "Hurrataan!",
+    "news_more": "Lisää uutisia"
   },
   "admin": {
     "navOverview": "Yleiskatsaus",

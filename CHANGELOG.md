@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – The news page as a front page (branch phase2/news-front-page, release 0.131.0, no migration)
+- **News page:** the newest story opens the page, with its poster, title and intro; the others follow as tall posters, four in a row (two on a phone). The whole card is the link. Pictures are never cropped: a wide photo stands on a blurred copy of itself.
+- **Pages:** page 1 shows 9 posts, the next ones 8 each, so the rows are full.
+- Hashtags at the end of the newest story's intro are not shown there; the article keeps them.
+
 ## Unreleased – New pictures in link previews and a sharper home page photo (branch phase2/share-pictures, release 0.130.0, no migration)
 - **Sharing a link** (WhatsApp, Messages, Facebook, LinkedIn, X): the juniors page shows the drawn children, every other page the current team photo, both with the club's crest. News articles still show their own cover.
 - **The old photo is gone** from the website; news posts without a cover use the current team photo. The old addresses lead to the new picture.
