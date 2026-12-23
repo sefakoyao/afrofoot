@@ -5,6 +5,7 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 
 ## Unreleased – The tryout poster's QR code opens the English form (branch claude/tryout-english, release 0.133.1, no migration)
 - **Open tryout poster:** the QR code now opens the application form in English on every phone, like the poster. Before, the site chose the phone's language, so a Finnish phone got the Finnish form. The written links (afrofoot.club/tryout and /try) still follow the visitor's language.
+- **Finnish wording:** "Hae pelaajakokeisiin" is now "Hae tryoutiin", and the other texts with that word follow (menu, FAQ, consent line, requests).
 
 ## Unreleased – A tryout poster that says football, and short links (branch claude/tryout-football, release 0.133.0, no migration)
 - **Open tryout poster (app, Admin → Website → Player announcement → Tryout):** new design "Kick-off": FOOTBALL PLAYERS WANTED, OPEN TRYOUTS in large leaning letters with a football as the O, the photo in a slanted window, the day in large figures. Post, square and story, in the same four colour choices; green is now the first one. All fields work as before.
