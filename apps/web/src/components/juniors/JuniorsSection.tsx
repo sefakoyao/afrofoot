@@ -74,6 +74,7 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
       <Section id="kit">
         <div className="flex flex-wrap items-center justify-between gap-2"><H2>{t('jr_kitH')}</H2><Tag>{t('jr_plan')}</Tag></div>
         <p className="mt-2 max-w-3xl text-muted">{t('jr_kitLead')}</p>
+        <p className="mt-3 w-fit rounded-2xl bg-gold px-4 py-2 font-display text-lg font-extrabold leading-tight text-ink-950" data-kit-fee>{t('jr_kitFee')}</p>
         <JuniorKit labels={lively} />
       </Section>
 

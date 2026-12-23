@@ -5,6 +5,7 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 
 ## Unreleased – Every child's kit on the juniors page (branch claude/junior-kit, release 0.137.0, no migration)
 - New section "Your child's kit": team jersey, football boots, football socks and a size 3 football, one of each per child. Children tap the things to pack the kit bag. In all four languages.
+- The kit is included in the annual fee: said in the section and in the answer about the fees.
 - The answer to "What should my child bring?" follows: own shorts, shin guards, indoor shoes and water bottle.
 
 ## Unreleased – Staff changes show on the website at once (branch claude/instant-staff, release 0.136.0, no migration)
