@@ -174,10 +174,30 @@ export function calendarLink(locationId: number, resourceId: number, naiveDay: n
   return `https://liikuntakauppa.hel.fi/ng/shop/public-calendar?service=92&location=${locationId}&resource=${resourceId}&date=${isoDate(monday)}&view=week`;
 }
 
-/** The days to check: from today (Helsinki) to the end of the weeks ahead, counted from this week's Monday. */
-export function scanRange(nowInstant: number, weeksAhead: number): { monday: number; start: number; end: number; now: number } {
+/** The longest search (weeks ahead, or between two dates) and the longest single question to the city, in weeks. */
+export const MAX_WEEKS = 26;
+const CHUNK_WEEKS = 12;
+export type Period = { weeks_ahead: number; search_from?: string | null; search_to?: string | null };
+
+/**
+ * The days to check, as naive day starts [start, end): between the chosen dates (never before today), or from today
+ * (Helsinki) to the end of the weeks ahead, counted from this week's Monday. Empty (end <= start) once the dates are over.
+ */
+export function scanRange(nowInstant: number, p: Period): { start: number; end: number; now: number } {
   const now = toNaive(nowInstant);
   const today = dayStart(now);
-  const monday = today - weekday(today) * DAY;
-  return { monday, start: today, end: monday + weeksAhead * 7 * DAY, now };
+  if (p.search_from && p.search_to) {
+    const day = (d: string) => parseTs(`${d} 00:00`);
+    return { start: Math.max(today, day(p.search_from)), end: day(p.search_to) + DAY, now };
+  }
+  return { start: today, end: today - weekday(today) * DAY + p.weeks_ahead * 7 * DAY, now };
+}
+
+/** The range as questions to the city: ISO week ranges of at most 12 weeks each. */
+export function weekChunks(start: number, end: number): string[] {
+  const out: string[] = [];
+  for (let m = start - weekday(start) * DAY; m < end; m += CHUNK_WEEKS * 7 * DAY) {
+    out.push(isoWeekRange(m, Math.min(CHUNK_WEEKS, Math.ceil((end - m) / (7 * DAY)))));
+  }
+  return out;
 }

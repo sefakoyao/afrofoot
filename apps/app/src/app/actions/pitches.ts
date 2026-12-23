@@ -4,10 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { requireArea } from '@/lib/auth';
-import { DAY_KEYS, type Windows } from '@/lib/pitches/logic';
+import { DAY_KEYS, MAX_WEEKS, type Windows } from '@/lib/pitches/logic';
 import { MAX_PITCHES, runPitchScan } from '@/lib/pitches/scan';
 import { getSupabase } from '@/lib/supabase/server';
 import { serviceClient } from '@/lib/supabase/service';
+import { addDays, helsinkiToday } from '@/lib/time';
 
 /**
  * Admin → Pitch watch (migration 0094). Checked here with the database's limits, then again by the database (RLS admins
@@ -33,7 +34,7 @@ const done = (result: string, extra?: Record<string, string>): never => { revali
 
 const time = z.string().trim().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$|^24:00$/);
 
-/** The time windows per weekday (one per day here; empty = not watched), the shortest gap and the weeks ahead. */
+/** The time windows per weekday (one per day here; empty = not watched), the shortest gap and how far: weeks ahead or two dates. */
 export async function savePitchTimes(fd: FormData): Promise<void> {
   const supabase = await db();
   const windows: Windows = {};
@@ -44,9 +45,17 @@ export async function savePitchTimes(fd: FormData): Promise<void> {
     windows[d] = [[from, to]];
   }
   const min = z.coerce.number().int().min(30).max(240).safeParse(fd.get('min_minutes'));
-  const weeks = z.coerce.number().int().min(1).max(12).safeParse(fd.get('weeks_ahead'));
+  const weeks = z.coerce.number().int().min(1).max(MAX_WEEKS).safeParse(fd.get('weeks_ahead'));
   if (!min.success || !weeks.success) go('w_invalid');
-  const { error } = await supabase.from('pitch_watch_settings').update({ windows, min_minutes: min.data, weeks_ahead: weeks.data }).eq('singleton', true);
+  let search_from: string | null = null, search_to: string | null = null;
+  if (fd.get('mode') === 'dates') {
+    const date = z.string().date(), today = helsinkiToday();
+    const from = date.safeParse(String(fd.get('search_from') || today)), to = date.safeParse(fd.get('search_to'));
+    if (!from.success || !to.success || to.data < from.data || to.data < today || from.data > addDays(today, 366)) go('w_dates');
+    if (to.data >= addDays(from.data, MAX_WEEKS * 7)) go('w_long');
+    search_from = from.data; search_to = to.data;
+  }
+  const { error } = await supabase.from('pitch_watch_settings').update({ windows, min_minutes: min.data, weeks_ahead: weeks.data, search_from, search_to }).eq('singleton', true);
   if (error) fail(error);
   done('w_timesSaved');
 }
@@ -126,6 +135,7 @@ export async function checkPitchesNow(): Promise<void> {
   if (!service) go('w_noService');
   const r = await runPitchScan(service, true);
   if (r.skipped === 'not_installed') go('w_notReady');
+  if (r.skipped === 'period_over') go('w_periodOver');
   if (!r.ok && (r.failed === r.pitches || !r.failed)) go('w_checkFailed');
   done(r.failed ? 'w_checkedSome' : 'w_checked', { n: String(r.new) });
 }

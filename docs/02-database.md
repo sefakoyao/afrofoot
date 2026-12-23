@@ -183,3 +183,7 @@ Release-log entry only (no schema change).
 ## 0112 Emails when something is cancelled
 - Trigger `tell_cancelled` (function `app.tell_cancelled`) on `training_sessions`, `matches` and `club_events` when the status changes to or from `cancelled` before the start: queues `event_cancelled` or, for those already told, `event_restored` in `email_outbox`. After each round the other kind's rows get a new `ref_id`, so a second cancellation is sent too. An error only raises a warning; the cancellation is saved.
 - Tests: `F28_cancel_emails`.
+
+## 0113 Pitch watch period
+- `pitch_watch_settings`: `weeks_ahead` 1–26; `search_from`, `search_to` (both or neither, less than 182 days apart) replace it when set. Trigger `search_changed` clears `pitch_watches.last_scanned_at` when what is searched changes, so the next check alerts nobody.
+- Tests: `F29_pitch_period`.

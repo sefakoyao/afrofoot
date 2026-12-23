@@ -1,5 +1,6 @@
 -- 0083 Emails about invoices: a new invoice, and reminders 3 days before, on the due day and the day after.
 begin;
+set local timezone = 'Europe/Helsinki'; -- the reminders count Helsinki days: current_date must too, also just after midnight
 insert into auth.users (id, email, raw_user_meta_data) values
  ('ff200000-0000-0000-0000-000000000001', 'ie-player@example.test', '{"first_name":"Ivy","last_name":"Email"}'),
  ('ff200000-0000-0000-0000-000000000002', 'ie-exempt@example.test', '{"first_name":"Ezra","last_name":"Exempt"}'),

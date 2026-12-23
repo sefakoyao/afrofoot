@@ -1,7 +1,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchEvents, fetchOpeningHours } from './hel';
-import { findFree, isoWeekRange, scanRange, toInstant, type Windows } from './logic';
+import { findFree, scanRange, toInstant, weekChunks, type CityEvent, type OpeningDay, type Period, type Windows } from './logic';
 import { sendSms } from './sms';
 
 /** Pitches checked per run, so the job stays well inside the function's time limit. */
@@ -18,22 +18,26 @@ const missing = (e: { code?: string } | null) => !!e && ['42P01', '42703', 'PGRS
  */
 export async function runPitchScan(db: SupabaseClient, force = false): Promise<ScanResult> {
   const empty = { pitches: 0, failed: 0, new: 0, emails: 0, sms: 0 };
-  const { data: settings, error: se } = await db.from('pitch_watch_settings').select('enabled, weeks_ahead, min_minutes, windows').maybeSingle();
+  const { data: settings, error: se } = await db.from('pitch_watch_settings').select('enabled, weeks_ahead, search_from, search_to, min_minutes, windows').maybeSingle();
   if (se || !settings) return { ok: false, skipped: missing(se) || !settings ? 'not_installed' : undefined, error: se?.message, ...empty };
   if (!settings.enabled && !force) return { ok: true, skipped: 'off', ...empty };
+  const range = scanRange(Date.now(), settings as Period);
+  if (range.end <= range.start) return { ok: true, skipped: 'period_over', ...empty };
   const { data: watches, error: we } = await db.from('pitch_watches').select('location_id, resource_id, name').eq('active', true).order('name').limit(MAX_PITCHES);
   if (we) return { ok: false, error: we.message, ...empty };
 
-  const range = scanRange(Date.now(), settings.weeks_ahead as number);
-  const weeks = isoWeekRange(range.monday, settings.weeks_ahead as number);
+  const chunks = weekChunks(range.start, range.end);
   const pitches: Record<string, unknown>[] = [];
   let failed = 0;
   for (const [i, w] of (watches ?? []).entries()) {
     if (i) await new Promise((r) => setTimeout(r, PAUSE_MS));
     try {
-      const events = await fetchEvents(w.location_id, w.resource_id, weeks);
-      const opening = await fetchOpeningHours(w.resource_id, weeks).catch(() => null);
-      const { free, later } = findFree(events ?? [], w.resource_id, opening, {
+      const events: CityEvent[] = [], opening: OpeningDay[] = [];
+      for (const weeks of chunks) {
+        const [ev, op] = await Promise.all([fetchEvents(w.location_id, w.resource_id, weeks), fetchOpeningHours(w.resource_id, weeks).catch(() => null)]);
+        events.push(...(ev ?? [])); opening.push(...(op ?? []));
+      }
+      const { free, later } = findFree(events, w.resource_id, opening, {
         windows: (settings.windows ?? {}) as Windows, minMinutes: settings.min_minutes as number, start: range.start, end: range.end, now: range.now,
       });
       const slot = (kind: string) => ([a, b]: [number, number]) => ({ kind, starts_at: new Date(toInstant(a)).toISOString(), ends_at: new Date(toInstant(b)).toISOString() });
