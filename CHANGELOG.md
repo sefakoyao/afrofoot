@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Every child's kit on the juniors page (branch claude/junior-kit, release 0.137.0, no migration)
+- New section "Your child's kit": team jersey, football boots, football socks and a size 3 football, one of each per child. Children tap the things to pack the kit bag. In all four languages.
+- The answer to "What should my child bring?" follows: own shorts, shin guards, indoor shoes and water bottle.
+
 ## Unreleased – Staff changes show on the website at once (branch claude/instant-staff, release 0.136.0, no migration)
 - Adding, editing, showing, hiding, archiving or restoring a staff member in the app now rebuilds the website's Staff pages right away, in every language. Before, the site handed out its stored copy for up to a minute and one more visit. The same for a coach who edits their own staff profile.
 - The website accepts the request (`POST /api/refresh`) only from a signed-in, active admin or staff member; no new setting. If the website does not answer, the save still works and the page updates by itself as before.
