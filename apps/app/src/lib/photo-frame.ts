@@ -8,11 +8,15 @@ const SIZES = { portrait: { w: 1080, h: 1350 }, story: { w: 1080, h: 1920 }, squ
 type Format = keyof typeof SIZES;
 export type Frame = { left: number; top: number; w: number; h: number; W: number; H: number };
 
-/** The photo frame in poster pixels: the whole poster for a contract extension and the tryout's background photo, the right-hand block otherwise. */
+/** Where the tryout poster's band with the facts starts (tryout.tsx); the photo's window ends 205 px above it. */
+export const tryoutBand = (format: string) => (format === 'story' ? 1180 : format === 'square' ? 712 : 926);
+
+/** The photo frame in poster pixels: the whole poster for a new signing and a contract extension, the window beside the slash for a tryout, the right-hand block otherwise. */
 export function photoFrame(kind: string, format: string): Frame {
   const f: Format = format in SIZES ? (format as Format) : 'portrait';
   const { w: W, h: H } = SIZES[f];
-  if (kind === 'extension' || kind === 'welcome' || kind === 'tryout') return { left: 0, top: 0, w: W, h: H, W, H };
+  if (kind === 'extension' || kind === 'welcome') return { left: 0, top: 0, w: W, h: H, W, H };
+  if (kind === 'tryout') return { left: 280, top: 0, w: W - 280, h: tryoutBand(f) - 205, W, H };
   const sq = f === 'square', story = f === 'story';
   const top = story ? 330 : sq ? 210 : 250, w = sq ? 600 : 760, h = H - top - (story ? 380 : sq ? 250 : 260);
   return { left: W - w, top, w, h, W, H };

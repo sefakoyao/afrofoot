@@ -1,128 +1,134 @@
-import { CREST_RATIO, clubBand, effect, football, tryoutPitch, type Effect } from '@/lib/poster-art';
+import { CREST_RATIO, effect, football, tryoutPitch, type Effect } from '@/lib/poster-art';
 import type { PosterFormat } from '@/lib/poster';
+import { tryoutBand } from '@/lib/photo-frame';
 
 const GREEN = '#3DAF2C', GOLD = '#EDF70F', INK = '#0b0b0b';
 export const TONES = ['natural', 'green', 'mono'] as const;
 export type Tone = (typeof TONES)[number];
 /**
  * Colour schemes, all in the club colours (green #3DAF2C, yellow #EDF70F, black, white; yellow only as a fill with black
- * text or as text on black). "night" is the dark style of the Matchday and Farewell posters; the others set the tryout apart.
+ * text or as text on black): the striped panel with the title, the slash beside the photo and the band with the facts.
  */
 export const SCHEMES = ['gold', 'green', 'white', 'night'] as const;
 export type Scheme = (typeof SCHEMES)[number];
-type Palette = { bar: string; text: string; label: string; rule: string; sub: string; edge: string; kickerBg: string; kickerFg: string; ctaBg: string; ctaFg: string };
+type Palette = { panel: string; stripe: string; slash: string; text: string; title: string; open: string; /** a box behind OPEN where the panel is light: the word also runs over the photo */ openBox: string | null; tag: string; tagText: string; base: string; baseText: string; rule: string; cta: string };
 const PALETTES: Record<Scheme, Palette> = {
-  gold:  { bar: GOLD, text: INK, label: 'rgba(11,11,11,.62)', rule: INK, sub: 'rgba(11,11,11,.7)', edge: INK, kickerBg: GOLD, kickerFg: INK, ctaBg: '#ffffff', ctaFg: INK },
-  green: { bar: GREEN, text: INK, label: 'rgba(11,11,11,.62)', rule: INK, sub: 'rgba(11,11,11,.72)', edge: GOLD, kickerBg: GREEN, kickerFg: INK, ctaBg: GOLD, ctaFg: INK },
-  white: { bar: '#ffffff', text: INK, label: 'rgba(11,11,11,.55)', rule: GREEN, sub: 'rgba(11,11,11,.65)', edge: GREEN, kickerBg: '#ffffff', kickerFg: INK, ctaBg: GREEN, ctaFg: INK },
-  night: { bar: 'rgba(11,11,11,.86)', text: '#ffffff', label: GOLD, rule: GOLD, sub: 'rgba(255,255,255,.72)', edge: GREEN, kickerBg: 'transparent', kickerFg: GOLD, ctaBg: GOLD, ctaFg: INK },
+  green: { panel: GREEN, stripe: '#36a026', slash: GOLD, text: INK, title: INK, open: '#ffffff', openBox: null, tag: INK, tagText: '#ffffff', base: INK, baseText: '#ffffff', rule: GREEN, cta: GOLD },
+  gold:  { panel: GOLD, stripe: '#e2ec0c', slash: GREEN, text: INK, title: INK, open: '#ffffff', openBox: INK, tag: GREEN, tagText: INK, base: INK, baseText: '#ffffff', rule: GOLD, cta: GOLD },
+  white: { panel: '#ffffff', stripe: '#edf7eb', slash: GREEN, text: INK, title: INK, open: '#ffffff', openBox: INK, tag: GREEN, tagText: INK, base: GREEN, baseText: INK, rule: INK, cta: GOLD },
+  night: { panel: INK, stripe: '#171717', slash: GREEN, text: '#ffffff', title: '#ffffff', open: '#ffffff', openBox: null, tag: GOLD, tagText: INK, base: GREEN, baseText: INK, rule: INK, cta: GOLD },
 };
 
 export type TryoutPoster = {
   format: PosterFormat; W: number; H: number; origin: string; crest: string | null;
-  photo: string | null; /** the photo's opacity, 30–100 % (the dark poster shows through) */ photoOpacity?: number; tone: Tone; scheme: Scheme; fx: Effect; strength: number; shade: number; ball: boolean;
+  photo: string | null; /** the photo's opacity, 30–100 % (black shows through) */ photoOpacity?: number; tone: Tone; scheme: Scheme; fx: Effect; strength: number; shade: number; ball: boolean;
   date: string; start: string; end: string; place: string; address: string; who: string; bring: string; message: string; signup: string;
-  /** the season after NEW PLAYERS WANTED (e.g. "2027"), chosen on the page; empty = none */
+  /** the season after FOOTBALL PLAYERS WANTED (e.g. "2027"), chosen on the page; empty = none */
   season: string;
   /** a QR code (data URL) to the tryout's application page on the website, or null */
   qr: string | null;
 };
 
-/** "SAT 12 DEC" and the year from YYYY-MM-DD (English, like the other posters); a placeholder until a date is chosen. */
+/** The day, weekday and month from YYYY-MM-DD (English, like the other posters); null until a date is chosen. */
 function when(iso: string) {
   const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T12:00:00Z`) : null;
-  if (!d || Number.isNaN(d.getTime())) return { line: 'DATE TBA', year: '' };
+  if (!d || Number.isNaN(d.getTime())) return null;
   const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { ...o, timeZone: 'UTC' }).format(d).toUpperCase();
-  return { line: `${f({ weekday: 'short' })} ${f({ day: 'numeric' })} ${f({ month: 'short' })}`, year: f({ year: 'numeric' }) };
+  return { day: f({ day: 'numeric' }), weekday: f({ weekday: 'short' }), month: f({ month: 'short' }) };
+}
+
+/** Everything around the photo's window: the striped panel, the slash and the band below, one drawing over the photo. */
+function panels(W: number, H: number, bt: number, c: Palette) {
+  const l = bt - 215, r = bt - 275;   // the photo's lower edge, left and right
+  let stripes = '';
+  for (let x = 0; x < W + H * 0.2; x += 180) stripes += `<path d="M${x} 0h90L${x + 90 - H * 0.18} ${H}h-90Z" fill="${c.stripe}"/>`;
+  return `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <defs><clipPath id="p"><path d="M0 0H430L300 ${l}L${W} ${r}V${H}H0Z"/></clipPath></defs>
+    <g clip-path="url(#p)"><rect width="${W}" height="${H}" fill="${c.panel}"/>${stripes}</g>
+    <path d="M404 0H430L300 ${l}L273 ${l + 2}Z" fill="${c.slash}"/>
+    <path d="M0 ${bt}L${W} ${bt - 22}V${H}H0Z" fill="${c.base}"/></svg>`).toString('base64')}`;
 }
 
 /**
- * The open tryout poster (Admin → Website → Player announcement → Tryout), in a sports-poster layout: the club's own
- * photo full size (natural, club green or black and white, with the Matchday poster's effects and shade) or a floodlit
- * pitch with a real-looking ball; the title in Figtree Black (like the Extended poster); one information bar with date,
- * time and place, and a QR code to the application form when the poster belongs to a tryout date; who it is for, what
- * to bring, the message and how to sign up.
+ * The open tryout poster (Admin → Website → Player announcement → Tryout), design "Kick-off" (release 0.133.0): a striped
+ * panel in the chosen colours and a slanted window with the club's photo (natural, club green or black and white, with the
+ * Matchday poster's effects and shade) or a floodlit pitch; FOOTBALL PLAYERS WANTED, and OPEN TRYOUTS in leaning letters
+ * with a football as the O, so nobody has to guess the sport; below, the day in large figures, time and place, who it is
+ * for and what to bring, the message, how to sign up and a QR code to the application form.
  */
 export function tryoutPoster(p: TryoutPoster) {
-  const { W, H } = p, sq = p.format === 'square', story = p.format === 'story', pad = sq ? 56 : 64;
-  const { line: dateLine } = when(p.date);
-  const year = p.season;
-  const time = p.start ? (p.end ? `${p.start}–${p.end}` : p.start) : 'TIME TBA';
-  const crestW = sq ? 104 : 128, crestH = Math.round(crestW * CREST_RATIO);
-  // with the QR code the place gets its own line under date and time, so the bar is taller
-  const barH = (sq ? 230 : story ? 300 : 270) + (p.qr ? (sq ? 70 : story ? 100 : 90) : 0), barTop = H - barH - (sq ? 150 : story ? 300 : 190);
-  const ball = sq ? 330 : story ? 560 : 460;
-  const qr = sq ? 150 : story ? 210 : 190;
-  const a = p.shade / 100, c = PALETTES[p.scheme];
-  const label = (t: string) => <span style={{ display: 'flex', fontSize: sq ? 17 : 20, fontWeight: 900, letterSpacing: 4, color: c.label }}>{t}</span>;
-  // date and time take the room they need on one line; the place gets the rest (and may wrap)
-  const col = (l: string, v: string, sub: string | null, fill: boolean) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, ...(fill ? { flexGrow: 1, flexBasis: 0, minWidth: 0 } : { flexShrink: 0 }), paddingLeft: 22, borderLeft: `${p.scheme === 'night' ? 3 : 5}px solid ${c.rule}` }}>
-      {label(l)}
-      <span style={{ display: 'flex', fontSize: fill ? (sq ? 30 : story ? 42 : 36) : sq ? 34 : story ? 46 : 40, fontWeight: 900, lineHeight: 1.08, whiteSpace: fill ? 'normal' : 'nowrap' }}>{v}</span>
-      {sub ? <span style={{ display: 'flex', fontSize: sq ? 18 : 22, color: c.sub }}>{sub}</span> : null}
-    </div>
-  );
+  const { W, H } = p, sq = p.format === 'square', story = p.format === 'story', c = PALETTES[p.scheme];
+  const pad = 52, bt = tryoutBand(p.format);
+  const date = when(p.date), a = p.shade / 100;
+  const time = p.start ? (p.end ? `${p.start}–${p.end}` : p.start) : 'Time TBA';
+  const place = p.place || 'Place TBA';
+  const crestH = sq ? 124 : 186, crestW = Math.round(crestH / CREST_RATIO);
+  const pw = W - 280, ph = bt - 205;   // the photo's window (lib/photo-frame.ts has the same numbers)
   const art = p.fx === 'none' ? null : effect(p.fx, W, H, p.strength, sq ? 0.66 : 0.6);
+  const lean = { transform: 'skewX(-9deg)', transformOrigin: '0% 100%' } as const;
+  const T = 218, B = 218;   // the title's size and the ball's
+  const strong = (t: string) => <span style={{ display: 'flex', fontWeight: 900, letterSpacing: 2, marginRight: 10 }}>{t}</span>;
 
   return (
-    <div style={{ width: W, height: H, display: 'flex', position: 'relative', background: INK, color: '#fff', fontFamily: 'Figtree', fontWeight: 700 }}>
-      {/* the club's photo, in its own colours, club green or black and white; or the floodlit pitch */}
-      {p.photo ? (
-        <img src={p.photo} alt="" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, objectFit: 'cover', opacity: (p.photoOpacity ?? 100) / 100, ...(p.tone === 'natural' ? {} : { filter: 'grayscale(100%) contrast(115%)' }) }} />
-      ) : <img src={tryoutPitch(W, H)} alt="" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }} />}
-      {p.photo && p.tone === 'green' ? <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, display: 'flex', backgroundImage: 'linear-gradient(160deg, rgba(61,175,44,.62), rgba(14,60,10,.78))' }} /> : null}
+    <div style={{ width: W, height: H, display: 'flex', position: 'relative', background: INK, color: c.text, fontFamily: 'Figtree', fontWeight: 700 }}>
+      {/* the photo's window: the club's photo in its own colours, club green or black and white; or the floodlit pitch */}
+      <div style={{ position: 'absolute', left: W - pw, top: 0, width: pw, height: ph, display: 'flex', overflow: 'hidden' }}>
+        {p.photo ? (
+          <img src={p.photo} alt="" width={pw} height={ph} style={{ position: 'absolute', left: 0, top: 0, width: pw, height: ph, objectFit: 'cover', opacity: (p.photoOpacity ?? 100) / 100, ...(p.tone === 'natural' ? {} : { filter: 'grayscale(100%) contrast(115%)' }) }} />
+        ) : <img src={tryoutPitch(pw, ph)} alt="" width={pw} height={ph} style={{ position: 'absolute', left: 0, top: 0 }} />}
+        {p.photo && p.tone === 'green' ? <div style={{ position: 'absolute', left: 0, top: 0, width: pw, height: ph, display: 'flex', backgroundImage: 'linear-gradient(160deg, rgba(61,175,44,.62), rgba(14,60,10,.78))' }} /> : null}
+      </div>
       {art ? <img src={art} alt="" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }} /> : null}
-      {/* shade: darker at the top (title) and the bottom (details), set on the page */}
-      <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, display: 'flex', backgroundImage: `linear-gradient(180deg, rgba(11,11,11,${(0.15 + a * 0.6).toFixed(2)}) 0%, rgba(11,11,11,${(a * 0.25).toFixed(2)}) 38%, rgba(11,11,11,${(0.2 + a * 0.5).toFixed(2)}) 70%, rgba(11,11,11,${Math.min(0.97, 0.55 + a * 0.45).toFixed(2)}) 100%)` }} />
+      <div style={{ position: 'absolute', left: W - pw, top: 0, width: pw, height: ph, display: 'flex', backgroundImage: `linear-gradient(180deg, rgba(11,11,11,${(a * 0.45).toFixed(2)}) 0%, rgba(11,11,11,${(a * 0.2).toFixed(2)}) 45%, rgba(11,11,11,${(a * 0.8).toFixed(2)}) 100%)` }} />
+      <img src={panels(W, H, bt, c)} alt="" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }} />
 
-      {p.ball ? <img src={football(ball)} alt="" width={ball} height={ball} style={{ position: 'absolute', right: sq ? 30 : 40, top: barTop - ball * 0.86 }} /> : null}
-
-      {/* the club tab and crest */}
-      <img src={clubBand(W, 440, 56)} alt="" width={W} height={56} style={{ position: 'absolute', left: 0, top: 0 }} />
-      <span style={{ position: 'absolute', left: pad, top: 0, height: 56, display: 'flex', alignItems: 'center', fontSize: 22, fontWeight: 900, letterSpacing: 5, color: INK }}>AFRO FOOT CLUB</span>
-      <img src={p.crest ?? `${p.origin}/afc-logo.png`} alt="" width={crestW} height={crestH} style={{ position: 'absolute', right: pad, top: 84, width: crestW, height: crestH, objectFit: 'contain' }} />
-
-      {/* the title */}
-      <div style={{ position: 'absolute', left: pad, top: sq ? 96 : story ? 170 : 110, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex' }}><span style={{ display: 'flex', fontSize: sq ? 22 : 26, fontWeight: 900, letterSpacing: 6, color: c.kickerFg, background: c.kickerBg, ...(p.scheme === 'night' ? {} : { padding: '6px 16px', borderRadius: 8 }) }}>NEW PLAYERS WANTED{year ? ` · ${year}` : ''}</span></div>
-        <span style={{ display: 'flex', fontWeight: 900, fontSize: sq ? 96 : story ? 136 : 118, lineHeight: 0.95, letterSpacing: -2, marginTop: sq ? 14 : 20 }}>OPEN</span>
-        <span style={{ display: 'flex', fontWeight: 900, fontSize: sq ? 124 : story ? 176 : 156, lineHeight: 0.92, letterSpacing: -3 }}>TRYOUTS</span>
+      {/* the crest, the club's name and what this is about */}
+      <div style={{ position: 'absolute', left: pad, top: story ? 250 : sq ? 34 : 44, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+        <img src={p.crest ?? `${p.origin}/afc-logo.png`} alt="" width={crestW} height={crestH} style={{ width: crestW, height: crestH, objectFit: 'contain' }} />
+        <span style={{ display: 'flex', flexDirection: 'column', fontWeight: 900, fontSize: sq ? 23 : 29, lineHeight: 1.12, letterSpacing: 2, marginTop: sq ? 10 : 18 }}><span>AFRO FOOT</span><span>CLUB</span></span>
+        <span style={{ display: 'flex', flexDirection: 'column', fontWeight: 900, fontSize: sq ? 18 : 21, lineHeight: 1.3, letterSpacing: 2, marginTop: sq ? 14 : 26, padding: sq ? '7px 12px' : '10px 14px', background: c.tag, color: c.tagText }}><span>FOOTBALL</span><span>PLAYERS</span><span>{`WANTED${p.season ? ` · ${p.season}` : ''}`}</span></span>
       </div>
 
-      {/* the information bar: date, time, place; then who and what to bring */}
-      <div style={{ position: 'absolute', left: 0, top: barTop, width: W, height: barH, display: 'flex', alignItems: 'center', gap: sq ? 20 : 28, padding: `0 ${pad}px`, background: c.bar, color: c.text, borderTop: `8px solid ${c.edge}` }}>
-      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: sq ? 18 : 24, flexGrow: 1, flexBasis: 0, minWidth: 0 }}>
-        <div style={{ display: 'flex', gap: sq ? 20 : 28 }}>
-          {col('DATE', dateLine, null, false)}
-          {col('TIME', time, null, false)}
-          {p.qr ? null : col('PLACE', p.place || 'TBA', p.address || null, true)}
-        </div>
-        {p.qr ? <div style={{ display: 'flex' }}>{col('PLACE', p.place || 'TBA', p.address || null, true)}</div> : null}
-        {p.who || p.bring ? (
-          <div style={{ display: 'flex', gap: 34, fontSize: sq ? 18 : 22, color: c.sub }}>
-            {p.who ? <span style={{ display: 'flex' }}><span style={{ display: 'flex', color: p.scheme === 'night' ? GOLD : c.text, fontWeight: 900, letterSpacing: 3, marginRight: 12 }}>FOR</span>{p.who}</span> : null}
-            {p.bring ? <span style={{ display: 'flex' }}><span style={{ display: 'flex', color: p.scheme === 'night' ? GOLD : c.text, fontWeight: 900, letterSpacing: 3, marginRight: 12 }}>BRING</span>{p.bring}</span> : null}
+      {/* OPEN TRYOUTS, a football as the O */}
+      <div style={{ position: 'absolute', left: pad, top: bt - 226 - (sq ? 122 : 146), display: 'flex', ...lean }}>
+        <span style={{ display: 'flex', fontWeight: 900, fontSize: sq ? 112 : 136, lineHeight: 0.95, letterSpacing: -4, color: c.open, ...(c.openBox ? { background: c.openBox, padding: '0 22px 6px 14px' } : { textShadow: '0 6px 20px rgba(0,0,0,.4)' }) }}>OPEN</span>
+      </div>
+      <div style={{ position: 'absolute', left: pad - 4, top: bt - 226, height: T, display: 'flex', alignItems: 'center', fontWeight: 900, fontSize: T, lineHeight: 1, letterSpacing: -7.6, color: c.title, ...lean }}>
+        {p.ball ? <span style={{ display: 'flex' }}>TRY</span> : <span style={{ display: 'flex' }}>TRYOUTS</span>}
+        {p.ball ? <img src={football(B)} alt="" width={B} height={B} style={{ width: B, height: B, marginLeft: -28, marginRight: -14, transform: 'skewX(9deg) rotate(-14deg)' }} /> : null}
+        {p.ball ? <span style={{ display: 'flex' }}>UTS</span> : null}
+      </div>
+
+      {/* the facts: the day in large figures, time and place; who, what to bring, the message, how to sign up and the QR code */}
+      <div style={{ position: 'absolute', left: pad, top: bt + (sq ? 6 : 18), width: W - pad * 2, height: H - bt - (story ? 320 : sq ? 30 : 58), display: 'flex', flexDirection: 'column', justifyContent: 'space-between', color: c.baseText }}>
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          {date ? <span style={{ display: 'flex', fontWeight: 900, fontSize: sq ? 150 : 188, lineHeight: 0.86, letterSpacing: sq ? -8 : -11 }}>{date.day}</span> : null}
+          <span style={{ display: 'flex', flexDirection: 'column', fontWeight: 900, fontSize: sq ? 44 : 56, lineHeight: 1.02, marginLeft: date ? 28 : 0 }}><span>{date ? date.weekday : 'DATE'}</span><span>{date ? date.month : 'TBA'}</span></span>
+          <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexBasis: 0, minWidth: 0, marginLeft: 34, paddingLeft: 26, borderLeft: `6px solid ${c.rule}` }}>
+            <span style={{ display: 'flex', fontWeight: 900, fontSize: sq ? 42 : 52, lineHeight: 1.05, letterSpacing: -1 }}>{time}</span>
+            <span style={{ display: 'flex', fontWeight: 900, fontSize: place.length > 40 ? 26 : place.length > 24 ? 30 : sq ? 32 : 40, lineHeight: 1.12, marginTop: 4 }}>{place}</span>
+            {p.address ? <span style={{ display: 'flex', fontSize: p.address.length > 40 ? 20 : sq ? 21 : 25, lineHeight: 1.2, marginTop: 2 }}>{p.address}</span> : null}
           </div>
-        ) : null}
-      </div>
-      {/* scan to apply: the tryout date's application form on the website */}
-      {p.qr ? (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flexShrink: 0, background: '#ffffff', borderRadius: 18, padding: sq ? 10 : 12 }}>
-          <img src={p.qr} alt="" width={qr} height={qr} style={{ width: qr, height: qr }} />
-          <span style={{ display: 'flex', fontSize: sq ? 13 : 16, fontWeight: 900, letterSpacing: 2, color: INK }}>SCAN TO APPLY</span>
         </div>
-      ) : null}
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', flexGrow: 1, flexBasis: 0, minWidth: 0, marginRight: 30 }}>
+            {p.who || p.bring ? (
+              <div style={{ display: 'flex', flexWrap: 'wrap', fontSize: sq ? 19 : 22, lineHeight: 1.25 }}>
+                {p.who ? <span style={{ display: 'flex', marginRight: 26 }}>{strong('FOR')}{p.who}</span> : null}
+                {p.bring ? <span style={{ display: 'flex' }}>{strong('BRING')}{p.bring}</span> : null}
+              </div>
+            ) : null}
+            <span style={{ display: 'flex', fontWeight: 900, fontSize: p.message.length > 90 ? (sq ? 21 : 23) : sq ? 25 : 27, lineHeight: 1.18, marginTop: sq ? 6 : 10 }}>{p.message}</span>
+            {p.signup ? <span style={{ display: 'flex', fontWeight: 900, fontSize: sq ? 23 : 28, lineHeight: 1.2, marginTop: sq ? 10 : 14, padding: sq ? '8px 22px' : '10px 26px', borderRadius: 999, background: c.cta, color: INK }}>{p.signup}</span> : null}
+          </div>
+          {p.qr ? (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0, background: '#ffffff', borderRadius: 16, padding: sq ? 8 : 10 }}>
+              <img src={p.qr} alt="" width={sq ? 130 : 164} height={sq ? 130 : 164} />
+              <span style={{ display: 'flex', fontSize: sq ? 12 : 15, fontWeight: 900, letterSpacing: 1.5, marginTop: 4, color: INK }}>SCAN TO APPLY</span>
+            </div>
+          ) : null}
+        </div>
       </div>
-
-      {/* the message and how to sign up */}
-      <div style={{ position: 'absolute', left: pad, right: pad, top: barTop + barH + (sq ? 22 : 34), display: 'flex', flexDirection: 'column', gap: sq ? 14 : 20 }}>
-        <span style={{ display: 'flex', fontSize: sq ? 26 : story ? 36 : 32, fontWeight: 900, lineHeight: 1.15 }}>{p.message}</span>
-        {p.signup ? <div style={{ display: 'flex' }}><span style={{ display: 'flex', alignItems: 'center', padding: sq ? '10px 22px' : '12px 26px', borderRadius: 999, background: c.ctaBg, color: c.ctaFg, fontSize: sq ? 22 : 26, fontWeight: 900 }}>{p.signup}</span></div> : null}
-      </div>
-
-      <div style={{ position: 'absolute', left: 0, bottom: 0, width: W, height: 12, display: 'flex', backgroundImage: `linear-gradient(90deg, ${GREEN}, ${GOLD})` }} />
-      <span style={{ position: 'absolute', right: pad, bottom: 30, display: 'flex', fontSize: 22, color: 'rgba(255,255,255,.8)' }}>www.afrofoot.club · #afrofootclub</span>
     </div>
   );
 }
