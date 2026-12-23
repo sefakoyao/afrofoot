@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Drinking bottle and a child's backpack in the junior kit (branch claude/junior-kit-bottle, release 0.137.1, no migration)
+- The junior kit has a fifth thing: a drinking bottle. The answers about the fees and what to bring follow, in all four languages.
+- The sports bag in the drawing is now a child's backpack with a lion; the bottle goes in its side pocket.
+
 ## Unreleased – Every child's kit on the juniors page (branch claude/junior-kit, release 0.137.0, no migration)
 - New section "Your child's kit": team jersey, football boots, football socks and a size 3 football, one of each per child. Children tap the things to pack the kit bag. In all four languages.
 - The kit is included in the annual fee: said in the section and in the answer about the fees.
