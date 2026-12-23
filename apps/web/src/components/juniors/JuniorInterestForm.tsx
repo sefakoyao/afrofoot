@@ -8,6 +8,7 @@ import { Link } from '@/i18n/routing';
 import { IDLE } from '@/lib/formState';
 import { JUNIOR_YEARS, juniorInterestSchema } from '@/lib/schemas';
 import { ClubShirt } from './ClubShirt';
+import { Ball } from './Football';
 
 const YEARS = Array.from({ length: JUNIOR_YEARS.last - JUNIOR_YEARS.first + 1 }, (_, i) => String(JUNIOR_YEARS.first + i));   // the group, one tap each
 const LANGS = [['fi', 'ji_l_fi'], ['en', 'ji_l_en'], ['fr', 'ji_l_fr'], ['ar', 'ji_l_ar']] as const;   // the website's languages
@@ -111,7 +112,7 @@ export function JuniorInterestForm({ labels, locale, privacyHref }: { labels: La
           <span className="absolute inset-x-0 bottom-2 me-12 border-t-4 border-dashed border-white" />
           <svg viewBox="0 0 48 44" className="absolute end-0 top-0 h-11 w-12" fill="none" stroke="#ffffff" strokeWidth="3"><path d="M3 42V4h42v38M3 16h42M3 29h42M17 4v38M31 4v38" /></svg>
           <svg viewBox="0 0 60 60" className="absolute bottom-0 size-8 transition-[inset-inline-start] duration-500 motion-reduce:transition-none" style={{ insetInlineStart: done ? 'calc(100% - 40px)' : BALL_AT[step] }}>
-            <circle cx="30" cy="30" r="27" fill="#ffffff" stroke="#0b0b0b" strokeWidth="4" /><path d="M30 15 L43 24 L38 39 L22 39 L17 24 Z" fill="#0b0b0b" />
+            <Ball x={30} y={30} r={27} />
           </svg>
         </div>
       </div>

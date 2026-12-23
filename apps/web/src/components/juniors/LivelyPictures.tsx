@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { Ball } from './Football';
 
 /**
  * Icons that move (release 0.129.0): the parts with a jr-… class play their movement inside a .jr-play element
@@ -6,13 +7,6 @@ import type { CSSProperties, ReactNode } from 'react';
  */
 const line = { stroke: '#101510', strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
 const wait = (s: number): CSSProperties => ({ animationDelay: `${s}s` });
-
-export const Ball = ({ x, y, r }: { x: number; y: number; r: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${r / 20})`}>
-    <circle r="20" fill="#fff" {...line} /><path d="M0-9 8.6-2.8 5.3 7.3-5.3 7.3-8.6-2.8Z" fill="#101510" />
-    <path d="M0-9V-19M8.6-2.8 18-6M5.3 7.3 11 16M-5.3 7.3-11 16M-8.6-2.8-18-6" fill="none" {...line} strokeWidth={2} />
-  </g>
-);
 
 /** The world with a football's outline: 40 nationalities in one game. */
 export const Globe = ({ r }: { r: number }) => (

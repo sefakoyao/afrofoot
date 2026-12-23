@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – A real football and a yellow and green hero on the juniors page (branch claude/junior-football, release 0.132.0, no migration)
+- **Juniors page:** every football in the drawings is now one well-drawn ball (black pentagons, white panels, curved seams), the same as on the printed junior posters. It replaces the simple circle with one black shape.
+- **Hero in the posters' colours:** yellow sky and green pitch.
+- The picture shown when the juniors page is shared has the same ball and colours.
+
 ## Unreleased – YouTube in the footer (branch phase2/youtube-icon, release 0.131.1, no migration)
 - **Website footer:** the icon of the club's YouTube channel (@AfroFootClub) next to the other social media; search engines get the link too.
 

@@ -2,17 +2,9 @@
 
 import { useState, type ReactNode } from 'react';
 import type { Labels } from '@/components/forms/fields';
+import { Ball } from './Football';
 
 const line = { stroke: '#101510', strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
-
-function Ball({ x, y, r }: { x: number; y: number; r: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${r / 20})`}>
-      <circle r="20" fill="#fff" {...line} /><path d="M0-9 8.6-2.8 5.3 7.3-5.3 7.3-8.6-2.8Z" fill="#101510" />
-      <path d="M0-9V-19M8.6-2.8 18-6M5.3 7.3 11 16M-5.3 7.3-11 16M-8.6-2.8-18-6" fill="none" {...line} strokeWidth={2} />
-    </g>
-  );
-}
 
 function Phone({ asleep }: { asleep: boolean }) {
   return (
