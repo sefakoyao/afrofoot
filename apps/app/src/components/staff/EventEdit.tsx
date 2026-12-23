@@ -46,6 +46,8 @@ export async function EventEdit({ id, sp, scope }: { id: string; sp: Record<stri
   const back = `/${scope.area}/events/${id}`;
   const list = `/${scope.area}/events`;
   const off = e.status === 'cancelled';
+  // a training has no sign-up settings: every player of the team replies
+  const notTraining = '[form:has(select[name=kind]_option[value=training]:checked)_&]:hidden';
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 pb-20 md:pb-0" data-event-edit={e.id}>
@@ -69,7 +71,7 @@ export async function EventEdit({ id, sp, scope }: { id: string; sp: Record<stri
               {!coach ? <option value="">{t('wholeClub')}</option> : null}
               {teams.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select></label>
-          <KindFields kinds={EVENT_KINDS} sport={false} defaultKind={e.kind} defaultTitle={e.title} />
+          <KindFields kinds={EVENT_KINDS} sport={false} toTraining defaultKind={e.kind} defaultTitle={e.title} />
           <label className="grid gap-1 text-sm font-semibold">{t('date')}<input name="date" type="date" required defaultValue={start.date} className={input} /></label>
           <div className="grid grid-cols-2 gap-3">
             <label className="grid gap-1 text-sm font-semibold">{t('start')}<input name="start" type="time" required defaultValue={start.time} className={input} /></label>
@@ -83,7 +85,7 @@ export async function EventEdit({ id, sp, scope }: { id: string; sp: Record<stri
           <label className="grid gap-1 text-sm font-semibold sm:col-span-2">{t('description')}<textarea name="description" maxLength={2000} rows={4} defaultValue={e.description ?? ''} className="w-full rounded-control border border-line bg-raised p-3" /></label>
           <PublicField className="border border-line sm:col-span-2" defaultChecked={e.public} />
 
-          <fieldset className="grid gap-3 rounded-card border border-line p-4 sm:col-span-2 sm:grid-cols-3" data-signup-settings>
+          <fieldset className={`grid gap-3 rounded-card border border-line p-4 sm:col-span-2 sm:grid-cols-3 ${notTraining}`} data-signup-settings>
             <legend className="px-1 font-display text-lg font-extrabold">{t('signupTitle')}</legend>
             <label className="flex items-start gap-3 text-sm sm:col-span-3">
               <input type="checkbox" name="signup_open" defaultChecked={e.signup_open} className="mt-0.5 size-5 accent-accent" />

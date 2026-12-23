@@ -9,9 +9,10 @@ const input = 'min-h-11 w-full rounded-control border border-line bg-raised px-3
 /**
  * Event type and title. With `sport` (Admin → Events), the list starts with Training, Game (league) and Friendly game:
  * for a game the title becomes the opponent (picked from the club's list or added: OpponentPicker, 0061), with home / away
- * and, for a league game, the division (required).
+ * and, for a league game, the division (required). With `toTraining` (editing an event), Training is offered too: saving
+ * moves the event to the team's trainings.
  */
-export function KindFields({ kinds, sport, defaultKind, defaultTitle = '', defaultHomeAway = 'home', defaultDivision = '', opponents = [] }: { kinds: readonly string[]; sport: boolean; defaultKind: string; defaultTitle?: string; defaultHomeAway?: string; defaultDivision?: string; opponents?: string[] }) {
+export function KindFields({ kinds, sport, toTraining = false, defaultKind, defaultTitle = '', defaultHomeAway = 'home', defaultDivision = '', opponents = [] }: { kinds: readonly string[]; sport: boolean; toTraining?: boolean; defaultKind: string; defaultTitle?: string; defaultHomeAway?: string; defaultDivision?: string; opponents?: string[] }) {
   const t = useTranslations('events');
   const tm = useTranslations('match');
   const [kind, setKind] = useState(defaultKind);
@@ -21,14 +22,15 @@ export function KindFields({ kinds, sport, defaultKind, defaultTitle = '', defau
     <>
       <label className="grid gap-1 text-sm font-semibold">{t('kind')}
         <select name="kind" value={kind} onChange={(e) => setKind(e.target.value)} className={input} data-event-kind>
-          {sport ? (
+          {sport || toTraining ? (
             <>
-              <optgroup label={t('kindGroupSport')}>{['training', 'game', 'friendly'].map(option)}</optgroup>
+              <optgroup label={t('kindGroupSport')}>{(sport ? ['training', 'game', 'friendly'] : ['training']).map(option)}</optgroup>
               <optgroup label={t('kindGroupOther')}>{kinds.map(option)}</optgroup>
             </>
           ) : kinds.map(option)}
         </select>
         {sport && (game || kind === 'training') ? <span className="text-xs font-normal text-muted" data-sport-hint>{t('sportTeamHint')}</span> : null}
+        {toTraining && kind === 'training' ? <span className="text-xs font-normal text-muted" data-to-training-hint>{t('toTrainingHint')}</span> : null}
       </label>
       {game ? <OpponentPicker opponents={opponents} name="title" defaultValue={defaultTitle} /> : (
         <label className="grid gap-1 text-sm font-semibold">{t('title')}
