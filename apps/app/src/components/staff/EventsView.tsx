@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
 import { setEventStatus } from '@/app/actions/events';
+import { CancelConfirm } from '@/components/events/CancelConfirm';
 import { EventForm } from '@/components/events/EventParts';
 import { PinIcon } from '@/components/events/LocationPicker';
 import type { ReplyRow } from '@/components/events/Replies';
@@ -257,7 +258,7 @@ function AgendaCard({ x, t, fmt, isToday, team, back, candidates }: { x: Row; t:
   const openLabel = x.group === 'event' || !back.startsWith('/coach') ? t('openTeam') : x.group === 'training' ? t('openTraining') : t('openGame');
   return (
     <article data-event-row={x.group} data-sport-item={x.group === 'event' ? undefined : x.kind} data-club-event={x.group === 'event' ? x.title : undefined} data-status={x.status}
-      className={`relative grid gap-3 overflow-hidden rounded-card border border-line bg-raised p-3.5 ps-5 shadow-sm sm:p-4 sm:ps-6 ${off ? 'opacity-60' : ''}`}>
+      className={`relative grid gap-3 overflow-hidden has-[[data-row-menu][open]]:z-20 has-[[data-row-menu][open]]:overflow-visible rounded-card border border-line bg-raised p-3.5 ps-5 shadow-sm sm:p-4 sm:ps-6 ${off ? 'opacity-60' : ''}`}>
       <span aria-hidden className={`absolute inset-y-0 start-0 w-1.5 ${off ? 'bg-line' : STRIPE[x.group]}`} />
       <div className="flex items-start gap-3 sm:gap-4">
         <div className="grid w-[4.25rem] shrink-0 content-start leading-none">
@@ -294,7 +295,8 @@ function AgendaCard({ x, t, fmt, isToday, team, back, candidates }: { x: Row; t:
               {x.canChange ? (
                 <form action={setEventStatus}>
                   <input type="hidden" name="event_id" value={x.id} /><input type="hidden" name="back" value={back} /><input type="hidden" name="status" value={off ? 'scheduled' : 'cancelled'} />
-                  <button className={`w-full rounded-control px-3 py-2 text-start font-semibold ${off ? 'hover:bg-accent/10' : 'text-danger hover:bg-danger/10'}`} data-event-status>{off ? t('restore') : t('cancel')}</button>
+                  {off ? <button className="w-full rounded-control px-3 py-2 text-start font-semibold hover:bg-accent/10" data-event-status>{t('restore')}</button>
+                    : <CancelConfirm label={t('cancel')} startsAt={x.at} summaryClass="block rounded-control px-3 py-2 font-semibold text-danger hover:bg-danger/10" />}
                 </form>
               ) : null}
             </div>

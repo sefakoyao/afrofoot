@@ -1,3 +1,4 @@
+import { CancelConfirm } from './CancelConfirm';
 import { getTranslations } from 'next-intl/server';
 import { createEvent, setEventStatus } from '@/app/actions/events';
 import { EVENT_KINDS } from '@/lib/events';
@@ -100,7 +101,8 @@ export async function EventList({ events, back, canChange, teamName, fmt }: {
             {canChange(e) ? (
               <form action={setEventStatus}>
                 <input type="hidden" name="event_id" value={e.id} /><input type="hidden" name="back" value={back} /><input type="hidden" name="status" value={off ? 'scheduled' : 'cancelled'} />
-                <button className="min-h-9 rounded-full border border-line px-3 text-xs font-bold hover:border-accent">{off ? t('restore') : t('cancel')}</button>
+                {off ? <button className="min-h-9 rounded-full border border-line px-3 text-xs font-bold hover:border-accent">{t('restore')}</button>
+                  : <CancelConfirm label={t('cancel')} startsAt={e.starts_at} summaryClass="inline-flex min-h-9 items-center rounded-full border border-line px-3 text-xs font-bold hover:border-accent" />}
               </form>
             ) : null}
           </li>

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { removeSignup, setEventStatus, setSportStatus, updateEvent, updateSport } from '@/app/actions/events';
+import { CancelConfirm } from '@/components/events/CancelConfirm';
 import { MeetFields, PublicField } from '@/components/events/EventParts';
 import { KindFields } from '@/components/events/KindFields';
 import { LocationPicker } from '@/components/events/LocationPicker';
@@ -141,7 +142,8 @@ export async function EventEdit({ id, sp, scope }: { id: string; sp: Record<stri
       {canEdit ? (
         <form action={setEventStatus} className="justify-self-start">
           <input type="hidden" name="event_id" value={e.id} /><input type="hidden" name="back" value={back} /><input type="hidden" name="status" value={off ? 'scheduled' : 'cancelled'} />
-          <button className={`min-h-11 rounded-full border px-5 font-bold ${off ? 'border-line hover:border-fg' : 'border-danger text-danger hover:bg-danger/10'}`}>{off ? t('restore') : t('cancelEvent')}</button>
+          {off ? <button className="min-h-11 rounded-full border border-line px-5 font-bold hover:border-fg">{t('restore')}</button>
+            : <CancelConfirm label={t('cancelEvent')} startsAt={e.starts_at} summaryClass="min-h-11 inline-flex items-center rounded-full border border-danger px-5 font-bold text-danger hover:bg-danger/10" />}
         </form>
       ) : null}
     </div>
@@ -221,7 +223,8 @@ async function SportEdit({ id, type, sp, scope }: { id: string; type: 'training'
       {done ? null : (
         <form action={setSportStatus} className="justify-self-start">
           <input type="hidden" name="event_id" value={id} /><input type="hidden" name="type" value={type} /><input type="hidden" name="back" value={back} /><input type="hidden" name="status" value={off ? 'scheduled' : 'cancelled'} />
-          <button className={`min-h-11 rounded-full border px-5 font-bold ${off ? 'border-line hover:border-fg' : 'border-danger text-danger hover:bg-danger/10'}`} data-sport-status>{off ? t('restore') : type === 'training' ? t('cancelTraining') : t('cancelGame')}</button>
+          {off ? <button className="min-h-11 rounded-full border border-line px-5 font-bold hover:border-fg" data-sport-status>{t('restore')}</button>
+            : <CancelConfirm label={type === 'training' ? t('cancelTraining') : t('cancelGame')} startsAt={startIso} summaryClass="min-h-11 inline-flex items-center rounded-full border border-danger px-5 font-bold text-danger hover:bg-danger/10" />}
         </form>
       )}
     </div>

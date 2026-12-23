@@ -179,3 +179,7 @@ Release-log entry only (no schema change).
 ## 0111 Turn an event into a training
 - `public.event_to_training(…)`: in one step creates a `training_sessions` row with the event's id and the details from the edit form, moves members' `event_signups` to `session_attendance` and `coach_replies` from kind `event` to `practice`, and removes the `club_events` row. Admins, and coaches of both the event's and the new team; refused (55000) when the event has website sign-ups or tryout applications.
 - Tests: `F27_event_to_training`.
+
+## 0112 Emails when something is cancelled
+- Trigger `tell_cancelled` (function `app.tell_cancelled`) on `training_sessions`, `matches` and `club_events` when the status changes to or from `cancelled` before the start: queues `event_cancelled` or, for those already told, `event_restored` in `email_outbox`. After each round the other kind's rows get a new `ref_id`, so a second cancellation is sent too. An error only raises a warning; the cancellation is saved.
+- Tests: `F28_cancel_emails`.
