@@ -29,7 +29,7 @@ select t.check('a bad time is refused', t.raises($$update pitch_watch_settings s
 select t.check('a window ending before it starts is refused', t.raises($$update pitch_watch_settings set windows = '{"mon":[["20:00","18:00"]]}'$$));
 select t.check('an unknown day is refused', t.raises($$update pitch_watch_settings set windows = '{"xyz":[]}'$$));
 select t.check('too short a minimum is refused', t.raises($$update pitch_watch_settings set min_minutes = 10$$));
-select t.check('too many weeks are refused', t.raises($$update pitch_watch_settings set weeks_ahead = 20$$));
+select t.check('too many weeks are refused', t.raises($$update pitch_watch_settings set weeks_ahead = 30$$));
 select t.check('a second settings row is refused', t.raises($$insert into pitch_watch_settings (singleton) values (true)$$));
 select t.check('an admin adds a pitch', t.rows($$insert into pitch_watches (location_id, location_name, resource_id, name) values (5, 'Test', 9001, 'Test pitch')$$) = 1);
 select t.check('the same pitch twice is refused', t.raises($$insert into pitch_watches (location_id, resource_id, name) values (5, 9001, 'Again')$$));

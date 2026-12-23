@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Pitch watch: search further or between two dates (branch claude/pitch-period, release 0.140.0, migration 0113)
+- "Weeks ahead" goes up to 26 weeks (was 12), or search between two dates of your own, at most 26 weeks apart. The page shows the days being searched and says when the period is over.
+- Long searches are asked from the city in parts of at most 12 weeks.
+- After changing the period, hours or shortest time, the next check fills the list without an email about every time in it.
+- Tests: the invoice reminder test no longer fails between midnight and 02:00 Helsinki time (it counted UTC days).
+
 ## Unreleased – The team is told when something is cancelled (branch claude/cancel-notify, release 0.139.0, migration 0112)
 - Cancelling a training, game or event that has not started emails everyone expected, in their own language: the team's players and coaches (not the person who cancelled), guests, people who signed up and a tryout's applicants. A whole-club event without sign-up goes to every active member.
 - Restoring it tells those who already got the email that it is back on; emails not sent yet are dropped.

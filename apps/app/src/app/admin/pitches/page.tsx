@@ -6,7 +6,7 @@ import { addPitch, checkPitchesNow, savePitchTimes, saveRecipients, setPitch, se
 import { requireArea } from '@/lib/auth';
 import { dateFormats } from '@/lib/format';
 import { fetchVenues, type Venue } from '@/lib/pitches/hel';
-import { DAY_KEYS, calendarLink, toNaive, type Windows } from '@/lib/pitches/logic';
+import { DAY_KEYS, MAX_WEEKS, calendarLink, scanRange, toNaive, type Period, type Windows } from '@/lib/pitches/logic';
 import { MAX_PITCHES } from '@/lib/pitches/scan';
 import { smsReady } from '@/lib/pitches/sms';
 import { getSupabase } from '@/lib/supabase/server';
@@ -17,7 +17,7 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : '
 const btn = 'inline-flex min-h-9 items-center rounded-full border-2 px-3 text-sm font-bold';
 const card = 'rounded-card border border-line bg-raised p-5';
 const OK = ['w_timesSaved', 'w_on', 'w_off', 'w_added', 'w_removed', 'w_paused', 'w_resumed', 'w_recipientsSaved', 'w_checked', 'w_checkedSome'] as const;
-const ERR = ['w_error', 'w_notReady', 'w_duplicate', 'w_times', 'w_invalid', 'w_pick', 'w_tooMany', 'w_noService', 'w_checkFailed'] as const;
+const ERR = ['w_error', 'w_notReady', 'w_duplicate', 'w_times', 'w_invalid', 'w_pick', 'w_tooMany', 'w_noService', 'w_checkFailed', 'w_dates', 'w_long', 'w_periodOver'] as const;
 const venues = unstable_cache(fetchVenues, ['pitch-watch-venues'], { revalidate: 86_400 });
 const missing = (e: { code?: string } | null) => !!e && ['42P01', '42703', 'PGRST204', 'PGRST205'].includes(e.code ?? '');
 
@@ -35,9 +35,9 @@ export default async function PitchWatchPage({ searchParams }: { searchParams: P
   const wdFmt = new Intl.DateTimeFormat(tag, { weekday: 'long', timeZone: 'UTC' });
 
   const [st, ws, sl, ad, rc] = await Promise.all([
-    supabase.from('pitch_watch_settings').select('enabled, weeks_ahead, min_minutes, windows, last_run_at, last_ok_at, last_error').maybeSingle(),
+    supabase.from('pitch_watch_settings').select('enabled, weeks_ahead, search_from, search_to, min_minutes, windows, last_run_at, last_ok_at, last_error').maybeSingle(),
     supabase.from('pitch_watches').select('id, location_id, location_name, resource_id, name, active, last_scanned_at, last_error').order('name'),
-    supabase.from('pitch_slots').select('id, resource_id, kind, starts_at, ends_at, first_seen_at').order('starts_at').limit(300),
+    supabase.from('pitch_slots').select('id, resource_id, kind, starts_at, ends_at, first_seen_at').order('starts_at').limit(1000),
     supabase.from('profiles').select('id, first_name, last_name, email, phone').in('role', ['super_admin', 'club_admin']).eq('status', 'active').order('first_name'),
     supabase.from('pitch_alert_recipients').select('profile_id, by_email, by_sms'),
   ]);
@@ -60,6 +60,10 @@ export default async function PitchWatchPage({ searchParams }: { searchParams: P
   const byRes = new Map(watches.map((w) => [w.resource_id, w]));
   const slots = ((sl.data ?? []) as Slot[]).filter((s) => byRes.has(s.resource_id));
   const windows = (settings?.windows ?? {}) as Windows;
+  const byDates = !!settings?.search_to;
+  const range = settings ? scanRange(Date.now(), settings as Period) : null;
+  const over = !!range && range.end <= range.start;
+  const dateFmt = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const recipients = new Map((rc.data ?? []).map((r) => [r.profile_id as string, r as { by_email: boolean; by_sms: boolean }]));
   const sms = smsReady();
   let venueList: Venue[] = [];
@@ -95,6 +99,8 @@ export default async function PitchWatchPage({ searchParams }: { searchParams: P
               <button className={`${btn} border-line`} data-pw-toggle>{settings?.enabled ? t('turnOff') : t('turnOn')}</button></form>
           </div>
         </div>
+        {over ? <p role="alert" className="rounded-card bg-gold p-3 text-sm font-semibold text-ink-950" data-pw-over>{t('w_periodOver')}</p>
+          : range ? <p className="text-sm font-semibold" data-pw-range>{t('searching', { from: dateFmt.format(range.start), to: dateFmt.format(range.end - 86_400_000) })}</p> : null}
         <p className="text-sm text-muted">{t('schedule')}</p>
         {settings?.last_error ? <p role="alert" className="rounded-card bg-danger/10 p-3 text-sm" data-pw-error><span className="font-semibold text-danger">{t('lastError')}</span> <bdi dir="ltr">{settings.last_error}</bdi></p> : null}
       </section>
@@ -198,12 +204,22 @@ export default async function PitchWatchPage({ searchParams }: { searchParams: P
                 {[30, 45, 60, 90, 120, 180].map((m) => <option key={m} value={m}>{t('minutes', { n: m })}</option>)}
               </select>
             </label>
-            <label className="grid gap-1 text-sm font-semibold">{t('weeksAhead')}
-              <select name="weeks_ahead" defaultValue={String(settings?.weeks_ahead ?? 8)} className="min-h-10 rounded-control border border-line bg-raised px-3 font-normal">
-                {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{t('weeks', { n })}</option>)}
+          </div>
+          <fieldset className="grid gap-3 rounded-card border border-line p-4" data-pw-period>
+            <legend className="px-1 text-sm font-semibold">{t('periodTitle')}</legend>
+            <label className="flex flex-wrap items-center gap-2 text-sm font-semibold"><input type="radio" name="mode" value="weeks" defaultChecked={!byDates} className="size-5 accent-accent" />{t('weeksAhead')}
+              <select name="weeks_ahead" aria-label={t('weeksAhead')} defaultValue={String(settings?.weeks_ahead ?? 8)} className="min-h-10 rounded-control border border-line bg-raised px-3 font-normal [form:has(input[value=dates]:checked)_&]:hidden">
+                {Array.from({ length: MAX_WEEKS }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{t('weeks', { n })}</option>)}
               </select>
             </label>
-          </div>
+            <label className="flex items-center gap-2 text-sm font-semibold"><input type="radio" name="mode" value="dates" defaultChecked={byDates} className="size-5 accent-accent" />{t('betweenDates')}</label>
+            <div className="flex flex-wrap gap-4 [form:has(input[value=weeks]:checked)_&]:hidden" data-pw-dates>
+              <label className="grid gap-1 text-sm font-semibold">{t('firstDay')}<input type="date" name="search_from" defaultValue={settings?.search_from ?? ''} className="min-h-10 rounded-control border border-line bg-raised px-3 font-normal" /></label>
+              <label className="grid gap-1 text-sm font-semibold">{t('lastDay')}<input type="date" name="search_to" defaultValue={settings?.search_to ?? ''} className="min-h-10 rounded-control border border-line bg-raised px-3 font-normal" /></label>
+              <p className="w-full text-xs text-muted">{t('datesHint', { n: MAX_WEEKS })}</p>
+            </div>
+            <p className="text-xs text-muted">{t('periodHint')}</p>
+          </fieldset>
           <button className={`${btn} justify-self-start border-accent bg-accent text-on-accent`}>{t('save')}</button>
         </form>
       </section>
