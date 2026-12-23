@@ -3079,6 +3079,7 @@
     "signOut": "Out",
     "guestsN": "+{n} guests",
     "guest": "Guest",
+    "staffTag": "Coaches and staff",
     "guestApplicant": "Applicant",
     "removeGuest": "Take {name} off",
     "addAttendee": "Add an attendee",
@@ -4586,6 +4587,7 @@
     "closed": "Answers are closed for this event.",
     "error": "Could not save. Try again.",
     "notInstalled": "Coach answers need the database update 0072 (coach replies). Ask an admin to install it.",
+    "staffIn": "Coaches and staff coming",
     "coachesIn": "{count, plural, =0 {No coaches or staff in yet} one {# of the coaches and staff in} other {# of the coaches and staff in}}"
   },
   "signReminder": {

@@ -199,3 +199,7 @@ Release-log entry only (no schema change).
 - `app.tell_cancelled` (0112) skips `auto` guests.
 - Admins on a team's staff (`team_staff`) answer in `coach_replies` through the existing `admin_all` policy; the app checks the team and the start.
 - Tests: `F31_tryout_guests`.
+
+## 0116 Cancellation emails for staff who said yes
+- `app.tell_cancelled` also emails people whose `coach_replies` answer to the event is yes or maybe: admins may answer for whole-club events and teams they are not on the staff of.
+- Tests: `F32_staff_attend`.

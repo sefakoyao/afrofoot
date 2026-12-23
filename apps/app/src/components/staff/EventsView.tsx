@@ -8,6 +8,9 @@ import { PinIcon } from '@/components/events/LocationPicker';
 import type { ReplyRow } from '@/components/events/Replies';
 import { ResultBanner } from '@/components/ResultBanner';
 import { RemindButton, RepliesSheet, ReplyBar } from '@/components/staff/RepliesSheet';
+import { MyAnswer } from '@/components/staff/MyAnswer';
+import { requireMember } from '@/lib/auth';
+import { staffAnswers, type StaffAnswer } from '@/lib/coachReplies';
 import { inScope, type Scope } from '@/lib/staff';
 import { mapsLinkFor } from '@/lib/locations';
 import { loadOpponents } from '@/lib/opponents';
@@ -28,7 +31,7 @@ interface Row {
   signup?: { taken: number; limit: number | null } | null; editHref?: string | null;
 }
 type Guest = { id: string; name: string; tryout: string | null; enrolment: string | null };
-type Candidate = { key: string; name: string; group: 'player' | 'applicant' };
+type Candidate = { key: string; name: string; group: 'player' | 'applicant' | 'staff' };
 const KIND_CHIP: Record<string, string> = { training: 'bg-accent/15 text-pitch', game: 'bg-gold text-ink-950', friendly: 'border border-fg/25' };
 const STRIPE: Record<Group, string> = { training: 'bg-accent', game: 'bg-gold', event: 'bg-ink-950/70' };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
@@ -41,6 +44,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
  */
 export async function EventsView({ sp, scope }: { sp: Record<string, string | string[] | undefined>; scope: Scope }) {
   const coach = scope.area === 'coach';
+  const me = await requireMember();
   const [t, tm, tc, rawLocale, supabase] = await Promise.all([getTranslations('events'), getTranslations('match'), getTranslations('coach'), getLocale(), getSupabase()]);
   const tag = isLocale(rawLocale) ? LOCALE_LABELS[rawLocale].intl : 'en-GB';
   const hm = new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit', timeZone: TIME_ZONE });
@@ -110,7 +114,13 @@ export async function EventsView({ sp, scope }: { sp: Record<string, string | st
     const ev = all.find((x) => x.id === (gr.session_id ?? gr.match_id));
     if (ev) ev.guests.push({ id: gr.id, name: gr.name, tryout: gr.tryout_id, enrolment: gr.enrolment_id });
   }
+  // coaches' and staff's own answers (0072), and for admins who of them can be added (player-coaches are among the players)
+  const [staff, { data: staffRows }] = supabase ? await Promise.all([
+    staffAnswers(supabase, all.map((x) => x.id)),
+    coach ? Promise.resolve({ data: [] }) : supabase.from('profiles').select('id, first_name, last_name').in('role', ['coach', 'club_admin', 'super_admin']).eq('status', 'active').order('last_name'),
+  ]) : [new Map<string, StaffAnswer[]>(), { data: [] }];
   const candidates: Candidate[] = [
+    ...((staffRows ?? []) as { id: string; first_name: string | null; last_name: string | null }[]).map((p) => ({ key: `s:${p.id}`, name: `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim(), group: 'staff' as const })).filter((c) => c.name),
     ...((playerRows ?? []) as { id: string; first_name: string; last_name: string }[]).map((p) => ({ key: `p:${p.id}`, name: `${p.first_name} ${p.last_name}`.trim(), group: 'player' as const })),
     ...((applicantRows ?? []) as { kind: string; id: string; first_name: string; last_name: string }[]).filter((r) => r.kind === 'tryout' || r.kind === 'enrolment')
       .map((r) => ({ key: `${r.kind}:${r.id}`, name: `${r.first_name} ${r.last_name}`.trim(), group: 'applicant' as const })),
@@ -208,7 +218,7 @@ export async function EventsView({ sp, scope }: { sp: Record<string, string | st
                   <span className={g === 'today' ? 'text-pitch' : ''}>{t(`grp_${g}`)}</span><span className="font-semibold">· {list.length}</span><span aria-hidden className="h-px flex-1 bg-line" />
                 </h3>
                 <div className="grid gap-2.5 xl:grid-cols-2">
-                  {list.map((x) => <AgendaCard key={x.id} x={x} t={t} fmt={{ hm, wd, dd, mon }} isToday={dayKey.format(new Date(x.at)) <= today} team={x.team ? teamName.get(x.team) ?? '' : t('wholeClub')} back={params({})} candidates={candidates} />)}
+                  {list.map((x) => <AgendaCard key={x.id} x={x} t={t} fmt={{ hm, wd, dd, mon }} isToday={dayKey.format(new Date(x.at)) <= today} team={x.team ? teamName.get(x.team) ?? '' : t('wholeClub')} back={params({})} candidates={candidates} me={me.id} staff={staff.get(x.id) ?? []} admin={!coach} />)}
                 </div>
               </section>
             ))}
@@ -248,13 +258,15 @@ type T = Awaited<ReturnType<typeof getTranslations<'events'>>>;
  * large type, what and where, then for trainings and games the replies bar and the buttons Replies (the sheet), Open and
  * Remind; the ⋯ menu keeps the rest (open on the map, cancel or restore).
  */
-function AgendaCard({ x, t, fmt, isToday, team, back, candidates }: { x: Row; t: T; fmt: Record<'hm' | 'wd' | 'dd' | 'mon', Intl.DateTimeFormat>; isToday: boolean; team: string; back: string; candidates: Candidate[] }) {
+function AgendaCard({ x, t, fmt, isToday, team, back, candidates, me, staff, admin }: { x: Row; t: T; fmt: Record<'hm' | 'wd' | 'dd' | 'mon', Intl.DateTimeFormat>; isToday: boolean; team: string; back: string; candidates: Candidate[]; me: string; staff: StaffAnswer[]; admin: boolean }) {
   const d = new Date(x.at), off = x.status === 'cancelled', link = x.place ? mapsLinkFor(x.place) : null;
   const chip = KIND_CHIP[x.kind] ?? 'bg-fg/10';
   const sport = x.group !== 'event' && x.replies;
   const r = x.replies ?? [];
   const yes = r.filter((v) => v.availability === 'yes').length + x.guests.length, no = r.filter((v) => v.availability === 'no').length, none = r.length - r.filter((v) => v.availability === 'yes' || v.availability === 'no').length;
   const kind = x.group === 'game' ? 'game' : 'training';
+  // admins may answer for any event; a coach for the teams they coach (coach_replies, RLS)
+  const canReply = !off && x.at > new Date().toISOString() && (admin || (x.group === 'event' ? x.canChange && !!x.team : x.canAnswer));
   const openLabel = x.group === 'event' || !back.startsWith('/coach') ? t('openTeam') : x.group === 'training' ? t('openTraining') : t('openGame');
   return (
     <article data-event-row={x.group} data-sport-item={x.group === 'event' ? undefined : x.kind} data-club-event={x.group === 'event' ? x.title : undefined} data-status={x.status}
@@ -310,13 +322,15 @@ function AgendaCard({ x, t, fmt, isToday, team, back, candidates }: { x: Row; t:
             <RepliesSheet kind={kind} event={x.id} title={x.title} when={`${fmt.wd.format(d)} ${fmt.dd.format(d)} ${fmt.mon.format(d)} · ${fmt.hm.format(d)} · ${team}`}
               rows={r.map((v) => ({ player_id: v.player_id, name: v.name, availability: v.availability, note: v.note ?? null }))}
               guests={x.guests.map((g) => ({ id: g.id, name: g.name, applicant: !!(g.tryout || g.enrolment) }))}
-              canEdit={x.canAnswer} candidates={x.canAnswer ? candidates.filter((c) => c.group === 'player' || !x.guests.some((g) => c.key === `tryout:${g.tryout}` || c.key === `enrolment:${g.enrolment}`)) : []}
+              staff={staff.filter((v) => v.name).map((v) => ({ id: v.profileId, name: v.name, answer: v.answer }))} canRemoveStaff={admin}
+              canEdit={x.canAnswer} candidates={x.canAnswer ? candidates.filter((c) => c.group === 'staff' ? !staff.some((v) => v.answer === 'yes' && c.key === `s:${v.profileId}`) : c.group === 'player' || !x.guests.some((g) => c.key === `tryout:${g.tryout}` || c.key === `enrolment:${g.enrolment}`)) : []}
               back={back} cancelled={off} />
             {x.href ? <Link href={x.href} className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm font-bold hover:border-fg">{t('open')}</Link> : null}
             {x.canAnswer && x.at > new Date().toISOString() ? <RemindButton kind={kind} event={x.id} pending={none} compact /> : null}
           </div>
         </div>
       ) : null}
+      {canReply ? <MyAnswer kind={x.group === 'event' ? 'event' : x.group === 'game' ? 'match' : 'practice'} eventId={x.id} me={me} staff={staff} /> : null}
     </article>
   );
 }

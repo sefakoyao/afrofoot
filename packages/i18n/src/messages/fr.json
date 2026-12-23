@@ -3079,6 +3079,7 @@
     "signOut": "Absent",
     "guestsN": "+{n} invités",
     "guest": "Invité",
+    "staffTag": "Entraîneurs et staff",
     "guestApplicant": "Candidat",
     "removeGuest": "Retirer {name}",
     "addAttendee": "Ajouter un participant",
@@ -4586,6 +4587,7 @@
     "closed": "Les réponses sont closes pour cet événement.",
     "error": "Enregistrement impossible. Réessayez.",
     "notInstalled": "Les réponses des entraîneurs nécessitent la mise à jour 0072 de la base de données. Demandez à un administrateur de l’installer.",
+    "staffIn": "Présents côté staff",
     "coachesIn": "{count, plural, =0 {Personne du staff inscrit} one {# membre du staff présent} other {# membres du staff présents}}"
   },
   "signReminder": {

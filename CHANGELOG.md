@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Admins and coaches answer on the Events page (branch claude/staff-attend, release 0.143.0, migration 0116)
+- Events: every upcoming card, and the page of an event, has "Will you be there?" with I'm in / Maybe / Can't for yourself, and names the coaches and staff who are coming. Admins can answer for every event, whole-club ones and tryouts included, without being on a team's staff; coaches for the teams they coach.
+- "Add an attendee" also lists coaches and admins. In Replies they are shown as coaches and staff, not counted with the players.
+- The Admin home page asks about whole-club events too.
+- Coaches and admins who said they are coming, or maybe, get the email when that event is cancelled.
+
 ## Unreleased – Tryout players join the training, admins on a team's staff (branch claude/tryout-attendees, release 0.142.0, migration 0115)
 - When a tryout and a training are at the same time, the tryout's accepted applicants are added to the training as attendees. It follows changes on both sides. A tryout of a team reaches that team's trainings; a whole-club tryout reaches trainings at the same place; adults never go to a junior training. Someone staff took off is not put back, and people added by hand stay.
 - Added this way, applicants get no email about a cancelled training: the tryout tells them itself.

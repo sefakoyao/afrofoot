@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { isCoachRole } from '@afrofoot/db';
-import { requireMember, isVerifiedAdmin } from '@/lib/auth';
+import { requireArea, requireMember, isVerifiedAdmin } from '@/lib/auth';
 import { coachesTeam } from '@/lib/coach';
 import { EVENT_KINDS, SPORT_KINDS } from '@/lib/events';
 import { PROTOCOL_DEFAULTS } from '@/lib/match';
@@ -381,12 +381,28 @@ export async function addAttendee(fd: FormData): Promise<void> {
     const r = ((reqs ?? []) as { kind: string; id: string; first_name: string; last_name: string }[]).find((x) => x.kind === kind && x.id === id);
     if (!r) back(fd, 'e_invalid');
     ({ error } = await supabase.from('event_guests').insert({ [guest]: p.data.event, [kind === 'tryout' ? 'tryout_id' : 'enrolment_id']: id, name: `${r!.first_name} ${r!.last_name}`.trim() }));
+  } else if (kind === 's' && id && uuid.safeParse(id).success) {
+    // a coach or admin: their own kind of answer (coach_replies, 0072), not a guest. RLS: admins for anyone, a coach only themselves
+    ({ error } = await supabase.from('coach_replies').upsert({ event_kind: p.data.kind === 'game' ? 'match' : 'practice', event_id: p.data.event, profile_id: id, availability: 'yes' }, { onConflict: 'event_kind,event_id,profile_id' }));
   } else if (kind === 'name' && p.data.name.length >= 2) {
     ({ error } = await supabase.from('event_guests').insert({ [guest]: p.data.event, name: p.data.name }));
   } else back(fd, 'e_attendeeMissing');
   if (error) { console.error('[events] attendee refused', { code: error.code, message: error.message }); back(fd, error.code === '23505' ? 'e_attendeeTwice' : error.code === '42P01' ? 'e_notInstalled' : 'e_notYours'); }
   refresh();
   back(fd, 'e_attendeeAdded');
+}
+
+/** An admin takes a coach's or staff member's answer off a training or game. */
+export async function removeStaffAnswer(fd: FormData): Promise<void> {
+  await requireArea('admin');
+  const p = z.object({ event: uuid, profile: uuid }).safeParse({ event: fd.get('event'), profile: fd.get('profile') });
+  if (!p.success) back(fd, 'e_invalid');
+  const supabase = await getSupabase();
+  if (!supabase) back(fd, 'e_error');
+  const { data, error } = await supabase.from('coach_replies').delete().eq('event_id', p.data.event).eq('profile_id', p.data.profile).select('id');
+  if (error || !data?.length) back(fd, 'e_notYours');
+  refresh();
+  back(fd, 'e_replyCleared');
 }
 
 /** Take a guest off a training or game. */
