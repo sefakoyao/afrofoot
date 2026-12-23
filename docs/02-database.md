@@ -187,3 +187,8 @@ Release-log entry only (no schema change).
 ## 0113 Pitch watch period
 - `pitch_watch_settings`: `weeks_ahead` 1–26; `search_from`, `search_to` (both or neither, less than 182 days apart) replace it when set. Trigger `search_changed` clears `pitch_watches.last_scanned_at` when what is searched changes, so the next check alerts nobody.
 - Tests: `F29_pitch_period`.
+
+## 0114 Pitch watch schedule
+- pg_cron job `afrofoot-pitch-watch` (`7,37 * * * *`) runs `app.ping_pitch_watch()`: asks `/api/pitches/scan` through pg_net between 06:00 and 23:00 Helsinki time while the watch is on. Needs the Vault secret `cron_secret` = `CRON_SECRET` in Vercel (also used by the social media job, 0071).
+- `public.pitch_job_problem()` (admins): `no_key`, `no_job`, `bad_key`, `not_ready`, `stale` or null.
+- Tests: `F30_pitch_schedule`.

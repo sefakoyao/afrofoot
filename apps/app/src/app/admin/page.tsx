@@ -44,6 +44,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const owedPlayers = new Set(owed.map((x) => x.player_id)).size;
   const euro = new Intl.NumberFormat('fi-FI', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
   const dupeCount = ((dupes as unknown[] | null) ?? []).length;
+  const { data: pitchJob } = supabase ? await supabase.rpc('pitch_job_problem') : { data: null }; // migration 0114
+  const tw = await getTranslations('pitch');
   const mailProblem = !!mail && (!mail.key_set || !mail.sender_ready || mail.failed > 0);
   type Tile = { href: string; icon: NavIconName; value: string; label: string; sub: string; tone: 'ink' | 'plain' | 'green'; key: string };
   const tiles: Tile[] = [
@@ -60,6 +62,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     noConduct ? { key: 'conduct', href: '/admin/members?conduct=missing', icon: 'handshake', title: tc('overviewMissing', { count: noConduct }), sub: tc('overviewCta'), tone: 'bg-danger/10 text-danger' } : null,
     shirts ? { key: 'shirts', href: '/admin/shirts#requests', icon: 'shirt', title: ta('todoShirts', { count: shirts }), sub: ta('todoShirtsSub'), tone: 'bg-surface text-fg' } : null,
     mailProblem ? { key: 'mail', href: '/admin', icon: 'inbox', title: ta('mailTitle'), sub: mail!.key_set && mail!.sender_ready ? ta('mailFailed', { count: mail!.failed }) : ta('mailSetup'), tone: 'bg-danger/10 text-danger' } : null,
+    pitchJob ? { key: 'pitches', href: '/admin/pitches', icon: 'calendar', title: tw('jobTitle'), sub: tw('jobSub'), tone: 'bg-danger/10 text-danger' } : null,
   ].filter((x): x is Todo => !!x);
   const actions: { href: string; icon: NavIconName; label: string }[] = [
     { href: '/admin/events', icon: 'calendar', label: ta('qaEvent') }, { href: '/admin/invoices', icon: 'receipt', label: ta('qaInvoice') },
