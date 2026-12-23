@@ -70,7 +70,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     { href: '/admin/events', icon: 'calendar', label: ta('qaEvent') }, { href: '/admin/invoices', icon: 'receipt', label: ta('qaInvoice') },
     { href: '/admin/contracts', icon: 'contract', label: ta('qaContract') }, { href: '/admin/content/poster', icon: 'image', label: ta('qaPoster') },
   ];
-  const staffTeams = supabase ? await myTeams(supabase, member.id) : [];   // an admin on a team's staff is asked like its coaches
+  const staffTeams = supabase ? await myTeams(supabase, member.id) : [];
   const TONE = { ink: 'bg-ink-950 text-white border-ink-950', plain: 'bg-raised text-fg border-line', green: 'bg-accent text-on-accent border-accent' } as const;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -90,7 +90,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         ))}
       </section>
 
-      {supabase ? <StaffReplies db={supabase} profileId={member.id} teams={staffTeams} /> : null}
+      {supabase ? <StaffReplies db={supabase} profileId={member.id} teams={staffTeams} clubWide /> : null}
 
       <section aria-labelledby="todo-h" className="grid gap-2" data-admin-todo>
         <h2 id="todo-h" className="font-display text-lg font-extrabold">{ta('todoTitle')}</h2>

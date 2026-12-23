@@ -2,11 +2,12 @@
 
 import { useEffect, useId, useMemo, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
-import { addAttendee, answerInline, remindNow, removeGuest } from '@/app/actions/events';
+import { addAttendee, answerInline, remindNow, removeGuest, removeStaffAnswer } from '@/app/actions/events';
 
 export type SheetReply = { player_id: string; name: string; availability: string; note: string | null };
 export type SheetGuest = { id: string; name: string; applicant: boolean };
-export type SheetCandidate = { key: string; name: string; group: 'player' | 'applicant' };
+export type SheetCandidate = { key: string; name: string; group: 'player' | 'applicant' | 'staff' };
+export type SheetStaff = { id: string; name: string; answer: 'yes' | 'maybe' | 'no' };
 type Tab = 'all' | 'in' | 'out' | 'none';
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
 const state = (a: string): 'in' | 'out' | 'none' => (a === 'yes' ? 'in' : a === 'no' ? 'out' : 'none');
@@ -17,8 +18,8 @@ const state = (a: string): 'in' | 'out' | 'none' => (a === 'yes' ? 'in' : a === 
  * coaches) sign each player in or out with one tap (saved in place, no reload), add attendees and email the players who
  * have not replied. Notes are shown here, to staff only.
  */
-export function RepliesSheet({ kind, event, title, when, rows, guests, canEdit, candidates, back, cancelled }: {
-  kind: 'training' | 'game'; event: string; title: string; when: string; rows: SheetReply[]; guests: SheetGuest[];
+export function RepliesSheet({ kind, event, title, when, rows, guests, staff, canRemoveStaff, canEdit, candidates, back, cancelled }: {
+  kind: 'training' | 'game'; event: string; title: string; when: string; rows: SheetReply[]; guests: SheetGuest[]; staff: SheetStaff[]; canRemoveStaff: boolean;
   canEdit: boolean; candidates: SheetCandidate[]; back: string; cancelled: boolean;
 }) {
   const t = useTranslations('events');
@@ -46,6 +47,9 @@ export function RepliesSheet({ kind, event, title, when, rows, guests, canEdit, 
   const shown = list.filter((r) => (tab === 'all' || state(r.availability) === tab) && (!q || r.name.toLocaleLowerCase().includes(q.toLocaleLowerCase())));
   const showGuests = (tab === 'all' || tab === 'in') && guests.filter((g) => !q || g.name.toLocaleLowerCase().includes(q.toLocaleLowerCase()));
 
+  // coaches and staff are listed under the players, and not counted with them
+  const showStaff = staff.filter((v) => (tab === 'all' || state(v.answer) === tab) && (!q || v.name.toLocaleLowerCase().includes(q.toLocaleLowerCase())));
+
   const answer = (player: string, value: 'yes' | 'no' | 'pending') => {
     const before = answers[player];
     setError(false);
@@ -58,6 +62,7 @@ export function RepliesSheet({ kind, event, title, when, rows, guests, canEdit, 
 
   const invited = new Set(rows.map((r) => `p:${r.player_id}`));
   const players = candidates.filter((c) => c.group === 'player' && !invited.has(c.key));
+  const staffChoices = candidates.filter((c) => c.group === 'staff');
   const applicants = candidates.filter((c) => c.group === 'applicant');
   const chip = (k: Tab, label: string, count: number, tone: string) => (
     <button type="button" onClick={() => setTab(k)} aria-pressed={tab === k} data-sheet-tab={k}
@@ -136,7 +141,17 @@ export function RepliesSheet({ kind, event, title, when, rows, guests, canEdit, 
                   ) : null}
                 </li>
               ))}
-              {!shown.length && !(showGuests || []).length ? <li className="py-8 text-center text-sm text-muted">{t('noOne')}</li> : null}
+              {showStaff.map((v) => { const s = state(v.answer); return (
+                <li key={`s-${v.id}`} className="flex items-center gap-3 py-2.5" data-sheet-staff={v.name}>
+                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-gold text-sm font-black text-ink-950">{initials(v.name)}</span>
+                  <span className="grid min-w-0 flex-1 leading-tight"><bdi className="truncate font-semibold">{v.name}</bdi><span className="text-xs text-muted">{t('staffTag')}</span></span>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${s === 'in' ? 'bg-accent/15 text-pitch' : s === 'out' ? 'bg-danger/10 text-danger' : 'bg-line'}`}>{s === 'in' ? t('inShort') : s === 'out' ? t('outShort') : tav('maybe')}</span>
+                  {canRemoveStaff ? (
+                    <form action={removeStaffAnswer}><input type="hidden" name="event" value={event} /><input type="hidden" name="profile" value={v.id} /><input type="hidden" name="back" value={back} />
+                      <button aria-label={t('removeGuest', { name: v.name })} className="grid size-9 place-items-center rounded-full border border-line hover:border-danger hover:text-danger" data-remove-staff>×</button></form>
+                  ) : null}
+                </li>); })}
+              {!shown.length && !showStaff.length && !(showGuests || []).length ? <li className="py-8 text-center text-sm text-muted">{t('noOne')}</li> : null}
             </ul>
             {canEdit && !cancelled ? (
               <footer className="grid gap-2 border-t border-line bg-surface/60 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -149,6 +164,7 @@ export function RepliesSheet({ kind, event, title, when, rows, guests, canEdit, 
                       <input type="hidden" name="kind" value={kind} /><input type="hidden" name="event" value={event} /><input type="hidden" name="back" value={back} />
                       <select name="who" defaultValue="" className="min-h-11 rounded-control border border-line bg-raised px-2 text-[16px]" aria-label={t('addAttendee')} data-attendee-who>
                         <option value="">{t('choosePerson')}</option>
+                        {staffChoices.length ? <optgroup label={t('staffTag')}>{staffChoices.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</optgroup> : null}
                         {applicants.length ? <optgroup label={t('applicants')}>{applicants.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</optgroup> : null}
                         {players.length ? <optgroup label={t('notInvited')}>{players.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</optgroup> : null}
                         <option value="name">{t('walkIn')}</option>

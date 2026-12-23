@@ -3079,6 +3079,7 @@
     "signOut": "Ei",
     "guestsN": "+{n} vierasta",
     "guest": "Vieras",
+    "staffTag": "Valmentajat ja toimihenkilöt",
     "guestApplicant": "Hakija",
     "removeGuest": "Poista {name}",
     "addAttendee": "Lisää osallistuja",
@@ -4586,6 +4587,7 @@
     "closed": "Vastaukset on suljettu tähän tapahtumaan.",
     "error": "Tallennus ei onnistunut. Yritä uudelleen.",
     "notInstalled": "Valmentajien vastaukset tarvitsevat tietokantapäivityksen 0072. Pyydä ylläpitäjää asentamaan se.",
+    "staffIn": "Valmentajista ja toimihenkilöistä mukana",
     "coachesIn": "{count, plural, =0 {Ei vielä valmentajia tai toimihenkilöitä mukana} one {# valmentaja tai toimihenkilö mukana} other {# valmentajaa tai toimihenkilöä mukana}}"
   },
   "signReminder": {

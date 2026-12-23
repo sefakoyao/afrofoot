@@ -8,6 +8,9 @@ import { KindFields } from '@/components/events/KindFields';
 import { LocationPicker } from '@/components/events/LocationPicker';
 import { ResultBanner } from '@/components/ResultBanner';
 import { EVENT_KINDS } from '@/lib/events';
+import { MyAnswer } from '@/components/staff/MyAnswer';
+import { requireMember } from '@/lib/auth';
+import { staffAnswers } from '@/lib/coachReplies';
 import { inScope, type Scope } from '@/lib/staff';
 import { loadOpponents } from '@/lib/opponents';
 import { getSupabase } from '@/lib/supabase/server';
@@ -47,6 +50,8 @@ export async function EventEdit({ id, sp, scope }: { id: string; sp: Record<stri
   const back = `/${scope.area}/events/${id}`;
   const list = `/${scope.area}/events`;
   const off = e.status === 'cancelled';
+  const canReply = !off && e.starts_at > new Date().toISOString() && (!coach || (e.team_season_id !== null && canEdit));
+  const [me, staff] = await Promise.all([requireMember(), staffAnswers(supabase, [id])]);
   // a training has no sign-up settings: every player of the team replies
   const notTraining = '[form:has(select[name=kind]_option[value=training]:checked)_&]:hidden';
 
@@ -62,6 +67,7 @@ export async function EventEdit({ id, sp, scope }: { id: string; sp: Record<stri
         </p>
       </header>
       <ResultBanner ns="events" result={sp.result} />
+      {canReply ? <div className="rounded-card border border-line bg-raised px-5 pb-4 pt-1"><MyAnswer kind="event" eventId={id} me={me.id} staff={staff.get(id) ?? []} /></div> : null}
 
       {canEdit ? (
         <form action={updateEvent} className="grid gap-3 rounded-card border border-line bg-raised p-5 sm:grid-cols-2 sm:p-6" data-event-edit-form>
