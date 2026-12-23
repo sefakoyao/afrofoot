@@ -21,6 +21,9 @@ const ERR = ['w_error', 'w_notReady', 'w_duplicate', 'w_times', 'w_invalid', 'w_
 const venues = unstable_cache(fetchVenues, ['pitch-watch-venues'], { revalidate: 86_400 });
 const missing = (e: { code?: string } | null) => !!e && ['42P01', '42703', 'PGRST204', 'PGRST205'].includes(e.code ?? '');
 
+/** Why the automatic checks are not working (pitch_job_problem, migration 0114). */
+const JOB = ['no_key', 'no_job', 'bad_key', 'not_ready', 'stale'] as const;
+
 type Slot = { id: string; resource_id: number; kind: 'free' | 'later'; starts_at: string; ends_at: string; first_seen_at: string };
 type Watch = { id: string; location_id: number; location_name: string | null; resource_id: number; name: string; active: boolean; last_scanned_at: string | null; last_error: string | null };
 
@@ -34,12 +37,13 @@ export default async function PitchWatchPage({ searchParams }: { searchParams: P
   const hmFmt = new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Helsinki' });
   const wdFmt = new Intl.DateTimeFormat(tag, { weekday: 'long', timeZone: 'UTC' });
 
-  const [st, ws, sl, ad, rc] = await Promise.all([
+  const [st, ws, sl, ad, rc, job] = await Promise.all([
     supabase.from('pitch_watch_settings').select('enabled, weeks_ahead, search_from, search_to, min_minutes, windows, last_run_at, last_ok_at, last_error').maybeSingle(),
     supabase.from('pitch_watches').select('id, location_id, location_name, resource_id, name, active, last_scanned_at, last_error').order('name'),
     supabase.from('pitch_slots').select('id, resource_id, kind, starts_at, ends_at, first_seen_at').order('starts_at').limit(1000),
     supabase.from('profiles').select('id, first_name, last_name, email, phone').in('role', ['super_admin', 'club_admin']).eq('status', 'active').order('first_name'),
     supabase.from('pitch_alert_recipients').select('profile_id, by_email, by_sms'),
+    supabase.rpc('pitch_job_problem'),
   ]);
   const result = one(sp.result);
   const banner = (OK as readonly string[]).includes(result)
@@ -62,6 +66,7 @@ export default async function PitchWatchPage({ searchParams }: { searchParams: P
   const windows = (settings?.windows ?? {}) as Windows;
   const byDates = !!settings?.search_to;
   const range = settings ? scanRange(Date.now(), settings as Period) : null;
+  const problem = (JOB as readonly unknown[]).includes(job.data) ? (job.data as (typeof JOB)[number]) : null;
   const over = !!range && range.end <= range.start;
   const dateFmt = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const recipients = new Map((rc.data ?? []).map((r) => [r.profile_id as string, r as { by_email: boolean; by_sms: boolean }]));
@@ -102,6 +107,7 @@ export default async function PitchWatchPage({ searchParams }: { searchParams: P
         {over ? <p role="alert" className="rounded-card bg-gold p-3 text-sm font-semibold text-ink-950" data-pw-over>{t('w_periodOver')}</p>
           : range ? <p className="text-sm font-semibold" data-pw-range>{t('searching', { from: dateFmt.format(range.start), to: dateFmt.format(range.end - 86_400_000) })}</p> : null}
         <p className="text-sm text-muted">{t('schedule')}</p>
+        {problem ? <div role="alert" className="grid gap-1 rounded-card bg-danger/10 p-3 text-sm" data-pw-job={problem}><b className="text-danger">{t('jobTitle')}</b><p>{t(`job_${problem}`)}</p></div> : null}
         {settings?.last_error ? <p role="alert" className="rounded-card bg-danger/10 p-3 text-sm" data-pw-error><span className="font-semibold text-danger">{t('lastError')}</span> <bdi dir="ltr">{settings.last_error}</bdi></p> : null}
       </section>
 

@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Pitch watch checks run by themselves (branch claude/pitch-schedule, release 0.141.0, migration 0114)
+- The automatic pitch checks had never run: the GitHub workflow that should start them had no `CRON_SECRET` and skipped every time. The database now asks the app every 30 minutes, 06:00–23:00 Helsinki time (pg_cron and pg_net, Vault secret `cron_secret`), like the social media job. The workflow is removed.
+- Pitch watch and the Admin home page show a warning with the reason when the automatic checks are not working.
+
 ## Unreleased – Pitch watch: search further or between two dates (branch claude/pitch-period, release 0.140.0, migration 0113)
 - "Weeks ahead" goes up to 26 weeks (was 12), or search between two dates of your own, at most 26 weeks apart. The page shows the days being searched and says when the period is over.
 - Long searches are asked from the city in parts of at most 12 weeks.

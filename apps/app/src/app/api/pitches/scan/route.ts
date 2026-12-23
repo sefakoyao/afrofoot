@@ -4,7 +4,8 @@ import { serviceClient } from '@/lib/supabase/service';
 
 /**
  * Pitch watch (migration 0094): checks the City of Helsinki football calendar for new free times. Called every 30
- * minutes by .github/workflows/pitch-watch.yml with "Authorization: Bearer <CRON_SECRET>"; anything else is refused.
+ * minutes by Supabase (pg_cron, migration 0114, Vault secret "cron_secret") with "Authorization: Bearer <CRON_SECRET>";
+ * anything else is refused.
  */
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
