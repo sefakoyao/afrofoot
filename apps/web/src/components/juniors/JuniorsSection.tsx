@@ -45,19 +45,19 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
         </div>
       </div> : null}
 
-      {/* "Sunny pitch" (release 0.121.1): a bright pitch with girls and boys playing, for children as much as parents */}
-      <section className="relative isolate overflow-hidden bg-[#e9f7e6] text-ink-950" data-juniors-hero>
+      {/* "Sunny pitch" (release 0.121.1; yellow sky and green pitch like the posters since 0.132.0): a bright pitch with girls and boys playing, for children as much as parents */}
+      <section className="relative isolate overflow-hidden bg-gold text-ink-950" data-juniors-hero>
         <PitchBackdrop />
         <div className="relative mx-auto grid max-w-6xl gap-6 px-4 pb-0 pt-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:items-end md:pt-16">
           <div className="grid content-start gap-4 pb-6 md:pb-24">
-            <span className="w-fit rounded-full bg-gold px-3.5 py-1.5 text-sm font-black text-ink-950">{t('jr_tag')}</span>
+            <span className="w-fit rounded-full bg-accent px-3.5 py-1.5 text-sm font-black text-ink-950">{t('jr_tag')}</span>
             <h1 className="font-display text-5xl font-black leading-[1.02] tracking-tight md:text-7xl">{t('jr_kidH')}</h1>
             <p className="font-display text-xl font-extrabold md:text-2xl">{t('jr_h')}</p>
             <p className="w-fit rounded-full bg-white px-3.5 py-1 text-sm font-black text-pitch shadow-sm">{t('jr_start')}</p>
             <p className="max-w-xl text-lg font-semibold">{t('jr_lead')}</p>
             <div className="mt-1 flex flex-wrap gap-3">
               <a href="#register" className="inline-block rounded-full bg-ink-950 px-7 py-3.5 font-display text-lg font-black text-white hover:bg-pitch" data-juniors-cta>{t('jr_cta1')} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></a>
-              <a href="#trials" className="inline-block rounded-full border-[3px] border-ink-950 bg-white px-6 py-3 font-display text-lg font-extrabold hover:bg-gold">{t('jr_cta2')}</a>
+              <a href="#trials" className="inline-block rounded-full border-[3px] border-ink-950 bg-white px-6 py-3 font-display text-lg font-extrabold hover:bg-[#e0f4db]">{t('jr_cta2')}</a>
             </div>
           </div>
           <KidsPlaying className="mx-auto block h-auto w-full max-w-[640px] self-end" />

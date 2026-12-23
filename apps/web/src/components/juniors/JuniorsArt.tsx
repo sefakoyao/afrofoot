@@ -1,15 +1,17 @@
+import { Ball } from './Football';
+
 /**
- * Drawings for the juniors page (release 0.121.1, design "Sunny pitch"): the pitch and sun behind the hero, and four
+ * Drawings for the juniors page (release 0.121.1, design "Sunny pitch"; yellow sky like the printed
+ * posters since 0.132.0): the pitch and sun behind the hero, and four
  * children in the club's green and yellow kit (two girls, one with braids and one in a headscarf, and two boys), the
  * same kit for girls and boys. Decorative: the hero's text says the same.
  */
 export function PitchBackdrop() {
   return (
     <svg aria-hidden="true" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" className="pointer-events-none absolute inset-0 h-full w-full rtl:-scale-x-100">
-      <circle cx="1130" cy="120" r="70" fill="#EDF70F" />
-      <circle cx="1130" cy="120" r="96" fill="none" stroke="#EDF70F" strokeWidth="6" strokeDasharray="14 18" />
-      <path d="M0 520 C 300 430 600 470 820 440 C 1000 415 1150 430 1280 400 L1280 720 L0 720 Z" fill="#7fd06f" />
-      <path d="M0 590 C 320 520 700 560 1280 500 L1280 720 L0 720 Z" fill="#3DAF2C" />
+      <circle cx="1130" cy="120" r="70" fill="#ffffff" />
+      <circle cx="1130" cy="120" r="96" fill="none" stroke="#ffffff" strokeWidth="6" strokeDasharray="14 18" />
+      <path d="M0 570 C 330 490 760 560 1280 470 L1280 720 L0 720 Z" fill="#3DAF2C" />
       <path d="M640 720 L700 540 M520 720 L590 548" stroke="#ffffff" strokeWidth="4" opacity=".55" />
     </svg>
   );
@@ -90,10 +92,8 @@ export function Kids() {
       <g transform="translate(350 10)">{KID.scarf}</g>
       <g transform="translate(540 60)">{KID.red}</g>
       {/* the ball */}
-      <g transform="translate(300 280)">
-        <circle cx="30" cy="30" r="28" fill="#ffffff" stroke="#0b0b0b" strokeWidth="4" />
-        <path d="M30 15 L43 24 L38 39 L22 39 L17 24 Z" fill="#0b0b0b" />
-      </g>
+      <ellipse cx="326" cy="329" rx="30" ry="6" fill="#1f7a14" opacity=".35" />
+      <Ball x={324} y={300} r={27} />
     </>
   );
 }
@@ -104,5 +104,5 @@ export const KidsPlaying = ({ className = '' }: { className?: string }) => (
 
 /** A football for the facts. */
 export const BallIcon = () => (
-  <svg aria-hidden="true" viewBox="0 0 56 56" className="size-14"><circle cx="28" cy="28" r="25" fill="#ffffff" stroke="#0b0b0b" strokeWidth="4" /><path d="M28 14 L40 22 L36 36 L20 36 L16 22 Z" fill="#0b0b0b" /></svg>
+  <svg aria-hidden="true" viewBox="0 0 56 56" className="size-14"><Ball x={28} y={28} r={25} /></svg>
 );

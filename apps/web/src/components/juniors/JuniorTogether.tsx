@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Kid } from './JuniorsArt';
-import { Ball, Globe } from './LivelyPictures';
+import { Ball } from './Football';
+import { Globe } from './LivelyPictures';
 
 const CARD = 'mt-4 overflow-hidden rounded-[36px] bg-white text-ink-950 shadow-[0_6px_0_#d3dccd] md:grid';
 const PITCH = 'grid content-center justify-items-center gap-3 bg-[repeating-linear-gradient(90deg,#7fd06f_0_25%,#8fd983_25%_50%)] p-5';
