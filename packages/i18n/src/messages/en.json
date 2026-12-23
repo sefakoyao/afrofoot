@@ -1990,11 +1990,12 @@
     "leftOn": "left on {date}",
     "coaches": "Coaches and staff",
     "noCoaches": "No coaches assigned yet. A coach only sees the teams they are assigned to.",
-    "addCoach": "Add a coach",
+    "addCoach": "Add a coach or staff member",
     "staffType": "Role",
     "roleLabel": "Title (optional)",
     "roleLabelEg": "for example Head coach",
-    "noCoachCandidates": "No more members with the coach role. Give someone the coach role on the Members page first.",
+    "noCoachCandidates": "No one left to add. Coaches and admins can be on a team’s staff; give someone the coach role on the Members page first.",
+    "staffHint": "Coaches and admins on the staff are asked if they come to the team’s trainings, games and events, on their home page.",
     "st_head_coach": "Head coach",
     "st_assistant_coach": "Assistant coach",
     "st_goalkeeper_coach": "Goalkeeper coach",
@@ -3123,7 +3124,7 @@
     "signupTitle": "Sign-up",
     "signupOpen": "Open for sign-up",
     "signupHint": "Members answer “I’m in” or “Can’t make it” in the app. If the event is shown on the website, visitors can sign up there too and get a confirmation email. Everyone who signed up gets a reminder the day before.",
-    "signupHintTryout": "Players apply with the tryout form on the website (Join page, or the QR code on the tryout poster) and choose this date. You accept or decline them in Requests; accepted players get a reminder the day before.",
+    "signupHintTryout": "Players apply with the tryout form on the website (Join page, or the QR code on the tryout poster) and choose this date. You accept or decline them in Requests; accepted players get a reminder the day before. Accepted players are also added to a training held at the same time.",
     "signupClosesDate": "Sign-up closes (date, optional)",
     "signupClosesTime": "at (time)",
     "signupLimit": "Places (optional)",
@@ -4573,7 +4574,7 @@
   },
   "coachReply": {
     "title": "Will you be there?",
-    "lead": "Sign in or out of your teams’ next events, like the players. The other coaches of the team and the admins see your answer.",
+    "lead": "Sign in or out of your teams’ next events, like the players. The team’s coaches and the admins see your answer.",
     "k_practice": "Training",
     "k_match": "Game",
     "k_event": "Team event",
@@ -4585,7 +4586,7 @@
     "closed": "Answers are closed for this event.",
     "error": "Could not save. Try again.",
     "notInstalled": "Coach answers need the database update 0072 (coach replies). Ask an admin to install it.",
-    "coachesIn": "{count, plural, =0 {No coach in yet} one {# coach in} other {# coaches in}}"
+    "coachesIn": "{count, plural, =0 {No coaches or staff in yet} one {# of the coaches and staff in} other {# of the coaches and staff in}}"
   },
   "signReminder": {
     "title": "Please sign as soon as possible",

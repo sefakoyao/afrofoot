@@ -1990,11 +1990,12 @@
     "leftOn": "parti le {date}",
     "coaches": "Entraîneurs et staff",
     "noCoaches": "Aucun entraîneur assigné. Un entraîneur ne voit que les équipes auxquelles il est assigné.",
-    "addCoach": "Ajouter un entraîneur",
+    "addCoach": "Ajouter un entraîneur ou un membre du staff",
     "staffType": "Rôle",
     "roleLabel": "Titre (facultatif)",
     "roleLabelEg": "par exemple Entraîneur principal",
-    "noCoachCandidates": "Plus aucun membre avec le rôle entraîneur. Attribuez d’abord ce rôle sur la page Membres.",
+    "noCoachCandidates": "Plus personne à ajouter. Les entraîneurs et les administrateurs peuvent faire partie du staff ; attribuez d’abord le rôle entraîneur sur la page Membres.",
+    "staffHint": "Les entraîneurs et les administrateurs du staff indiquent sur leur page d’accueil s’ils viennent aux entraînements, matchs et événements de l’équipe.",
     "st_head_coach": "Entraîneur principal",
     "st_assistant_coach": "Entraîneur adjoint",
     "st_goalkeeper_coach": "Entraîneur des gardiens",
@@ -3123,7 +3124,7 @@
     "signupTitle": "Inscriptions",
     "signupOpen": "Ouvrir les inscriptions",
     "signupHint": "Les membres répondent « Je viens » ou « Je ne peux pas » dans l’app. Si l’évènement est sur le site, les visiteurs peuvent aussi s’y inscrire et reçoivent un e-mail de confirmation. Chaque inscrit reçoit un rappel la veille.",
-    "signupHintTryout": "Les joueurs postulent avec le formulaire de détection du site (page Rejoindre ou QR code de l’affiche) et choisissent cette date. Vous les acceptez ou refusez dans Demandes ; les joueurs acceptés reçoivent un rappel la veille.",
+    "signupHintTryout": "Les joueurs postulent avec le formulaire de détection du site (page Rejoindre ou QR code de l’affiche) et choisissent cette date. Vous les acceptez ou refusez dans Demandes ; les joueurs acceptés reçoivent un rappel la veille. Les joueurs acceptés sont aussi ajoutés à l’entraînement qui a lieu en même temps.",
     "signupClosesDate": "Fin des inscriptions (date, facultatif)",
     "signupClosesTime": "à (heure)",
     "signupLimit": "Places (facultatif)",
@@ -4573,7 +4574,7 @@
   },
   "coachReply": {
     "title": "Serez-vous là ?",
-    "lead": "Inscrivez-vous ou désinscrivez-vous aux prochains événements de vos équipes, comme les joueurs. Les autres entraîneurs de l’équipe et les administrateurs voient votre réponse.",
+    "lead": "Inscrivez-vous ou désinscrivez-vous aux prochains événements de vos équipes, comme les joueurs. Les entraîneurs de l’équipe et les administrateurs voient votre réponse.",
     "k_practice": "Entraînement",
     "k_match": "Match",
     "k_event": "Événement d’équipe",
@@ -4585,7 +4586,7 @@
     "closed": "Les réponses sont closes pour cet événement.",
     "error": "Enregistrement impossible. Réessayez.",
     "notInstalled": "Les réponses des entraîneurs nécessitent la mise à jour 0072 de la base de données. Demandez à un administrateur de l’installer.",
-    "coachesIn": "{count, plural, =0 {Aucun entraîneur inscrit} one {# entraîneur présent} other {# entraîneurs présents}}"
+    "coachesIn": "{count, plural, =0 {Personne du staff inscrit} one {# membre du staff présent} other {# membres du staff présents}}"
   },
   "signReminder": {
     "title": "Merci de signer dès que possible",

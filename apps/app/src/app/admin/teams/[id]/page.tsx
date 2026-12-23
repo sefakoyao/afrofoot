@@ -1,4 +1,4 @@
-import { COACH_ROLES, PLAYER_ROLES } from '@afrofoot/db';
+import { ADMIN_ROLES, COACH_ROLES, PLAYER_ROLES } from '@afrofoot/db';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -47,7 +47,7 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
     supabase.from('team_staff').select('id, role_label, staff_members!inner(first_name, last_name, type, profile_id)').eq('team_season_id', id),
     supabase.from('players').select('id, first_name, last_name, profile_id').order('last_name'),
     supabase.from('profiles').select('id, first_name, last_name, email, phone').in('role', [...PLAYER_ROLES]).eq('status', 'active').order('last_name'),
-    supabase.from('profiles').select('id, first_name, last_name, email').in('role', [...COACH_ROLES]).eq('status', 'active').order('last_name'),
+    supabase.from('profiles').select('id, first_name, last_name, email').in('role', [...COACH_ROLES, ...ADMIN_ROLES]).eq('status', 'active').order('last_name'),
   ]);
   const roster = ((rosterData as unknown as RosterRow[] | null) ?? []);
   const active = roster.filter((r) => !r.left_on).sort((a, b) => (a.jersey_number ?? 999) - (b.jersey_number ?? 999) || a.players.last_name.localeCompare(b.players.last_name));
@@ -171,20 +171,21 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
             ))}
           </ul>
         )}
-        <form action={addCoach} className="mt-5 grid gap-3 rounded-card bg-surface p-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+        <form action={addCoach} className="mt-5 grid gap-3 rounded-card bg-surface p-4 sm:grid-cols-2 sm:items-end lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
           {hidden({})}
-          <label className="grid gap-1 text-sm font-semibold">{t('addCoach')}
-            <select name="profile_id" required defaultValue="" className={`${input} min-h-10`}>
+          <label className="grid min-w-0 gap-1 text-sm font-semibold">{t('addCoach')}
+            <select name="profile_id" required defaultValue="" className={`${input} min-h-10 w-full min-w-0`}>
               <option value="" disabled>{t('choose')}</option>
               {coachChoices.map((c) => <option key={c.id} value={c.id}>{`${c.last_name} ${c.first_name}`.trim() || c.email}</option>)}
             </select>
           </label>
-          <label className="grid gap-1 text-sm font-semibold">{t('staffType')}
-            <select name="type" defaultValue="head_coach" className={`${input} min-h-10`}>{STAFF_TYPES.map((s) => <option key={s} value={s}>{t(`st_${s}`)}</option>)}</select>
+          <label className="grid min-w-0 gap-1 text-sm font-semibold">{t('staffType')}
+            <select name="type" defaultValue="head_coach" className={`${input} min-h-10 w-full min-w-0`}>{STAFF_TYPES.map((s) => <option key={s} value={s}>{t(`st_${s}`)}</option>)}</select>
           </label>
-          <label className="grid gap-1 text-sm font-semibold">{t('roleLabel')}<input name="role_label" maxLength={60} placeholder={t('roleLabelEg')} className={`${input} min-h-10`} /></label>
+          <label className="grid min-w-0 gap-1 text-sm font-semibold">{t('roleLabel')}<input name="role_label" maxLength={60} placeholder={t('roleLabelEg')} className={`${input} min-h-10 w-full min-w-0`} /></label>
           <button className="min-h-10 rounded-full bg-accent px-5 font-bold text-on-accent hover:brightness-110">{t('add')}</button>
-          {coachChoices.length === 0 ? <p className="text-xs text-muted sm:col-span-4">{t('noCoachCandidates')}</p> : null}
+          <p className="text-xs text-muted sm:col-span-full">{t('staffHint')}</p>
+          {coachChoices.length === 0 ? <p className="text-xs text-muted sm:col-span-full">{t('noCoachCandidates')}</p> : null}
         </form>
       </section>
     </div>

@@ -97,3 +97,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F27_event_to_training.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F28_cancel_emails.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F29_pitch_period.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F30_pitch_schedule.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F31_tryout_guests.sql
