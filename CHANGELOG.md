@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Tryout players join the training, admins on a team's staff (branch claude/tryout-attendees, release 0.142.0, migration 0115)
+- When a tryout and a training are at the same time, the tryout's accepted applicants are added to the training as attendees. It follows changes on both sides. A tryout of a team reaches that team's trainings; a whole-club tryout reaches trainings at the same place; adults never go to a junior training. Someone staff took off is not put back, and people added by hand stay.
+- Added this way, applicants get no email about a cancelled training: the tryout tells them itself.
+- Admins can be added to a team's coaches and staff (Admin → Teams). They then get "Will you be there?" for the team's trainings, games and events on the Admin home page, like the coaches. Before, only players and coaches were asked.
+- Adding someone who is already on the website's staff page without an account links that record instead of making a second one.
+
 ## Unreleased – Pitch watch checks run by themselves (branch claude/pitch-schedule, release 0.141.0, migration 0114)
 - The automatic pitch checks had never run: the GitHub workflow that should start them had no `CRON_SECRET` and skipped every time. The database now asks the app every 30 minutes, 06:00–23:00 Helsinki time (pg_cron and pg_net, Vault secret `cron_secret`), like the social media job. The workflow is removed.
 - Pitch watch and the Admin home page show a warning with the reason when the automatic checks are not working.

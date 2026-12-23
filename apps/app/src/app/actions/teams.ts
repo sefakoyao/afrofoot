@@ -1,6 +1,6 @@
 'use server';
 
-import { isCoachRole, isPlayerRole } from '@afrofoot/db';
+import { isAdminRole, isCoachRole, isPlayerRole } from '@afrofoot/db';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -216,15 +216,24 @@ const addCoachSchema = z.object({
   role_label: z.string().trim().max(60, 'r_invalid').transform((v) => v || null),
 });
 
-/** Assigns a member with the coach role to the team. A staff record is created from their profile when needed. */
+/** Assigns a member with a coach or admin role to the team's staff; they are asked if they come to its events. A staff record is created from their profile when needed. */
 export async function addCoach(fd: FormData): Promise<void> {
   const p = addCoachSchema.safeParse(Object.fromEntries(fd));
   if (!p.success) back(fd, p.error.issues[0]?.message ?? 'r_invalid');
   const supabase = await db(fd);
   const { data: prof } = await supabase.from('profiles').select('id, first_name, last_name, role, status').eq('id', p.data.profile_id).maybeSingle();
-  if (!prof || !isCoachRole(prof.role)) back(fd, 'r_invalid');
+  if (!prof || !(isCoachRole(prof.role) || isAdminRole(prof.role))) back(fd, 'r_invalid');
   if (!prof.first_name || !prof.last_name) back(fd, 'r_noName');
   let { data: staff } = await supabase.from('staff_members').select('id').eq('profile_id', prof.id).maybeSingle();
+  if (!staff) {
+    // someone already on the website's staff page without an account: that record becomes theirs, not a second one
+    const { data: same } = await supabase.from('staff_members').select('id').is('profile_id', null).eq('first_name', prof.first_name).eq('last_name', prof.last_name).limit(2);
+    if (same?.length === 1) {
+      const { error } = await supabase.from('staff_members').update({ profile_id: prof.id }).eq('id', same[0]!.id);
+      if (error) fail(fd, 'link staff record', error);
+      staff = same[0]!;
+    }
+  }
   if (!staff) {
     const r = await supabase.from('staff_members').insert({ profile_id: prof.id, first_name: prof.first_name, last_name: prof.last_name, type: p.data.type }).select('id').single();
     if (r.error) fail(fd, 'create staff record', r.error);

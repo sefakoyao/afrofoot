@@ -192,3 +192,10 @@ Release-log entry only (no schema change).
 - pg_cron job `afrofoot-pitch-watch` (`7,37 * * * *`) runs `app.ping_pitch_watch()`: asks `/api/pitches/scan` through pg_net between 06:00 and 23:00 Helsinki time while the watch is on. Needs the Vault secret `cron_secret` = `CRON_SECRET` in Vercel (also used by the social media job, 0071).
 - `public.pitch_job_problem()` (admins): `no_key`, `no_job`, `bad_key`, `not_ready`, `stale` or null.
 - Tests: `F30_pitch_schedule`.
+
+## 0115 Tryout applicants in trainings
+- `app.tryout_guests()` lists which accepted tryout applicants belong at which overlapping training (same team, or for a whole-club tryout the same place; no adults in a `junior` team). `app.sync_tryout_guests()` adds and removes them in `event_guests` (`auto = true`), run by the statement triggers `tryout_guests` on `tryout_requests`, `club_events` and `training_sessions`. An error only raises a warning.
+- `event_guest_removed`: applicants staff took off a training, so they are not put back. No access except through the functions.
+- `app.tell_cancelled` (0112) skips `auto` guests.
+- Admins on a team's staff (`team_staff`) answer in `coach_replies` through the existing `admin_all` policy; the app checks the team and the start.
+- Tests: `F31_tryout_guests`.

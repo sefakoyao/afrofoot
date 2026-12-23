@@ -1990,11 +1990,12 @@
     "leftOn": "lähti {date}",
     "coaches": "Valmentajat ja toimihenkilöt",
     "noCoaches": "Valmentajia ei ole vielä lisätty. Valmentaja näkee vain joukkueet, joihin hänet on lisätty.",
-    "addCoach": "Lisää valmentaja",
+    "addCoach": "Lisää valmentaja tai toimihenkilö",
     "staffType": "Rooli",
     "roleLabel": "Nimike (valinnainen)",
     "roleLabelEg": "esimerkiksi päävalmentaja",
-    "noCoachCandidates": "Valmentajaroolin omaavia jäseniä ei ole enempää. Anna ensin jollekulle valmentajan rooli Jäsenet-sivulla.",
+    "noCoachCandidates": "Ei enää ketään lisättävää. Joukkueen toimihenkilöiksi voi lisätä valmentajia ja ylläpitäjiä; anna ensin jollekulle valmentajan rooli Jäsenet-sivulla.",
+    "staffHint": "Joukkueen valmentajilta ja toimihenkilöiksi lisätyiltä ylläpitäjiltä kysytään etusivulla, tulevatko he joukkueen harjoituksiin, otteluihin ja tapahtumiin.",
     "st_head_coach": "Päävalmentaja",
     "st_assistant_coach": "Apuvalmentaja",
     "st_goalkeeper_coach": "Maalivahtivalmentaja",
@@ -3123,7 +3124,7 @@
     "signupTitle": "Ilmoittautuminen",
     "signupOpen": "Avaa ilmoittautuminen",
     "signupHint": "Jäsenet vastaavat sovelluksessa ”Olen mukana” tai ”En pääse”. Jos tapahtuma näkyy verkkosivuilla, myös vierailijat voivat ilmoittautua siellä ja saavat vahvistuksen sähköpostiin. Kaikki ilmoittautuneet saavat muistutuksen edellisenä päivänä.",
-    "signupHintTryout": "Pelaajat hakevat verkkosivujen testihakemuksella (Liity-sivu tai testitilaisuuden julisteen QR-koodi) ja valitsevat tämän päivän. Hyväksyt tai hylkäät heidät Pyynnöissä; hyväksytyt saavat muistutuksen edellisenä päivänä.",
+    "signupHintTryout": "Pelaajat hakevat verkkosivujen testihakemuksella (Liity-sivu tai testitilaisuuden julisteen QR-koodi) ja valitsevat tämän päivän. Hyväksyt tai hylkäät heidät Pyynnöissä; hyväksytyt saavat muistutuksen edellisenä päivänä. Hyväksytyt lisätään myös samaan aikaan pidettävään harjoitukseen.",
     "signupClosesDate": "Ilmoittautuminen päättyy (päivä, valinnainen)",
     "signupClosesTime": "klo",
     "signupLimit": "Paikkoja (valinnainen)",
@@ -4573,7 +4574,7 @@
   },
   "coachReply": {
     "title": "Oletko mukana?",
-    "lead": "Ilmoittaudu joukkueidesi seuraaviin tapahtumiin kuten pelaajat. Joukkueen muut valmentajat ja ylläpitäjät näkevät vastauksesi.",
+    "lead": "Ilmoittaudu joukkueidesi seuraaviin tapahtumiin kuten pelaajat. Joukkueen valmentajat ja ylläpitäjät näkevät vastauksesi.",
     "k_practice": "Harjoitus",
     "k_match": "Ottelu",
     "k_event": "Joukkueen tapahtuma",
@@ -4585,7 +4586,7 @@
     "closed": "Vastaukset on suljettu tähän tapahtumaan.",
     "error": "Tallennus ei onnistunut. Yritä uudelleen.",
     "notInstalled": "Valmentajien vastaukset tarvitsevat tietokantapäivityksen 0072. Pyydä ylläpitäjää asentamaan se.",
-    "coachesIn": "{count, plural, =0 {Ei vielä valmentajia mukana} one {# valmentaja mukana} other {# valmentajaa mukana}}"
+    "coachesIn": "{count, plural, =0 {Ei vielä valmentajia tai toimihenkilöitä mukana} one {# valmentaja tai toimihenkilö mukana} other {# valmentajaa tai toimihenkilöä mukana}}"
   },
   "signReminder": {
     "title": "Allekirjoita mahdollisimman pian",
