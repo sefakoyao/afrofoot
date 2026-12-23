@@ -9,7 +9,7 @@ import { getSupabase } from '@/lib/supabase/server';
 /**
  * Matchday poster: upload an image to the club's public images (public-media/posters/<kind>/; admins, and coaches with
  * the "posters" right, 0070, by RLS):
- * a background photo, a sponsor logo ("Presented by") or a featured player photo. JPG or PNG (the poster renderer reads both).
+ * a background photo, a sponsor logo ("Backed by") or a featured player photo. JPG or PNG (the poster renderer reads both).
  */
 const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png' };
 // keep the poster's other choices (passed along as "keep", a query string) and set the new image where it belongs

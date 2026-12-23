@@ -8,6 +8,7 @@ import { PublishPanel } from '@/components/admin/PublishPanel';
 import { publishPanel } from '@/lib/publish-ui';
 import { DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, effect } from '@/lib/poster-art';
 import { POSTER_FORMATS, POSTER_LAYOUTS, POSTER_TITLES, SAMPLE_MATCH, UPLOAD_KINDS, posterGames, type PosterFormat, type PosterLayout, type UploadKind } from '@/lib/poster';
+import { SPONSOR_NONE } from '@/lib/announce';
 import { getSupabase } from '@/lib/supabase/server';
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : '');
@@ -45,7 +46,7 @@ function LayoutSketch({ l }: { l: PosterLayout }) {
 /**
  * Website → Matchday poster, for admins (/admin/content/poster) and coaches (/coach/poster): the Starting XI of a game as
  * an image for social media, in the club's colours. Six layouts, three sizes, a background, an effect, an optional
- * featured player photo and "Presented by" sponsor logo, and the title. Admins upload the photos and logos (storage:
+ * featured player photo and "Backed by" sponsor logo, and the title. Admins upload the photos and logos (storage:
  * admins write public-media); coaches choose from them, for their own teams' games.
  */
 export async function PosterView({ sp, scope }: { sp: Record<string, string | string[] | undefined>; scope: Scope }) {
@@ -76,7 +77,7 @@ export async function PosterView({ sp, scope }: { sp: Record<string, string | st
     ...uploads.bg.map((p) => ({ key: `media:${p}`, label: t('bgUpload'), thumb: url(p) })),
   ];
   const bg = backgrounds.some((b) => b.key === one(sp.bg)) ? one(sp.bg) : 'night';
-  const sponsor = uploads.sponsor.some((p) => `media:${p}` === one(sp.sponsor)) ? one(sp.sponsor) : '';
+  const sponsor = uploads.sponsor.some((p) => `media:${p}` === one(sp.sponsor)) || one(sp.sponsor) === SPONSOR_NONE ? one(sp.sponsor) : '';   // "" = the main sponsor of the game's year
   const photo = uploads.player.some((p) => `media:${p}` === one(sp.photo)) ? one(sp.photo) : '';
   const fx = (EFFECTS as readonly string[]).includes(one(sp.fx)) ? one(sp.fx) : 'wave';
   const strength = sp.strength !== undefined ? String(Math.max(0, Math.min(100, Math.round(Number(one(sp.strength)) || 0)))) : String(DEFAULT_STRENGTH);
@@ -155,11 +156,12 @@ export async function PosterView({ sp, scope }: { sp: Record<string, string | st
 
             <fieldset className="grid gap-2" data-pick-sponsor><legend className="text-sm font-semibold">{t('sponsor')}</legend>
               <div className="grid grid-cols-3 gap-2">
-                {pick('sponsor', '', !sponsor, <span className={`${tile} h-16 items-center justify-center bg-surface text-xs font-bold`}>{t('none')}</span>)}
+                {pick('sponsor', '', !sponsor, <span className={`${tile} h-16 items-center justify-center bg-surface p-1 text-center text-xs font-bold`}>{t('sponsorAuto')}</span>)}
+                {pick('sponsor', SPONSOR_NONE, sponsor === SPONSOR_NONE, <span className={`${tile} h-16 items-center justify-center bg-surface text-xs font-bold`}>{t('none')}</span>)}
                 {uploads.sponsor.map((p) => pick('sponsor', `media:${p}`, `media:${p}` === sponsor,
                   <span className={`${tile} h-16 items-center justify-center bg-white bg-contain bg-no-repeat`} style={{ backgroundImage: `url(${url(p)})`, backgroundSize: '80% auto' }} />))}
               </div>
-              {uploads.sponsor.length === 0 ? <span className="text-xs text-muted">{t('sponsorHint')}</span> : null}
+              <span className="text-xs text-muted">{t('sponsorHint')}</span>
             </fieldset>
 
             <noscript><button className={`${btn} justify-self-start`} data-poster-update>{t('update')}</button></noscript>

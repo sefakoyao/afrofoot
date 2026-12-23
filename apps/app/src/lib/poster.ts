@@ -20,7 +20,7 @@ export const POSTER_LAYOUTS = ['list', 'broadcast', 'numbers', 'shirts', 'cards'
 export const PHOTO_LAYOUTS: readonly string[] = ['list', 'broadcast', 'numbers', 'shirts'];
 export type PosterLayout = (typeof POSTER_LAYOUTS)[number];
 export const POSTER_TITLES = ['STARTING XI', 'LINE UP', 'MATCHDAY'] as const;
-/** Uploaded images, by use: backgrounds, sponsor logos ("Presented by") and featured player photos. */
+/** Uploaded images, by use: backgrounds, sponsor logos ("Backed by") and featured player photos. */
 export const UPLOAD_KINDS = ['bg', 'sponsor', 'player'] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
 export const UPLOAD_PATH = /^posters\/(bg|sponsor|player)\/[\w-]+\.(jpg|jpeg|png)$/;

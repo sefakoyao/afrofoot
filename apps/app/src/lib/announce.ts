@@ -145,8 +145,8 @@ export async function loadAnnouncePlayer(db: SupabaseClient, id: string): Promis
 }
 
 /**
- * Sponsors for the contract extension poster (Admin → Website → Sponsors, migration 0089): active ones with a logo.
- * The poster shows the main sponsor of the contract's year by default ("auto"), or the one the admin picks, or none.
+ * Sponsors for the posters (Admin → Website → Sponsors, migration 0089): active ones with a logo.
+ * A poster shows the main sponsor of its year (contract, season or game) by default ("auto"), or the one the admin picks, or none.
  */
 export type AnnounceSponsor = { id: string; name: string; tier: string; main_year: number | null; logo_path: string };
 export async function announceSponsors(db: SupabaseClient): Promise<AnnounceSponsor[]> {
@@ -164,17 +164,15 @@ export function comingSeason(now = new Date()): number {
 export const SPONSOR_AUTO = '', SPONSOR_NONE = 'none';
 /** A sponsor logo's storage path (the sponsors_logo_path check of migration 0089). */
 export const SPONSOR_LOGO = /^sponsors\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.png$/;
-/** The sponsor on the poster and its label ("MAIN PARTNER <contract year>" for a main sponsor): the chosen one, none, or automatic. */
-export function pickSponsor(list: AnnounceSponsor[], choice: string, year: number): (AnnounceSponsor & { label: string }) | null {
+/** The sponsor on the poster (under BACKED BY, lib/poster-sponsor.tsx): the chosen one, none, or automatic. */
+export function pickSponsor(list: AnnounceSponsor[], choice: string, year: number): AnnounceSponsor | null {
   if (choice === SPONSOR_NONE) return null;
   // automatic: that year's main sponsor, else one without a year, else the latest earlier one (a sponsor stays until replaced)
   const main = list.filter((x) => x.tier === 'main');
   const s = choice ? list.find((x) => x.id === choice)
     : main.find((x) => x.main_year === year) ?? main.find((x) => x.main_year === null)
       ?? main.filter((x) => (x.main_year ?? 0) < year).sort((a, b) => (b.main_year ?? 0) - (a.main_year ?? 0))[0];
-  if (!s) return null;
-  const label = s.tier === 'main' ? `MAIN PARTNER ${year}` : s.tier === 'official' ? 'OFFICIAL PARTNER' : 'PARTNER';
-  return { ...s, label };
+  return s ?? null;
 }
 
 /**

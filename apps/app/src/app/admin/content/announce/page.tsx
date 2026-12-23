@@ -60,7 +60,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const photo = photos.some((p) => `media:${p}` === one(sp.photo)) ? one(sp.photo) : '';
   // where the photo sits in its frame: dragged on the preview (px, py: 0–100 %); empty = top centre (older links: pos)
   const focusPoint = (() => { const f = focus({ get: (k) => (sp[k] === undefined ? null : one(sp[k])) }); return sp.px === undefined && sp.py === undefined && !sp.pos ? { px: '', py: '' } : { px: String(f.fx), py: String(f.fy) }; })();
-  // the contract extension's sponsor: "" = automatic (main sponsor of the contract year), "none", or a sponsor's id
+  // the sponsor under BACKED BY, on every poster: "" = automatic (main sponsor of the poster's year), "none", or a sponsor's id
   const sponsor = one(sp.sponsor) === SPONSOR_NONE || sponsors.some((s) => s.id === one(sp.sponsor)) ? one(sp.sponsor) : '';
   const zoom = sp.zoom !== undefined ? String(Math.max(100, Math.min(200, Math.round(Number(one(sp.zoom)) || 100)))) : '100';
   const msg = one(sp.msg).slice(0, ANNOUNCE_LIMITS.message), from = one(sp.from).slice(0, ANNOUNCE_LIMITS.from), until = one(sp.until).slice(0, ANNOUNCE_LIMITS.until);
@@ -121,7 +121,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       ? { title: name ? `Welcome to Afro Foot Club, ${name}!` : 'Welcome to Afro Foot Club!', text: [fillName(msg || defaultMsg('welcome'), firstName || 'our new signing'), from ? `${name || 'Our new signing'} joins from ${from}.` : ''].filter(Boolean).join(' ') }
       : { title: name ? `Thank you, ${name}` : 'Thank you', text: msg || DEFAULT_MESSAGE.farewell };
   const isSample = kind !== 'tryout' && (asStaff ? staffId === SAMPLE_STAFF : player === SAMPLE_PLAYER);
-  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball, ...(bg && focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(bg && zoom !== '100' ? { zoom } : {}), ...(bg && op !== '100' ? { op } : {}), ...(bg && tvivid !== '0' ? { tvivid } : {}) } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(both && sponsor ? { sponsor } : {}), ...(both && pscheme !== 'green' ? { pscheme } : {}),
+  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball, ...(bg && focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(bg && zoom !== '100' ? { zoom } : {}), ...(bg && op !== '100' ? { op } : {}), ...(bg && tvivid !== '0' ? { tvivid } : {}) } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(sponsor ? { sponsor } : {}), ...(both && pscheme !== 'green' ? { pscheme } : {}),
     ...(ROLE_KINDS.includes(kind) && role !== 'player' ? { role } : {}), ...(asStaff ? { staff: staffId } : {}), ...(both && dark !== '100' ? { dark } : {}), ...(kind === 'extension' && !asStaff && stats !== 'season' ? { stats } : {}),
     ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)), ...(kind === 'tryout' && tryoutEvent ? { event: tryoutEvent.id } : {}), ...(kind === 'tryout' ? { season } : {}), ...(kind === 'tryout' && pitch ? { loc: pitch.id } : {}) });
   const pick = (name: string, value: string, checked: boolean, inner: React.ReactNode) => (
@@ -208,7 +208,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <label className="grid gap-1 text-sm font-semibold" data-only="welcome">{t('from')}<input name="from" maxLength={ANNOUNCE_LIMITS.from} defaultValue={from} className={field} placeholder={t('fromHint')} /></label>
             <label className="grid gap-1 text-sm font-semibold"><span data-only="welcome">{t('until')}</span><span data-only="extension">{t('untilExt')}</span><input name="until" maxLength={ANNOUNCE_LIMITS.until} defaultValue={until} className={field} placeholder={t('untilHint')} /></label>
           </div>
-          <label className="grid gap-1 text-sm font-semibold" data-only="welcome extension">{t('sponsor')}
+          <label className="grid gap-1 text-sm font-semibold">{t('sponsor')}
             <select name="sponsor" defaultValue={sponsor} className={field} data-announce-sponsor>
               <option value="">{t('sponsorAuto')}</option>
               {sponsors.map((s) => <option key={s.id} value={s.id}>{s.name}{s.tier === 'main' && s.main_year ? ` (${s.main_year})` : ''}</option>)}

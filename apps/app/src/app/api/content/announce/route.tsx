@@ -10,9 +10,10 @@ import { NEVERA_OTF } from '@/lib/poster-font';
 import { DEFAULT_VIVID, POSTER_FORMATS, type PosterFormat } from '@/lib/poster';
 import { getSupabase } from '@/lib/supabase/server';
 import { webUrl } from '@/lib/env';
+import { SponsorCard, posterSponsor } from '@/lib/poster-sponsor';
 import { qrDataUrl } from '@/lib/qr';
 import { SCHEMES, TONES, tryoutPoster, type Scheme, type Tone } from './tryout';
-import { ANNOUNCE_ROLES, ROLE_KINDS, SPONSOR_AUTO, SPONSOR_LOGO, STAFF_MESSAGE, announceSponsors, loadAnnounceStaff, sampleStaff, type AnnounceRole, comingSeason, pickSponsor, STAT_SCOPES, loadPosterStats, samplePosterStats, type StatScope } from '@/lib/announce';
+import { ANNOUNCE_ROLES, ROLE_KINDS, STAFF_MESSAGE, loadAnnounceStaff, sampleStaff, type AnnounceRole, comingSeason, STAT_SCOPES, loadPosterStats, samplePosterStats, type StatScope } from '@/lib/announce';
 import { cover, focus, offset, photoFrame, zoomOf } from '@/lib/photo-frame';
 import { extensionFrame, extensionPoster, untilYear } from './extension';
 
@@ -21,7 +22,7 @@ import { extensionFrame, extensionPoster, untilYear } from './extension';
  * (extension: the player stays for another season) or "Thank you" (farewell) for one player, in the matchday poster's style (the club tab, the crest, the title in Nevera, the rest in
  * Figtree). Query: kind, player (id or "sample"), format, photo (media:posters/player/…), vivid (colour boost of the photo, 0–100), msg (the editable message;
  * empty = the default line; "{name}" = the first name), from and until (new signing: previous club, contract end; extension:
- * new contract end), px/py (the photo's focus point, 0–100 %, set by dragging the photo on the preview; older links: pos), zoom (100–200 %), download=1. Admins only.
+ * new contract end), px/py (the photo's focus point, 0–100 %, set by dragging the photo on the preview; older links: pos), zoom (100–200 %), sponsor (empty = the main sponsor of the poster's year, a sponsor's id, or none), download=1. Admins only.
  * Players who removed themselves from the club website cannot be announced (lib/announce.ts).
  */
 export const dynamic = 'force-dynamic';
@@ -66,16 +67,6 @@ async function photoDataUrl(url: string | null, vivid: number, frame: { w: numbe
   } catch { return dataUrl(url); }
 }
 
-/** A sponsor's logo trimmed of empty margins, as a data URL with its width/height ratio; null if it cannot be read. */
-async function sponsorLogo(url: string): Promise<{ logo: string; ratio: number } | null> {
-  try {
-    const r = await fetch(url);
-    if (!r.ok) return null;
-    const { data, info } = await sharp(Buffer.from(await r.arrayBuffer())).trim().resize({ width: 800, height: 240, fit: 'inside', withoutEnlargement: true }).png().toBuffer({ resolveWithObject: true });
-    return { logo: `data:image/png;base64,${data.toString('base64')}`, ratio: info.width / info.height };
-  } catch { return null; }
-}
-
 export async function GET(req: NextRequest) {
   const member = await getMember();
   if (!member || member.status !== 'active' || !isVerifiedAdmin(member)) return new Response('Not allowed', { status: 403 });
@@ -96,7 +87,10 @@ export async function GET(req: NextRequest) {
     const tFocus = focus(q, 50), tZoom = zoomOf(q.get('zoom'));
     const tVivid = q.has('tvivid') ? Math.max(0, Math.min(100, Math.round(Number(q.get('tvivid')) || 0))) : 0;
     const tUrl = MEDIA_PATH.test(tPhotoPath) && tBase ? `${tBase}/storage/v1/object/public/public-media/${tPhotoPath}` : null;
-    const [tPhoto, tCrest] = await Promise.all([photoDataUrl(tUrl, tVivid, { w: tFrame.w, h: tFrame.h, fx: tFocus.fx, fy: tFocus.fy, zoom: tZoom }), dataUrl(`${req.nextUrl.origin}/afc-logo.png`)]);
+    // the season after FOOTBALL PLAYERS WANTED: chosen on the page (a year near the coming one, or "none"); the coming season by default
+    const tSeason = q.get('season') === 'none' ? '' : /^\d{4}$/.test(q.get('season') ?? '') && Math.abs(Number(q.get('season')) - comingSeason()) <= 2 ? q.get('season')! : String(comingSeason());
+    const [tPhoto, tCrest, tSponsor] = await Promise.all([photoDataUrl(tUrl, tVivid, { w: tFrame.w, h: tFrame.h, fx: tFocus.fx, fy: tFocus.fy, zoom: tZoom }), dataUrl(`${req.nextUrl.origin}/afc-logo.png`),
+      posterSponsor(await getSupabase(), q.get('sponsor'), Number(tSeason) || comingSeason())]);
     const date = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') ?? '') ? q.get('date')! : '';
     const pct = (k: string, d: number, max = 100) => (q.has(k) ? Math.max(0, Math.min(max, Math.round(Number(q.get(k)) || 0))) : d);
     const tone: Tone = (TONES as readonly string[]).includes(q.get('tone') ?? '') ? (q.get('tone') as Tone) : 'natural';
@@ -105,8 +99,7 @@ export async function GET(req: NextRequest) {
     const scheme: Scheme = (SCHEMES as readonly string[]).includes(q.get('scheme') ?? '') ? (q.get('scheme') as Scheme) : 'green';
     return new ImageResponse(tryoutPoster({ format, W: TW, H: TH, origin: req.nextUrl.origin, crest: tCrest, photo: tPhoto, photoOpacity: q.has('op') ? Math.max(30, Math.min(100, Math.round(Number(q.get('op')) || 100))) : 100, tone, scheme, fx, strength: pct('strength', DEFAULT_STRENGTH), shade: pct('shade', DEFAULT_SHADE, 90), ball,
       date, start: hhmm('start'), end: hhmm('end'),
-      // the season after FOOTBALL PLAYERS WANTED: chosen on the page (a year near the coming one, or "none"); the coming season by default
-      season: q.get('season') === 'none' ? '' : /^\d{4}$/.test(q.get('season') ?? '') && Math.abs(Number(q.get('season')) - comingSeason()) <= 2 ? q.get('season')! : String(comingSeason()),
+      season: tSeason, sponsor: tSponsor,
       place: field('place'), address: field('address'), who: opt('who'), bring: opt('bring'), message: clean(q.get('msg'), ANNOUNCE_LIMITS.message) || DEFAULT_MESSAGE.tryout, signup: opt('signup'),
       // the QR code: the tryout date's application form (event = its id, migration 0099), else the Join page's form; qr=0 leaves it out
       // /en: the poster is in English, so the form opens in English too, whatever the phone's language (without it the site picks the phone's)
@@ -158,24 +151,24 @@ export async function GET(req: NextRequest) {
     // the new signing shares the extension's design (release 0.120.1); both in the colour scheme chosen on the page
     // (pscheme: gold, green, white or night, as on the tryout poster; green by default, the original look)
     const pScheme: Scheme = (SCHEMES as readonly string[]).includes(q.get('pscheme') ?? '') ? (q.get('pscheme') as Scheme) : 'green';
-    // the sponsor: the main sponsor of the contract's year (or of the coming season) unless the admin picked one or none
-    const sponsorRow = supabase ? pickSponsor(await announceSponsors(supabase), q.get('sponsor') ?? SPONSOR_AUTO, Number(untilYear(until)) || comingSeason()) : null;
     // the figures (extension only): a player's games, goals and assists, a goalkeeper's games and clean sheets (none for staff)
     const scope: StatScope = (STAT_SCOPES as readonly string[]).includes(q.get('stats') ?? '') ? (q.get('stats') as StatScope) : 'season';
     const keeper = role === 'keeper' || found.position === 'goalkeeper';
     const stats = kind !== 'extension' || staff ? null : isSample ? (scope === 'none' ? null : samplePosterStats(keeper, scope)) : supabase ? await loadPosterStats(supabase, id, keeper, scope) : null;
     const [xPhoto, xCrest, xLogo] = await Promise.all([photoDataUrl(photoUrl, vivid, { ...extensionFrame(W, H), fx, fy, zoom }), dataUrl(`${origin}/afc-logo.png`),
-      sponsorRow && base && SPONSOR_LOGO.test(sponsorRow.logo_path) ? sponsorLogo(`${base}/storage/v1/object/public/public-media/${sponsorRow.logo_path}`) : null]);
+      // the main sponsor of the contract's year (or of the coming season) unless the admin picked one or none
+      posterSponsor(supabase, q.get('sponsor'), Number(untilYear(until)) || comingSeason())]);
     return new ImageResponse(extensionPoster({ variant: kind === 'welcome' ? 'welcome' : 'extension', scheme: pScheme, country, detail: kind === 'welcome' ? detail : '', season: comingSeason(),
       format, W, H, origin, crest: xCrest, photo: xPhoto, preview: q.get('download') !== '1',
       first: p.firstName.toUpperCase(), surname: p.lastName.toUpperCase(), shirt: p.shirt, position: p.position ? POSITION[p.position] ?? p.position.toUpperCase() : null,
-      until, since: p.seasons?.from ?? null, message, sample: isSample, shade: q.has('dark') ? Math.max(0, Math.min(100, Math.round(Number(q.get('dark')) || 0))) : 100, sponsor: sponsorRow && xLogo ? { ...xLogo, label: sponsorRow.label } : null, stats }),
+      until, since: p.seasons?.from ?? null, message, sample: isSample, shade: q.has('dark') ? Math.max(0, Math.min(100, Math.round(Number(q.get('dark')) || 0))) : 100, sponsor: xLogo, stats }),
     { width: W, height: H, fonts: FONTS, headers: q.get('download') === '1'
       ? { 'Content-Disposition': `attachment; filename="${kind === 'welcome' ? 'new-signing' : 'extension'}-${fileName}"`, 'Cache-Control': 'no-store' }
       // the figures as text too, URL-encoded ("·" and "–" are not allowed in a header); read by the browser tests
       : { 'Cache-Control': 'private, max-age=60', 'X-Poster-Stats': encodeURIComponent(stats ? [stats.caption, ...stats.items.map((i) => `${i.value} ${i.label}`)].join(' | ') : 'none') } });
   }
-  const [photo, crest] = await Promise.all([photoDataUrl(photoUrl, vivid, { w: photoW, h: photoH, fx, fy, zoom }), dataUrl(`${origin}/afc-logo.png`)]);
+  const [photo, crest, sponsor] = await Promise.all([photoDataUrl(photoUrl, vivid, { w: photoW, h: photoH, fx, fy, zoom }), dataUrl(`${origin}/afc-logo.png`), posterSponsor(supabase, q.get('sponsor'), comingSeason())]);
+  const lift = sponsor ? (sq ? 70 : 84) : 0;   // room for the sponsor under the message
   const chip = (text: string, bg: string, fg = '#fff') => <span style={{ display: 'flex', alignItems: 'center', padding: '8px 18px', borderRadius: 10, background: bg, color: fg, fontSize: sq ? 22 : 26, fontWeight: 900, letterSpacing: 2 }}>{text}</span>;
   const stat = (v: string, l: string) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: sq ? 170 : 200, height: sq ? 100 : 118, borderRadius: 18, background: 'rgba(255,255,255,.1)', border: '2px solid rgba(255,255,255,.18)' }}>
@@ -203,7 +196,7 @@ export async function GET(req: NextRequest) {
             <span style={{ display: 'flex', fontSize: 18, color: 'rgba(255,255,255,.8)', marginTop: 6 }}>Preview only</span>
           </div>
         ) : null}
-        <div style={{ position: 'absolute', left: 0, bottom: 0, width: W, height: story ? 760 : sq ? 420 : 520, display: 'flex', backgroundImage: `linear-gradient(180deg, rgba(11,11,11,0), rgba(11,11,11,.92) 40%, ${INK})` }} />
+        <div style={{ position: 'absolute', left: 0, bottom: 0, width: W, height: (story ? 760 : sq ? 420 : 520) + lift, display: 'flex', backgroundImage: `linear-gradient(180deg, rgba(11,11,11,0), rgba(11,11,11,.92) 40%, ${INK})` }} />
 
         {/* the club tab, the crest, the label and the title */}
         <img src={clubBand(W, 440, 56)} alt="" width={W} height={56} style={{ position: 'absolute', left: 0, top: 0 }} />
@@ -216,7 +209,7 @@ export async function GET(req: NextRequest) {
         {isSample ? <div style={{ position: 'absolute', right: pad, top: 84 + crestH + 14, display: 'flex', background: '#fff', color: INK, fontSize: 22, fontWeight: 900, letterSpacing: 4, padding: '4px 12px', borderRadius: 6 }}>SAMPLE</div> : null}
 
         {/* the player: first name, surname, details; the message */}
-        <div style={{ position: 'absolute', left: pad, right: pad, bottom: sq ? 80 : 96, display: 'flex', flexDirection: 'column', gap: sq ? 10 : 14 }}>
+        <div style={{ position: 'absolute', left: pad, right: pad, bottom: (sq ? 80 : 96) + lift, display: 'flex', flexDirection: 'column', gap: sq ? 10 : 14 }}>
           <span style={{ display: 'flex', fontSize: sq ? 32 : 40, fontWeight: 900, letterSpacing: 6, color: GOLD }}>{first.slice(0, 24)}</span>
           <span style={{ display: 'flex', fontSize: nameSize, fontWeight: 900, lineHeight: 0.9, letterSpacing: -1 }}>{surname.slice(0, 22)}</span>
           {welcome ? (
@@ -236,6 +229,7 @@ export async function GET(req: NextRequest) {
         </div>
 
         <div style={{ position: 'absolute', left: 0, bottom: 0, width: W, height: 12, display: 'flex', backgroundImage: `linear-gradient(90deg, ${GREEN}, ${GOLD})` }} />
+        {sponsor ? <div style={{ position: 'absolute', left: pad, bottom: 32, display: 'flex' }}><SponsorCard sponsor={sponsor} w={sq ? 210 : 240} h={sq ? 62 : 76} align="flex-start" /></div> : null}
         <span style={{ position: 'absolute', right: pad, bottom: 34, display: 'flex', fontSize: 22, color: 'rgba(255,255,255,.8)' }}>www.afrofoot.club · #afrofootclub</span>
       </div>
     ),
