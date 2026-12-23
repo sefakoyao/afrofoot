@@ -26,6 +26,7 @@ export const FORM_KEYS = [
 export const JUNIOR_KEYS = [
   'jr_f_age', 'jr_f_age_v', 'jr_f_where', 'jr_f_where_v', 'jr_f_when', 'jr_f_when_v', 'jr_f_fee', 'jr_f_fee_v', 'jr_f_lang', 'jr_f_lang_v',
   'jr_gl_born', 'jr_gl_tapY', 'jr_gl_winter', 'jr_gl_summer', 'jr_gl_hall', 'jr_gl_turf', 'jr_gl_week', 'jr_gl_feeQ', 'jr_gl_child1', 'jr_gl_child2', 'jr_gl_fee1', 'jr_gl_fee2',
+  'jr_kit1', 'jr_kit1_v', 'jr_kit2', 'jr_kit2_v', 'jr_kit3', 'jr_kit3_v', 'jr_kit4', 'jr_kit4_v', 'jr_kit_count', 'jr_kit_full',
   'jr_step1', 'jr_step1_s', 'jr_step1_v', 'jr_step2', 'jr_step2_s', 'jr_step2_v', 'jr_step3', 'jr_step3_s', 'jr_step3_v', 'jr_step4', 'jr_step4_s', 'jr_step4_v',
   'jr_st_pass', 'jr_st_back', 'jr_v1', 'jr_v1_v', 'jr_v2', 'jr_v2_v', 'jr_v3', 'jr_v3_v', 'jr_v4', 'jr_v4_v',
   'jr_r1', 'jr_r2', 'jr_r3', 'jr_r4', 'jr_c1', 'jr_c2', 'jr_c3', 'jr_c4',

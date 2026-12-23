@@ -9,6 +9,7 @@ import { JUNIOR_YEARS } from '@/lib/schemas';
 import { JuniorGlance } from './JuniorGlance';
 import { JuniorHelp } from './JuniorHelp';
 import { JuniorInterestForm } from './JuniorInterestForm';
+import { JuniorKit } from './JuniorKit';
 import { JuniorScreenFree } from './JuniorScreenFree';
 import { JuniorSteps } from './JuniorSteps';
 import { JuniorTogether, JuniorWhy } from './JuniorTogether';
@@ -68,6 +69,13 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
         <div className="flex flex-wrap items-center justify-between gap-2"><H2>{t('jr_factsH')}</H2><Tag>{t('jr_plan')}</Tag></div>
         <p className="mt-2 text-muted">{t('jr_gl_tap')}</p>
         <JuniorGlance labels={lively} ages={ages} days={days} />
+      </Section>
+
+      <Section id="kit">
+        <div className="flex flex-wrap items-center justify-between gap-2"><H2>{t('jr_kitH')}</H2><Tag>{t('jr_plan')}</Tag></div>
+        <p className="mt-2 max-w-3xl text-muted">{t('jr_kitLead')}</p>
+        <p className="mt-3 w-fit rounded-2xl bg-gold px-4 py-2 font-display text-lg font-extrabold leading-tight text-ink-950" data-kit-fee>{t('jr_kitFee')}</p>
+        <JuniorKit labels={lively} />
       </Section>
 
       <Section id="why">
