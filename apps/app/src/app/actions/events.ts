@@ -88,7 +88,7 @@ async function createSport(fd: FormData, v: z.infer<typeof createSchema>): Promi
   if (v.end_date && v.end_date !== v.date) back(fd, 'e_sameDay');
   if (v.kind === 'game' && !v.division) back(fd, 'e_division');
   if (v.kind === 'training' && v.end <= v.start) back(fd, 'e_end');
-  if (v.kind === 'training' && v.description && v.description.length > 200) back(fd, 'e_invalid'); // saved as the session's focus
+  if (v.kind === 'training' && v.description && v.description.length > 200) back(fd, 'e_focusLong'); // saved as the session's focus
   if (meetingTime(v.meet, v.start) === 'bad') back(fd, 'e_meet');
   const { member, supabase } = await writer(fd, v.team_season_id);
   const place = await resolveLocation(supabase, fd, member.id);
@@ -120,7 +120,7 @@ async function createSport(fd: FormData, v: z.infer<typeof createSchema>): Promi
 const editSchema = z.object({
   event_id: uuid,
   team_season_id: z.union([z.literal(''), uuid]).transform((v) => v || null),
-  kind: z.enum(EVENT_KINDS, { message: 'e_invalid' }),
+  kind: z.enum([...EVENT_KINDS, 'training'], { message: 'e_invalid' }),
   title: z.string().trim().min(2, 'e_title').max(120, 'e_title'),
   date: day, start: hhmm, end: hhmm,
   end_date: z.union([z.literal(''), day]),
@@ -138,6 +138,7 @@ const EDIT_FIELDS = ['event_id', 'team_season_id', 'kind', 'title', 'date', 'sta
  * Edit a club event after it was added: what, when, where, who it is for, website and sign-up settings (Admin or Coach →
  * Events → ⋯ → Edit). The same rules as adding one; a date already in the past may stay as it is. RLS decides whose event
  * it is (club_events_admin / club_events_coach) and the table's checks mirror the ones here.
+ * Type "Training" moves it to the team's trainings (event_to_training, migration 0111), with the answers given so far.
  */
 export async function updateEvent(fd: FormData): Promise<void> {
   const p = editSchema.safeParse(Object.fromEntries(EDIT_FIELDS.map((k) => [k, String(fd.get(k) ?? '')])));
@@ -156,11 +157,28 @@ export async function updateEvent(fd: FormData): Promise<void> {
   if (endDay < v.date || (endDay === v.date && v.end <= v.start)) back(fd, 'e_end');
   if (endDay > addDays(v.date, 14)) back(fd, 'e_long');
   if (meetingTime(v.meet, v.start) === 'bad') back(fd, 'e_meet');
+  if (v.kind === 'training') {
+    if (!v.team_season_id) back(fd, 'e_team');
+    if (endDay !== v.date) back(fd, 'e_sameDay');
+    if (v.description && v.description.length > 200) back(fd, 'e_focusLong');
+  }
   const ends = helsinkiToIso(endDay, v.end);
   const closes = v.closes_date ? helsinkiToIso(v.closes_date, v.closes_time || '23:59') : null;
-  if (closes && closes > ends) back(fd, 'e_closes');
+  if (v.kind !== 'training' && closes && closes > ends) back(fd, 'e_closes');
   const place = await resolveLocation(supabase, fd, member.id);
   if ('error' in place) back(fd, place.error);
+  if (v.kind === 'training') {
+    const { error } = await supabase.rpc('event_to_training', {
+      p_event: v.event_id, p_team: v.team_season_id, p_title: v.title, p_focus: v.description,
+      p_starts: helsinkiToIso(v.date, v.start), p_ends: ends, p_meet: v.meet ? helsinkiToIso(v.date, v.meet) : null,
+      p_meeting_point: v.meeting_point, p_location: place.id, p_public: fd.get('public') === 'on',
+    });
+    if (error) { console.error('[events] to training refused', { code: error.code, message: error.message }); back(fd, error.code === '42501' ? 'e_notYours' : error.code === '55000' ? 'e_hasSignups' : error.code === '23514' ? 'e_invalid' : 'e_error'); }
+    refresh();
+    revalidatePath('/', 'layout');
+    // the event's own page is gone: on to the training's (same id)
+    redirect(`/${String(fd.get('back') ?? '').startsWith('/coach') ? 'coach' : 'admin'}/events/${v.event_id}?type=training&result=e_madeTraining`);
+  }
   const { data, error } = await supabase.from('club_events').update({
     team_season_id: v.team_season_id, kind: v.kind, title: v.title, description: v.description,
     starts_at: helsinkiToIso(v.date, v.start), ends_at: ends, meet_at: v.meet ? helsinkiToIso(v.date, v.meet) : null,

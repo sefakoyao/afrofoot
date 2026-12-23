@@ -44,8 +44,8 @@ const KEYS = {
     err: ['r_invalid', 'r_duplicate', 'r_inUse', 'r_notAllowed', 'r_error'],
   },
   events: {
-    ok: ['e_created', 'e_cancelled', 'e_restored', 'e_trainingCreated', 'e_matchCreated', 'e_signedIn', 'e_signedOut', 'e_replyCleared', 'e_attendeeAdded', 'e_guestRemoved', 'e_updated', 'e_signupRemoved'],
-    err: ['e_invalid', 'e_error', 'e_title', 'e_date', 'e_time', 'e_end', 'e_long', 'e_meet', 'e_location', 'e_notYours', 'e_team', 'e_division', 'e_sameDay', 'e_attendeeMissing', 'e_attendeeTwice', 'e_notInstalled', 'e_closes', 'e_limit', 'e_done'],
+    ok: ['e_created', 'e_cancelled', 'e_restored', 'e_trainingCreated', 'e_madeTraining', 'e_matchCreated', 'e_signedIn', 'e_signedOut', 'e_replyCleared', 'e_attendeeAdded', 'e_guestRemoved', 'e_updated', 'e_signupRemoved'],
+    err: ['e_invalid', 'e_error', 'e_title', 'e_date', 'e_time', 'e_end', 'e_long', 'e_meet', 'e_location', 'e_notYours', 'e_team', 'e_division', 'e_sameDay', 'e_attendeeMissing', 'e_attendeeTwice', 'e_notInstalled', 'e_closes', 'e_limit', 'e_done', 'e_hasSignups', 'e_focusLong'],
   },
   contract: {
     ok: ['r_created', 'r_saved', 'r_sent', 'r_countersigned', 'r_cancelled', 'r_terminated', 'r_deleted', 'r_templateSaved', 'r_signed', 'r_declined', 'r_settingsSaved', 'r_refilled'],

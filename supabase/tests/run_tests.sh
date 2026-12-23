@@ -93,3 +93,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F23_junior_interest.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F24_site_texts.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F25_squad_cards.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F26_player_cards.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F27_event_to_training.sql

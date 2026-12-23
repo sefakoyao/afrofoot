@@ -3,6 +3,14 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Turn an event into a training (branch claude/event-to-training, release 0.138.0, migration 0111)
+- Events → Edit: "Type of event" now offers Training. Saving moves the event to the team's trainings with its title, date, times, meeting time and point, place and text; answers from players and coaches come along, and every player of the team can reply.
+- Admins can change any event, coaches the events of their own teams. A whole-club event needs a team first. An event with website sign-ups or tryout applications stays an event, with a clear message.
+- A training's text over 200 characters now gets its own message instead of a general one.
+
+## Unreleased – Yearly membership fee on the Join page (branch claude/fee-month-or-year, release 0.137.3, no migration)
+- The Join page said €260 a year; it is €240 (12 × €20), like everywhere else. Unchanged: €20 a month, €60 a quarter. All four languages.
+
 ## Unreleased – Junior kit: what families buy, and where (branch claude/junior-kit-buy, release 0.137.2, no migration)
 - Corrected: the club does not give the junior kit and it is not in the fees. The section is now "What your child needs": the team jersey set is bought from the club, and boots, socks, a size 3 football and a drinking bottle from a sports shop.
 - The answers about the fees and what to bring say the same, in all four languages.

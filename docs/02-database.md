@@ -175,3 +175,7 @@ Release-log entry only (no schema change).
 - `federation_players.website_photo` (`squad/<player>/<uuid>.jpg` in public-media) with `website_photo_agreed_at`: the public picture on the website's player card, only by admins and never without the time the player's agreement was confirmed (check `federation_players_website_photo`). The sync never writes them.
 - `public_squad` adds `photo`, `all_games` and `all_goals` (league and cup), `minutes` and `clean_sheets` (goalkeepers), the last two only when the club's records cover at least as many games as Palloliitto counts. Yellow and red cards are deliberately not in the view.
 - Tests: `F26_player_cards`.
+
+## 0111 Turn an event into a training
+- `public.event_to_training(…)`: in one step creates a `training_sessions` row with the event's id and the details from the edit form, moves members' `event_signups` to `session_attendance` and `coach_replies` from kind `event` to `practice`, and removes the `club_events` row. Admins, and coaches of both the event's and the new team; refused (55000) when the event has website sign-ups or tryout applications.
+- Tests: `F27_event_to_training`.
