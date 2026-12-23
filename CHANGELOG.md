@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – "Valitse" in empty form choices (branch claude/form-choose, release 0.133.2, no migration)
+- **Join page forms (tryout and player enrolment):** an empty choice for nationality or position says "Valitse" (Choose, Choisir, اختر) instead of "Ei ketään" (None, Aucun, لا أحد).
+
 ## Unreleased – The tryout poster's QR code opens the English form (branch claude/tryout-english, release 0.133.1, no migration)
 - **Open tryout poster:** the QR code now opens the application form in English on every phone, like the poster. Before, the site chose the phone's language, so a Finnish phone got the Finnish form. The written links (afrofoot.club/tryout and /try) still follow the visitor's language.
 - **Finnish wording:** "Hae pelaajakokeisiin" is now "Hae tryoutiin", and the other texts with that word follow (menu, FAQ, consent line, requests).

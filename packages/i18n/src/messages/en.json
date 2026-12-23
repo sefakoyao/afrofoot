@@ -485,7 +485,7 @@
     "type": "Type",
     "who": "Player",
     "assist": "Assist (optional)",
-    "none": "None",
+    "none": "Choose",
     "pon": "Player on",
     "poff": "Player off",
     "add": "Add",
