@@ -34,7 +34,7 @@ export const DEFAULT_MESSAGE: Record<AnnounceKind, string> = {
   tryout: 'All levels welcome. Come and show us what you’ve got!',
 };
 /** The tryout poster's lines when the admin leaves them empty. */
-export const TRYOUT_DEFAULTS = { who: 'Men · Women · 16+', bring: 'Boots · Shin pads · Water', signup: 'Sign up: afrofoot.club/join' } as const;
+export const TRYOUT_DEFAULTS = { who: 'Men · Women · 16+', bring: 'Boots · Shin pads · Water', signup: 'Sign up: afrofoot.club/tryout' } as const;
 
 export type AnnouncePlayer = {
   firstName: string; lastName: string; shirt: number | null; position: string | null; nationality: string | null;
