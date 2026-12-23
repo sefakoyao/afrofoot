@@ -29,6 +29,9 @@ const config: NextConfig = {
       { source: '/category/:path*', destination: '/news', permanent: true },
       { source: '/tag/:path*', destination: '/news', permanent: true },
       { source: '/feed', destination: '/news', permanent: false },
+      // the short addresses for tryouts (/tryout on the posters, /try the shortest): straight to the application form, opened (a tryout date's id is kept)
+      { source: '/:page(try|tryouts?)', destination: '/join#tryout', permanent: false },
+      { source: '/:locale(en|fi|fr|ar)/:page(try|tryouts?)', destination: '/:locale/join#tryout', permanent: false },
       // the pictures of link previews until release 0.130.0, still named in links shared before
       { source: '/og-image.jpg', destination: '/images/share-club.jpg', permanent: true },
       { source: '/images/hero-team.jpg', destination: '/images/share-club.jpg', permanent: true },

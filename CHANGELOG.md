@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – A tryout poster that says football, and short links (branch claude/tryout-football, release 0.133.0, no migration)
+- **Open tryout poster (app, Admin → Website → Player announcement → Tryout):** new design "Kick-off": FOOTBALL PLAYERS WANTED, OPEN TRYOUTS in large leaning letters with a football as the O, the photo in a slanted window, the day in large figures. Post, square and story, in the same four colour choices; green is now the first one. All fields work as before.
+- **Short links:** afrofoot.club/tryout and afrofoot.club/try open the tryout form directly (also /fi, /fr and /ar). New posters show the first one.
+- The suggested article title says "Open football tryouts".
+
 ## Unreleased – A real football and a yellow and green hero on the juniors page (branch claude/junior-football, release 0.132.0, no migration)
 - **Juniors page:** every football in the drawings is now one well-drawn ball (black pentagons, white panels, curved seams), the same as on the printed junior posters. It replaces the simple circle with one black shape.
 - **Hero in the posters' colours:** yellow sky and green pitch.

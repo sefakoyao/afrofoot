@@ -82,14 +82,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     const a = helsinkiParts(tryoutEvent.starts_at), b = helsinkiParts(tryoutEvent.ends_at);
     Object.assign(tf, { date: a.date, start: a.time, end: b.time }, tryoutEvent.locations ? { place: tryoutEvent.locations.name.slice(0, 80), address: [tryoutEvent.locations.address, tryoutEvent.locations.city].filter(Boolean).join(', ').slice(0, 80) } : {});
   }
-  // the season on the tryout poster (NEW PLAYERS WANTED · 2027): the coming one by default, or the admin's choice
+  // the season on the tryout poster (FOOTBALL PLAYERS WANTED · 2027): the coming one by default, or the admin's choice
   const coming = comingSeason();
   const seasonChoices = [coming - 1, coming, coming + 1];
   const season = one(sp.season) === 'none' || seasonChoices.map(String).includes(one(sp.season)) ? one(sp.season) : String(coming);
   const evDay = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Helsinki' });
   const bg = bgPhotos.some((p) => `media:${p}` === one(sp.bg)) ? one(sp.bg) : '';
   const tone = (TONES as readonly string[]).includes(one(sp.tone)) ? one(sp.tone) : 'natural';
-  const scheme = (SCHEMES as readonly string[]).includes(one(sp.scheme)) ? one(sp.scheme) : 'gold';
+  const scheme = (SCHEMES as readonly string[]).includes(one(sp.scheme)) ? one(sp.scheme) : 'green';
   // the colours of the new signing and extension posters (release 0.120.1): the tryout's schemes, green by default
   const pscheme = (SCHEMES as readonly string[]).includes(one(sp.pscheme)) ? one(sp.pscheme) : 'green';
   const both = kind === 'welcome' || kind === 'extension';
@@ -98,7 +98,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const strength = pct('strength', DEFAULT_STRENGTH), shade = pct('shade', DEFAULT_SHADE, 90), vivid = pct('vivid', DEFAULT_VIVID);
   // the tryout's background photo: opacity (30–100 %) and its own colour boost (0 by default: the tone sets the look)
   const op = sp.op !== undefined ? String(Math.max(30, Math.min(100, Math.round(Number(one(sp.op)) || 100)))) : '100', tvivid = pct('tvivid', 0);
-  const ball = one(sp.ball) === '1' || one(sp.ball) === '0' ? one(sp.ball) : bg ? '0' : '1';
+  const ball = one(sp.ball) === '0' ? '0' : '1';   // the football as the O of TRYOUTS
   const result = one(sp.result);
   // Publish (0074): the article's title and text to start from, for the poster the page shows now
   const pub = await publishPanel(supabase);
@@ -114,7 +114,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const dark = sp.dark !== undefined ? String(Math.max(0, Math.min(100, Math.round(Number(one(sp.dark)) || 0)))) : '100';
   const tryDate = /^\d{4}-\d{2}-\d{2}$/.test(tf.date) ? new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${tf.date}T12:00:00Z`)) : '';
   const defaults = kind === 'tryout'
-    ? { title: `Open tryouts${tryDate ? ` – ${tryDate}` : ''}`, text: [msg || DEFAULT_MESSAGE.tryout, [tryDate, tf.start ? (tf.end ? `${tf.start}–${tf.end}` : tf.start) : '', [tf.place, tf.address].filter(Boolean).join(', ')].filter(Boolean).join(' · '), tf.signup || TRYOUT_DEFAULTS.signup].filter(Boolean).join('\n\n') }
+    ? { title: `Open football tryouts${tryDate ? ` – ${tryDate}` : ''}`, text: [msg || DEFAULT_MESSAGE.tryout, [tryDate, tf.start ? (tf.end ? `${tf.start}–${tf.end}` : tf.start) : '', [tf.place, tf.address].filter(Boolean).join(', ')].filter(Boolean).join(' · '), tf.signup || TRYOUT_DEFAULTS.signup].filter(Boolean).join('\n\n') }
     : kind === 'extension'
       ? { title: name ? `${name} stays at Afro Foot Club` : 'Another season at Afro Foot Club', text: [fillName(msg || defaultMsg('extension'), firstName || (asStaff ? 'Our coach' : 'Our player')), until ? `The new contract runs until ${until}.` : ''].filter(Boolean).join(' ') }
     : kind === 'welcome'

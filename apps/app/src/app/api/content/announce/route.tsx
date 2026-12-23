@@ -90,21 +90,22 @@ export async function GET(req: NextRequest) {
     const hhmm = (k: string) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(q.get(k) ?? '') ? q.get(k)! : '');
     const tPhotoPath = q.get('bg')?.startsWith('media:') ? q.get('bg')!.slice(6) : '';
     const tBase = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, '');
-    // the background photo framed like the player photos (zoom, drag-to-move: the whole poster; centred by default) with
+    // the background photo framed like the player photos (zoom, drag-to-move: the poster's window; centred by default) with
     // the colour boost (vivid, 0 by default here: the tone and the effects are the poster's own look)
+    const tFrame = photoFrame('tryout', format);
     const tFocus = focus(q, 50), tZoom = zoomOf(q.get('zoom'));
     const tVivid = q.has('tvivid') ? Math.max(0, Math.min(100, Math.round(Number(q.get('tvivid')) || 0))) : 0;
     const tUrl = MEDIA_PATH.test(tPhotoPath) && tBase ? `${tBase}/storage/v1/object/public/public-media/${tPhotoPath}` : null;
-    const [tPhoto, tCrest] = await Promise.all([photoDataUrl(tUrl, tVivid, { w: TW, h: TH, fx: tFocus.fx, fy: tFocus.fy, zoom: tZoom }), dataUrl(`${req.nextUrl.origin}/afc-logo.png`)]);
+    const [tPhoto, tCrest] = await Promise.all([photoDataUrl(tUrl, tVivid, { w: tFrame.w, h: tFrame.h, fx: tFocus.fx, fy: tFocus.fy, zoom: tZoom }), dataUrl(`${req.nextUrl.origin}/afc-logo.png`)]);
     const date = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') ?? '') ? q.get('date')! : '';
     const pct = (k: string, d: number, max = 100) => (q.has(k) ? Math.max(0, Math.min(max, Math.round(Number(q.get(k)) || 0))) : d);
     const tone: Tone = (TONES as readonly string[]).includes(q.get('tone') ?? '') ? (q.get('tone') as Tone) : 'natural';
     const fx: Effect = (EFFECTS as readonly string[]).includes(q.get('fx') ?? '') ? (q.get('fx') as Effect) : 'none';
-    const ball = q.has('ball') ? q.get('ball') === '1' : !tPhoto;
-    const scheme: Scheme = (SCHEMES as readonly string[]).includes(q.get('scheme') ?? '') ? (q.get('scheme') as Scheme) : 'gold';   // the ball by default only without a photo
+    const ball = q.get('ball') !== '0';   // the football as the O of TRYOUTS
+    const scheme: Scheme = (SCHEMES as readonly string[]).includes(q.get('scheme') ?? '') ? (q.get('scheme') as Scheme) : 'green';
     return new ImageResponse(tryoutPoster({ format, W: TW, H: TH, origin: req.nextUrl.origin, crest: tCrest, photo: tPhoto, photoOpacity: q.has('op') ? Math.max(30, Math.min(100, Math.round(Number(q.get('op')) || 100))) : 100, tone, scheme, fx, strength: pct('strength', DEFAULT_STRENGTH), shade: pct('shade', DEFAULT_SHADE, 90), ball,
       date, start: hhmm('start'), end: hhmm('end'),
-      // the season after NEW PLAYERS WANTED: chosen on the page (a year near the coming one, or "none"); the coming season by default
+      // the season after FOOTBALL PLAYERS WANTED: chosen on the page (a year near the coming one, or "none"); the coming season by default
       season: q.get('season') === 'none' ? '' : /^\d{4}$/.test(q.get('season') ?? '') && Math.abs(Number(q.get('season')) - comingSeason()) <= 2 ? q.get('season')! : String(comingSeason()),
       place: field('place'), address: field('address'), who: opt('who'), bring: opt('bring'), message: clean(q.get('msg'), ANNOUNCE_LIMITS.message) || DEFAULT_MESSAGE.tryout, signup: opt('signup'),
       // the QR code: the tryout date's application form (event = its id, migration 0099), else the Join page's form; qr=0 leaves it out
