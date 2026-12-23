@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – The monthly fee in the player contract (branch claude/contract-monthly-fee, release 0.138.0, migration 0111)
+- New player contracts say that the membership fee is EUR 20 per month for every month of the agreement, first under "Membership fee" and again in the player's obligations. The payment options from the membership plans follow.
+- Contracts already sent or signed keep their text. "Fill in again" on a draft takes the new text.
+
 ## Unreleased – Junior kit: what families buy, and where (branch claude/junior-kit-buy, release 0.137.2, no migration)
 - Corrected: the club does not give the junior kit and it is not in the fees. The section is now "What your child needs": the team jersey set is bought from the club, and boots, socks, a size 3 football and a drinking bottle from a sports shop.
 - The answers about the fees and what to bring say the same, in all four languages.
