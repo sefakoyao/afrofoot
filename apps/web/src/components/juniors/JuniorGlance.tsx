@@ -23,7 +23,7 @@ const Answer = ({ children }: { children: ReactNode }) => (
 
 /**
  * "The group at a glance" (release 0.123.0, design "Tap a picture"): five pictures to tap, and a big scene that changes.
- * Parents can tap their child's birth year, winter or summer, and the age for the planned fee. Every fact is in the
+ * Parents can tap their child's birth year, winter or summer, and the first or second child for the planned fee. Every fact is in the
  * page's HTML, only hidden, so search engines and page search find it. `ages`: the answer for each of the group's years.
  */
 export function JuniorGlance({ labels, ages, days }: { labels: Labels; ages: { year: string; text: string }[]; days: string[] }) {
@@ -50,7 +50,7 @@ export function JuniorGlance({ labels, ages, days }: { labels: Labels; ages: { y
     </>,
     fee: <>
       <p className="font-extrabold">{labels.jr_gl_feeQ}</p>
-      <Choices label={labels.jr_gl_feeQ} options={[['1', '6–7'], ['2', '8–9']]} value={fee} onPick={setFee} />
+      <Choices label={labels.jr_gl_feeQ} options={[['1', labels.jr_gl_child1], ['2', labels.jr_gl_child2]]} value={fee} onPick={setFee} />
       <Answer>{fee === '1' ? labels.jr_gl_fee1 : labels.jr_gl_fee2}</Answer>
     </>,
   };
