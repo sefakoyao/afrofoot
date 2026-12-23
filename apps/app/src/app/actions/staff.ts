@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import sharp from 'sharp';
 import { z } from 'zod';
 import { getMember, isVerifiedAdmin, requireArea } from '@/lib/auth';
+import { refreshWebsiteStaff } from '@/lib/refresh-website';
 import { getSupabase } from '@/lib/supabase/server';
 
 /**
@@ -105,6 +106,7 @@ async function save(fd: FormData, mode: 'admin' | 'self'): Promise<never> {
     if (error) fail(base, error);
     if (prev?.photo_path?.startsWith('staff/')) await supabase.storage.from('public-media').remove([prev.photo_path]);
   }
+  await refreshWebsiteStaff(supabase);
   revalidatePath(base);
   go(base, prev ? 's_saved' : 's_added', mode === 'admin' ? { made: id } : {});
 }
@@ -128,6 +130,7 @@ export async function setStaffState(fd: FormData): Promise<void> {
   const patch = op.data === 'show' ? { is_public: true } : op.data === 'hide' ? { is_public: false } : { active: op.data === 'restore' };
   const { error } = await supabase.from('staff_members').update(patch).eq('id', id.data);
   if (error) fail(ADMIN, error);
+  await refreshWebsiteStaff(supabase);
   revalidatePath(ADMIN);
   go(ADMIN, `s_${op.data}`);
 }
