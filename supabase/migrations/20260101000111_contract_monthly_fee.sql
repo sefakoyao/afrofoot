@@ -6,8 +6,8 @@
 do $m$
 declare
   v_old constant text := 'The player pays the club''s membership fee for the season: {{team_fee}}.';
-  v_fee constant text := 'The membership fee is EUR 20 per month. The player pays it for every month of this agreement, also for months with fewer training sessions or matches.';
-  v_opt constant text := 'The club sends the invoice through the Afro Foot Club app, and the player pays it by the due date on the invoice. Payment options: {{team_fee}}.';
+  v_fee constant text := 'The membership fee is EUR 20 per month. The player pays it for every month of this agreement.';
+  v_opt constant text := 'Payment options: {{team_fee}}. The player pays each invoice by its due date.';
   v_duty constant text := '- To pay the membership fee on time, or agree a payment plan with the club.';
   v_body text; v_new text;
 begin
