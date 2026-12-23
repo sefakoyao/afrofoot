@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Yearly membership fee on the Join page (branch claude/fee-month-or-year, release 0.137.3, no migration)
+- The Join page said €260 a year; it is €240 (12 × €20), like everywhere else. Unchanged: €20 a month, €60 a quarter. All four languages.
+
 ## Unreleased – Junior kit: what families buy, and where (branch claude/junior-kit-buy, release 0.137.2, no migration)
 - Corrected: the club does not give the junior kit and it is not in the fees. The section is now "What your child needs": the team jersey set is bought from the club, and boots, socks, a size 3 football and a drinking bottle from a sports shop.
 - The answers about the fees and what to bring say the same, in all four languages.
