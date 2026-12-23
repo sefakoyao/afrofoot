@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Junior fees for 2027 (branch claude/junior-fees, release 0.135.0, no migration)
+- **Juniors page:** the planned fee is €100 a year plus €25 a month for every age, with 25% off the annual fee for the second child in the family (€75; the monthly fee stays €25). In Finnish the annual fee is called vuosijäsenmaksu. It replaces €25–30 and €35–40 a month by age. The fee picture lets parents tap first or second child; the FAQ answer follows. Four languages.
+
 ## Unreleased – "Backed by" and the main sponsor on every poster (branch claude/backed-by, release 0.134.0, no migration)
 - **All posters** (Starting XI, new signing, contract extension, farewell, open tryouts) show BACKED BY and the main sponsor's logo on a white card. The logo comes from Admin → Website → Sponsors: the main sponsor of the poster's year, or the latest one before.
 - "Backed by" replaces "Presented by" (Starting XI) and "Main partner 2027" (new signing and extension).
