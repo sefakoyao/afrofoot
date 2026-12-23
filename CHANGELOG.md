@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Junior kit: what families buy, and where (branch claude/junior-kit-buy, release 0.137.2, no migration)
+- Corrected: the club does not give the junior kit and it is not in the fees. The section is now "What your child needs": the team jersey set is bought from the club, and boots, socks, a size 3 football and a drinking bottle from a sports shop.
+- The answers about the fees and what to bring say the same, in all four languages.
+
 ## Unreleased – Drinking bottle and a child's backpack in the junior kit (branch claude/junior-kit-bottle, release 0.137.1, no migration)
 - The junior kit has a fifth thing: a drinking bottle. The answers about the fees and what to bring follow, in all four languages.
 - The sports bag in the drawing is now a child's backpack with a lion; the bottle goes in its side pocket.
