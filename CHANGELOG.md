@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – The team is told when something is cancelled (branch claude/cancel-notify, release 0.139.0, migration 0112)
+- Cancelling a training, game or event that has not started emails everyone expected, in their own language: the team's players and coaches (not the person who cancelled), guests, people who signed up and a tryout's applicants. A whole-club event without sign-up goes to every active member.
+- Restoring it tells those who already got the email that it is back on; emails not sent yet are dropped.
+- Cancelling now asks first, on every cancel button.
+
 ## Unreleased – Turn an event into a training (branch claude/event-to-training, release 0.138.0, migration 0111)
 - Events → Edit: "Type of event" now offers Training. Saving moves the event to the team's trainings with its title, date, times, meeting time and point, place and text; answers from players and coaches come along, and every player of the team can reply.
 - Admins can change any event, coaches the events of their own teams. A whole-club event needs a team first. An event with website sign-ups or tryout applications stays an event, with a clear message.

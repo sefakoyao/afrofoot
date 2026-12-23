@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
 import { setEventStatus } from '@/app/actions/events';
+import { CancelConfirm } from '@/components/events/CancelConfirm';
 import { EventForm } from '@/components/events/EventParts';
 import { PinIcon } from '@/components/events/LocationPicker';
 import type { ReplyRow } from '@/components/events/Replies';
@@ -294,7 +295,8 @@ function AgendaCard({ x, t, fmt, isToday, team, back, candidates }: { x: Row; t:
               {x.canChange ? (
                 <form action={setEventStatus}>
                   <input type="hidden" name="event_id" value={x.id} /><input type="hidden" name="back" value={back} /><input type="hidden" name="status" value={off ? 'scheduled' : 'cancelled'} />
-                  <button className={`w-full rounded-control px-3 py-2 text-start font-semibold ${off ? 'hover:bg-accent/10' : 'text-danger hover:bg-danger/10'}`} data-event-status>{off ? t('restore') : t('cancel')}</button>
+                  {off ? <button className="w-full rounded-control px-3 py-2 text-start font-semibold hover:bg-accent/10" data-event-status>{t('restore')}</button>
+                    : <CancelConfirm label={t('cancel')} startsAt={x.at} summaryClass="block rounded-control px-3 py-2 font-semibold text-danger hover:bg-danger/10" />}
                 </form>
               ) : null}
             </div>

@@ -6,6 +6,7 @@ import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
 import { cancelSession, saveAttendance } from '@/app/actions/coach';
 import { ReplyByForm } from '@/components/events/ReplyByForm';
 import { EventTasks } from '@/components/events/EventTasks';
+import { CancelConfirm } from '@/components/events/CancelConfirm';
 import { ResultBanner } from '@/components/ResultBanner';
 import { requireArea } from '@/lib/auth';
 import { ATTENDANCE } from '@/lib/coach';
@@ -127,7 +128,7 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
       {s.status === 'scheduled' ? (
         <form action={cancelSession} className="justify-self-start">
           <input type="hidden" name="session_id" value={id} /><input type="hidden" name="back" value={`/coach/teams/${s.team_season_id}`} />
-          <button className="min-h-11 rounded-full border-2 border-danger px-5 font-bold text-danger hover:bg-danger/10">{t('cancelSession')}</button>
+          <CancelConfirm label={t('cancelSession')} startsAt={s.starts_at} summaryClass="inline-flex min-h-11 items-center rounded-full border-2 border-danger px-5 font-bold text-danger hover:bg-danger/10" />
         </form>
       ) : null}
     </div>
