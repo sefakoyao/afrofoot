@@ -76,7 +76,7 @@ const Backpack = () => (
 );
 
 /**
- * "Your child's kit" (release 0.137.0): the five things in every child's package. A tap packs one into the backpack, a second
+ * "What your child needs" (release 0.137.2): the five things families buy, the jersey set from the club and the rest from a shop. A tap packs one into the backpack, a second
  * tap takes it out. Every name and text is in the page's HTML from the start; the bag is only play.
  */
 export function JuniorKit({ labels }: { labels: Labels }) {
@@ -104,19 +104,28 @@ export function JuniorKit({ labels }: { labels: Labels }) {
           {full ? labels.jr_kit_full : <>{labels.jr_kit_count} <bdi>{packed.length}/{ITEMS.length}</bdi></>}
         </p>
       </div>
-      <div className="grid grid-cols-2 content-center gap-3 p-4 sm:grid-cols-6 sm:gap-4 sm:p-6">
-        {ITEMS.map((k, i) => {
-          const on = packed.includes(k);
-          return (
-            <button key={k} type="button" aria-pressed={on} onClick={() => toggle(k)} data-kit={k}
-              className={`${i < 3 ? 'sm:col-span-2' : i === 4 ? 'col-span-2 sm:col-span-3' : 'sm:col-span-3'} relative flex min-w-0 flex-col items-center rounded-[24px] border-[3px] px-3 pb-4 pt-4 text-center transition-transform hover:-translate-y-1 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-pitch motion-reduce:transition-none ${on ? 'border-ink-950 bg-gold' : 'border-transparent bg-[#dff3da]'}`}>
-              <span aria-hidden className={`absolute end-1.5 top-1.5 grid size-7 place-items-center rounded-full border-2 border-ink-950 font-black sm:end-2.5 sm:top-2.5 sm:size-8 ${on ? 'bg-accent' : 'bg-white'}`}>{on ? '✓' : '+'}</span>
-              <svg aria-hidden="true" viewBox="0 0 120 110" className="block h-auto w-24 sm:w-28"><KitArt name={k} /></svg>
-              <span className="mt-2 block font-display text-lg font-black leading-tight sm:text-xl">{labels[`jr_kit${i + 1}`]}</span>
-              <span className="mt-1 block text-balance text-sm font-semibold sm:text-base">{labels[`jr_kit${i + 1}_v`]}</span>
-            </button>
-          );
-        })}
+      <div className="grid content-center gap-6 p-4 sm:p-6">
+        {([['club', [0]], ['shop', [1, 2, 3, 4]]] as const).map(([from, list]) => (
+          <div key={from} role="group" aria-labelledby={`kit-${from}`} data-kit-from={from}>
+            <h3 id={`kit-${from}`} className="font-display text-xl font-black leading-tight sm:text-2xl">{labels[`jr_kit_${from}`]}</h3>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-4">
+              {list.map((i) => {
+                const k = ITEMS[i], on = packed.includes(k), wide = from === 'club';
+                return (
+                  <button key={k} type="button" aria-pressed={on} onClick={() => toggle(k)} data-kit={k}
+                    className={`relative flex min-w-0 items-center rounded-[24px] border-[3px] p-3 transition-transform hover:-translate-y-1 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-pitch motion-reduce:transition-none ${wide ? 'col-span-2 gap-3 pe-10 text-start sm:gap-5' : 'flex-col pb-4 text-center'} ${on ? 'border-ink-950 bg-gold' : 'border-transparent bg-[#dff3da]'}`}>
+                    <span aria-hidden className={`absolute end-1.5 top-1.5 grid size-7 place-items-center rounded-full border-2 border-ink-950 font-black sm:end-2.5 sm:top-2.5 sm:size-8 ${on ? 'bg-accent' : 'bg-white'}`}>{on ? '✓' : '+'}</span>
+                    <svg aria-hidden="true" viewBox="0 0 120 110" className="block h-auto w-24 shrink-0"><KitArt name={k} /></svg>
+                    <span className={wide ? 'min-w-0' : 'mt-2'}>
+                      <span className="block font-display text-lg font-black leading-tight sm:text-xl">{labels[`jr_kit${i + 1}`]}</span>
+                      <span className="mt-1 block text-balance text-sm font-semibold sm:text-base">{labels[`jr_kit${i + 1}_v`]}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
