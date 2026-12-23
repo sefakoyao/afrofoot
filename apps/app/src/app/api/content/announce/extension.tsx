@@ -1,6 +1,7 @@
 import { CREST_RATIO, photoPlaceholder } from '@/lib/poster-art';
 import type { PosterFormat } from '@/lib/poster';
 import type { PosterStats } from '@/lib/announce';
+import { SponsorCard, type PosterSponsor } from '@/lib/poster-sponsor';
 import type { Scheme } from './tryout';
 
 const GREEN = '#3DAF2C', GOLD = '#EDF70F', INK = '#0b0b0b';
@@ -29,8 +30,8 @@ export type ExtensionPoster = {
   until: string; since: number | null; message: string; sample: boolean;
   /** how dark the shade over the photo is, 0–100 % (100: the full shade, which keeps the texts easy to read) */
   shade: number;
-  /** the sponsor's logo (data URL, with its width/height ratio) and the label above it, e.g. "MAIN PARTNER 2027"; null: no sponsor */
-  sponsor: { logo: string; ratio: number; label: string } | null;
+  /** the sponsor's logo under BACKED BY; null: no sponsor */
+  sponsor: PosterSponsor | null;
   /** the figures over the chips, e.g. "2026 SEASON": 18 games, 7 goals, 4 assists; null: none */
   stats: PosterStats | null;
 };
@@ -58,7 +59,6 @@ export function extensionPoster(x: ExtensionPoster) {
   const glow = k < 0.85 ? '0 2px 10px rgba(0,0,0,.75)' : undefined;
   // the sponsor card: the logo at most logoW × logoH, keeping its shape
   const logoW = sq ? 220 : 260, logoH = sq ? 56 : 66;
-  const lw = x.sponsor ? Math.round(Math.min(logoW, logoH * x.sponsor.ratio)) : 0, lh = x.sponsor ? Math.round(lw / x.sponsor.ratio) : 0;
   const cardW = logoW + 48;
   const c = PALETTES[x.scheme] ?? PALETTES.green, welcome = x.variant === 'welcome';
   const tabLabel = y ? 'CONTRACT UNTIL' : welcome ? 'NEW SIGNING' : 'CONTRACT';
@@ -111,14 +111,7 @@ export function extensionPoster(x: ExtensionPoster) {
         {x.detail ? <span style={{ display: 'flex', fontSize: sq ? 20 : 24, color: 'rgba(255,255,255,.88)', ...(glow ? { textShadow: glow } : {}) }}>{x.detail}</span> : null}
         <span style={{ display: 'flex', fontSize: sq ? 24 : 28, fontWeight: 900, color: c.label, ...(glow ? { textShadow: glow } : {}) }}>{x.message}</span>
       </div>
-      {x.sponsor ? (
-        <div style={{ position: 'absolute', right: pad, bottom, width: cardW, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-          <span style={{ display: 'flex', fontSize: sq ? 14 : 16, fontWeight: 900, letterSpacing: 3, color: 'rgba(255,255,255,.85)' }}>{x.sponsor.label}</span>
-          <div style={{ width: cardW, height: logoH + 36, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff', borderRadius: 16 }}>
-            <img src={x.sponsor.logo} alt="" width={lw} height={lh} style={{ width: lw, height: lh }} />
-          </div>
-        </div>
-      ) : null}
+      {x.sponsor ? <div style={{ position: 'absolute', right: pad, bottom, display: 'flex' }}><SponsorCard sponsor={x.sponsor} w={cardW} h={logoH + 36} /></div> : null}
       <span style={{ position: 'absolute', right: pad, bottom: 24, display: 'flex', fontSize: 18, color: 'rgba(255,255,255,.7)' }}>www.afrofoot.club · #afrofootclub</span>
     </div>
   );

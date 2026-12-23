@@ -1,6 +1,7 @@
 import { CREST_RATIO, effect, football, tryoutPitch, type Effect } from '@/lib/poster-art';
 import type { PosterFormat } from '@/lib/poster';
 import { tryoutBand } from '@/lib/photo-frame';
+import { SponsorCard, type PosterSponsor } from '@/lib/poster-sponsor';
 
 const GREEN = '#3DAF2C', GOLD = '#EDF70F', INK = '#0b0b0b';
 export const TONES = ['natural', 'green', 'mono'] as const;
@@ -20,6 +21,8 @@ const PALETTES: Record<Scheme, Palette> = {
 };
 
 export type TryoutPoster = {
+  /** the sponsor's logo under BACKED BY, beside the time and place; null: no sponsor */
+  sponsor: PosterSponsor | null;
   format: PosterFormat; W: number; H: number; origin: string; crest: string | null;
   photo: string | null; /** the photo's opacity, 30–100 % (black shows through) */ photoOpacity?: number; tone: Tone; scheme: Scheme; fx: Effect; strength: number; shade: number; ball: boolean;
   date: string; start: string; end: string; place: string; address: string; who: string; bring: string; message: string; signup: string;
@@ -67,6 +70,7 @@ export function tryoutPoster(p: TryoutPoster) {
   const art = p.fx === 'none' ? null : effect(p.fx, W, H, p.strength, sq ? 0.66 : 0.6);
   const lean = { transform: 'skewX(-9deg)', transformOrigin: '0% 100%' } as const;
   const T = 218, B = 218;   // the title's size and the ball's
+  const tight = !!p.sponsor;   // the sponsor's card narrows the place's column
   const strong = (t: string) => <span style={{ display: 'flex', fontWeight: 900, letterSpacing: 2, marginRight: 10 }}>{t}</span>;
 
   return (
@@ -106,9 +110,10 @@ export function tryoutPoster(p: TryoutPoster) {
           <span style={{ display: 'flex', flexDirection: 'column', fontWeight: 900, fontSize: sq ? 44 : 56, lineHeight: 1.02, marginLeft: date ? 28 : 0 }}><span>{date ? date.weekday : 'DATE'}</span><span>{date ? date.month : 'TBA'}</span></span>
           <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexBasis: 0, minWidth: 0, marginLeft: 34, paddingLeft: 26, borderLeft: `6px solid ${c.rule}` }}>
             <span style={{ display: 'flex', fontWeight: 900, fontSize: sq ? 42 : 52, lineHeight: 1.05, letterSpacing: -1 }}>{time}</span>
-            <span style={{ display: 'flex', fontWeight: 900, fontSize: place.length > 40 ? 26 : place.length > 24 ? 30 : sq ? 32 : 40, lineHeight: 1.12, marginTop: 4 }}>{place}</span>
-            {p.address ? <span style={{ display: 'flex', fontSize: p.address.length > 40 ? 20 : sq ? 21 : 25, lineHeight: 1.2, marginTop: 2 }}>{p.address}</span> : null}
+            <span style={{ display: 'flex', fontWeight: 900, fontSize: place.length > 40 ? (tight ? 21 : 26) : place.length > 24 && tight ? 24 : place.length > 24 ? 30 : sq ? 32 : 40, lineHeight: 1.12, marginTop: 4 }}>{place}</span>
+            {p.address ? <span style={{ display: 'flex', fontSize: p.address.length > 40 ? (tight ? 17 : 20) : sq ? 21 : 25, lineHeight: 1.2, marginTop: 2 }}>{p.address}</span> : null}
           </div>
+          {p.sponsor ? <div style={{ display: 'flex', flexShrink: 0, marginLeft: 20 }}><SponsorCard sponsor={p.sponsor} w={sq ? 190 : 230} h={sq ? 60 : 76} color={c.baseText} /></div> : null}
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', flexGrow: 1, flexBasis: 0, minWidth: 0, marginRight: 30 }}>

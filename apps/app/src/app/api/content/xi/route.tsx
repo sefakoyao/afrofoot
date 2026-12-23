@@ -8,6 +8,7 @@ import { FONT_BLACK_WOFF, FONT_BOLD } from '@/lib/invoice/assets';
 import { CREST_RATIO, DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, broadcastRow, clubBand, effect, photoEdge, photoPlaceholder, pitchLines, shirtIcon, type Effect } from '@/lib/poster-art';
 import { NEVERA_OTF } from '@/lib/poster-font';
 import { PHOTO_LAYOUTS, POSTER_BACKGROUNDS, POSTER_FORMATS, POSTER_LAYOUTS, POSTER_TITLES, SAMPLE_MATCH, UPLOAD_PATH, loadPoster, samplePoster, type PosterFormat, type PosterLayout, type PosterPlayer } from '@/lib/poster';
+import { SponsorCard, posterSponsor } from '@/lib/poster-sponsor';
 import { getSupabase } from '@/lib/supabase/server';
 
 /**
@@ -16,7 +17,7 @@ import { getSupabase } from '@/lib/supabase/server';
  * (TV-graphics rows by line), numbers (big shirt numbers by line) and shirts (a shirt icon per player), each beside a
  * featured player photo; cards (tiles by line) and pitch (the coach's formation). The title is set in Nevera, everything else in Figtree.
  * Query: match, layout, format, bg (team | night | pitch | media:posters/bg/…), title (0–2), sponsor
- * (media:posters/sponsor/… → "Presented by"), photo (media:posters/player/…), download=1. Admins only.
+ * ("BACKED BY": empty = the main sponsor of the game's year, media:posters/sponsor/… = an uploaded logo, none), photo (media:posters/player/…), download=1. Admins only.
  * Photos fill their frame (cropped to fit); the crest and logos keep their proportions inside their space.
  * Names of every player except those hidden from the club website (lib/poster.ts); those by shirt number and position.
  */
@@ -83,7 +84,7 @@ export async function GET(req: NextRequest) {
   };
   const bgRaw = q.get('bg') ?? 'night';
   const [photoBg, sponsor, featuredRaw, crestSrc] = await Promise.all([
-    cachedImage(bgRaw === 'team' ? `${origin}/posters/team.jpg` : media(bgRaw)), cachedImage(media(q.get('sponsor'))),
+    cachedImage(bgRaw === 'team' ? `${origin}/posters/team.jpg` : media(bgRaw)), posterSponsor(supabase, q.get('sponsor'), new Date(d.kickoff).getFullYear(), media(q.get('sponsor'))),
     cachedImage(PHOTO_LAYOUTS.includes(layout) ? media(q.get('photo')) : null), cachedImage(`${origin}/afc-logo.png`),
   ]);
   const plain = !photoBg && (POSTER_BACKGROUNDS as readonly string[]).includes(bgRaw) ? bgRaw : 'night';
@@ -324,8 +325,8 @@ export async function GET(req: NextRequest) {
         {layout === 'list' ? listLayout() : layout === 'broadcast' ? broadcastLayout() : layout === 'numbers' ? numbersLayout() : layout === 'shirts' ? shirtsLayout() : layout === 'cards' ? cardsLayout() : pitchLayout()}
         {isSample ? <div style={{ position: 'absolute', right: pad, top: 84 + crestH + 14, display: 'flex', background: '#fff', color: INK, fontSize: 22, fontWeight: 900, letterSpacing: 4, padding: '4px 12px', borderRadius: 6 }}>SAMPLE</div> : null}
 
-        {/* footer: bench, "presented by", venue */}
-        <div style={{ position: 'absolute', left: pad, right: pad, bottom: 34, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {/* footer: bench, "backed by", venue */}
+        <div style={{ position: 'absolute', left: pad, right: pad, bottom: 34, display: 'flex', flexDirection: 'column', gap: 24 }}>
           {benchText && format !== 'square' ? (
             <div style={{ display: 'flex', gap: 12, fontSize: 22, color: 'rgba(255,255,255,.82)' }}>
               <span style={{ display: 'flex', fontWeight: 900, color: GREEN, letterSpacing: 2 }}>BENCH</span><span style={{ display: 'flex' }}>{benchText.slice(0, 90)}</span>
@@ -333,12 +334,7 @@ export async function GET(req: NextRequest) {
           ) : null}
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
             {sponsor ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ display: 'flex', fontSize: 16, fontWeight: 900, letterSpacing: 3, color: 'rgba(255,255,255,.75)' }}>PRESENTED BY</span>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff', borderRadius: 12, width: 230, height: format === 'square' ? 64 : 78, padding: '8px 14px', overflow: 'hidden' }}>
-                  <img src={sponsor} alt="" width={202} height={format === 'square' ? 48 : 62} style={{ width: 202, height: format === 'square' ? 48 : 62, objectFit: 'contain' }} />
-                </div>
-              </div>
+              <SponsorCard sponsor={sponsor} w={230} h={format === 'square' ? 64 : 70} align="flex-start" />
             ) : <div style={{ display: 'flex' }} />}
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, fontSize: 22, color: 'rgba(255,255,255,.8)' }}>
               {venue ? <span style={{ display: 'flex', fontWeight: 900, color: '#fff', fontSize: 24 }}>{venue.slice(0, 40)}</span> : null}
