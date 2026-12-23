@@ -109,7 +109,8 @@ export async function GET(req: NextRequest) {
       season: q.get('season') === 'none' ? '' : /^\d{4}$/.test(q.get('season') ?? '') && Math.abs(Number(q.get('season')) - comingSeason()) <= 2 ? q.get('season')! : String(comingSeason()),
       place: field('place'), address: field('address'), who: opt('who'), bring: opt('bring'), message: clean(q.get('msg'), ANNOUNCE_LIMITS.message) || DEFAULT_MESSAGE.tryout, signup: opt('signup'),
       // the QR code: the tryout date's application form (event = its id, migration 0099), else the Join page's form; qr=0 leaves it out
-      qr: q.get('qr') === '0' ? null : qrDataUrl(`${webUrl()}/join${/^[0-9a-f-]{36}$/i.test(q.get('event') ?? '') ? `?tryout=${q.get('event')}` : ''}#tryout`) }),
+      // /en: the poster is in English, so the form opens in English too, whatever the phone's language (without it the site picks the phone's)
+      qr: q.get('qr') === '0' ? null : qrDataUrl(`${webUrl()}/en/join${/^[0-9a-f-]{36}$/i.test(q.get('event') ?? '') ? `?tryout=${q.get('event')}` : ''}#tryout`) }),
     { width: TW, height: TH, fonts: FONTS, headers: q.get('download') === '1'
       ? { 'Content-Disposition': `attachment; filename="tryout-${date || 'date'}-${format}.png"`, 'Cache-Control': 'no-store' }
       : { 'Cache-Control': 'private, max-age=60' } });
