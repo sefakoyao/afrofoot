@@ -206,3 +206,7 @@ Release-log entry only (no schema change).
 
 ## 0117 Christmas greeting 2026
 - Adds the published article `merry-christmas-2026` to `news_posts` once. No schema change.
+
+## 0118 Christmas greeting on social media
+- `social_posts.image_path` also accepts `social/<name>.jpg`: a picture in `apps/app/public/posters/social/`.
+- Queues one post per platform for `merry-christmas-2026` (once, not after Christmas) and completes the slogan in the article.

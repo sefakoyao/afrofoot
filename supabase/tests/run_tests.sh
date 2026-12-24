@@ -99,3 +99,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F29_pitch_period.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F30_pitch_schedule.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F31_tryout_guests.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F32_staff_attend.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F33_christmas_social.sql
