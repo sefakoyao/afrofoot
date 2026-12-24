@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Christmas greeting (branch claude/christmas, release 0.143.1, migration 0117)
+- News: "Merry Christmas from Afro Foot Club", for players, staff members and supporters, in all four languages, with the Christmas poster as its picture.
+- An article's text is now shown in the reader's language when it has a translation; before, only the title and introduction were.
+
 ## Unreleased – Admins and coaches answer on the Events page (branch claude/staff-attend, release 0.143.0, migration 0116)
 - Events: every upcoming card, and the page of an event, has "Will you be there?" with I'm in / Maybe / Can't for yourself, and names the coaches and staff who are coming. Admins can answer for every event, whole-club ones and tryouts included, without being on a team's staff; coaches for the teams they coach.
 - "Add an attendee" also lists coaches and admins. In Replies they are shown as coaches and staff, not counted with the players.

@@ -203,3 +203,6 @@ Release-log entry only (no schema change).
 ## 0116 Cancellation emails for staff who said yes
 - `app.tell_cancelled` also emails people whose `coach_replies` answer to the event is yes or maybe: admins may answer for whole-club events and teams they are not on the staff of.
 - Tests: `F32_staff_attend`.
+
+## 0117 Christmas greeting 2026
+- Adds the published article `merry-christmas-2026` to `news_posts` once. No schema change.
