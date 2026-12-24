@@ -13,6 +13,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   // uploads (media library pictures, shrunk in the browser) go through server actions: up to 4 MB per request
   experimental: { serverActions: { bodySizeLimit: '4mb' } },
+  // ready-made pictures of social posts, read on the server (lib/social/image.ts)
+  outputFileTracingIncludes: { '/api/social/**': ['./public/posters/social/**'], '/admin/content/**': ['./public/posters/social/**'], '/content/**': ['./public/posters/social/**'] },
   env: { NEXT_PUBLIC_RELEASE: release, NEXT_PUBLIC_COMMIT: commit },
   async headers() {
     return [{ source: '/:path*', headers: [

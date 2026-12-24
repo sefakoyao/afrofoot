@@ -1,4 +1,6 @@
 import 'server-only';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getTranslations } from 'next-intl/server';
 import sharp from 'sharp';
@@ -24,6 +26,12 @@ export async function postImage(db: SupabaseClient, id: string, opts: { tall?: b
     return { jpeg: await sharp(png).flatten({ background: '#0b0b0b' }).jpeg({ quality: 90, mozjpeg: true }).toBuffer(), title: `LIVE: ${m.home_name} – ${m.away_name}` };
   }
   if (!row || row.status === 'cancelled' || row.news_posts?.status !== 'published') return null;
+  // a ready-made picture that is part of the app (migration 0118): public/posters/social/<name>.jpg; never another picture instead
+  const ready = /^social\/([a-z0-9-]{3,80}\.jpg)$/.exec(row.image_path ?? '')?.[1];
+  if (ready) {
+    try { return { jpeg: await readFile(join(process.cwd(), 'public/posters/social', ready)), title: row.news_posts.title }; }
+    catch { console.error('[social] ready-made picture missing', { file: ready }); return null; }
+  }
   // a published poster (migration 0074): the poster itself is the picture
   if (row.image_path) {
     const { data: file } = await db.storage.from('public-media').download(row.image_path);

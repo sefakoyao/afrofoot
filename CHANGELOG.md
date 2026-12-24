@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Christmas greeting on social media (branch claude/christmas-slogan, release 0.143.2, migration 0118)
+- The Christmas greeting is queued for Facebook, Instagram, LinkedIn and X with the Christmas poster, and goes out about 20 minutes after the release on the platforms that are switched on. It can be stopped in Admin → Website → Social media.
+- The article and the poster carry the slogan in full: "Afro Foot Club, where the world plays as one, and grows as one".
+- A social post can use a ready-made picture that is part of the app.
+
 ## Unreleased – Christmas greeting (branch claude/christmas, release 0.143.1, migration 0117)
 - News: "Merry Christmas from Afro Foot Club", for players, staff members and supporters, in all four languages, with the Christmas poster as its picture.
 - An article's text is now shown in the reader's language when it has a translation; before, only the title and introduction were.
