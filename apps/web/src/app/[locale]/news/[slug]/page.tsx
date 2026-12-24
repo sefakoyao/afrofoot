@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const img = cover(post, 0);
   return pageMeta({
     locale, path: `/news/${slug}`, title,
-    description: excerpt || plainText(post.body_md ?? '') || title,
+    description: excerpt || plainText(localized(post.body_md ?? '', post.translations, l, 'body_md')) || title,
     // without a cover: the club's sharing picture (the page's stand-in photo is too heavy for chat apps)
     image: post.cover_path ? { url: img.src, alt: title } : undefined,
     article: { publishedTime: post.published_at },
@@ -39,10 +39,11 @@ export default async function NewsPostPage({ params }: { params: Promise<{ local
   const date = new Intl.DateTimeFormat(LOCALE_LABELS[l].intl, { dateStyle: 'long', timeZone: 'Europe/Helsinki' }).format(new Date(post.published_at));
   const img = cover(post, 0);
   const title = localized(post.title, post.translations, l, 'title');
+  const body = localized(post.body_md ?? '', post.translations, l, 'body_md');
   // an article published with a poster has its own first lines as the excerpt: don't print them twice
   const bare = (x: string) => x.replace(/\s+/g, '');
   const excerpt = post.excerpt ? localized(post.excerpt, post.translations, l, 'excerpt') : '';
-  const intro = excerpt && !bare(post.body_md ?? '').startsWith(bare(excerpt)) ? excerpt : null;
+  const intro = excerpt && !bare(body).startsWith(bare(excerpt)) ? excerpt : null;
   const abs = (u: string) => (u.startsWith('http') ? u : SITE_URL + u);
   const article = {
     '@context': 'https://schema.org', '@type': 'NewsArticle',
@@ -65,7 +66,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ local
           <Image src={img.src} alt="" fill sizes="(min-width: 768px) 768px, 100vw" className="object-cover" priority />
         </div>}
         {intro ? <p dir="auto" className="mt-6 text-xl text-muted" data-article-intro>{intro}</p> : null}
-        <ArticleBody markdown={post.body_md ?? ''} />
+        <ArticleBody markdown={body} />
       </article>
     </Section>
   );
