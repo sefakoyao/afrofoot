@@ -228,3 +228,6 @@ Release-log entry only (no schema change).
 
 ## 0124 Junior team kit on the parents page
 - Release note only.
+
+## 0125 The drawn children wear the junior kit
+- Release note only.

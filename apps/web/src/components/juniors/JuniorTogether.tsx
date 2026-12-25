@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Kid } from './JuniorsArt';
+import { Kid } from './JuniorKids';
 import { Ball } from './Football';
 import { Globe } from './LivelyPictures';
 
