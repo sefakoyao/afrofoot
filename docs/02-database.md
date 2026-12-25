@@ -210,3 +210,6 @@ Release-log entry only (no schema change).
 ## 0118 Christmas greeting on social media
 - `social_posts.image_path` also accepts `social/<name>.jpg`: a picture in `apps/app/public/posters/social/`.
 - Queues one post per platform for `merry-christmas-2026` (once, not after Christmas) and completes the slogan in the article.
+
+## 0119 Two junior age groups
+- Release note only. The groups are texts and `JUNIOR_GROUPS` in `apps/web/src/lib/schemas.ts`; `junior_interest` still stores the birth year.

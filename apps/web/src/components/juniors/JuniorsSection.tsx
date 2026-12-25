@@ -5,7 +5,7 @@ import { ProtectedEmail } from '@afrofoot/ui/protected-email';
 import { Faq } from '@/components/Faq';
 import { ButtonLink, Check, H2, Section, Tag } from '@/components/Page';
 import { FORM_KEYS, JUNIOR_KEYS, pick } from '@/lib/labels';
-import { JUNIOR_YEARS } from '@/lib/schemas';
+import { JUNIOR_GROUPS, JUNIOR_YEARS } from '@/lib/schemas';
 import { JuniorGlance } from './JuniorGlance';
 import { JuniorHelp } from './JuniorHelp';
 import { JuniorInterestForm } from './JuniorInterestForm';
@@ -33,8 +33,11 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
   const n = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => t(`${prefix}${i + 1}` as never));
   const intl = LOCALE_LABELS[locale as Locale]?.intl ?? 'en-GB';
   const lively = pick(t as unknown as (k: string) => string, JUNIOR_KEYS);
-  // the ages the group's children turn in its first year, and Monday to Friday in the page's language (1 Jan 2024 was a Monday)
-  const ages = Array.from({ length: JUNIOR_YEARS.last - JUNIOR_YEARS.first + 1 }, (_, i) => JUNIOR_YEARS.first + i).map((y) => ({ year: String(y), text: t('jr_gl_ok', { age: String(2027 - y) }) }));
+  // the age children turn in the first year with their age group, and Monday to Friday in the page's language (1 Jan 2024 was a Monday)
+  const ages = Array.from({ length: JUNIOR_YEARS.last - JUNIOR_YEARS.first + 1 }, (_, i) => JUNIOR_YEARS.first + i).map((y) => {
+    const group = (JUNIOR_GROUPS.find((g) => y >= g.first && y <= g.last) ?? JUNIOR_GROUPS[0]).key;
+    return { year: String(y), group, text: t('jr_gl_ok', { age: String(2027 - y), group: t(group) }) };
+  });
   const days = [1, 2, 3, 4, 5].map((d) => new Intl.DateTimeFormat(intl, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, d)));
   const exitTo = locale === 'en' ? '/juniors' : `/${locale}/juniors`;
   return (
