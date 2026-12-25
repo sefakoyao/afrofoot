@@ -231,3 +231,6 @@ Release-log entry only (no schema change).
 
 ## 0125 The drawn children wear the junior kit
 - Release note only.
+
+## 0126 Sharing picture with the junior kits
+- Release note only.
