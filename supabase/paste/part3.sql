@@ -9255,6 +9255,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.145.0','feature','Info for parents','The juniors page is two pages: Juniors, and Info for parents with the kit, phones, questions and how to help. The footer and the player guides carry the current slogan.','2026-12-25')
 on conflict (version) do nothing;
 
+-- ===== 20260101000121_junior_form_gender.sql =====
+-- 0121 The juniors form asks for girl or boy (release 0.145.1). Release note only: no schema change.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.145.1','fix','Girl or boy on the juniors form','Parents choose girl, boy or prefer not to say. Before, prefer not to say was already chosen.','2026-12-25')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
