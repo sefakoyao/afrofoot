@@ -9261,6 +9261,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.145.1','fix','Girl or boy on the juniors form','Parents choose girl, boy or prefer not to say. Before, prefer not to say was already chosen.','2026-12-25')
 on conflict (version) do nothing;
 
+-- ===== 20260101000122_juniors_hero.sql =====
+-- 0122 A lower hero on the juniors page (release 0.145.2). Release note only: no schema change.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.145.2','design','Lower top section on the juniors page','The introduction is shorter and stands on the yellow, above the children. The top section takes less of the screen.','2026-12-25')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values

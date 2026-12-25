@@ -219,3 +219,6 @@ Release-log entry only (no schema change).
 
 ## 0121 Girl or boy on the juniors form
 - Release note only. `junior_interest.child_gender` stays null for "prefer not to say".
+
+## 0122 Lower hero on the juniors page
+- Release note only.

@@ -8,12 +8,19 @@ import { Ball } from './Football';
  */
 export function PitchBackdrop() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" className="pointer-events-none absolute inset-0 h-full w-full rtl:-scale-x-100">
+    <>
+    {/* from md: the pitch has a fixed height, so on a wide screen the text on the right stays on the yellow */}
+    <svg aria-hidden="true" viewBox="0 0 1280 200" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[160px] w-full rtl:-scale-x-100 md:block">
+      <path d="M0 45 C 330 15 760 40 1280 5 L1280 200 L0 200 Z" fill="#3DAF2C" />
+      <path d="M640 200 L700 40 M520 200 L590 40" stroke="#ffffff" strokeWidth="4" vectorEffect="non-scaling-stroke" opacity=".55" />
+    </svg>
+    <svg aria-hidden="true" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" className="pointer-events-none absolute inset-0 h-full w-full rtl:-scale-x-100 md:hidden">
       <circle cx="1130" cy="120" r="70" fill="#ffffff" />
       <circle cx="1130" cy="120" r="96" fill="none" stroke="#ffffff" strokeWidth="6" strokeDasharray="14 18" />
       <path d="M0 570 C 330 490 760 560 1280 470 L1280 720 L0 720 Z" fill="#3DAF2C" />
       <path d="M640 720 L700 540 M520 720 L590 548" stroke="#ffffff" strokeWidth="4" opacity=".55" />
     </svg>
+    </>
   );
 }
 
