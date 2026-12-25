@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – The junior team kit on the parents page (branch claude/junior-kit-viewer, release 0.146.0, migration 0124)
+- New part "Our team kit" on `/juniors/parents`: the four junior kits (home, away, goalkeeper home and away). A tap, a sideways drag or a button turns the kit round, and children can try a name on the back. In all four languages.
+- The name is only drawn in the visitor's browser (`JuniorKitViewer`): it is not sent, saved or put in the address. Letters only, 12 at most; a long name gets smaller letters.
+- Pictures: `apps/web/public/images/kits`, front and back of each kit without a name, and one glove for each goalkeeper kit.
+
 ## Unreleased – Junior team set: shirt, shorts and socks (branch claude/junior-kit-set, release 0.145.3, migration 0123)
 - "What your child needs": families buy the team shirt, shorts and socks from the club, and boots, a size 3 ball and a drinking bottle from sports shops. Six things to pack instead of five; the shorts are new and the socks moved to the club. The answers under "Questions from parents" say the same, in all four languages.
 

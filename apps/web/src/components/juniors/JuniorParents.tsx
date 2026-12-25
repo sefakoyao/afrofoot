@@ -6,6 +6,7 @@ import { ButtonLink, H2, Section, Tag } from '@/components/Page';
 import { JUNIOR_KEYS, pick } from '@/lib/labels';
 import { JuniorHelp } from './JuniorHelp';
 import { JuniorKit } from './JuniorKit';
+import { JuniorKitViewer } from './JuniorKitViewer';
 import { JuniorTabs, PARENT_PARTS, PreviewBanner } from './JuniorPages';
 import { JuniorScreenFree } from './JuniorScreenFree';
 import { SourceLink } from './SourceLink';
@@ -48,6 +49,12 @@ export async function JuniorParents({ locale, preview = false }: { locale: strin
         <p className="mt-2 max-w-3xl text-muted">{t('jr_kitLead')}</p>
         <p className="mt-3 w-fit rounded-2xl bg-gold px-4 py-2 font-display text-lg font-extrabold leading-tight text-ink-950" data-kit-fee>{t('jr_kitFee')}</p>
         <JuniorKit labels={lively} />
+      </Section>
+
+      <Section id="team-kit">
+        <H2>{t('jr_tk_h')}</H2>
+        <p className="mt-2 max-w-3xl text-muted">{t('jr_tk_lead')}</p>
+        <JuniorKitViewer labels={lively} />
       </Section>
 
       <Section id="screen-free">
