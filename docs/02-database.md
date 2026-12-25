@@ -222,3 +222,6 @@ Release-log entry only (no schema change).
 
 ## 0122 Lower hero on the juniors page
 - Release note only.
+
+## 0123 Junior team set
+- Release note only.

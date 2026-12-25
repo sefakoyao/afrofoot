@@ -4,8 +4,11 @@ import { useState } from 'react';
 import type { Labels } from '@/components/forms/fields';
 import { Ball } from './Football';
 
-const ITEMS = ['jersey', 'boots', 'socks', 'ball', 'bottle'] as const;
-type Item = (typeof ITEMS)[number];
+/** From the club: shirt, shorts and socks; from a sports shop: the rest (0.145.3). The number is the text's: jr_kit1… */
+const FROM = { club: ['jersey', 'shorts', 'socks'], shop: ['boots', 'ball', 'bottle'] } as const;
+const TEXT = { jersey: 1, boots: 2, socks: 3, ball: 4, bottle: 5, shorts: 6 } as const;
+type Item = keyof typeof TEXT;
+const COUNT = Object.keys(TEXT).length;
 const INK = { stroke: '#101510', strokeWidth: 4, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
 
 const Boot = () => (
@@ -22,6 +25,15 @@ const Sock = () => (
     <path d="M8 6H38V56Q38 62 45 65L60 72Q69 77 65 86Q62 93 52 92L22 87Q8 84 8 70Z" fill="#3daf2c" />
     <path d="M8 6H38V20H8Z" fill="#edf70f" /><path d="M8 30H38" fill="none" stroke="#edf70f" strokeWidth="5" strokeLinecap="butt" />
     <path d="M8 66Q20 68 21 86Q8 83 8 70ZM52 69L60 72Q69 77 65 86Q62 93 52 92L47 91Q45 77 52 69Z" fill="#edf70f" />
+  </g>
+);
+
+const Shorts = () => (
+  <g {...INK}>
+    <path d="M24 14H96L110 92L68 98L60 54L52 98L10 92Z" fill="#3daf2c" />
+    <path d="M24 14H96L98 28H22Z" fill="#edf70f" />
+    <path d="M22 34L13 86M98 34L107 86" fill="none" stroke="#edf70f" strokeWidth="5" strokeLinecap="butt" />
+    <path d="M60 30V54M55 28L50 40M65 28L70 40" fill="none" strokeWidth="3" />
   </g>
 );
 
@@ -46,16 +58,17 @@ function KitArt({ name }: { name: Item }) {
   );
   if (name === 'boots') return <><g transform="translate(16 4) scale(.86)"><Boot /></g><g transform="translate(2 42) scale(.96)"><Boot /></g></>;
   if (name === 'socks') return <><g transform="translate(46 2)"><Sock /></g><g transform="translate(6 10)"><Sock /></g></>;
+  if (name === 'shorts') return <Shorts />;
   if (name === 'bottle') return <Bottle />;
   return <Ball x={60} y={56} r={46} />;
 }
 
 /** Where each thing sticks out of the backpack, back to front; the bottle stands in its side pocket. */
 const PLACE: Record<Item, string> = {
-  jersey: 'translate(98 2) scale(1.5) rotate(-5 60 55)', socks: 'translate(66 76) rotate(-12 60 55)',
+  jersey: 'translate(98 2) scale(1.5) rotate(-5 60 55)', shorts: 'translate(186 36) scale(.95) rotate(12 60 55)', socks: 'translate(66 76) rotate(-12 60 55)',
   boots: 'translate(196 66) scale(1.02) rotate(-24 60 55)', ball: 'translate(134 92) scale(.95)', bottle: 'translate(258 200) scale(1.06)',
 };
-const BACK_TO_FRONT: Item[] = ['jersey', 'socks', 'boots', 'ball', 'bottle'];
+const BACK_TO_FRONT: Item[] = ['jersey', 'shorts', 'socks', 'boots', 'ball', 'bottle'];
 
 /** A child's backpack, drawn in front of the things in it: a side pocket, a front pocket and a friendly lion. */
 const Backpack = () => (
@@ -76,12 +89,12 @@ const Backpack = () => (
 );
 
 /**
- * "What your child needs" (release 0.137.2): the five things families buy, the jersey set from the club and the rest from a shop. A tap packs one into the backpack, a second
+ * "What your child needs" (release 0.137.2): the six things families buy, the shirt, shorts and socks from the club and the rest from a shop. A tap packs one into the backpack, a second
  * tap takes it out. Every name and text is in the page's HTML from the start; the bag is only play.
  */
 export function JuniorKit({ labels }: { labels: Labels }) {
   const [packed, setPacked] = useState<Item[]>([]);
-  const full = packed.length === ITEMS.length;
+  const full = packed.length === COUNT;
   const toggle = (k: Item) => setPacked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
   return (
     <div className="mt-4 overflow-hidden rounded-[36px] bg-white text-ink-950 shadow-[0_6px_0_#d3dccd] md:grid md:grid-cols-[1fr_1.15fr]" data-juniors-kit={packed.length}>
@@ -101,24 +114,24 @@ export function JuniorKit({ labels }: { labels: Labels }) {
           </g>
         </svg>
         <p aria-live="polite" className="rounded-full bg-white px-5 py-2.5 text-center font-display text-lg font-black" data-kit-status>
-          {full ? labels.jr_kit_full : <>{labels.jr_kit_count} <bdi>{packed.length}/{ITEMS.length}</bdi></>}
+          {full ? labels.jr_kit_full : <>{labels.jr_kit_count} <bdi>{packed.length}/{COUNT}</bdi></>}
         </p>
       </div>
       <div className="grid content-center gap-6 p-4 sm:p-6">
-        {([['club', [0]], ['shop', [1, 2, 3, 4]]] as const).map(([from, list]) => (
+        {(['club', 'shop'] as const).map((from) => (
           <div key={from} role="group" aria-labelledby={`kit-${from}`} data-kit-from={from}>
             <h3 id={`kit-${from}`} className="font-display text-xl font-black leading-tight sm:text-2xl">{labels[`jr_kit_${from}`]}</h3>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-4">
-              {list.map((i) => {
-                const k = ITEMS[i], on = packed.includes(k), wide = from === 'club';
+              {FROM[from].map((k, i) => {
+                const on = packed.includes(k), wide = i === 0;
                 return (
                   <button key={k} type="button" aria-pressed={on} onClick={() => toggle(k)} data-kit={k}
                     className={`relative flex min-w-0 items-center rounded-[24px] border-[3px] p-3 transition-transform hover:-translate-y-1 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-pitch motion-reduce:transition-none ${wide ? 'col-span-2 gap-3 pe-10 text-start sm:gap-5' : 'flex-col pb-4 text-center'} ${on ? 'border-ink-950 bg-gold' : 'border-transparent bg-[#dff3da]'}`}>
                     <span aria-hidden className={`absolute end-1.5 top-1.5 grid size-7 place-items-center rounded-full border-2 border-ink-950 font-black sm:end-2.5 sm:top-2.5 sm:size-8 ${on ? 'bg-accent' : 'bg-white'}`}>{on ? '✓' : '+'}</span>
                     <svg aria-hidden="true" viewBox="0 0 120 110" className="block h-auto w-24 shrink-0"><KitArt name={k} /></svg>
                     <span className={wide ? 'min-w-0' : 'mt-2'}>
-                      <span className="block font-display text-lg font-black leading-tight sm:text-xl">{labels[`jr_kit${i + 1}`]}</span>
-                      <span className="mt-1 block text-balance text-sm font-semibold sm:text-base">{labels[`jr_kit${i + 1}_v`]}</span>
+                      <span className="block font-display text-lg font-black leading-tight sm:text-xl">{labels[`jr_kit${TEXT[k]}`]}</span>
+                      <span className="mt-1 block text-balance text-sm font-semibold sm:text-base">{labels[`jr_kit${TEXT[k]}_v`]}</span>
                     </span>
                   </button>
                 );

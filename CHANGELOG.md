@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Junior team set: shirt, shorts and socks (branch claude/junior-kit-set, release 0.145.3, migration 0123)
+- "What your child needs": families buy the team shirt, shorts and socks from the club, and boots, a size 3 ball and a drinking bottle from sports shops. Six things to pack instead of five; the shorts are new and the socks moved to the club. The answers under "Questions from parents" say the same, in all four languages.
+
 ## Unreleased – Lower hero on the juniors page (branch claude/juniors-hero, release 0.145.2, migration 0122)
 - The introduction is shorter, in all four languages, and on computers and tablets it stands on the yellow to the right, above the children. Before, it ran from the yellow onto the green. The top section is lower, and the green has a fixed height so the text stays on the yellow on wide screens too.
 
