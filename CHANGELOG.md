@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Lower hero on the juniors page (branch claude/juniors-hero, release 0.145.2, migration 0122)
+- The introduction is shorter, in all four languages, and on computers and tablets it stands on the yellow to the right, above the children. Before, it ran from the yellow onto the green. The top section is lower, and the green has a fixed height so the text stays on the yellow on wide screens too.
+
 ## Unreleased – Girl or boy on the juniors form (branch claude/junior-form-gender, release 0.145.1, migration 0121)
 - "Register your interest": nothing is chosen beforehand under "Girl or boy", and parents choose girl, boy or prefer not to say before going on. Before, "Prefer not to say" was already chosen, so the club could not see how many girls are coming.
 
