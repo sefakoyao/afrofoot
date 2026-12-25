@@ -213,3 +213,6 @@ Release-log entry only (no schema change).
 
 ## 0119 Two junior age groups
 - Release note only. The groups are texts and `JUNIOR_GROUPS` in `apps/web/src/lib/schemas.ts`; `junior_interest` still stores the birth year.
+
+## 0120 Juniors page in two pages
+- Release note only. Texts of both pages are under Juniors in Admin → Website → Page texts.

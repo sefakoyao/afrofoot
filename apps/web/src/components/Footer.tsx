@@ -16,9 +16,8 @@ export async function Footer() {
   return (
     <footer className="mt-16 border-t-4 border-accent bg-black text-white">
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <p className="flex flex-wrap gap-x-6 gap-y-1 font-display text-xl font-extrabold text-accent">
-          <span>{t('val1')}</span><span>{t('val2')}</span><span>{t('val3')}</span>
-        </p>
+        {/* the club's slogan, from the homepage headline's own texts, so the two never differ */}
+        <p className="font-display text-xl font-extrabold text-accent" data-footer-slogan>{t('h1a')} {t('h1b')} {t('h1c')}</p>
         <div className="mt-8 grid gap-8 md:grid-cols-3">
           <div className="grid content-start gap-3.5">
             <div className="flex items-center gap-3">

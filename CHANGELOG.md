@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Info for parents (branch claude/juniors-parents-page, release 0.145.0, migration 0120)
+- The juniors page was about 13 phone screens. It is now two pages: Juniors (the groups, why us, girls and boys, safety, how it starts, the form) and Info for parents, `/juniors/parents` (what the child needs, phones, questions, get involved). Tabs on both pages lead to the other one.
+- `/juniors` keeps its address, so posters and QR codes work; older links to a moved part, such as `/juniors#faq`, land on the link to it. "The kit is not included in the fees" is also shown on the first page.
+- The ad a family came from (`utm_source`) is kept when they move between the two pages.
+- Footer: the club's current slogan instead of "One team, no borders, pure football". It is read from the homepage headline. The four player guides (PDF) carry it too.
+
 ## Unreleased – Two junior age groups (branch claude/juniors-two-age-groups, release 0.144.0, migration 0119)
 - Juniors page: two groups instead of one, ages 6–7 (born 2020–2021, games 3 against 3) and ages 8–9 (born 2018–2019, games 5 against 5), training side by side at the same time and place. Tapping a birth year shows the child's group. Game formats follow Palloliitto's 2027 formats.
 - The introduction, the girls and boys text, the parents' questions, the registration form and the note in Admin → People → Junior interest name the two groups, in all four languages. Fees, place, times and the birth years accepted are unchanged.

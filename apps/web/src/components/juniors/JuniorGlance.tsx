@@ -64,6 +64,7 @@ export function JuniorGlance({ labels, ages, days }: { labels: Labels; ages: { y
       <p className="font-extrabold">{labels.jr_gl_feeQ}</p>
       <Choices label={labels.jr_gl_feeQ} options={[['1', labels.jr_gl_child1], ['2', labels.jr_gl_child2]]} value={fee} onPick={setFee} />
       <Answer>{fee === '1' ? labels.jr_gl_fee1 : labels.jr_gl_fee2}</Answer>
+      <p className="font-bold" data-glance-kit>{labels.jr_kitFee}</p>
     </>,
   };
   return (
