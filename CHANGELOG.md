@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – The drawn children wear the junior kit (branch claude/junior-kids-kit, release 0.146.1, migration 0125)
+- The four children in the drawings on the junior pages wear the real junior kits: two in the home kit, one in the away kit, and the girl in the headscarf is the goalkeeper, number 1, with gloves. Same faces, hair and poses. New file `JuniorKids.tsx`; every drawing uses it.
+
 ## Unreleased – The junior team kit on the parents page (branch claude/junior-kit-viewer, release 0.146.0, migration 0124)
 - New part "Our team kit" on `/juniors/parents`: the four junior kits (home, away, goalkeeper home and away). A tap, a sideways drag or a button turns the kit round, and children can try a name on the back. In all four languages.
 - The name is only drawn in the visitor's browser (`JuniorKitViewer`): it is not sent, saved or put in the address. Letters only, 12 at most; a long name gets smaller letters.

@@ -9279,6 +9279,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.146.0','feature','See the junior team kit and try your name on it','The parents page shows the four junior kits. Families can turn them round and children can try their name on the back. The name is not saved.','2026-12-25')
 on conflict (version) do nothing;
 
+-- ===== 20260101000125_junior_kids_kit.sql =====
+-- 0125 The drawn children wear the junior kit (release 0.146.1). Release note only: no schema change.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.146.1','design','The drawn children wear the junior kit','The four children in the drawings on the junior pages wear the new kits. One of them is the goalkeeper.','2026-12-26')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
