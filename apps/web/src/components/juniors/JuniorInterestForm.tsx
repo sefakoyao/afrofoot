@@ -12,13 +12,13 @@ import { Ball } from './Football';
 
 const YEARS = Array.from({ length: JUNIOR_YEARS.last - JUNIOR_YEARS.first + 1 }, (_, i) => String(JUNIOR_YEARS.first + i));   // the group, one tap each
 const LANGS = [['fi', 'ji_l_fi'], ['en', 'ji_l_en'], ['fr', 'ji_l_fr'], ['ar', 'ji_l_ar']] as const;   // the website's languages
-const GENDERS = [['girl', 'ji_g_girl'], ['boy', 'ji_g_boy'], ['', 'ji_g_none']] as const;
+const GENDERS = [['girl', 'ji_g_girl'], ['boy', 'ji_g_boy'], ['none', 'ji_g_none']] as const;   // nothing is picked beforehand (0.145.1)
 const BALL_AT = ['0%', '42%', 'calc(100% - 88px)'];
 
 /** What each step checks before going on: the field, and its own message where the schema's is too general. */
 const rules = juniorInterestSchema.shape;
 const STEPS = [
-  [['child_first_name', 'ji_e_name'], ['child_birth_year', 'ji_e_year']],
+  [['child_first_name', 'ji_e_name'], ['child_birth_year', 'ji_e_year'], ['child_gender', 'ji_e_gender']],
   [['guardian_name', 'ji_e_gname'], ['guardian_email', 'tr_e_mail'], ['guardian_phone', 'ph_err']],
   [['privacy', 'tr_e_c']],
 ] as const;
@@ -144,7 +144,7 @@ export function JuniorInterestForm({ labels, locale, privacyHref }: { labels: La
               <small className="mt-2 block text-muted">{labels.ji_year_h}</small>
             </fieldset>
             <fieldset>
-              <legend className={group}>{labels.ji_gender}</legend>
+              <legend className={group}>{labels.ji_gender} *</legend>
               <div className="mt-2 flex flex-wrap gap-2">
                 {GENDERS.map(([v, k]) => <Chip key={k} name="child_gender" value={v} label={labels[k]} checked={gender === v} onPick={() => setGender(v)} />)}
               </div>

@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Girl or boy on the juniors form (branch claude/junior-form-gender, release 0.145.1, migration 0121)
+- "Register your interest": nothing is chosen beforehand under "Girl or boy", and parents choose girl, boy or prefer not to say before going on. Before, "Prefer not to say" was already chosen, so the club could not see how many girls are coming.
+
 ## Unreleased – Info for parents (branch claude/juniors-parents-page, release 0.145.0, migration 0120)
 - The juniors page was about 13 phone screens. It is now two pages: Juniors (the groups, why us, girls and boys, safety, how it starts, the form) and Info for parents, `/juniors/parents` (what the child needs, phones, questions, get involved). Tabs on both pages lead to the other one.
 - `/juniors` keeps its address, so posters and QR codes work; older links to a moved part, such as `/juniors#faq`, land on the link to it. "The kit is not included in the fees" is also shown on the first page.

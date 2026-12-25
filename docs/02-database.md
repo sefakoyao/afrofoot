@@ -216,3 +216,6 @@ Release-log entry only (no schema change).
 
 ## 0120 Juniors page in two pages
 - Release note only. Texts of both pages are under Juniors in Admin → Website → Page texts.
+
+## 0121 Girl or boy on the juniors form
+- Release note only. `junior_interest.child_gender` stays null for "prefer not to say".

@@ -108,7 +108,7 @@ export const JUNIOR_GROUPS = [{ key: 'jr_grp1', first: 2020, last: 2021 }, { key
 export const juniorInterestSchema = z.object({
   child_first_name: required(60),
   child_birth_year: z.coerce.number({ invalid_type_error: 'ji_e_year' }).int('ji_e_year').min(JUNIOR_YEARS.first, 'ji_e_year').max(JUNIOR_YEARS.last, 'ji_e_year'),
-  child_gender: z.enum(['girl', 'boy', '']).catch('').transform((v) => v || undefined),
+  child_gender: z.enum(['girl', 'boy', 'none', ''], { errorMap: () => ({ message: 'ji_e_gender' }) }).transform((v) => (v === 'girl' || v === 'boy' ? v : undefined)),   // an answer is needed; "prefer not to say" (none, or '' from a page opened before 0.145.1) is stored as null
   guardian_name: z.string().trim().min(2, 'tr_e_req').max(120, 'tr_e_req'),
   guardian_email: email, guardian_phone: phone,
   contact_language: z.enum(['fi', 'en', 'fr', 'ar']).catch('en'),   // the website's languages (the table also allows sv and other)
