@@ -18,7 +18,7 @@ for (const ns of NAMESPACES) if (en[ns]) walk(en[ns], ns);
 
 // pages, in the order a shared text is given to: the first page listed that uses it
 const PAGES = [
-  ['layout', 'app/[locale]/layout.tsx'], ['home', 'app/[locale]/page.tsx'], ['juniors', 'app/[locale]/juniors/page.tsx'],
+  ['layout', 'app/[locale]/layout.tsx'], ['home', 'app/[locale]/page.tsx'], ['juniors', 'app/[locale]/juniors/page.tsx'], ['juniors', 'app/[locale]/juniors/parents/page.tsx'],
   ['membership', 'app/[locale]/membership/page.tsx'], ['join', 'app/[locale]/join/page.tsx'], ['team', 'app/[locale]/team/page.tsx'],
   ['women', 'app/[locale]/women/page.tsx'], ['calendar', 'app/[locale]/calendar/page.tsx'], ['calendar', 'app/[locale]/calendar/[id]/page.tsx'],
   ['results', 'app/[locale]/results/[id]/page.tsx'], ['news', 'app/[locale]/news/page.tsx'], ['news', 'app/[locale]/news/[slug]/page.tsx'],

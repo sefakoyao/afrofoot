@@ -1,31 +1,21 @@
 import { getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, type Locale } from '@afrofoot/i18n';
-import { CLUB_EMAIL, encodeEmail } from '@afrofoot/ui/email';
-import { ProtectedEmail } from '@afrofoot/ui/protected-email';
-import { Faq } from '@/components/Faq';
-import { ButtonLink, Check, H2, Section, Tag } from '@/components/Page';
+import { Check, H2, Section, Tag } from '@/components/Page';
 import { FORM_KEYS, JUNIOR_KEYS, pick } from '@/lib/labels';
 import { JUNIOR_GROUPS, JUNIOR_YEARS } from '@/lib/schemas';
 import { JuniorGlance } from './JuniorGlance';
-import { JuniorHelp } from './JuniorHelp';
 import { JuniorInterestForm } from './JuniorInterestForm';
-import { JuniorKit } from './JuniorKit';
-import { JuniorScreenFree } from './JuniorScreenFree';
+import { JuniorTabs, ParentsCard, PreviewBanner } from './JuniorPages';
 import { JuniorSteps } from './JuniorSteps';
 import { JuniorTogether, JuniorWhy } from './JuniorTogether';
 import { LivelyPicture } from './LivelyPictures';
 import { KidsPlaying, PitchBackdrop } from './JuniorsArt';
 
-/** The Olympic Committee's digital recommendations for children's sport (April 2026), in Finnish and in English. */
-const SCREEN_FREE_SOURCE = {
-  fi: 'https://www.olympiakomitea.fi/ajankohtaista/uutiset/digisuositukset-lasten-urheilu-ja-liikuntaharrastuksiin-harrastukset-ovat-ruudutonta-aikaa/',
-  en: 'https://www.olympiakomitea.fi/en/current/news/digital-recommendations-for-childrens-sports-and-physical-activity-leisure-time-should-be-screen-free/',
-};
-
 /**
  * Afro Foot Club Juniors (Myllypuro, girls and boys aged 6–9, from April 2027), from the club's project plan. Public since
  * release 0.119.0, with the "Register your interest" form (migration 0107); in preview mode (migration 0080) it carries
- * the preview banner. The plan's internal parts (budget, paid roles, risks, targets) are not on the website.
+ * the preview banner. Since 0.145.0 what parents need to know (kit, phones, questions, get involved) is on its own page,
+ * /juniors/parents (JuniorParents). The plan's internal parts (budget, paid roles, risks, targets) are not on the website.
  */
 export async function JuniorsSection({ locale, preview = false }: { locale: string; preview?: boolean }) {
   const t = await getTranslations('site');
@@ -39,15 +29,9 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
     return { year: String(y), group, text: t('jr_gl_ok', { age: String(2027 - y), group: t(group) }) };
   });
   const days = [1, 2, 3, 4, 5].map((d) => new Intl.DateTimeFormat(intl, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, d)));
-  const exitTo = locale === 'en' ? '/juniors' : `/${locale}/juniors`;
   return (
     <>
-      {preview ? <div className="sticky top-0 z-50 bg-gold text-black" role="note" data-preview-banner>
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm font-semibold">
-          <span>{t('jr_pv')}</span>
-          <a href={`/api/preview/exit?to=${encodeURIComponent(exitTo)}`} className="rounded-full border-2 border-black px-3 py-0.5 font-bold hover:bg-black/10" data-preview-exit>{t('jr_pvExit')}</a>
-        </div>
-      </div> : null}
+      {preview ? <PreviewBanner locale={locale} path="/juniors" /> : null}
 
       {/* "Sunny pitch" (release 0.121.1; yellow sky and green pitch like the posters since 0.132.0): a bright pitch with girls and boys playing, for children as much as parents */}
       <section className="relative isolate overflow-hidden bg-gold text-ink-950" data-juniors-hero>
@@ -68,17 +52,12 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
         </div>
       </section>
 
+      <JuniorTabs at="juniors" />
+
       <Section id="facts">
         <div className="flex flex-wrap items-center justify-between gap-2"><H2>{t('jr_factsH')}</H2><Tag>{t('jr_plan')}</Tag></div>
         <p className="mt-2 text-muted">{t('jr_gl_tap')}</p>
         <JuniorGlance labels={lively} ages={ages} days={days} />
-      </Section>
-
-      <Section id="kit">
-        <div className="flex flex-wrap items-center justify-between gap-2"><H2>{t('jr_kitH')}</H2><Tag>{t('jr_plan')}</Tag></div>
-        <p className="mt-2 max-w-3xl text-muted">{t('jr_kitLead')}</p>
-        <p className="mt-3 w-fit rounded-2xl bg-gold px-4 py-2 font-display text-lg font-extrabold leading-tight text-ink-950" data-kit-fee>{t('jr_kitFee')}</p>
-        <JuniorKit labels={lively} />
       </Section>
 
       <Section id="why">
@@ -109,13 +88,6 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
         </div>
       </Section>
 
-      <Section id="screen-free">
-        <H2>{t('jr_sfH')}</H2>
-        <p className="mt-2 max-w-3xl text-muted">{t('jr_sfLead')}</p>
-        <JuniorScreenFree labels={lively} />
-        <p className="mt-4 text-sm"><a href={locale === 'fi' ? SCREEN_FREE_SOURCE.fi : SCREEN_FREE_SOURCE.en} target="_blank" rel="noopener" className="font-semibold text-pitch underline underline-offset-2" data-screen-free-source>{t('jr_sfLink')} ↗</a></p>
-      </Section>
-
       <Section id="register">
         <div className="grid gap-6 rounded-card border-2 border-accent bg-raised p-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:p-8" data-juniors-register>
           <div className="grid content-start gap-3">
@@ -128,21 +100,7 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
         </div>
       </Section>
 
-      <Section id="help">
-        <H2>{t('jr_helpH')}</H2>
-        <p className="mt-2 max-w-3xl text-muted">{t('jr_helpLead')}</p>
-        <JuniorHelp labels={lively} />
-        <p className="mt-4 text-sm text-muted">{t('jr_contact')} <ProtectedEmail code={encodeEmail(CLUB_EMAIL)} fallback={t('mail_js')} className="font-semibold text-pitch underline underline-offset-2" /></p>
-      </Section>
-
-      <Section id="faq">
-        <H2>{t('jr_faqH')}</H2>
-        <div className="mt-4"><Faq items={[1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ q: t(`jr_q${i}` as never), a: t(`jr_a${i}` as never) }))} /></div>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <ButtonLink href="#register">{t('jr_cta1')} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></ButtonLink>
-          <ButtonLink href="/contact" ghost>{t('jr_ask')}</ButtonLink>
-        </div>
-      </Section>
+      <ParentsCard />
     </>
   );
 }

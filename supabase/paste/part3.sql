@@ -9249,6 +9249,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.144.0','feature','Two junior age groups','The juniors page shows two groups, ages 6–7 and 8–9, with birth years and game format, instead of one group for ages 6–9.','2026-12-25')
 on conflict (version) do nothing;
 
+-- ===== 20260101000120_junior_parents_page.sql =====
+-- 0120 The juniors page in two pages (release 0.145.0). Release note only: no schema change.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.145.0','feature','Info for parents','The juniors page is two pages: Juniors, and Info for parents with the kit, phones, questions and how to help. The footer and the player guides carry the current slogan.','2026-12-25')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
