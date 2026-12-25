@@ -103,6 +103,8 @@ export const invoiceSchema = z.object({
  * group's own birth years (ages 6–9 in 2027) are taken since release 0.122.1; the table still allows 2014–2023.
  */
 export const JUNIOR_YEARS = { first: 2018, last: 2021 };
+/** The two age groups (since 0.144.0): ages 6–7 and 8–9 in 2027. Texts: jr_grp1…, jr_grp2…. */
+export const JUNIOR_GROUPS = [{ key: 'jr_grp1', first: 2020, last: 2021 }, { key: 'jr_grp2', first: 2018, last: 2019 }] as const;
 export const juniorInterestSchema = z.object({
   child_first_name: required(60),
   child_birth_year: z.coerce.number({ invalid_type_error: 'ji_e_year' }).int('ji_e_year').min(JUNIOR_YEARS.first, 'ji_e_year').max(JUNIOR_YEARS.last, 'ji_e_year'),
