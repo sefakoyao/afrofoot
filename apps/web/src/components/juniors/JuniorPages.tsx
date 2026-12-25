@@ -3,7 +3,7 @@ import { Section, H2 } from '@/components/Page';
 import { SourceLink } from './SourceLink';
 
 /** The parts of the page for parents, in its order: the anchor and the heading's text. */
-export const PARENT_PARTS = [['kit', 'jr_kitH'], ['screen-free', 'jr_sfH'], ['faq', 'jr_faqH'], ['help', 'jr_helpH']] as const;
+export const PARENT_PARTS = [['kit', 'jr_kitH'], ['team-kit', 'jr_tk_h'], ['screen-free', 'jr_sfH'], ['faq', 'jr_faqH'], ['help', 'jr_helpH']] as const;
 
 /** The banner on top of the junior pages for admins in preview mode (migration 0080). */
 export async function PreviewBanner({ locale, path }: { locale: string; path: string }) {

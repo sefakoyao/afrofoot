@@ -225,3 +225,6 @@ Release-log entry only (no schema change).
 
 ## 0123 Junior team set
 - Release note only.
+
+## 0124 Junior team kit on the parents page
+- Release note only.
