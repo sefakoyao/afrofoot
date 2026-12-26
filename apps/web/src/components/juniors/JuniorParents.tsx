@@ -32,7 +32,6 @@ export async function JuniorParents({ locale, preview = false }: { locale: strin
         <div className="mx-auto grid max-w-6xl gap-4 px-4 pb-10 pt-12 md:pt-16">
           <span className="w-fit rounded-full bg-accent px-3.5 py-1.5 text-sm font-black text-ink-950">{t('jr_tag')}</span>
           <h1 className="font-display text-4xl font-black leading-[1.05] tracking-tight md:text-6xl">{t('jr_pi_h')}</h1>
-          <p className="max-w-2xl text-lg font-semibold">{t('jr_pi_lead')}</p>
           <ul className="mt-1 flex flex-wrap gap-2.5" data-parents-jump>
             {PARENT_PARTS.map(([id, key]) => (
               <li key={id}><a href={`#${id}`} className="inline-flex min-h-12 items-center rounded-full border-[3px] border-ink-950 bg-white px-4 font-display font-extrabold leading-tight hover:bg-[#e0f4db]">{t(key)}</a></li>

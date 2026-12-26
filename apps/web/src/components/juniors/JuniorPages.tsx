@@ -40,7 +40,7 @@ export async function ParentsCard() {
   return (
     <Section id="parents">
       <div className="grid gap-4 rounded-[36px] bg-[#e0f4db] p-5 text-ink-950 sm:p-8" data-parents-card>
-        <div><H2>{t('jr_pi_h')}</H2><p className="mt-2 max-w-3xl text-lg">{t('jr_pi_lead')}</p></div>
+        <H2>{t('jr_pi_h')}</H2>
         <ul className="grid gap-3 sm:grid-cols-2">
           {PARENT_PARTS.map(([id, key]) => (
             <li key={id} id={id} className="scroll-mt-28">

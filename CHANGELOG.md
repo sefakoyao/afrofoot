@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Shorter "Info for parents" (branch claude/parents-info-lead, release 0.154.1)
+- The line under "Info for parents" is gone, on the junior page and on the page for parents. The boxes and buttons below already say what is there.
+
 ## Unreleased – Page texts in the order of the page (branch claude/editor-page-order, release 0.154.0, migration 0136)
 - Admin → Website → Page texts follows each page from top to bottom, in numbered parts with the page's own headings, and a list of the parts to jump to. A part with unsaved changes shows how many.
 - The order is read from the website itself (`pnpm texts:order`, then `pnpm texts:pages`). Messages that show only sometimes come next to the texts they belong to; the menu, the footer and the texts for search engines have their own parts.
