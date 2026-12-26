@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Sharing picture with the junior kits (branch claude/share-juniors-kit, release 0.146.2, migration 0126)
+- The picture shown when someone shares a junior page (`share-juniors.jpg`) has the children in the junior kits, like the page.
+
 ## Unreleased – The drawn children wear the junior kit (branch claude/junior-kids-kit, release 0.146.1, migration 0125)
 - The four children in the drawings on the junior pages wear the real junior kits: two in the home kit, one in the away kit, and the girl in the headscarf is the goalkeeper, number 1, with gloves. Same faces, hair and poses. New file `JuniorKids.tsx`; every drawing uses it.
 
