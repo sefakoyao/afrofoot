@@ -287,3 +287,6 @@ Release-log entry only (no schema change).
 
 ## 0141 Juniors: free trials in March and April
 - Changes the month inside edited texts (`site_texts`, keys `site.jr_gb2_v`, `jr_a3`, `ji_trial`, `jr_regLead`, `jr_step2`, `jr_step2_s`), because they replace the defaults in `packages/i18n`.
+
+## 0142 Full view for exercises
+- Release note only.

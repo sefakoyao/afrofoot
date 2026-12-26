@@ -5725,7 +5725,9 @@
     "p_invalid": "Something in the plan is not right. Check the parts and try again.",
     "p_notYours": "You can only plan trainings of your own team.",
     "p_error": "The plan was not saved. Try again in a moment.",
-    "warmups": "Warm-ups"
+    "warmups": "Warm-ups",
+    "full": "Full view",
+    "turnPhone": "Turn your phone sideways for an even bigger picture."
   },
   "drills": {
     "warmup": {

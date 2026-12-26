@@ -5725,7 +5725,9 @@
     "p_invalid": "Suunnitelmassa on jotain vialla. Tarkista osat ja yritä uudelleen.",
     "p_notYours": "Voit suunnitella vain oman joukkueesi harjoituksia.",
     "p_error": "Suunnitelmaa ei tallennettu. Yritä hetken kuluttua uudelleen.",
-    "warmups": "Alkulämmittelyt"
+    "warmups": "Alkulämmittelyt",
+    "full": "Koko näyttö",
+    "turnPhone": "Käännä puhelin vaakaan, niin kuva on vielä suurempi."
   },
   "drills": {
     "warmup": {

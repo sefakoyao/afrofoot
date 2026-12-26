@@ -78,6 +78,8 @@ export function DrillPitch({ drill, texts, ui }: { drill: Drill; texts: readonly
   const n = stepsOf(drill);
   const [{ step, t }, set] = useState({ step: 0, t: END });
   const [playing, setPlaying] = useState(false);
+  const [full, setFull] = useState(false);
+  const box = useRef<HTMLDialogElement>(null);
   const still = useRef(false);
   useEffect(() => {
     still.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,6 +99,15 @@ export function DrillPitch({ drill, texts, ui }: { drill: Drill; texts: readonly
     return () => cancelAnimationFrame(raf);
   }, [running, playing, hold, n]);
 
+  // The full view is a modal dialog: Esc and Close leave it, and the exercise goes on where it was.
+  useEffect(() => {
+    if (!full) return;
+    box.current?.showModal();
+    const html = document.documentElement, before = html.style.overflow;
+    html.style.overflow = 'hidden';
+    return () => { html.style.overflow = before; };
+  }, [full]);
+
   const q = step === 0 ? 1 : ease((t - START) / (END - START)), grow = ease(t / ARROWS);
   const from = Math.max(0, step - 1), kit = `kit${useId().replace(/\W/g, '')}`;
   const end = step === n - 1 ? drill.ball?.[step] : null, goal = Array.isArray(end) && (end[0] <= 3 || end[0] >= 97) && q === 1;
@@ -109,28 +120,53 @@ export function DrillPitch({ drill, texts, ui }: { drill: Drill; texts: readonly
     return far < 1.5 || q === 0 || q === 1 ? {} : { stride: Math.sin((far * q) / 1.5) * Math.min(1, 8 * q * (1 - q)), lean: Math.max(-7, Math.min(7, (u - x) * 0.5)) };
   };
   const btn = 'min-h-11 rounded-full border-2 border-fg px-4 text-sm font-extrabold';
-  return (
-    <div className="grid gap-2.5" data-drill={drill.id} data-step={step + 1}>
-      <svg viewBox={VIEW} className="block w-full rounded-xl" style={{ direction: 'ltr' }} role="img" aria-label={texts[step]}>
+  const go = (i: number) => { setPlaying(false); set({ step: i, t: still.current ? END : 0 }); };
+  const picture = (cls: string, kit: string) => (
+      <svg viewBox={VIEW} className={cls} style={{ direction: 'ltr' }} role="img" aria-label={texts[step]}>
         <KitPattern id={kit} /><Field view={drill.view} />{drill.cones ? <Cones at={drill.cones} /> : null}
         {movesTo(drill, step).map((m, i) => <Arrow key={`${step}-${i}`} m={m} q={grow} flow={playing ? t / 220 : 0} air={drill.air} />)}
         {inOrder(drill, (pos) => mix(pos[from]!, pos[step]!, q)).map((x) => <Player key={x.id} id={x.id} at={x.at} pattern={kit} keeper={keeps(drill, x.id)} size={sizeOf(drill)} {...how(x.id, x.pos)} />)}
         {tracksOf(drill).map((track, i) => { const [x, y] = mix(ballAt(drill, from, track)!, ballAt(drill, step, track)!, q); return <Ball key={i} at={[x, y + (drill.air ? AIR - (track[from] === track[step] ? 0 : Math.sin(Math.PI * q) * 3) : 0)]} />; })}
-      </svg>
+      </svg>);
+  const legend = (
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-muted">
         <li className="flex items-center gap-1.5"><svg viewBox="-30 -84 60 48" className="w-5" aria-hidden><path d="M-17 -80H17L30 -66L22 -58V-40H-22V-58L-30 -66Z" fill="#EDF70F" stroke="#0b0b0b" strokeWidth="3" /></svg>{ui.ourTeam}</li>
         {Object.keys(drill.p).some((k) => k.startsWith('x')) ? <li className="flex items-center gap-1.5"><svg viewBox="-30 -84 60 48" className="w-5" aria-hidden><path d="M-17 -80H17L30 -66L22 -58V-40H-22V-58L-30 -66Z" fill="#171717" stroke="#0b0b0b" strokeWidth="3" /></svg>{ui.opponents}</li> : null}
         {(['pass', 'run', 'dribble'] as const).filter((k) => Array.from({ length: n }, (_, i) => movesTo(drill, i)).some((ms) => ms.some((m) => m.kind === k))).map((k) => (
           <li key={k} className="flex items-center gap-1.5"><svg viewBox={k === 'pass' ? '0 0 18 5' : '0 1.8 18 5'} className="w-9 rounded-sm bg-[#8fd97f]" style={{ direction: 'ltr' }} aria-hidden><Arrow m={{ kind: k, from: [-1, 2.5], to: [20, 2.5] }} q={1} flow={0} /></svg>{ui[k]}</li>))}
-      </ul>
-      <p className="min-h-[5.5rem] rounded-xl bg-gold p-3.5 text-[1.05rem] font-bold leading-snug text-ink-950 sm:min-h-[4.5rem]" data-say>{step + 1}. {texts[step]}</p>
-      <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+      </ul>);
+  const controls = (
+      <>
         <button type="button" className={`${btn} min-w-[4.75rem] !px-2.5 sm:min-w-24`} onClick={() => { if (!playing) set((s) => (s.t >= END && s.step === n - 1 ? { step: 0, t: 0 } : s)); setPlaying(!playing); }}>{playing ? ui.pause : ui.play}</button>
         {texts.map((_, i) => (
-          <button key={i} type="button" aria-label={ui.step!.replace('{n}', String(i + 1))} aria-current={i === step ? 'step' : undefined}
-            onClick={() => { setPlaying(false); set({ step: i, t: still.current ? END : 0 }); }}
+          <button key={i} type="button" aria-label={ui.step!.replace('{n}', String(i + 1))} aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}
             className={`grid size-11 place-items-center rounded-full border-2 border-fg text-sm font-extrabold ${i === step ? 'bg-fg text-raised' : ''}`}>{i + 1}</button>))}
+      </>);
+  return (
+    <div className="grid gap-2.5" data-drill={drill.id} data-step={step + 1}>
+      {picture('block w-full rounded-xl', kit)}
+      {legend}
+      <p className="min-h-[5.5rem] rounded-xl bg-gold p-3.5 text-[1.05rem] font-bold leading-snug text-ink-950 sm:min-h-[4.5rem]" data-say>{step + 1}. {texts[step]}</p>
+      <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+        {controls}
+        <button type="button" data-full onClick={() => setFull(true)} className={`${btn} inline-flex items-center justify-center gap-2 max-sm:mt-1 max-sm:w-full sm:ms-auto`}>
+          <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9.5 2H14V6.5M14 2L9.5 6.5M6.5 14H2V9.5M2 14L6.5 9.5" /></svg>{ui.full}</button>
       </div>
+      {full ? (
+        <dialog ref={box} onClose={() => setFull(false)} aria-label={ui.full} data-fullview
+          onKeyDown={(e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); go((step + d + n) % n); } }}
+          className="m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-raised p-0 text-fg">
+          <div className="flex h-full flex-col landscape:flex-row" style={{ padding: 'env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)' }}>
+            <div className="min-h-0 min-w-0 bg-[#83d172] portrait:shrink-0 landscape:flex-1">{picture('block w-full portrait:h-auto landscape:h-full', `${kit}f`)}</div>
+            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 landscape:w-[clamp(15.5rem,26vw,26rem)] landscape:flex-none lg:p-5">
+              <button type="button" autoFocus onClick={() => box.current?.close()} className={`${btn} order-last landscape:order-none landscape:self-end`}>{ui.close}</button>
+              <p className="rounded-xl bg-gold p-3.5 text-lg font-bold leading-snug text-ink-950 portrait:text-xl lg:p-5 lg:text-2xl" data-say>{step + 1}. {texts[step]}</p>
+              <div className="flex flex-wrap items-center gap-1.5 lg:gap-2">{controls}</div>
+              {legend}
+              <p className="mt-auto text-sm text-muted sm:hidden landscape:hidden">{ui.turnPhone}</p>
+            </div>
+          </div>
+        </dialog>) : null}
     </div>
   );
 }

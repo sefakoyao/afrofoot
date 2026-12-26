@@ -5725,7 +5725,9 @@
     "p_invalid": "Quelque chose ne va pas dans le plan. Vérifiez les parties et réessayez.",
     "p_notYours": "Vous pouvez seulement préparer les entraînements de votre équipe.",
     "p_error": "Le plan n’a pas été enregistré. Réessayez dans un instant.",
-    "warmups": "Échauffements"
+    "warmups": "Échauffements",
+    "full": "Plein écran",
+    "turnPhone": "Tournez votre téléphone à l’horizontale pour une image encore plus grande."
   },
   "drills": {
     "warmup": {
