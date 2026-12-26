@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Full view for exercises (branch claude/drill-full-view, release 0.157.0, migration 0142)
+- Training ideas and saved plans: "Full view" opens the moving picture on the whole screen, with the text, Play/Pause and the steps. It goes on from the same step. Sideways on a phone and on a computer the text is beside the picture. Close, Esc and the arrow keys work.
+
 ## Unreleased – Juniors: free trials in March and April (branch claude/junior-trials-march-april, release 0.156.1, migration 0141)
 - The junior pages, the timeline, the answer about fees and the sign-up form say that the free trial sessions are in March and April, like the new poster. Four languages.
 - Texts already edited in Page texts get the new months and keep the rest of the edits. One spelling mistake in the Finnish form text is fixed.

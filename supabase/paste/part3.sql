@@ -9826,6 +9826,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.156.1','content','Juniors: free trials in March and April','The junior pages now say that the free trial sessions are in March and April 2027, in all four languages. Texts edited in Page texts keep their other changes.','2026-12-26')
 on conflict (version) do nothing;
 
+-- ===== 20260101000142_drill_full_view.sql =====
+-- 0142 Full view for the exercises in Training ideas (release 0.157.0). Only the release note. Re-runnable.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.157.0','feature','See an exercise on the full screen','Training ideas and saved plans: Full view shows the moving picture as big as the screen, with the steps and what happens beside it. Turn the phone sideways for an even bigger picture. Close or Esc goes back.','2026-12-26')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
