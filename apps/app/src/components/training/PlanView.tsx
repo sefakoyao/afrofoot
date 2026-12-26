@@ -14,7 +14,7 @@ export function PlanView({ parts, players, texts, ui }: { parts: readonly Part[]
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
       <PartList parts={parts} texts={texts} ui={ui} open={open} onOpen={(i) => { setOpen(i); requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'nearest' })); }} />
       <div ref={box} className="scroll-mt-20">
-        {part ? <><h3 className="mb-1 font-display text-lg font-extrabold">{texts[part.id]!.title}</h3><DrillView drill={drillById(part.id)!} text={texts[part.id]!} ui={ui} players={players} /></>
+        {part ? <><h3 className="mb-1 font-display text-lg font-extrabold">{texts[part.id]!.title}</h3><DrillView drill={drillById(part.id)!} text={texts[part.id]!} ui={ui} players={players} nav={{ at: open!, titles: parts.map((p) => texts[p.id]!.title!), go: setOpen }} /></>
           : <p className="text-sm text-muted">{ui.tapPart}</p>}
       </div>
     </div>

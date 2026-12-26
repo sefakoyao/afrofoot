@@ -5727,7 +5727,10 @@
     "p_error": "Suunnitelmaa ei tallennettu. Yritä hetken kuluttua uudelleen.",
     "warmups": "Alkulämmittelyt",
     "full": "Koko näyttö",
-    "turnPhone": "Käännä puhelin vaakaan, niin kuva on vielä suurempi."
+    "turnPhone": "Käännä puhelin vaakaan, niin kuva on vielä suurempi.",
+    "nextDrill": "Seuraava",
+    "prevDrill": "Edellinen harjoite",
+    "lastDrill": "Tämä on viimeinen harjoite"
   },
   "drills": {
     "warmup": {

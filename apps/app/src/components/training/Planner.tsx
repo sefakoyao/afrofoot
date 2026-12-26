@@ -117,7 +117,7 @@ export function Planner({ sessions, first, texts, ui }: { sessions: PlanSession[
                 <button type="button" className={small} disabled={at === 0} onClick={() => edit((p) => { const [x] = p.splice(at, 1); p.splice(at - 1, 0, x!); return p; }, at - 1)} data-up>{ui.up}</button>
                 <button type="button" className={small} disabled={parts.length < 2} onClick={() => edit((p) => { p.splice(at, 1); return p; }, Math.max(0, at - 1))} data-remove>{ui.remove}</button>
               </div>
-              <DrillView drill={drill} text={texts[part.id]!} ui={ui} players={players} />
+              <DrillView drill={drill} text={texts[part.id]!} ui={ui} players={players} nav={{ at: at, titles: parts.map((p) => texts[p.id]!.title!), go: setOpen }} />
             </>)}
         </section>
       </div>

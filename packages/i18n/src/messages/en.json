@@ -5727,7 +5727,10 @@
     "p_error": "The plan was not saved. Try again in a moment.",
     "warmups": "Warm-ups",
     "full": "Full view",
-    "turnPhone": "Turn your phone sideways for an even bigger picture."
+    "turnPhone": "Turn your phone sideways for an even bigger picture.",
+    "nextDrill": "Next",
+    "prevDrill": "Previous exercise",
+    "lastDrill": "This is the last exercise"
   },
   "drills": {
     "warmup": {

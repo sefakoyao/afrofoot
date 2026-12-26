@@ -1,6 +1,6 @@
 'use client';
 
-import { DrillPitch } from './DrillPitch';
+import { DrillPitch, type DrillNav } from './DrillPitch';
 import { sizing, stepsOf, type Drill } from '@/lib/drills';
 
 export type DrillText = Record<string, string>;
@@ -8,7 +8,7 @@ export type Ui = Record<string, string>;
 export const fill = (s: string | undefined, v: Record<string, string | number>) => (s ?? '').replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 /** One exercise: goal, who plays where, the moving drawing, what to say, easier and harder. */
-export function DrillView({ drill, text, ui, players }: { drill: Drill; text: DrillText; ui: Ui; players: number }) {
+export function DrillView({ drill, text, ui, players, nav }: { drill: Drill; text: DrillText; ui: Ui; players: number; nav?: DrillNav }) {
   const z = sizing(drill, players);
   const steps = Array.from({ length: stepsOf(drill) }, (_, i) => text[`s${i + 1}`]!);
   const wall = drill.id === 'free_two', all = drill.size && 'l' in drill.size && !('a' in drill.size) ? drill.size : null, area = z ?? all;
@@ -26,7 +26,7 @@ export function DrillView({ drill, text, ui, players }: { drill: Drill; text: Dr
         {area || wall ? fact(ui.area, area ? <span dir="auto">{fill(ui.size, { l: area.l, w: area.w })}</span> : ui.fromGoal) : null}
         {fact(ui.need, drill.needs.length ? drill.needs.map((k) => ui[`need_${k}`]).join(', ') : ui.need_nothing, area || wall ? 'col-span-2 sm:col-span-1' : '')}
       </dl>
-      <DrillPitch key={drill.id} drill={drill} texts={steps} ui={ui} />
+      <DrillPitch drill={drill} texts={steps} ui={ui} title={text.title} nav={nav} />
       <div className="grid gap-3 sm:grid-cols-2">
         <div><h4 className="font-display font-extrabold">{ui.say}</h4>
           <ul className="mt-1 list-disc ps-5">{Array.from({ length: drill.tips }, (_, i) => <li key={i}>{text[`t${i + 1}`]}</li>)}</ul></div>

@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – The next exercise inside the full view (branch claude/drill-next-in-full-view, release 0.158.0, migration 0143)
+- The full view shows which exercise of the training is open ("2 / 5") and has Next, with its name, and Previous. Page Down and Page Up do the same on a keyboard. After closing, the page shows the exercise you were on.
+
 ## Unreleased – Full view for exercises (branch claude/drill-full-view, release 0.157.0, migration 0142)
 - Training ideas and saved plans: "Full view" opens the moving picture on the whole screen, with the text, Play/Pause and the steps. It goes on from the same step. Sideways on a phone and on a computer the text is beside the picture. Close, Esc and the arrow keys work.
 

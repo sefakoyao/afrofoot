@@ -5727,7 +5727,10 @@
     "p_error": "Le plan n’a pas été enregistré. Réessayez dans un instant.",
     "warmups": "Échauffements",
     "full": "Plein écran",
-    "turnPhone": "Tournez votre téléphone à l’horizontale pour une image encore plus grande."
+    "turnPhone": "Tournez votre téléphone à l’horizontale pour une image encore plus grande.",
+    "nextDrill": "Suivant",
+    "prevDrill": "Exercice précédent",
+    "lastDrill": "C’est le dernier exercice"
   },
   "drills": {
     "warmup": {
