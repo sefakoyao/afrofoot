@@ -34,17 +34,17 @@ export type SceneName = keyof typeof SCENES;
 const sceneCls = 'block h-auto w-full rounded-[26px]';
 export const Scene = ({ name }: { name: SceneName }) => <svg aria-hidden="true" viewBox="0 0 520 300" direction="ltr" className={sceneCls}>{SCENES[name]}</svg>;
 
-/** Monday to Friday with a ball on two evenings; the note under it says that the days are only an example. */
+/** Monday to Sunday with a ball on one weekday and one weekend day; the note under it says that the days are only an example. */
 export const WeekScene = ({ days }: { days: string[] }) => (
   <svg aria-hidden="true" viewBox="0 0 520 300" className={sceneCls}>
     <rect width="520" height="300" fill="#e0f4db" />
     {days.map((d, i) => (
       <g key={d}>
-        <rect x={22 + i * 98} y="70" width="84" height="160" rx="18" fill="#ffffff" stroke="#0b0b0b" strokeWidth="3" />
-        <text x={64 + i * 98} y="106" textAnchor="middle" fontWeight="900" fontSize="20" fill="#0b0b0b">{d}</text>
+        <rect x={19 + i * 70} y="70" width="62" height="160" rx="16" fill="#ffffff" stroke="#0b0b0b" strokeWidth="3" />
+        <text x={50 + i * 70} y="106" textAnchor="middle" fontWeight="900" fontSize={d.length > 4 ? 14 : 21} fill="#0b0b0b">{d}</text>
       </g>
     ))}
-    <Ball x={162} y={164} r={28} /><Ball x={358} y={164} r={28} />
+    <Ball x={120} y={164} r={25} /><Ball x={400} y={164} r={25} />
   </svg>
 );
 

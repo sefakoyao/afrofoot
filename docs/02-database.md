@@ -278,3 +278,6 @@ Release-log entry only (no schema change).
 
 ## 0138 Training ideas for admins
 - Release note only. Admins already had access to `training_plans` (0137).
+
+## 0139 Weekend in the juniors' example week
+- Release note only.

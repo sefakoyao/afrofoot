@@ -9797,6 +9797,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.155.1','fix','Training ideas for admins','Admin → Teams & events → Training ideas: admins see the page too, for every team. The saved plan shows on the page of the training (Events → the training → Edit).','2026-12-26')
 on conflict (version) do nothing;
 
+-- ===== 20260101000139_juniors_weekend.sql =====
+-- 0139 Weekend in the juniors' example week (release 0.155.2). Only the release note; re-runnable.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.155.2','content','Weekend in the juniors'' example week','Juniors page, Twice a week: the example week shows Saturday and Sunday too, with a ball on one weekday and one weekend day.','2026-12-26')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values

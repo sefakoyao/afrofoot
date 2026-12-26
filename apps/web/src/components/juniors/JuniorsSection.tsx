@@ -22,8 +22,9 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
   const n = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => t(`${prefix}${i + 1}` as never));
   const intl = LOCALE_LABELS[locale as Locale]?.intl ?? 'en-GB';
   const lively = pick(t as unknown as (k: string) => string, JUNIOR_KEYS);
-  // Monday to Friday in the page's language (1 Jan 2024 was a Monday)
-  const days = [1, 2, 3, 4, 5].map((d) => new Intl.DateTimeFormat(intl, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, d)));
+  // Monday to Sunday in the page's language (1 Jan 2024 was a Monday); Arabic reads the week from right to left
+  const days = [1, 2, 3, 4, 5, 6, 7].map((d) => new Intl.DateTimeFormat(intl, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, d)));
+  if (locale === 'ar') days.reverse();
   return (
     <>
       {preview ? <PreviewBanner locale={locale} path="/juniors" /> : null}
