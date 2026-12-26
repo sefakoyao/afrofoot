@@ -259,3 +259,9 @@ Release-log entry only (no schema change).
 - `signup_settings.invite_only` (default true) is the emergency switch: `update signup_settings set invite_only = false;` in the SQL editor opens sign-up again.
 - `signup_invite(token)` (public): the state of a link, and the name and email to fill in only while it is open.
 - `account_check(profile)` (admins): confirmations, sign-in methods, the invitation and matching tryout requests. `email_signup_invite(…)` and `decline_account(…)` (admins; only pending accounts, through `delete_account`).
+
+## 0134 Birthdays
+- `birthday_cards`: a player's own switch (`hidden`) and the guardian's yes for an under-18 (`guardian_agreed_at`, `guardian_agreed_by`). `birthday_greetings`: one per writer, player and birthday, 1–280 characters. Neither can be read or written directly; only through the functions.
+- `birthday_cards_now()`: today's cards of the signed-in person's teams this season (admins: all), and their own for a week. Returns the name and day, never the birth date. `greet_birthday()`, `delete_birthday_greeting()`, `my_birthday_card()`, `set_my_birthday_card()`.
+- Admins: `birthdays_admin(days)`, `set_birthday_guardian()`, `send_birthday_wish()` (outbox kind `birthday_wish`, once per birthday).
+- `app.queue_birthdays()` runs daily at 05:11 UTC (`afrofoot-birthdays`): emails the admins (`birthday_alert`) and deletes greetings older than 400 days. 29 February is kept on the 28th in common years.

@@ -7,6 +7,7 @@ import { isolate } from '@/lib/format';
 import { getSupabase } from '@/lib/supabase/server';
 import { loadConductStatus } from '@/lib/conduct';
 import { PlayerGuideCard } from '@/components/PlayerGuideCard';
+import { BirthdayCards } from '@/components/birthday/BirthdayCards';
 import { EditWebsite } from '@/components/content/EditWebsite';
 import { StaffReplies } from '@/components/StaffReplies';
 
@@ -55,6 +56,7 @@ export default async function CoachHome() {
         <h1 className="font-display text-2xl font-extrabold">{ta('welcome', { name: isolate(member.firstName || member.email || member.phone || '') })}</h1>
         <p className="mt-1 text-muted">{t('lead')}</p>
       </section>
+      <BirthdayCards />
       <EditWebsite />
 
       {conduct?.version && !conduct.agreedAt ? (
