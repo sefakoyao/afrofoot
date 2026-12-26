@@ -54,6 +54,7 @@ const KEYS = {
     ok: ['s_settingsSaved', 's_posted', 's_retrying', 's_cancelled', 's_marked', 's_removed', 's_removedUnpublished', 's_liveWaiting'],
     err: ['s_link', 's_manualNotReady', 's_invalid', 's_error', 's_notAllowed', 's_noService', 's_failed', 's_busy', 's_removeFailed', 's_removeConfirm'],
   },
+  train: { ok: ['p_saved', 'p_removed'], err: ['p_invalid', 'p_notYours', 'p_error'] },
   bday: { ok: ['b_sent', 'b_guardian'], err: ['b_error', 'b_text', 'b_already', 'b_noEmail'] },
   acc: { ok: ['i_created', 'i_emailed', 'i_renewed', 'i_cancelled'], err: ['i_error', 'i_name', 'i_email', 'i_hasAccount', 'i_gone', 'i_noEmail'] },
   req: {

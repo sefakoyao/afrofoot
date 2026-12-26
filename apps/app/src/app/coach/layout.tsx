@@ -14,7 +14,7 @@ import { getSupabase } from '@/lib/supabase/server';
 
 /**
  * Coach area menu: Overview; "My teams" (one entry per team the coach is assigned to this season); "Teams & events"
- * (events, saved places, line-ups, tasks, shirt numbers, opponents, Palloliitto players, for the coach's teams: components/staff);
+ * (events, training ideas, saved places, line-ups, tasks, shirt numbers, opponents, Palloliitto players, for the coach's teams: components/staff);
  * tryout requests and enrolments, read only); "Website" (Matchday poster); Code of Conduct. Grouped sections open and close (components/AreaNav).
  */
 export default async function Layout({ children }: { children: ReactNode }) {
@@ -34,11 +34,12 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const tperm = await getTranslations('perm');
   const tplc = await getTranslations('places');
   // Overview, then the coach's teams grouped under "My teams", then the Code of Conduct
-  const tsq = await getTranslations('squad');
+  const [tsq, tt] = await Promise.all([getTranslations('squad'), getTranslations('train')]);
   const nav: NavItem[] = [
     { href: '/coach', label: t('navHome'), icon: 'home' },
     ...teams.map((x): NavItem => ({ href: `/coach/teams/${x.id}`, label: x.name, group: t('navMyTeams'), icon: 'team', groupIcon: 'users' })),
     { href: '/coach/events', label: ta('navEvents'), group: tev, icon: 'calendar', groupIcon: 'ball' },
+    { href: '/coach/training', label: tt('nav'), group: tev, icon: 'whistle' },
     { href: '/coach/places', label: tplc('nav'), group: tev, icon: 'pin' },
     { href: '/coach/lineups', label: tl('nav'), group: tev, icon: 'lineup' },
     { href: '/coach/squad', label: tsq('nav'), group: tev, icon: 'lineup' },

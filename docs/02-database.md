@@ -271,3 +271,7 @@ Release-log entry only (no schema change).
 
 ## 0136 Page texts order
 - Release note only. The order and parts of a page come from `packages/i18n/src/site-order.json` (`pnpm texts:order`, reads the built website), combined with the code by `pnpm texts:pages`.
+
+## 0137 Training plans
+- `training_plans`: one plan per training session (`theme`, `players` 6–30, `parts` = 1–8 × `{id, min}`, minutes in steps of 5). Goes with the session. The team's coaches and admins read and write (RLS); players do not see it.
+- `parts[].id` names an exercise in `apps/app/src/lib/drills.ts` (positions of players and ball) with its texts in the i18n namespace `drills`. The app leaves out ids it does not know. `app.valid_plan_parts(jsonb)` checks the shape.

@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Training ideas for coaches (branch claude/training-planner, release 0.155.0, migration 0137)
+- Coach area → Training ideas: eight themes (high pressing, keep the ball, score goals, free kicks, counter-attack, defend together, corners, build from the back) with three exercises each, in all four languages.
+- A theme gives a full training: warm-up, exercise, game with the theme, free game, cool-down. It fits the length of the training and the number of players (starts from who said yes) and says how many groups to make and how big the area is.
+- Moving drawings: each arrow grows in the direction of the run or the pass, then players and ball follow it, step by step with one short text. Pause, choose a step, or read it still when the device asks for less motion.
+- The coach changes minutes, swaps, adds, moves and removes parts, and saves the plan to an upcoming training. The training page shows it. Only the coaches of the team and admins can read it.
+- Our own exercises and drawings, with a link to the FIFA Training Centre.
 ## Unreleased – Shorter "Info for parents" (branch claude/parents-info-lead, release 0.154.1)
 - The line under "Info for parents" is gone, on the junior page and on the page for parents. The boxes and buttons below already say what is there.
 
