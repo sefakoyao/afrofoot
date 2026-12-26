@@ -9,6 +9,8 @@ import { StaffReplies } from '@/components/StaffReplies';
 import { myTeams } from '@/lib/coach';
 import { PlayerGuideCard } from '@/components/PlayerGuideCard';
 import { LeagueSyncCard } from '@/components/admin/LeagueSyncCard';
+import { BirthdayCards } from '@/components/birthday/BirthdayCards';
+import { birthdayDay, loadBirthdays } from '@/lib/birthdays';
 import { NavIcon, type NavIconName } from '@/components/NavIcon';
 import { newRequestCount } from '@/lib/requests';
 import { helsinkiToday } from '@/lib/time';
@@ -70,6 +72,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     { href: '/admin/events', icon: 'calendar', label: ta('qaEvent') }, { href: '/admin/invoices', icon: 'receipt', label: ta('qaInvoice') },
     { href: '/admin/contracts', icon: 'contract', label: ta('qaContract') }, { href: '/admin/content/poster', icon: 'image', label: ta('qaPoster') },
   ];
+  // the next birthdays (0134): two weeks ahead; none before that migration
+  const [tb, bday] = await Promise.all([getTranslations('bday'), birthdayDay()]);
+  const birthdays = ((supabase ? await loadBirthdays(supabase, 14) : null) ?? []).filter((b) => b.on_date >= today);
   const staffTeams = supabase ? await myTeams(supabase, member.id) : [];
   const TONE = { ink: 'bg-ink-950 text-white border-ink-950', plain: 'bg-raised text-fg border-line', green: 'bg-accent text-on-accent border-accent' } as const;
   return (
@@ -90,6 +95,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         ))}
       </section>
 
+      <BirthdayCards />
       {supabase ? <StaffReplies db={supabase} profileId={member.id} teams={staffTeams} clubWide /> : null}
 
       <section aria-labelledby="todo-h" className="grid gap-2" data-admin-todo>
@@ -108,6 +114,23 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           </ul>
         ) : <p className="rounded-card border border-line bg-raised p-4 text-muted" data-todo-none>{ta('todoNone')}</p>}
       </section>
+
+      {birthdays.length ? (
+        <section aria-labelledby="bday-h" className="grid gap-2" data-admin-birthdays>
+          <h2 id="bday-h" className="font-display text-lg font-extrabold">{tb('homeTitle')}</h2>
+          <ul className="overflow-hidden rounded-card border border-line bg-raised">
+            {birthdays.map((b) => (
+              <li key={b.player_id} className="border-b border-line last:border-0">
+                <Link href={`/admin/birthdays#b-${b.player_id}`} className="flex items-center gap-3 p-3.5 hover:bg-accent/5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold text-ink-950"><NavIcon name="cake" className="size-5" /></span>
+                  <span className="grid min-w-0 flex-1 leading-tight"><span className="font-bold">{isolate(b.name)}</span><span className="text-sm text-muted">{b.on_date === today ? (b.wished_at ? tb('todaySent') : tb('todaySend')) : bday(b.on_date)}</span></span>
+                  <span aria-hidden className="rtl-flip text-xl text-muted">›</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="qa-h" className="grid gap-2">
         <h2 id="qa-h" className="font-display text-lg font-extrabold">{ta('qaTitle')}</h2>

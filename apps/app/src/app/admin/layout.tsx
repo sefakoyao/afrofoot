@@ -18,6 +18,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   // pairs of accounts sharing an email or phone (migration 0065: Merge accounts)
   const duplicates = supabase ? ((await supabase.rpc('duplicate_accounts')).data as unknown[] | null)?.length ?? 0 : 0;
   const tg = await getTranslations('merge');
+  const tbd = await getTranslations('bday');
   const tacc = await getTranslations('acc');
   const tp = await getTranslations('perm');
   const tpl = await getTranslations('places');
@@ -37,6 +38,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     { href: '/admin/members/players', label: tg('navPlayerRecords'), group: people, icon: 'users' },
     { href: '/admin/palloliitto', label: tf('nav'), group: people, icon: 'link' },
     { href: '/admin/juniors', label: tji('nav'), badge: juniors, group: people, icon: 'star' },
+    { href: '/admin/birthdays', label: tbd('adminTitle'), group: people, icon: 'cake' },
     { href: '/admin/contracts', label: t('navContracts'), badge: toCountersign, group: people, icon: 'contract' },
     { href: '/admin/teams', label: t('navTeams'), group: teamsGroup, icon: 'team', groupIcon: 'ball' },
     { href: '/admin/events', label: t('navEvents'), group: teamsGroup, icon: 'calendar' },

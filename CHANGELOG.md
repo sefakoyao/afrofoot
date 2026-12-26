@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Birthdays (branch claude/birthdays, release 0.152.0, migration 0134)
+- Admins get an email on the morning of a player's birthday. Admin → People → Birthdays: a ready message in the player's language to edit and send by email (once per birthday) or WhatsApp, and the next 90 days. The admin home page lists the next two weeks.
+- On the day, teammates, coaches and admins see a birthday card on their home page and can write one short greeting each, which the whole team reads. The birthday player reads them for a week.
+- The card never shows the age or birth year. Players turn it off in My profile. For under-18s it stays off until an admin notes that a parent or guardian agrees. The writer, the birthday player and admins can delete a greeting; all are deleted after 400 days.
+- The birth date question and the privacy policy explain this use.
+
 ## Unreleased – Accounts by invitation only (branch claude/invite-only-signup, release 0.151.0, migration 0133)
 - A new account needs a personal sign-up link from an admin. The link works once, for 14 days. The database refuses every other new account, also through Google, Facebook or Supabase's own sign-up address. Members who already have an account sign in as before.
 - Admin → People → Invitations: make a link for a player, a coach or a helper, copy it, send it by WhatsApp or email in the person's language, renew it or cancel it.
