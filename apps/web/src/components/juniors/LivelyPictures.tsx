@@ -63,7 +63,7 @@ const PICTURES = {
     <path className="jr-puff" d="M92 34l-2-10M102 36l5-9M82 37l-6-7" {...line} />
   </>,
   friends: <>
-    <g className="jr-hop"><Head x={26} y={38} skin="#5b3a29" hair="braids" shirt="#edf70f" /></g><g className="jr-hop" style={wait(0.25)}><Head x={94} y={38} skin="#f1c9a5" hair="pony" shirt="#3daf2c" /></g>
+    <g className="jr-hop"><Head x={26} y={38} skin="#5b3a29" hair="braids" shirt="#edf70f" /></g><g className="jr-hop" style={wait(0.25)}><Head x={94} y={38} skin="#f1c9a5" hair="short" shirt="#3daf2c" /></g>
     <path className="jr-puff" style={wait(0.3)} d="M60 56C44 44 44 32 52 31c5 0 7 3 8 6 1-3 3-6 8-6 8 1 8 13-8 25z" fill="#ff8a1f" {...line} strokeWidth={2.5} />
   </>,
   goal: <>

@@ -62,7 +62,7 @@ export function JuniorWhy({ facts, cheer }: { facts: { value: string; text: stri
   );
 }
 
-/** "Girls and boys play together" (release 0.129.0): a girl and a boy pass the ball to each other at every tap. */
+/** For girls and boys (release 0.129.0; no heading since 0.148.1): a girl and a boy pass the ball to each other at every tap. */
 export function JuniorTogether({ points, pass }: { points: { title: string; text: string; icon: ReactNode }[]; pass: string }) {
   const [passes, setPasses] = useState(0);
   const right = passes % 2 === 1;

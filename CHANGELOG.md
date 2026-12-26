@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Simpler juniors page (branch claude/junior-page-simpler, release 0.148.1, migration 0129)
+- Top of the page: title, one line, start and one button. The paragraph and the "Free trial sessions" button are gone (the trials are still under "How it starts").
+- "Ages 6–9": the three groups with their birth years; no game formats and no birth year buttons (the interest form shows the child's group).
+- "Football for girls and boys": the heading and its paragraph are gone, the four points stay. "Bring a friend" is for every child, also in the picture.
+- The tag "Plan for 2027 – details may still change" is gone from both junior pages.
+
 ## Unreleased – Page texts for the communications people (branch claude/text-editor-access, release 0.148.0, migration 0128)
 - The communications people (Admin → Website → Suggestions → Communications people) have "Page texts" in their Website pages (`/content/texts`): every text of the website, in the four languages, with search, reset, history and undo. Same component as the admins' page (`PageTexts`).
 - `requirePublisher` guards the actions: admins with their authenticator code, or a communications person. The database already checked the same (`app.can_publish`).
