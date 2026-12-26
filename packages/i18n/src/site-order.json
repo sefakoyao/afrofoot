@@ -1,0 +1,1317 @@
+{
+  "layout": [
+    {
+      "path": "/",
+      "part": "menu",
+      "title": null,
+      "keys": [
+        "site.mn_home",
+        "site.mn_teams",
+        "site.au_m",
+        "site.md_men",
+        "site.au_w",
+        "site.md_women",
+        "site.au_j",
+        "site.md_juniors",
+        "site.btn_tr",
+        "site.mn_matches",
+        "site.n_cal",
+        "site.md_cal",
+        "site.mi_results",
+        "site.md_res",
+        "site.join",
+        "site.mn_club",
+        "site.n_news",
+        "site.md_news",
+        "site.n_staff",
+        "site.md_staff",
+        "site.mi_sp",
+        "site.md_sp",
+        "site.n_contact",
+        "site.md_contact",
+        "site.partner",
+        "site.mn_join",
+        "site.au_join",
+        "site.md_join",
+        "site.mi_try",
+        "site.md_try",
+        "site.mi_fees",
+        "site.md_fees",
+        "site.mi_pay",
+        "site.md_pay",
+        "site.tile2b",
+        "nav.language",
+        "site.mn_menu"
+      ]
+    },
+    {
+      "path": "/",
+      "part": "footer",
+      "title": null,
+      "keys": [
+        "site.h1a",
+        "site.h1b",
+        "site.h1c",
+        "site.fifa_id",
+        "site.ft_c",
+        "site.n_sp",
+        "site.n_join",
+        "site.n_mem",
+        "site.ft_rights",
+        "site.ft_crafted",
+        "site.ft_priv",
+        "site.ft_version"
+      ]
+    }
+  ],
+  "home": [
+    {
+      "path": "/",
+      "title": "site.h1a",
+      "keys": [
+        "site.hero_photo_alt",
+        "site.since",
+        "site.h1a",
+        "site.h1b",
+        "site.h1c",
+        "site.join",
+        "site.partner",
+        "site.btn_tr",
+        "site.players",
+        "site.nations",
+        "site.founded",
+        "site.hs_k2",
+        "site.cal",
+        "site.hs_k3",
+        "site.md_details",
+        "site.stand",
+        "site.hs_k4"
+      ]
+    },
+    {
+      "path": "/",
+      "title": "site.n3",
+      "keys": [
+        "site.n3",
+        "site.n3b",
+        "site.hs_prev",
+        "site.hs_pause",
+        "site.hs_next"
+      ]
+    },
+    {
+      "path": "/",
+      "title": "site.promo_h",
+      "keys": [
+        "site.promo_h",
+        "site.promo_p"
+      ]
+    },
+    {
+      "path": "/",
+      "title": "site.next",
+      "keys": [
+        "site.next",
+        "site.match",
+        "site.sp_main_y",
+        "site.sp_visit_name",
+        "site.sp_visit"
+      ]
+    },
+    {
+      "path": "/",
+      "title": "site.afro",
+      "keys": [
+        "site.afro",
+        "site.newsw",
+        "site.allnews",
+        "site.news_latest",
+        "site.readmore"
+      ]
+    },
+    {
+      "path": "/",
+      "title": "site.tile2",
+      "keys": [
+        "site.gi_k",
+        "site.tile2",
+        "site.tile2p",
+        "site.tile2b",
+        "site.tile3",
+        "site.tile3p",
+        "site.tile3b"
+      ]
+    },
+    {
+      "path": "/",
+      "title": "site.stand",
+      "keys": [
+        "site.sync_fed",
+        "site.st_full",
+        "site.tb_pos",
+        "site.st_group",
+        "site.st_points",
+        "site.st_record",
+        "site.tb_form",
+        "site.res_win",
+        "site.res_w",
+        "site.res_draw",
+        "site.res_d",
+        "site.res_loss",
+        "site.res_l",
+        "site.tb_last",
+        "site.tb_top",
+        "site.tb_topSeason",
+        "site.st_season",
+        "site.th_team",
+        "site.th_p",
+        "site.th_w",
+        "site.th_d",
+        "site.th_l",
+        "site.th_goals",
+        "site.th_pts",
+        "site.st_all",
+        "site.res_h"
+      ]
+    },
+    {
+      "path": "/",
+      "title": "site.faq_h",
+      "keys": [
+        "site.faq_h",
+        "site.faq1q",
+        "site.faq1a",
+        "site.faq2q",
+        "site.faq2a",
+        "site.faq3q",
+        "site.faq3a"
+      ]
+    },
+    {
+      "path": "/",
+      "title": "site.ourp",
+      "keys": [
+        "site.ourp",
+        "site.partners",
+        "site.sp_all"
+      ]
+    },
+    {
+      "path": "/",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.seo_home_title",
+        "site.seo_home"
+      ]
+    }
+  ],
+  "juniors": [
+    {
+      "path": "/juniors",
+      "title": "site.jr_kidH",
+      "keys": [
+        "site.jr_tag",
+        "site.jr_kidH",
+        "site.jr_h",
+        "site.jr_start",
+        "site.jr_cta1"
+      ]
+    },
+    {
+      "path": "/juniors",
+      "title": "site.au_j",
+      "keys": [
+        "site.au_j",
+        "site.jr_pi_h"
+      ]
+    },
+    {
+      "path": "/juniors",
+      "title": "site.jr_factsH",
+      "keys": [
+        "site.jr_factsH",
+        "site.jr_gl_tap",
+        "site.jr_f_age",
+        "site.jr_f_where",
+        "site.jr_f_when",
+        "site.jr_f_fee",
+        "site.jr_f_lang",
+        "site.jr_f_age_v",
+        "site.jr_grp1",
+        "site.jr_grp1_b",
+        "site.jr_grp2",
+        "site.jr_grp2_b",
+        "site.jr_grp3",
+        "site.jr_grp3_b",
+        "site.jr_f_where_v",
+        "site.jr_gl_winter",
+        "site.jr_gl_summer",
+        "site.jr_gl_hall",
+        "site.jr_gl_week",
+        "site.jr_f_when_v",
+        "site.jr_f_fee_v",
+        "site.jr_gl_feeQ",
+        "site.jr_gl_child1",
+        "site.jr_gl_child2",
+        "site.jr_gl_fee1",
+        "site.jr_kitFee",
+        "site.jr_f_lang_v"
+      ]
+    },
+    {
+      "path": "/juniors",
+      "title": "site.jr_whyH",
+      "keys": [
+        "site.jr_whyH",
+        "site.jr_whyLead",
+        "site.jr_cheer",
+        "site.jr_s1",
+        "site.jr_s2",
+        "site.jr_s3",
+        "site.jr_s4"
+      ]
+    },
+    {
+      "path": "/juniors",
+      "title": "site.jr_gb1",
+      "keys": [
+        "site.jr_st_pass",
+        "site.jr_gb1",
+        "site.jr_gb1_v",
+        "site.jr_gb2",
+        "site.jr_gb2_v",
+        "site.jr_gb3",
+        "site.jr_gb3_v",
+        "site.jr_gb4",
+        "site.jr_gb4_v"
+      ]
+    },
+    {
+      "path": "/juniors",
+      "title": "site.jr_safeH",
+      "keys": [
+        "site.jr_safeH",
+        "site.jr_safeLead",
+        "site.jr_safe1",
+        "site.jr_safe2",
+        "site.jr_safe3",
+        "site.jr_safe4",
+        "site.jr_safe5",
+        "site.jr_safeLink"
+      ]
+    },
+    {
+      "path": "/juniors",
+      "title": "site.jr_stepsH",
+      "keys": [
+        "site.jr_stepsH",
+        "site.jr_st_lead",
+        "site.jr_step1_s",
+        "site.jr_step2_s",
+        "site.jr_step3_s",
+        "site.jr_step4_s",
+        "site.jr_step1",
+        "site.jr_step1_v",
+        "site.jr_step2",
+        "site.jr_step2_v",
+        "site.jr_step3",
+        "site.jr_step3_v",
+        "site.jr_step4",
+        "site.jr_step4_v"
+      ]
+    },
+    {
+      "path": "/juniors",
+      "title": "site.jr_regH",
+      "keys": [
+        "site.jr_regTag",
+        "site.jr_regH",
+        "site.jr_regLead",
+        "site.jr_reg1",
+        "site.jr_reg2",
+        "site.jr_reg3",
+        "site.ji_shirt",
+        "site.ji_done_h",
+        "site.ji_more",
+        "site.ji_more_h",
+        "site.ji_s1",
+        "site.ji_cname",
+        "site.ji_year",
+        "site.ji_gender",
+        "site.ji_g_girl",
+        "site.ji_g_boy",
+        "site.ji_g_none",
+        "site.ji_s2",
+        "site.ji_gname",
+        "site.tr_email",
+        "site.tr_phone",
+        "site.ph_hint",
+        "site.ji_lang",
+        "site.ji_l_fi",
+        "site.ji_l_en",
+        "site.ji_l_fr",
+        "site.ji_l_ar",
+        "site.ji_s3",
+        "site.ji_trial",
+        "site.ji_help",
+        "site.ji_msg",
+        "site.ji_privacy",
+        "site.priv_read",
+        "site.rc_unavailable",
+        "site.en_next"
+      ]
+    },
+    {
+      "path": "/juniors",
+      "title": "site.jr_pi_h",
+      "keys": [
+        "site.jr_pi_lead",
+        "site.jr_kitH",
+        "site.jr_tk_h",
+        "site.jr_sfH",
+        "site.jr_faqH",
+        "site.jr_helpH"
+      ]
+    },
+    {
+      "path": "/juniors",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.seo_juniors"
+      ]
+    },
+    {
+      "path": "/juniors/parents",
+      "title": "site.jr_kitH",
+      "keys": [
+        "site.jr_kitLead",
+        "site.jr_kit_count",
+        "site.jr_kit_club",
+        "site.jr_kit1",
+        "site.jr_kit1_v",
+        "site.jr_kit6",
+        "site.jr_kit6_v",
+        "site.jr_kit3",
+        "site.jr_kit3_v",
+        "site.jr_kit_shop",
+        "site.jr_kit2",
+        "site.jr_kit2_v",
+        "site.jr_kit4",
+        "site.jr_kit4_v",
+        "site.jr_kit5",
+        "site.jr_kit5_v"
+      ]
+    },
+    {
+      "path": "/juniors/parents",
+      "title": "site.jr_tk_h",
+      "keys": [
+        "site.jr_tk_lead",
+        "site.jr_tk_name",
+        "site.jr_tk_ph",
+        "site.jr_tk_hint",
+        "site.jr_tk_back",
+        "site.jr_tk_home",
+        "site.jr_tk_sf",
+        "site.jr_tk_pick",
+        "site.jr_tk_away",
+        "site.jr_tk_kh",
+        "site.jr_tk_ka",
+        "site.jr_tk_note"
+      ]
+    },
+    {
+      "path": "/juniors/parents",
+      "title": "site.jr_sfH",
+      "keys": [
+        "site.jr_sfLead",
+        "site.jr_sf_btn",
+        "site.jr_sf1",
+        "site.jr_sf1_v",
+        "site.jr_sf2",
+        "site.jr_sf2_v",
+        "site.jr_sf3",
+        "site.jr_sf3_v",
+        "site.jr_sf4",
+        "site.jr_sf4_v",
+        "site.jr_sfLink"
+      ]
+    },
+    {
+      "path": "/juniors/parents",
+      "title": "site.jr_faqH",
+      "keys": [
+        "site.jr_q1",
+        "site.jr_a1",
+        "site.jr_q2",
+        "site.jr_a2",
+        "site.jr_q3",
+        "site.jr_a3",
+        "site.jr_q4",
+        "site.jr_a4",
+        "site.jr_q5",
+        "site.jr_a5",
+        "site.jr_q6",
+        "site.jr_a6",
+        "site.jr_q7",
+        "site.jr_a7",
+        "site.jr_q8",
+        "site.jr_a8"
+      ]
+    },
+    {
+      "path": "/juniors/parents",
+      "title": "site.jr_helpH",
+      "keys": [
+        "site.jr_helpLead",
+        "site.jr_r1",
+        "site.jr_r2",
+        "site.jr_r3",
+        "site.jr_r4",
+        "site.jr_v1",
+        "site.jr_v1_v",
+        "site.jr_v2",
+        "site.jr_v2_v",
+        "site.jr_v3",
+        "site.jr_v3_v",
+        "site.jr_v4",
+        "site.jr_v4_v",
+        "site.jr_c1",
+        "site.jr_contact"
+      ]
+    },
+    {
+      "path": "/juniors/parents",
+      "title": "site.jr_regH",
+      "keys": [
+        "site.jr_ask"
+      ]
+    },
+    {
+      "path": "/juniors/parents",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.seo_jr_parents"
+      ]
+    }
+  ],
+  "membership": [
+    {
+      "path": "/membership",
+      "title": "site.n_mem",
+      "keys": [
+        "site.n_mem",
+        "site.pm_lead"
+      ]
+    },
+    {
+      "path": "/membership",
+      "title": "site.per_m",
+      "keys": [
+        "site.per_m",
+        "site.pm_u_m",
+        "site.pm_sub_m",
+        "site.n_enrol",
+        "site.per_q",
+        "site.pm_u_q",
+        "site.pm_sub_q",
+        "site.per_y",
+        "site.pm_u_y",
+        "site.pm_sub_y"
+      ]
+    },
+    {
+      "path": "/membership",
+      "title": "site.pm_incl_h",
+      "keys": [
+        "site.pm_incl_h",
+        "site.pm_i1",
+        "site.pm_i2",
+        "site.pm_i3",
+        "site.pm_i4",
+        "site.pm_i5",
+        "site.pm_no_h",
+        "site.pm_x1",
+        "site.pm_x2"
+      ]
+    },
+    {
+      "path": "/membership",
+      "title": "site.fd_h",
+      "keys": [
+        "site.fd_h",
+        "site.fd_note",
+        "site.fd_lead",
+        "site.fd_age",
+        "site.fd_a1",
+        "site.fd_a2",
+        "site.fd_a3",
+        "site.fd_a4",
+        "site.fd_lic",
+        "site.fd_b2",
+        "site.fd_ins",
+        "site.fd_yr",
+        "site.fdr_0911",
+        "site.fd_conf",
+        "site.fdr_oth",
+        "site.fd_seelist",
+        "site.fd_ver",
+        "site.fd_tbl_note",
+        "site.fd_o5",
+        "site.fd_o1",
+        "site.fd_o2",
+        "site.fd_o3",
+        "site.fd_o4",
+        "site.fd_link"
+      ]
+    },
+    {
+      "path": "/membership",
+      "title": "site.pm_pay_h",
+      "keys": [
+        "site.pm_pay_h",
+        "site.m_mp",
+        "site.pm_mp_d",
+        "site.m_wire",
+        "site.pm_wire_d",
+        "site.pay_pt",
+        "site.pay_help",
+        "site.m_inv",
+        "site.pay_inv_d",
+        "site.pay_inv_btn"
+      ]
+    },
+    {
+      "path": "/membership",
+      "title": "site.inv_h",
+      "keys": [
+        "site.inv_h",
+        "site.inv_lead",
+        "site.inv_plan",
+        "site.inv_o_m",
+        "site.inv_o_q",
+        "site.inv_o_y",
+        "site.ct_name",
+        "site.tr_email",
+        "site.inv_phone",
+        "site.ph_hint",
+        "site.inv_player",
+        "site.inv_addr",
+        "site.inv_zip",
+        "site.inv_city",
+        "site.inv_ref",
+        "site.inv_consent",
+        "site.inv_send",
+        "site.pm_note"
+      ]
+    },
+    {
+      "path": "/membership",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.seo_mem"
+      ]
+    }
+  ],
+  "join": [
+    {
+      "path": "/join",
+      "title": "site.join",
+      "keys": [
+        "site.join",
+        "site.jn_lead"
+      ]
+    },
+    {
+      "path": "/join",
+      "title": "site.jn1_t",
+      "keys": [
+        "site.jn_step",
+        "site.jn1_t",
+        "site.jn1_p",
+        "site.btn_tr",
+        "site.jn2_t",
+        "site.jn2_p",
+        "site.n_enrol",
+        "site.jn3_t",
+        "site.jn3_p",
+        "site.jn_see"
+      ]
+    },
+    {
+      "path": "/join",
+      "title": "site.tr_h",
+      "keys": [
+        "site.tr_h",
+        "site.tr_lead",
+        "site.acc_open",
+        "site.acc_close",
+        "site.tr_dates_h",
+        "site.tr_date_left",
+        "site.tr_date",
+        "site.tr_date_any",
+        "site.tr_first",
+        "site.tr_last",
+        "site.tr_dob",
+        "site.dp_open",
+        "site.tr_pos",
+        "site.none",
+        "site.position_gk",
+        "site.position_df",
+        "site.position_mf",
+        "site.position_fw",
+        "site.tr_prev",
+        "site.tr_url",
+        "site.tr_url_h",
+        "site.tr_email",
+        "site.tr_phone",
+        "site.ph_hint",
+        "site.tr_g",
+        "site.tr_gn",
+        "site.tr_gp",
+        "site.tr_msg",
+        "site.tr_visa_h",
+        "site.tr_visa",
+        "site.tr_fi",
+        "site.tr_consent",
+        "site.priv_read",
+        "site.tr_send"
+      ]
+    },
+    {
+      "path": "/join",
+      "title": "site.en_h",
+      "keys": [
+        "site.en_h",
+        "site.en_lead",
+        "site.en_step",
+        "site.en_s1",
+        "site.en_s2",
+        "site.en_s3",
+        "site.en_s4",
+        "site.en_nat",
+        "site.en_addr",
+        "site.en_city",
+        "site.en_plan",
+        "site.per_m",
+        "site.per_q",
+        "site.per_y",
+        "site.pay_method",
+        "site.m_mp",
+        "site.m_wire",
+        "site.m_inv",
+        "site.en_terms",
+        "site.en_priv",
+        "site.en_photo",
+        "site.en_pub",
+        "site.tr_req",
+        "site.en_next"
+      ]
+    },
+    {
+      "path": "/join",
+      "title": "site.faq_h",
+      "keys": [
+        "site.faq_h",
+        "site.faq1q",
+        "site.faq1a",
+        "site.faq2q",
+        "site.faq2a",
+        "site.faq3q",
+        "site.faq3a"
+      ]
+    },
+    {
+      "path": "/join",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.seo_join"
+      ]
+    }
+  ],
+  "team": [
+    {
+      "path": "/team",
+      "title": "site.tm_men",
+      "keys": [
+        "site.n_team",
+        "site.tb_men",
+        "site.tb_women",
+        "site.tb_soon",
+        "site.tb_juniors",
+        "site.tm_men",
+        "site.st_group"
+      ]
+    },
+    {
+      "path": "/team",
+      "title": "site.tb_pos",
+      "keys": [
+        "site.tb_pos",
+        "site.tb_points",
+        "site.tb_form",
+        "site.res_win",
+        "site.res_w",
+        "site.res_draw",
+        "site.res_d",
+        "site.res_loss",
+        "site.res_l",
+        "site.tb_last",
+        "site.tb_top",
+        "site.tb_topSeason",
+        "site.tb_hon",
+        "site.tb_awards"
+      ]
+    },
+    {
+      "path": "/team",
+      "title": "site.stand",
+      "keys": [
+        "site.stand",
+        "site.st_season",
+        "site.th_team",
+        "site.th_p",
+        "site.th_w",
+        "site.th_d",
+        "site.th_l",
+        "site.th_goals",
+        "site.th_pts",
+        "site.sync_fed",
+        "site.res_h",
+        "site.ts_season_h",
+        "site.ts_season_sub",
+        "site.ts_games",
+        "site.ts_years",
+        "site.ts_goals",
+        "site.ts_former",
+        "site.ts_h",
+        "site.ts_sub"
+      ]
+    },
+    {
+      "path": "/team",
+      "title": "site.sq_h",
+      "keys": [
+        "site.sq_h",
+        "site.sq_hint",
+        "site.sq_games",
+        "site.sq_goals",
+        "site.sq_assists",
+        "site.sq_minutes",
+        "site.sq_gpg",
+        "site.sq_season",
+        "site.sq_more",
+        "site.sq_source"
+      ]
+    },
+    {
+      "path": "/team",
+      "title": "site.aw_title",
+      "keys": [
+        "site.aw_title",
+        "site.aw_by"
+      ]
+    },
+    {
+      "path": "/team",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.seo_team"
+      ]
+    }
+  ],
+  "women": [
+    {
+      "path": "/women",
+      "title": "site.w_h",
+      "keys": [
+        "site.w_h",
+        "site.upc",
+        "site.tp_lead_w"
+      ]
+    },
+    {
+      "path": "/women",
+      "title": "site.tp_det",
+      "keys": [
+        "site.tp_det",
+        "site.tp_sample",
+        "site.tp_age",
+        "site.tp_age_w",
+        "site.tp_tr",
+        "site.tp_tr_w",
+        "site.tp_ven",
+        "site.tp_ven_v",
+        "site.tp_coach",
+        "site.tp_coach_v",
+        "site.tp_start",
+        "site.tp_start_v",
+        "site.tp_contact",
+        "site.tp_cta",
+        "site.tp_back"
+      ]
+    },
+    {
+      "path": "/women",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.au_w",
+        "site.seo_women"
+      ]
+    }
+  ],
+  "calendar": [
+    {
+      "path": "/calendar",
+      "title": "site.cal_h",
+      "keys": [
+        "site.cal_h",
+        "site.cal_lead"
+      ]
+    },
+    {
+      "path": "/calendar",
+      "title": "site.es_open_h",
+      "keys": [
+        "site.es_open_h",
+        "events.kind_tryout",
+        "site.es_left",
+        "site.es_apply",
+        "events.kind_social",
+        "site.es_signup"
+      ]
+    },
+    {
+      "path": "/calendar",
+      "title": "site.cal_filter",
+      "keys": [
+        "site.cal_filter",
+        "site.cal_all",
+        "site.cal_games",
+        "site.cal_training",
+        "site.cal_events",
+        "site.ev_practice",
+        "site.route_g",
+        "site.cal_newTab",
+        "site.ev_game",
+        "site.cal_postponed",
+        "site.ev_friendly"
+      ]
+    },
+    {
+      "path": "/calendar",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.seo_cal"
+      ]
+    },
+    {
+      "path": "/calendar/…",
+      "title": "site.es_h",
+      "keys": [
+        "site.es_closes",
+        "site.es_h",
+        "site.es_first",
+        "site.es_last",
+        "site.es_email",
+        "site.es_phone",
+        "site.ph_hint",
+        "site.es_note",
+        "site.rc_unavailable",
+        "site.es_send"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "path": "/results/…",
+      "title": "site.md_watchTitle",
+      "keys": [
+        "site.md_back",
+        "site.md_ht",
+        "site.md_watchTitle",
+        "site.md_liveVeo",
+        "site.md_watchOnVeo",
+        "site.cal_newTab"
+      ]
+    },
+    {
+      "path": "/results/…",
+      "title": "site.md_timeline",
+      "keys": [
+        "site.md_timeline",
+        "site.md_goal",
+        "site.md_yellow",
+        "site.md_red"
+      ]
+    },
+    {
+      "path": "/results/…",
+      "title": "site.md_facts",
+      "keys": [
+        "site.md_facts",
+        "site.md_kickoff",
+        "site.md_venue",
+        "site.md_map",
+        "site.md_attendance",
+        "site.md_spectators",
+        "site.md_competition",
+        "site.md_source"
+      ]
+    },
+    {
+      "path": "/results/…",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.md_desc"
+      ]
+    }
+  ],
+  "news": [
+    {
+      "path": "/news",
+      "title": "site.n_news",
+      "keys": [
+        "site.n_news",
+        "site.news_latest",
+        "site.readmore"
+      ]
+    },
+    {
+      "path": "/news",
+      "title": "site.news_more",
+      "keys": [
+        "site.news_more",
+        "site.news_pages",
+        "site.news_page",
+        "site.news_next"
+      ]
+    },
+    {
+      "path": "/news",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.seo_news"
+      ]
+    },
+    {
+      "path": "/news/…",
+      "title": "site.allnews",
+      "keys": [
+        "site.allnews"
+      ]
+    }
+  ],
+  "sponsors": [
+    {
+      "path": "/sponsors",
+      "title": "site.n_sp",
+      "keys": [
+        "site.n_sp",
+        "site.sp_lead"
+      ]
+    },
+    {
+      "path": "/sponsors",
+      "title": "site.sp_cur",
+      "keys": [
+        "site.sp_cur",
+        "site.sp_visit_name",
+        "site.sp_main_y",
+        "site.sp_visit",
+        "site.montel_deal_alt",
+        "site.n1",
+        "site.sp_part"
+      ]
+    },
+    {
+      "path": "/sponsors",
+      "title": "site.sp_how",
+      "keys": [
+        "site.sp_how",
+        "site.sp_how_lead",
+        "site.pk1",
+        "site.pk1s",
+        "site.pk1a",
+        "site.pk1b",
+        "site.pk1c",
+        "site.pk1d",
+        "site.pk_price",
+        "site.pk2",
+        "site.pk2s",
+        "site.pk2a",
+        "site.pk2b",
+        "site.pk2c",
+        "site.pk3",
+        "site.pk3s",
+        "site.pk3a",
+        "site.pk3b",
+        "site.pk4",
+        "site.pk4s",
+        "site.pk4a"
+      ]
+    },
+    {
+      "path": "/sponsors",
+      "title": "site.sp_s1",
+      "keys": [
+        "site.sp_s1",
+        "site.sp_s1p",
+        "site.sp_s2",
+        "site.sp_s2p",
+        "site.sp_s3",
+        "site.sp_s3p"
+      ]
+    },
+    {
+      "path": "/sponsors",
+      "title": "site.sp_form",
+      "keys": [
+        "site.sp_form",
+        "site.sp_company",
+        "site.sp_contact",
+        "site.tr_email",
+        "site.sp_pkg",
+        "site.tr_msg",
+        "site.rc_unavailable",
+        "site.sp_send"
+      ]
+    },
+    {
+      "path": "/sponsors",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.seo_sp"
+      ]
+    }
+  ],
+  "staff": [
+    {
+      "path": "/staff",
+      "title": "site.n_staff",
+      "keys": [
+        "site.n_staff",
+        "site.sf_lead"
+      ]
+    },
+    {
+      "path": "/staff",
+      "title": "site.sf_board",
+      "keys": [
+        "site.sf_board"
+      ]
+    },
+    {
+      "path": "/staff",
+      "title": "site.sf_coaches",
+      "keys": [
+        "site.sf_coaches"
+      ]
+    },
+    {
+      "path": "/staff",
+      "title": "site.sf_team",
+      "keys": [
+        "site.sf_team"
+      ]
+    },
+    {
+      "path": "/staff",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.seo_staff"
+      ]
+    },
+    {
+      "path": "/staff/…",
+      "title": "site.sf_all",
+      "keys": [
+        "site.sf_all"
+      ]
+    }
+  ],
+  "contact": [
+    {
+      "path": "/contact",
+      "title": "site.n_contact",
+      "keys": [
+        "site.n_contact",
+        "site.ct_lead"
+      ]
+    },
+    {
+      "path": "/contact",
+      "title": "site.ct_find",
+      "keys": [
+        "site.ct_find",
+        "site.ct_write",
+        "site.ct_name",
+        "site.tr_email",
+        "site.ct_topic",
+        "site.ct_t_g",
+        "site.ct_t_j",
+        "site.ct_t_p",
+        "site.ct_t_m",
+        "site.tr_msg",
+        "site.rc_unavailable",
+        "site.ct_send"
+      ]
+    },
+    {
+      "path": "/contact",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.seo_contact"
+      ]
+    }
+  ],
+  "privacy": [
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.title",
+      "keys": [
+        "privacyPolicy.title",
+        "privacyPolicy.updated"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.contents",
+      "keys": [
+        "privacyPolicy.contents",
+        "privacyPolicy.h_controller",
+        "privacyPolicy.h_data",
+        "privacyPolicy.h_purposes",
+        "privacyPolicy.h_public",
+        "privacyPolicy.h_who",
+        "privacyPolicy.h_processors",
+        "privacyPolicy.h_retention",
+        "privacyPolicy.h_rights",
+        "privacyPolicy.h_delete",
+        "privacyPolicy.h_children",
+        "privacyPolicy.h_cookies",
+        "privacyPolicy.h_security",
+        "privacyPolicy.h_changes",
+        "privacyPolicy.intro"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_controller",
+      "keys": [
+        "privacyPolicy.controller",
+        "privacyPolicy.contact"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_data",
+      "keys": [
+        "privacyPolicy.data_lead",
+        "privacyPolicy.data_items",
+        "privacyPolicy.data_health"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_purposes",
+      "keys": [
+        "privacyPolicy.purposes_items"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_public",
+      "keys": [
+        "privacyPolicy.public_text"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_who",
+      "keys": [
+        "privacyPolicy.who_items"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_processors",
+      "keys": [
+        "privacyPolicy.processors_items",
+        "privacyPolicy.processors_transfer"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_retention",
+      "keys": [
+        "privacyPolicy.retention_items"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_rights",
+      "keys": [
+        "privacyPolicy.rights_lead",
+        "privacyPolicy.rights_items",
+        "privacyPolicy.rights_how"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_delete",
+      "keys": [
+        "privacyPolicy.delete_text"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_children",
+      "keys": [
+        "privacyPolicy.children_text"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_cookies",
+      "keys": [
+        "privacyPolicy.cookies_text"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_security",
+      "keys": [
+        "privacyPolicy.security_text"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "title": "privacyPolicy.h_changes",
+      "keys": [
+        "privacyPolicy.changes_text"
+      ]
+    },
+    {
+      "path": "/privacy",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.seo_privacy"
+      ]
+    }
+  ]
+}

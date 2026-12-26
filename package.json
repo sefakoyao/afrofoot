@@ -16,6 +16,7 @@
     "db:test": "sh supabase/tests/run_tests.sh",
     "db:types": "supabase gen types typescript --local > packages/db/src/database.types.ts",
     "test:fed": "pnpm --filter @afrofoot/federation test",
+    "texts:order": "node packages/i18n/scripts/site-text-order.mjs",
     "texts:pages": "node packages/i18n/scripts/site-text-pages.mjs"
   }
 }

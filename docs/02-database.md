@@ -268,3 +268,6 @@ Release-log entry only (no schema change).
 
 ## 0135 Page texts complete
 - Release note only. The page of each website text comes from `packages/i18n/src/site-pages.json` (page → texts in page order), made by `pnpm texts:pages`.
+
+## 0136 Page texts order
+- Release note only. The order and parts of a page come from `packages/i18n/src/site-order.json` (`pnpm texts:order`, reads the built website), combined with the code by `pnpm texts:pages`.

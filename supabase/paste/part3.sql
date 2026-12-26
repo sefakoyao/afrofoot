@@ -9751,6 +9751,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.153.0','fix','Page texts show every text','Admin → Website → Page texts now lists every text of a page, in the order it comes on the page, including the texts inside boxes. Before, some were only under Forms, and a long page stopped after 120 texts.','2026-12-26')
 on conflict (version) do nothing;
 
+-- ===== 20260101000136_page_texts_order.sql =====
+-- 0136 Page texts in the order of the page (release 0.154.0). Only the release note; re-runnable.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.154.0','feature','Page texts follow the page','Admin → Website → Page texts now follows each page from top to bottom, in numbered parts with the headings of the page, and a list of the parts to jump to. The texts of a form are on the page the form is on.','2026-12-26')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
