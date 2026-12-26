@@ -142,14 +142,12 @@ export function JuniorInterestForm({ labels, locale, privacyHref }: { labels: La
               <div className="mt-2 grid w-fit grid-cols-2 gap-2 sm:grid-cols-4">
                 {YEARS.map((y) => <Chip key={y} name="year_pick" value={y} label={y} checked={year === y} onPick={() => setYear(y)} />)}
               </div>
-              <small className="mt-2 block text-muted">{labels.ji_year_h}</small>
             </fieldset>
             <fieldset>
               <legend className={group}>{labels.ji_gender} *</legend>
               <div className="mt-2 flex flex-wrap gap-2">
                 {GENDERS.map(([v, k]) => <Chip key={k} name="child_gender" value={v} label={labels[k]} checked={gender === v} onPick={() => setGender(v)} />)}
               </div>
-              <small className="mt-2 block text-muted">{labels.ji_gender_h}</small>
             </fieldset>
             <p aria-live="polite" className={own ? 'rounded-2xl bg-[#e0f4db] px-4 py-3 text-ink-950' : 'sr-only'} data-junior-own-group={own ?? undefined}>
               {own ? <><span className="block text-sm font-semibold">{labels.ji_grp}</span><b className="font-display text-lg font-black">{labels[own]}</b></> : null}
