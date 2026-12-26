@@ -7,12 +7,16 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 - Juniors page → The juniors at a glance → Twice a week: the week shows Monday to Sunday, with a ball on one weekday and one weekend day, like the text next to it. In Arabic the week runs from right to left.
 - French and Arabic now also say one weekday evening and one weekend morning, as English and Finnish already did on the live page.
 
+## Unreleased – Training ideas for admins (branch claude/admin-training-ideas, release 0.155.1, migration 0138)
+- Admins have Training ideas in their own menu (Teams & events) and plan the trainings of every team. The saved plan shows on the training's page under Events.
+
 ## Unreleased – Training ideas for coaches (branch claude/training-planner, release 0.155.0, migration 0137)
 - Coach area → Training ideas: eight themes (high pressing, keep the ball, score goals, free kicks, counter-attack, defend together, corners, build from the back) with three exercises each, in all four languages.
 - A theme gives a full training: warm-up, exercise, game with the theme, free game, cool-down. It fits the length of the training and the number of players (starts from who said yes) and says how many groups to make and how big the area is.
 - Moving drawings: each arrow grows in the direction of the run or the pass, then players and ball follow it, step by step with one short text. Pause, choose a step, or read it still when the device asks for less motion.
 - The coach changes minutes, swaps, adds, moves and removes parts, and saves the plan to an upcoming training. The training page shows it. Only the coaches of the team and admins can read it.
 - Our own exercises and drawings, with a link to the FIFA Training Centre.
+
 ## Unreleased – Shorter "Info for parents" (branch claude/parents-info-lead, release 0.154.1)
 - The line under "Info for parents" is gone, on the junior page and on the page for parents. The boxes and buttons below already say what is there.
 

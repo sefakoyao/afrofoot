@@ -6,6 +6,7 @@ import { CancelConfirm } from '@/components/events/CancelConfirm';
 import { MeetFields, PublicField } from '@/components/events/EventParts';
 import { KindFields } from '@/components/events/KindFields';
 import { LocationPicker } from '@/components/events/LocationPicker';
+import { PlanPanel } from '@/components/training/PlanPanel';
 import { ResultBanner } from '@/components/ResultBanner';
 import { EVENT_KINDS } from '@/lib/events';
 import { MyAnswer } from '@/components/staff/MyAnswer';
@@ -226,6 +227,7 @@ async function SportEdit({ id, type, sp, scope }: { id: string; type: 'training'
           </div>
         </form>
       )}
+      {type === 'training' && !coach ? <PlanPanel sessionId={id} status={e.status} area="admin" result={sp.result} /> : null}
       {done ? null : (
         <form action={setSportStatus} className="justify-self-start">
           <input type="hidden" name="event_id" value={id} /><input type="hidden" name="type" value={type} /><input type="hidden" name="back" value={back} /><input type="hidden" name="status" value={off ? 'scheduled' : 'cancelled'} />

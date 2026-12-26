@@ -9791,6 +9791,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.155.0','feature','Training ideas for coaches','Coach area → Training ideas: choose a theme such as high pressing, keeping the ball, scoring or free kicks and get a full training with moving pictures, fitted to the number of players and the length. Change the parts and save the plan to an upcoming training.','2026-12-26')
 on conflict (version) do nothing;
 
+-- ===== 20260101000138_admin_training_ideas.sql =====
+-- 0138 Training ideas for admins (release 0.155.1). Only the release note; re-runnable.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.155.1','fix','Training ideas for admins','Admin → Teams & events → Training ideas: admins see the page too, for every team. The saved plan shows on the page of the training (Events → the training → Edit).','2026-12-26')
+on conflict (version) do nothing;
+
 -- ===== 20260101000139_juniors_weekend.sql =====
 -- 0139 Weekend in the juniors' example week (release 0.155.2). Only the release note; re-runnable.
 insert into app_releases (version, kind, title, notes, released_at) values
