@@ -12,6 +12,7 @@ import PAGES_OF from '@afrofoot/i18n/site-pages.json';
  */
 export const TEXT_LOCALES = ['en', 'fi', 'fr', 'ar'] as const;
 export type TextLocale = (typeof TEXT_LOCALES)[number];
+export const LANG_NAMES: Record<TextLocale, string> = { en: 'English', fi: 'Suomi', fr: 'Français', ar: 'العربية' };
 /** The groups, in the order of the page menu; "layout" is the menu, the footer and the search engine texts. */
 export const TEXT_PAGES = ['home', 'layout', 'juniors', 'membership', 'join', 'forms', 'team', 'women', 'calendar', 'results', 'news', 'sponsors', 'staff', 'contact', 'privacy'] as const;
 export type TextPage = (typeof TEXT_PAGES)[number];

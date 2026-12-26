@@ -5400,7 +5400,7 @@
   },
   "txt": {
     "title": "Page texts",
-    "lead": "Every text on the website, by page and in all four languages. Change a word, fix a misspelling and save: the website shows it within about a minute. Reset brings back the original text; the history below lets you undo a change.",
+    "lead": "Every text on the website, by page and in all four languages. Change as many texts as you like, then save them all with one button at the bottom: the website shows them within about a minute. Reset brings back the original text; the history below lets you undo a change.",
     "notReady": "Page texts are not installed yet (migration 0108).",
     "search": "Search",
     "searchPh": "Find a word in any language…",
@@ -5416,9 +5416,7 @@
     "edited": "Changed",
     "keep": "Keep:",
     "original": "Original",
-    "save": "Save",
     "reset": "Reset to original",
-    "saved": "Saved. The website shows it within about a minute.",
     "reset_done": "Back to the original.",
     "undone": "Change undone.",
     "history": "Latest changes",
@@ -5430,9 +5428,6 @@
     "e_markup": "{lang}: use plain text only, without < or >.",
     "e_format": "{lang}: a curly bracket '{' or '}' is missing or extra. Keep the placeholders exactly as in the original.",
     "e_placeholders": "{lang}: keep the placeholders in curly brackets exactly as in the original, e.g. '{count}'.",
-    "tx_saved": "Saved.",
-    "tx_reset": "Back to the original.",
-    "tx_undone": "Change undone.",
     "tx_invalid": "That did not work. Reload the page and try again.",
     "tx_error": "Saving failed. Try again.",
     "tx_notAllowed": "Only admins and the communications team can change the website’s texts.",
@@ -5451,6 +5446,15 @@
     "p_sponsors": "Sponsors",
     "p_staff": "Staff",
     "p_contact": "Contact",
-    "p_privacy": "Privacy"
+    "p_privacy": "Privacy",
+    "saveAll": "Save all changes",
+    "saving": "Saving…",
+    "unsaved": "Unsaved changes",
+    "allSaved": "Everything is saved.",
+    "notSaved": "Not saved yet",
+    "leave": "You have changes that are not saved. Leave without saving them?",
+    "restored": "Your unsaved changes are still here. Save them when you are ready.",
+    "savedMany": "{count, plural, one {# change saved.} other {# changes saved.}} The website shows it within about a minute.",
+    "toFix": "{count, plural, one {# text needs fixing: see the red box.} other {# texts need fixing: see the red boxes.}}"
   }
 }

@@ -9322,6 +9322,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.149.0','feature','Edit the website from your home page','The communications people have a button for every page of the website at the top of their home page, and "Edit website" in the top bar.','2026-12-26')
 on conflict (version) do nothing;
 
+-- ===== 20260101000132_save_all_texts.sql =====
+-- 0132 Page texts: one button saves every change (release 0.150.0). Release note only: no schema change.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.150.0','feature','Save all text changes at once','Page texts: change as many texts as you like and save them with one button at the bottom. The page is no longer loaded again, and unsaved changes are kept if the page reloads.','2026-12-26')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values

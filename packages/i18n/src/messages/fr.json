@@ -5400,7 +5400,7 @@
   },
   "txt": {
     "title": "Textes des pages",
-    "lead": "Tous les textes du site, par page et dans les quatre langues. Changez un mot, corrigez une faute et enregistrez : le site l’affiche en une minute environ. Réinitialiser remet le texte d’origine ; l’historique ci-dessous permet d’annuler une modification.",
+    "lead": "Tous les textes du site, par page et dans les quatre langues. Changez autant de textes que vous voulez, puis enregistrez-les tous avec un seul bouton en bas : le site les affiche en une minute environ. Réinitialiser remet le texte d’origine ; l’historique ci-dessous permet d’annuler une modification.",
     "notReady": "Les textes des pages ne sont pas encore installés (migration 0108).",
     "search": "Rechercher",
     "searchPh": "Trouver un mot dans n’importe quelle langue…",
@@ -5416,9 +5416,7 @@
     "edited": "Modifié",
     "keep": "À garder :",
     "original": "Original",
-    "save": "Enregistrer",
     "reset": "Remettre l’original",
-    "saved": "Enregistré. Le site l’affiche en une minute environ.",
     "reset_done": "Texte d’origine remis.",
     "undone": "Modification annulée.",
     "history": "Dernières modifications",
@@ -5430,9 +5428,6 @@
     "e_markup": "{lang} : texte simple uniquement, sans < ni >.",
     "e_format": "{lang} : une accolade '{' ou '}' manque ou est en trop. Gardez les champs exactement comme dans l’original.",
     "e_placeholders": "{lang} : gardez les champs entre accolades exactement comme dans l’original, par ex. '{count}'.",
-    "tx_saved": "Enregistré.",
-    "tx_reset": "Texte d’origine remis.",
-    "tx_undone": "Modification annulée.",
     "tx_invalid": "Cela n’a pas marché. Rechargez la page et réessayez.",
     "tx_error": "L’enregistrement a échoué. Réessayez.",
     "tx_notAllowed": "Seuls les admins et l’équipe communication peuvent modifier les textes du site.",
@@ -5451,6 +5446,15 @@
     "p_sponsors": "Partenaires",
     "p_staff": "Encadrement",
     "p_contact": "Contact",
-    "p_privacy": "Confidentialité"
+    "p_privacy": "Confidentialité",
+    "saveAll": "Tout enregistrer",
+    "saving": "Enregistrement…",
+    "unsaved": "Modifications non enregistrées",
+    "allSaved": "Tout est enregistré.",
+    "notSaved": "Pas encore enregistré",
+    "leave": "Des modifications ne sont pas enregistrées. Quitter sans les enregistrer ?",
+    "restored": "Vos modifications non enregistrées sont toujours là. Pensez à les enregistrer.",
+    "savedMany": "{count, plural, one {# modification enregistrée.} other {# modifications enregistrées.}} Le site l’affiche en une minute environ.",
+    "toFix": "{count, plural, one {# texte est à corriger : voir le cadre rouge.} other {# textes sont à corriger : voir les cadres rouges.}}"
   }
 }

@@ -249,3 +249,6 @@ Release-log entry only (no schema change).
 
 ## 0131 Edit the website from the home page
 - Release note only.
+
+## 0132 Page texts: save all
+- Release note only.
