@@ -5479,7 +5479,9 @@
     "leave": "Des modifications ne sont pas enregistrées. Quitter sans les enregistrer ?",
     "restored": "Vos modifications non enregistrées sont toujours là. Pensez à les enregistrer.",
     "savedMany": "{count, plural, one {# modification enregistrée.} other {# modifications enregistrées.}} Le site l’affiche en une minute environ.",
-    "toFix": "{count, plural, one {# texte est à corriger : voir le cadre rouge.} other {# textes sont à corriger : voir les cadres rouges.}}"
+    "toFix": "{count, plural, one {# texte est à corriger : voir le cadre rouge.} other {# textes sont à corriger : voir les cadres rouges.}}",
+    "order": "Dans l’ordre de la page. Un texte utilisé sur plusieurs pages change partout.",
+    "formNote": "Les textes du formulaire sont sous"
   },
   "acc": {
     "nav": "Invitations",

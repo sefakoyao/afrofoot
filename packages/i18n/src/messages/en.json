@@ -5479,7 +5479,9 @@
     "leave": "You have changes that are not saved. Leave without saving them?",
     "restored": "Your unsaved changes are still here. Save them when you are ready.",
     "savedMany": "{count, plural, one {# change saved.} other {# changes saved.}} The website shows it within about a minute.",
-    "toFix": "{count, plural, one {# text needs fixing: see the red box.} other {# texts need fixing: see the red boxes.}}"
+    "toFix": "{count, plural, one {# text needs fixing: see the red box.} other {# texts need fixing: see the red boxes.}}",
+    "order": "In the order they come on the page. A text used on several pages changes on all of them.",
+    "formNote": "The form’s own texts are under"
   },
   "acc": {
     "nav": "Invitations",

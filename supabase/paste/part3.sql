@@ -9742,6 +9742,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.152.0','feature','Birthdays','Admins get an email on the morning of a player''s birthday and can send a message from Admin → People → Birthdays. Teammates and coaches see a birthday card in the app and can write a short greeting that everyone in the team reads. The age is never shown; players can turn their card off, and for under-18s a guardian must agree first.','2026-12-26')
 on conflict (version) do nothing;
 
+-- ===== 20260101000135_page_texts_complete.sql =====
+-- 0135 Page texts: every text on its page (release 0.153.0). Only the release note; re-runnable.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.153.0','fix','Page texts show every text','Admin → Website → Page texts now lists every text of a page, in the order it comes on the page, including the texts inside boxes. Before, some were only under Forms, and a long page stopped after 120 texts.','2026-12-26')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values

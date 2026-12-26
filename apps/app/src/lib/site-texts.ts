@@ -7,8 +7,8 @@ import ar from '@afrofoot/i18n/messages/ar.json';
 import PAGES_OF from '@afrofoot/i18n/site-pages.json';
 
 /**
- * Admin → Website → Page texts (migration 0108): the website's texts, their defaults (packages/i18n) and the page each is
- * on (packages/i18n/src/site-pages.json, made by packages/i18n/scripts/site-text-pages.mjs from the website's code).
+ * Admin → Website → Page texts (migration 0108): the website's texts, their defaults (packages/i18n) and the pages each is
+ * on, in page order (packages/i18n/src/site-pages.json, made by packages/i18n/scripts/site-text-pages.mjs from the website's code).
  */
 export const TEXT_LOCALES = ['en', 'fi', 'fr', 'ar'] as const;
 export type TextLocale = (typeof TEXT_LOCALES)[number];
@@ -23,20 +23,23 @@ export const PAGE_PATH: Record<TextPage, string> = {
 };
 
 const ALL = { en, fi, fr, ar } as const;
-const pageOf = PAGES_OF as Record<string, string>;
+const pagesOf = PAGES_OF as Partial<Record<TextPage, string[]>>;
 const get = (o: unknown, key: string): string | undefined => {
   let n: unknown = o;
   for (const part of key.split('.')) n = n && typeof n === 'object' ? (n as Record<string, unknown>)[part] : undefined;
   return typeof n === 'string' ? n : undefined;
 };
-export type SiteText = { key: string; page: TextPage; defaults: Record<TextLocale, string> };
-/** Every text the website shows, with its four defaults. */
-export const SITE_TEXTS: SiteText[] = Object.entries(pageOf)
-  .filter(([, p]) => (TEXT_PAGES as readonly string[]).includes(p))
-  .map(([key, p]) => ({ key, page: p as TextPage, defaults: Object.fromEntries(TEXT_LOCALES.map((l) => [l, get(ALL[l], key) ?? get(en, key) ?? ''])) as Record<TextLocale, string> }))
+export type SiteText = { key: string; pages: TextPage[]; defaults: Record<TextLocale, string> };
+const PAGES_BY_KEY = new Map<string, TextPage[]>();
+for (const p of TEXT_PAGES) for (const key of pagesOf[p] ?? []) PAGES_BY_KEY.set(key, [...(PAGES_BY_KEY.get(key) ?? []), p]);
+/** Every text the website shows, with its four defaults and every page it is on. */
+export const SITE_TEXTS: SiteText[] = [...PAGES_BY_KEY]
+  .map(([key, pages]) => ({ key, pages, defaults: Object.fromEntries(TEXT_LOCALES.map((l) => [l, get(ALL[l], key) ?? get(en, key) ?? ''])) as Record<TextLocale, string> }))
   .filter((x) => x.defaults.en !== '');
 const BY_KEY = new Map(SITE_TEXTS.map((x) => [x.key, x]));
 export const textByKey = (key: string) => BY_KEY.get(key);
+/** The texts of one page, in the order they come on it. */
+export const textsOfPage = (page: TextPage): SiteText[] => (pagesOf[page] ?? []).flatMap((k) => BY_KEY.get(k) ?? []);
 
 /** The placeholders ({count}) and tags (<s>) of a message, or null when it is not a valid message. */
 function shape(text: string): { args: string[]; tags: string[] } | null {

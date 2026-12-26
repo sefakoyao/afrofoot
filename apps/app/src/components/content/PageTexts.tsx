@@ -1,15 +1,18 @@
 import { getTranslations } from 'next-intl/server';
 import { webUrl } from '@/lib/env';
 import { dateFormats } from '@/lib/format';
-import { LANG_NAMES, PAGE_PATH, SITE_TEXTS, TEXT_LOCALES, TEXT_PAGES, placeholdersOf, type SiteText, type TextLocale, type TextPage } from '@/lib/site-texts';
+import { LANG_NAMES, PAGE_PATH, SITE_TEXTS, TEXT_LOCALES, TEXT_PAGES, placeholdersOf, textsOfPage, type SiteText, type TextLocale, type TextPage } from '@/lib/site-texts';
 import { TextsEditor } from './TextsEditor';
 import { getSupabase } from '@/lib/supabase/server';
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : '');
+/** At most this many search results; a page always shows all of its texts. */
 const MAX = 120;
+/** Pages with a form: its texts are in the group Forms. */
+const WITH_FORM: readonly TextPage[] = ['juniors', 'membership', 'join', 'calendar', 'sponsors', 'contact'];
 type Saved = { locale: TextLocale; key: string; value: string };
 type Hist = { id: number; locale: TextLocale; key: string; old_value: string | null; new_value: string | null; changed_at: string; profiles: { first_name: string; last_name: string } | null };
-const norm = (s: string) => s.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const norm = (s: string) => s.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[’‘`´]/g, "'").replace(/[“”«»]/g, '"').replace(/[‐-—]/g, '-').replace(/\s+/g, ' ');
 
 /**
  * Website → Page texts (migration 0108), for admins (`base` /admin/content) and the communications people (/content, 0.148.0): the website's texts by page, in the four languages side by side, with a
@@ -30,10 +33,10 @@ export async function PageTexts({ base, sp }: { base: '/admin/content' | '/conte
   const current = (x: SiteText, l: TextLocale) => saved.get(`${l}|${x.key}`)?.value ?? x.defaults[l];
   const isEdited = (x: SiteText) => TEXT_LOCALES.some((l) => saved.has(`${l}|${x.key}`));
   const nq = norm(q);
-  const list = SITE_TEXTS.filter((x) => (page ? x.page === page : true) && (!edited || isEdited(x))
+  const list = (page ? textsOfPage(page) : SITE_TEXTS).filter((x) => (!edited || isEdited(x))
     && (!nq || norm(x.key).includes(nq) || TEXT_LOCALES.some((l) => norm(current(x, l)).includes(nq))));
-  const shown = list.slice(0, MAX);
-  const editedCount = (p: TextPage) => SITE_TEXTS.filter((x) => x.page === p && isEdited(x)).length;
+  const shown = page && !nq ? list : list.slice(0, MAX);
+  const editedCount = (p: TextPage) => textsOfPage(p).filter(isEdited).length;
   const allEdited = SITE_TEXTS.filter(isEdited).length;
   const field = 'w-full rounded-control border border-line bg-raised px-3 py-2 text-[15px] leading-relaxed focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30';
   const chip = (on: boolean) => `inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-bold ${on ? 'border-fg bg-fg text-raised' : 'border-line bg-raised hover:border-accent'}`;
@@ -64,11 +67,17 @@ export async function PageTexts({ base, sp }: { base: '/admin/content' | '/conte
       <p className="text-sm text-muted" data-texts-count>
         {q ? t('found', { count: list.length, q }) : page ? t('onPage', { count: list.length }) : t('editedList', { count: list.length })}
         {page ? <> · <a href={`${webUrl()}${PAGE_PATH[page]}`} target="_blank" rel="noopener" className="font-semibold text-pitch underline">{t('openPage')} ↗</a></> : null}
-        {list.length > MAX ? <> · {t('more', { count: MAX })}</> : null}
+        {list.length > shown.length ? <> · {t('more', { count: MAX })}</> : null}
       </p>
 
+      {page && !nq ? (
+        <p className="-mt-3 max-w-3xl text-sm text-muted" data-texts-note>
+          {t('order')}{WITH_FORM.includes(page) ? <> {t('formNote')} <a href={href('forms')} className="font-semibold text-pitch underline">{t('p_forms')}</a>.</> : null}
+        </p>
+      ) : null}
+
       <TextsEditor key={`${page}|${q}|${edited}`} langs={TEXT_LOCALES.map((id) => ({ id, name: LANG_NAMES[id] }))} bar={base === '/admin/content' ? 'bottom-24 md:bottom-4' : 'bottom-4'}
-        items={shown.map((x) => ({ key: x.key, page: page ? null : t(`p_${x.page}`), keep: placeholdersOf(x.defaults.en).join(' '), def: x.defaults, now: Object.fromEntries(TEXT_LOCALES.map((l) => [l, current(x, l)])) }))}
+        items={shown.map((x) => ({ key: x.key, page: page ? null : x.pages.map((p) => t(`p_${p}`)).join(', '), keep: placeholdersOf(x.defaults.en).join(' '), def: x.defaults, now: Object.fromEntries(TEXT_LOCALES.map((l) => [l, current(x, l)])) }))}
         history={((histRows ?? []) as unknown as Hist[]).map((h) => ({ id: h.id, key: h.key, before: h.old_value, after: h.new_value,
           meta: `${fmt.dateTime.format(new Date(h.changed_at))} · ${h.profiles ? `${h.profiles.first_name} ${h.profiles.last_name}` : '–'} · ${LANG_NAMES[h.locale] ?? h.locale}` }))}
         labels={{ edited: t('edited'), keep: t('keep'), original: t('original'), reset: t('reset'), saveAll: t('saveAll'), saving: t('saving'), unsaved: t('unsaved'), allSaved: t('allSaved'), notSaved: t('notSaved'),

@@ -5479,7 +5479,9 @@
     "leave": "Sinulla on tallentamattomia muutoksia. Poistutaanko tallentamatta?",
     "restored": "Tallentamattomat muutoksesi ovat tallella. Tallenna ne, kun olet valmis.",
     "savedMany": "{count, plural, one {# muutos tallennettu.} other {# muutosta tallennettu.}} Verkkosivu näyttää sen noin minuutissa.",
-    "toFix": "{count, plural, one {# teksti pitää korjata: katso punainen kenttä.} other {# tekstiä pitää korjata: katso punaiset kentät.}}"
+    "toFix": "{count, plural, one {# teksti pitää korjata: katso punainen kenttä.} other {# tekstiä pitää korjata: katso punaiset kentät.}}",
+    "order": "Samassa järjestyksessä kuin sivulla. Usealla sivulla käytetty teksti muuttuu niillä kaikilla.",
+    "formNote": "Lomakkeen omat tekstit ovat kohdassa"
   },
   "acc": {
     "nav": "Kutsut",
