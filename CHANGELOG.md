@@ -9,6 +9,8 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 - Moving drawings: each arrow grows in the direction of the run or the pass, then players and ball follow it, step by step with one short text. Pause, choose a step, or read it still when the device asks for less motion.
 - The coach changes minutes, swaps, adds, moves and removes parts, and saves the plan to an upcoming training. The training page shows it. Only the coaches of the team and admins can read it.
 - Our own exercises and drawings, with a link to the FIFA Training Centre.
+## Unreleased – Shorter "Info for parents" (branch claude/parents-info-lead, release 0.154.1)
+- The line under "Info for parents" is gone, on the junior page and on the page for parents. The boxes and buttons below already say what is there.
 
 ## Unreleased – Page texts in the order of the page (branch claude/editor-page-order, release 0.154.0, migration 0136)
 - Admin → Website → Page texts follows each page from top to bottom, in numbered parts with the page's own headings, and a list of the parts to jump to. A part with unsaved changes shows how many.

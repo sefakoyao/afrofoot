@@ -27,5 +27,6 @@ create policy training_plans_coach on training_plans for all to authenticated
   with check (exists (select 1 from training_sessions s where s.id = session_id and (app.coaches_ts(s.team_season_id) or app.is_admin())));
 
 insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.154.1','content','Shorter Info for parents','The line under the heading Info for parents is gone, on the junior page and on the page for parents.','2026-12-26'),
  ('0.155.0','feature','Training ideas for coaches','Coach area → Training ideas: choose a theme such as high pressing, keeping the ball, scoring or free kicks and get a full training with moving pictures, fitted to the number of players and the length. Change the parts and save the plan to an upcoming training.','2026-12-26')
 on conflict (version) do nothing;
