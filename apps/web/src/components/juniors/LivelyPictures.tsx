@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Ball } from './Football';
+import { Ball } from '@afrofoot/ui/football';
 
 /**
  * Icons that move (release 0.129.0): the parts with a jr-… class play their movement inside a .jr-play element

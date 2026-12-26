@@ -13,6 +13,7 @@
     "./fifa-badge": "./src/FifaBadge.tsx",
     "./tailwind-preset": "./src/tailwind-preset.ts",
     "./styles.css": "./src/styles.css",
+    "./football": "./src/Football.tsx",
     "./football-icons": "./src/FootballIcons.tsx",
     "./robot-check": "./src/robot-check.ts",
     "./robot-check-card": "./src/RobotCheckCard.tsx"

@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – More warm-ups and players in our kit (branch claude/training-warmups-juniors, release 0.156.0, migration 0140)
+- Training ideas had one warm-up for every theme. Now there are nine: each theme starts with its own, and Swap on the warm-up shows the others.
+- The drawings show players in the club's yellow kit (goalkeeper in white with gloves, opponents in black) who run, instead of circles with numbers. The numbers stay on the shirts, because the instructions use them. After a goal our players cheer.
+- The football of the juniors page is now shared (`@afrofoot/ui/football`).
+
 ## Unreleased – Weekend in the juniors' example week (branch claude/juniors-weekend-days, release 0.155.2, migration 0139)
 - Juniors page → The juniors at a glance → Twice a week: the week shows Monday to Sunday, with a ball on one weekday and one weekend day, like the text next to it. In Arabic the week runs from right to left.
 - French and Arabic now also say one weekday evening and one weekend morning, as English and Finnish already did on the live page.

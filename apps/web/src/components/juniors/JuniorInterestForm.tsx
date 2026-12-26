@@ -8,7 +8,7 @@ import { Link } from '@/i18n/routing';
 import { IDLE } from '@/lib/formState';
 import { juniorGroupText, JUNIOR_YEARS, juniorInterestSchema } from '@/lib/schemas';
 import { ClubShirt } from './ClubShirt';
-import { Ball } from './Football';
+import { Ball } from '@afrofoot/ui/football';
 
 const YEARS = Array.from({ length: JUNIOR_YEARS.last - JUNIOR_YEARS.first + 1 }, (_, i) => String(JUNIOR_YEARS.first + i));   // the group, one tap each
 const LANGS = [['fi', 'ji_l_fi'], ['en', 'ji_l_en'], ['fr', 'ji_l_fr'], ['ar', 'ji_l_ar']] as const;   // the website's languages

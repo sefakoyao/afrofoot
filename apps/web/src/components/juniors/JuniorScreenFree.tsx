@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import type { Labels } from '@/components/forms/fields';
-import { Ball } from './Football';
+import { Ball } from '@afrofoot/ui/football';
 
 const line = { stroke: '#101510', strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
 

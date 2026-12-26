@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Kid } from './JuniorKids';
-import { Ball } from './Football';
+import { Ball } from '@afrofoot/ui/football';
 import { Globe } from './LivelyPictures';
 
 const CARD = 'mt-4 overflow-hidden rounded-[36px] bg-white text-ink-950 shadow-[0_6px_0_#d3dccd] md:grid';

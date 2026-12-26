@@ -281,3 +281,6 @@ Release-log entry only (no schema change).
 
 ## 0139 Weekend in the juniors' example week
 - Release note only.
+
+## 0140 More warm-ups and players in our kit
+- Release note only. New exercise ids `warm_*` in `apps/app/src/lib/drills.ts`; plans saved before keep `warmup` (now “Run and strength”).

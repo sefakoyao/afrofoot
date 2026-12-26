@@ -5718,17 +5718,18 @@
     "deletePlan": "Supprimer le plan",
     "tapPart": "Touchez une partie pour voir comment elle fonctionne.",
     "coachesOnly": "Seuls les entraîneurs de l’équipe et les administrateurs voient le plan.",
-    "sources": "Les exercices et les dessins sont les nôtres. L’échauffement suit les idées du FIFA 11+. Les surfaces sont des suggestions de départ. D’autres séances à regarder :",
+    "sources": "Les exercices et les dessins sont les nôtres. L’échauffement « Course et renforcement » suit les idées du FIFA 11+. Les surfaces sont des suggestions de départ. D’autres séances à regarder :",
     "fifa": "FIFA Training Centre (en anglais)",
     "p_saved": "Le plan est enregistré pour cet entraînement.",
     "p_removed": "Le plan est supprimé.",
     "p_invalid": "Quelque chose ne va pas dans le plan. Vérifiez les parties et réessayez.",
     "p_notYours": "Vous pouvez seulement préparer les entraînements de votre équipe.",
-    "p_error": "Le plan n’a pas été enregistré. Réessayez dans un instant."
+    "p_error": "Le plan n’a pas été enregistré. Réessayez dans un instant.",
+    "warmups": "Échauffements"
   },
   "drills": {
     "warmup": {
-      "title": "Échauffement",
+      "title": "Course et renforcement",
       "goal": "Prêts et échauffés, avec moins de blessures.",
       "s1": "Trottinez entre les cônes, côte à côte. Montez les genoux, ouvrez les hanches, puis faites demi-tour.",
       "s2": "Ajoutez des pas chassés, de petits sauts et de la course en arrière. Chacun reste dans son couloir.",
@@ -5737,6 +5738,86 @@
       "t1": "Genoux dans l’axe des orteils à la réception",
       "t2": "La qualité avant la vitesse",
       "t3": "À faire avant chaque entraînement et chaque match"
+    },
+    "warm_tag": {
+      "title": "La chasse au ballon",
+      "goal": "Tout le monde bouge et on s’exerce déjà à récupérer le ballon.",
+      "s1": "Quatre joueurs conduisent chacun un ballon. Deux chasseurs commencent sans ballon.",
+      "s2": "Les chasseurs vont vers le ballon le plus proche. Tournez-vous et protégez-le.",
+      "s3": "Un chasseur prend un ballon. Le joueur sans ballon devient chasseur.",
+      "s4": "Continuez deux minutes, puis repos et étirements. Trois tours, un peu plus vite à chaque fois.",
+      "t1": "Lever la tête en conduisant le ballon",
+      "t2": "Chasseurs : de petits pas avant d’intervenir"
+    },
+    "warm_square": {
+      "title": "Passe et suis",
+      "goal": "Des jambes chaudes et de bonnes passes dès le début.",
+      "s1": "Un carré avec un joueur à chaque cône. Deux joueurs commencent au premier cône.",
+      "s2": "Passez au cône suivant et trottinez derrière votre ballon.",
+      "s3": "Contrôlez en une touche et passez au suivant. Suivez toujours votre passe.",
+      "s4": "Après deux minutes, changez de sens. Ajoutez ensuite un deuxième ballon.",
+      "t1": "Des passes appuyées au sol",
+      "t2": "Commencer lentement, puis accélérer"
+    },
+    "warm_finish": {
+      "title": "Tirs en douceur",
+      "goal": "Trouver ses repères devant le but, sans frapper fort.",
+      "s1": "Une file derrière un cône. Le 9 se place près du but.",
+      "s2": "Passez au 9 et trottinez vers l’avant.",
+      "s3": "Le 9 remet doucement. Allez vers le ballon.",
+      "s4": "Placez-le dans le coin, de l’intérieur du pied. Puis prenez la place du 9.",
+      "t1": "Placer sans forcer : les jambes sont encore froides",
+      "t2": "Des deux pieds, cinq tirs chacun"
+    },
+    "warm_strike": {
+      "title": "De plus en plus loin",
+      "goal": "Préparer le pied de frappe, étape par étape.",
+      "s1": "Par deux, à 10 mètres, avec un ballon.",
+      "s2": "Passez au sol. Dix passes de chaque pied.",
+      "s3": "Reculez de quelques pas. Levez maintenant un peu le ballon.",
+      "s4": "À 25 mètres, enroulez le ballon autour d’un cône. Arrêtez avant que la jambe soit lourde.",
+      "t1": "Regarder le ballon au moment de frapper",
+      "t2": "Augmenter la distance peu à peu"
+    },
+    "warm_gates": {
+      "title": "À travers les portes",
+      "goal": "Conduire le ballon, puis changer de rythme.",
+      "s1": "De petites portes de deux cônes partout. Chacun a un ballon.",
+      "s2": "Passez une porte avec le ballon, puis cherchez-en une autre.",
+      "s3": "Accélérez sur cinq mètres après chaque porte.",
+      "s4": "Combien de portes en 45 secondes ? Trois tours, avec du repos après chacun.",
+      "t1": "De petites touches avant la porte, une longue après",
+      "t2": "Chercher la porte libre"
+    },
+    "warm_mirror": {
+      "title": "Le miroir",
+      "goal": "Des appuis rapides et un corps bas, sans ballon.",
+      "s1": "Par deux, face à face, à trois mètres. Le jaune mène, le noir suit.",
+      "s2": "Le jaune se déplace sur le côté. Le noir fait pareil, comme dans un miroir.",
+      "s3": "Changez souvent de direction. Restez bas et ne croisez pas les pieds.",
+      "s4": "Le jaune recule et le noir suit. Changez de rôle après 20 secondes.",
+      "t1": "Genoux fléchis, poids sur l’avant des pieds",
+      "t2": "Regarder les hanches, pas les pieds"
+    },
+    "warm_jump": {
+      "title": "Sauter et jouer de la tête",
+      "goal": "Préparer le corps à sauter et à se réceptionner.",
+      "s1": "Par deux, avec un ballon. D’abord du trot, des pas sautés et de petits sauts.",
+      "s2": "Placez-vous à six mètres. Un joueur lance le ballon doucement.",
+      "s3": "L’autre saute et le renvoie de la tête dans les mains.",
+      "s4": "Cinq fois chacun, puis on change. Lancez un peu plus haut à chaque tour.",
+      "t1": "Retomber en douceur sur les deux pieds",
+      "t2": "Peu de têtes : cinq à dix par joueur suffisent"
+    },
+    "warm_turn": {
+      "title": "Contrôler et se tourner",
+      "goal": "Recevoir de trois quarts et jouer vers l’avant.",
+      "s1": "Par trois, en ligne. Le joueur du milieu vient vers le ballon.",
+      "s2": "Passez au milieu. Regardez par-dessus l’épaule avant l’arrivée du ballon.",
+      "s3": "Tournez-vous dès la première touche et passez de l’autre côté.",
+      "s4": "Même chose au retour. Changez le joueur du milieu toutes les minutes.",
+      "t1": "Ouvrir le corps avant l’arrivée du ballon",
+      "t2": "D’abord lentement et bien, puis plus vite"
     },
     "free_play": {
       "title": "Jeu libre",
