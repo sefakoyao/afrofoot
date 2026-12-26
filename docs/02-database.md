@@ -290,3 +290,6 @@ Release-log entry only (no schema change).
 
 ## 0142 Full view for exercises
 - Release note only.
+
+## 0143 The next exercise inside the full view
+- Release note only.

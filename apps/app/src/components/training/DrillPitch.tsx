@@ -74,9 +74,28 @@ export function DrillThumb({ drill, step }: { drill: Drill; step: number }) {
   );
 }
 
-export function DrillPitch({ drill, texts, ui }: { drill: Drill; texts: readonly string[]; ui: Record<string, string> }) {
+/** Full view: back to the exercise before, on to the next one. */
+function Others({ nav: { at, titles, go }, ui }: { nav: DrillNav; ui: Record<string, string> }) {
+  const next = titles[at + 1], arrow = (d: string) => <svg viewBox="0 0 16 16" className="size-5 shrink-0 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
+  // aria-disabled, not disabled: the keyboard focus stays in the full view at the first and the last exercise.
+  return (
+    <div className="sticky bottom-0 mt-auto flex gap-2 bg-raised pt-1">
+      <button type="button" data-prev-drill aria-label={titles[at - 1] ? `${ui.prevDrill}: ${titles[at - 1]}` : ui.prevDrill} aria-disabled={at === 0} onClick={() => { if (at > 0) go(at - 1); }}
+        className={`grid min-h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-fg ${at === 0 ? 'opacity-30' : ''}`}>{arrow('M13 8H3M7 3.5L2.5 8L7 12.5')}</button>
+      <button type="button" data-next-drill aria-disabled={!next} onClick={() => { if (next) go(at + 1); }}
+        className={`flex min-h-12 min-w-0 flex-1 items-center justify-between gap-2 rounded-full px-4 py-1 text-start text-sm font-bold leading-tight sm:text-base [@media(max-height:480px)]:text-sm ${next ? 'bg-accent text-on-accent hover:brightness-110' : 'border-2 border-line text-muted'}`}>
+        <span className="min-w-0">{next ? <><span className="block text-xs">{ui.nextDrill}</span><span className="line-clamp-3">{next}</span></> : ui.lastDrill}</span>{next ? arrow('M3 8H13M9 3.5L13.5 8L9 12.5') : null}</button>
+    </div>
+  );
+}
+
+/** The other exercises of the same training, for going on without leaving the full view. */
+export type DrillNav = { at: number; titles: readonly string[]; go: (i: number) => void };
+
+export function DrillPitch({ drill, texts, ui, title, nav }: { drill: Drill; texts: readonly string[]; ui: Record<string, string>; title?: string; nav?: DrillNav }) {
   const n = stepsOf(drill);
-  const [{ step, t }, set] = useState({ step: 0, t: END });
+  const [now, set] = useState({ step: 0, t: END });
+  const step = Math.min(now.step, n - 1), t = now.t;
   const [playing, setPlaying] = useState(false);
   const [full, setFull] = useState(false);
   const box = useRef<HTMLDialogElement>(null);
@@ -84,7 +103,10 @@ export function DrillPitch({ drill, texts, ui }: { drill: Drill; texts: readonly
   useEffect(() => {
     still.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!still.current) { set({ step: 0, t: 0 }); setPlaying(true); }
-  }, [drill.id]);
+  }, []);
+  // Another exercise: start it from the beginning. The component stays, and so does the full view.
+  const which = `${drill.id}-${nav?.at}`, [shown, setShown] = useState(which);
+  if (shown !== which) { setShown(which); set({ step: 0, t: still.current ? END : 0 }); setPlaying(!still.current); }
   const hold = (step === 0 ? 900 : END + 900) + (texts[step]?.length ?? 0) * 45; // time to read the step
   const running = playing || t < END;
   useEffect(() => {
@@ -154,16 +176,24 @@ export function DrillPitch({ drill, texts, ui }: { drill: Drill; texts: readonly
       </div>
       {full ? (
         <dialog ref={box} onClose={() => setFull(false)} aria-label={ui.full} data-fullview
-          onKeyDown={(e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); go((step + d + n) % n); } }}
+          onKeyDown={(e) => {
+            const other = e.key === 'PageDown' ? 1 : e.key === 'PageUp' ? -1 : 0;
+            if (other && nav) { e.preventDefault(); if (nav.titles[nav.at + other]) nav.go(nav.at + other); return; }
+            const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); go((step + d + n) % n); }
+          }}
           className="m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-raised p-0 text-fg">
           <div className="flex h-full flex-col landscape:flex-row" style={{ padding: 'env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)' }}>
             <div className="min-h-0 min-w-0 bg-[#83d172] portrait:shrink-0 landscape:flex-1">{picture('block w-full portrait:h-auto landscape:h-full', `${kit}f`)}</div>
             <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 landscape:w-[clamp(15.5rem,26vw,26rem)] landscape:flex-none lg:p-5">
-              <button type="button" autoFocus onClick={() => box.current?.close()} className={`${btn} order-last landscape:order-none landscape:self-end`}>{ui.close}</button>
-              <p className="rounded-xl bg-gold p-3.5 text-lg font-bold leading-snug text-ink-950 portrait:text-xl lg:p-5 lg:text-2xl" data-say>{step + 1}. {texts[step]}</p>
+              <div className="flex items-center justify-between gap-3">
+                <p className="min-w-0 font-display font-extrabold leading-tight lg:text-xl" aria-live="polite" data-full-title>{nav ? <span className="block text-xs font-bold text-muted" dir="ltr">{nav.at + 1} / {nav.titles.length}</span> : null}{title}</p>
+                <button type="button" autoFocus onClick={() => box.current?.close()} className={`${btn} shrink-0`}>{ui.close}</button>
+              </div>
+              <p className="rounded-xl bg-gold p-3.5 text-lg font-bold leading-snug text-ink-950 portrait:text-xl lg:p-5 lg:text-2xl [@media(max-height:480px)]:p-3 [@media(max-height:480px)]:text-base" data-say>{step + 1}. {texts[step]}</p>
               <div className="flex flex-wrap items-center gap-1.5 lg:gap-2">{controls}</div>
-              {legend}
-              <p className="mt-auto text-sm text-muted sm:hidden landscape:hidden">{ui.turnPhone}</p>
+              <div className="[@media(max-height:480px)]:hidden">{legend}</div>
+              <p className="text-sm text-muted sm:hidden landscape:hidden">{ui.turnPhone}</p>
+              {nav && nav.titles.length > 1 ? <Others nav={nav} ui={ui} /> : null}
             </div>
           </div>
         </dialog>) : null}

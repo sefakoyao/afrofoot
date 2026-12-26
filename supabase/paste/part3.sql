@@ -9832,6 +9832,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.157.0','feature','See an exercise on the full screen','Training ideas and saved plans: Full view shows the moving picture as big as the screen, with the steps and what happens beside it. Turn the phone sideways for an even bigger picture. Close or Esc goes back.','2026-12-26')
 on conflict (version) do nothing;
 
+-- ===== 20260101000143_drill_next_in_full_view.sql =====
+-- 0143 The next exercise inside the full view (release 0.158.0). Only the release note. Re-runnable.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.158.0','feature','Go through the whole training on the full screen','Training ideas and saved plans: the full view now has Next and Previous, so you can go from the warm-up to the last exercise without closing it.','2026-12-26')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
