@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Weekend in the juniors' example week (branch claude/juniors-weekend-days, release 0.155.2, migration 0139)
+- Juniors page → The juniors at a glance → Twice a week: the week shows Monday to Sunday, with a ball on one weekday and one weekend day, like the text next to it. In Arabic the week runs from right to left.
+- French and Arabic now also say one weekday evening and one weekend morning, as English and Finnish already did on the live page.
+
 ## Unreleased – Training ideas for coaches (branch claude/training-planner, release 0.155.0, migration 0137)
 - Coach area → Training ideas: eight themes (high pressing, keep the ball, score goals, free kicks, counter-attack, defend together, corners, build from the back) with three exercises each, in all four languages.
 - A theme gives a full training: warm-up, exercise, game with the theme, free game, cool-down. It fits the length of the training and the number of players (starts from who said yes) and says how many groups to make and how big the area is.
