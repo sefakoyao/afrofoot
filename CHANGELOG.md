@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Page texts show every text (branch claude/editor-all-texts, release 0.153.0, migration 0135)
+- Every page lists all of its texts in page order, including the boxes of the junior page (104 of them were only under Forms). A text used on several pages is listed on each.
+- A page is no longer cut off after 120 texts. The search treats straight and curly quotes, dashes and line breaks as the same.
+- Pages with a form point to the group Forms for the form's own texts.
+
 ## Unreleased – Birthdays (branch claude/birthdays, release 0.152.0, migration 0134)
 - Admins get an email on the morning of a player's birthday. Admin → People → Birthdays: a ready message in the player's language to edit and send by email (once per birthday) or WhatsApp, and the next 90 days. The admin home page lists the next two weeks.
 - On the day, teammates, coaches and admins see a birthday card on their home page and can write one short greeting each, which the whole team reads. The birthday player reads them for a week.

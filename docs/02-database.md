@@ -265,3 +265,6 @@ Release-log entry only (no schema change).
 - `birthday_cards_now()`: today's cards of the signed-in person's teams this season (admins: all), and their own for a week. Returns the name and day, never the birth date. `greet_birthday()`, `delete_birthday_greeting()`, `my_birthday_card()`, `set_my_birthday_card()`.
 - Admins: `birthdays_admin(days)`, `set_birthday_guardian()`, `send_birthday_wish()` (outbox kind `birthday_wish`, once per birthday).
 - `app.queue_birthdays()` runs daily at 05:11 UTC (`afrofoot-birthdays`): emails the admins (`birthday_alert`) and deletes greetings older than 400 days. 29 February is kept on the 28th in common years.
+
+## 0135 Page texts complete
+- Release note only. The page of each website text comes from `packages/i18n/src/site-pages.json` (page → texts in page order), made by `pnpm texts:pages`.
