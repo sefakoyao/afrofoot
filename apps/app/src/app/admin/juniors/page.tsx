@@ -5,7 +5,7 @@ import { CopyButton } from '@/components/CopyButton';
 import { ResultBanner } from '@/components/ResultBanner';
 import { requireArea } from '@/lib/auth';
 import { dateFormats } from '@/lib/format';
-import { GROUP_YEARS, JUNIOR_STATUSES, type JuniorStatus } from '@/lib/juniors';
+import { GROUP_YEARS, JUNIOR_GROUPS, JUNIOR_STATUSES, juniorGroup, type JuniorStatus } from '@/lib/juniors';
 import { getSupabase } from '@/lib/supabase/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +23,7 @@ const input = 'min-h-10 w-full rounded-control border border-line bg-raised px-3
 
 /**
  * Admin → People → Junior interest (migration 0107): the families who registered interest on the juniors page, newest
- * first. On top: how many, by birth year, girls and boys, who wants the trial dates or could help, and which ads brought
+ * first. On top: how many, by group, by birth year, girls and boys, who wants the trial dates or could help, and which ads brought
  * them (utm_source). Each entry: the guardian's contact details, a status and a note; the emails can be copied at once
  * for the trial invitation.
  */
@@ -44,6 +44,7 @@ export default async function JuniorInterestPage({ searchParams }: { searchParam
   const maxYear = Math.max(1, ...byYear.map(([, n]) => n));
   const inGroup = active.filter((r) => (GROUP_YEARS as readonly number[]).includes(r.child_birth_year)).length;
   const girls = active.filter((r) => r.child_gender === 'girl').length, boys = active.filter((r) => r.child_gender === 'boy').length;
+  const byGroup = JUNIOR_GROUPS.map((g) => [g, active.filter((r) => juniorGroup(r.child_birth_year, r.child_gender) === g).length] as const).filter(([g, n]) => g !== 'ask' || n > 0);
   const sources = Object.entries(active.reduce<Record<string, number>>((m, r) => { const k = r.source ?? '–'; m[k] = (m[k] ?? 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
   const trialEmails = [...new Set(open.filter((r) => r.wants_trial).map((r) => r.guardian_email))];
   const back = show === 'all' ? '/admin/juniors?show=all' : '/admin/juniors';
@@ -72,6 +73,14 @@ export default async function JuniorInterestPage({ searchParams }: { searchParam
           <Stat v={active.filter((r) => r.can_help).length} k={t('sHelp')} />
         </div>
         <div className="grid content-start gap-4">
+          <div>
+            <h2 className="font-display font-extrabold">{t('byGroup')}</h2>
+            <ul className="mt-2 grid grid-cols-3 gap-2" data-junior-groups>
+              {byGroup.map(([g, n]) => (
+                <li key={g} data-group={g} className={`rounded-card p-3 ${g === 'ask' ? 'col-span-3 bg-gold text-ink-950' : 'bg-accent/15'}`}><b className="block font-display text-2xl font-black tabular-nums">{n}</b><span className="text-sm">{t(`gr_${g}`)}</span></li>
+              ))}
+            </ul>
+          </div>
           <div>
             <h2 className="font-display font-extrabold">{t('byYear')}</h2>
             <ul className="mt-2 grid gap-1" data-junior-years>
@@ -103,14 +112,14 @@ export default async function JuniorInterestPage({ searchParams }: { searchParam
       {rows.length === 0 ? <p className="rounded-card border border-dashed border-line p-6 text-center text-muted">{t('empty')}</p> : (
         <ul className="grid gap-3">
           {rows.map((r) => {
-            const fits = (GROUP_YEARS as readonly number[]).includes(r.child_birth_year);
+            const own = juniorGroup(r.child_birth_year, r.child_gender);
             const wa = r.guardian_phone.replace(/[^\d]/g, '');
             return (
               <li key={r.id} id={`ji-${r.id}`} className="scroll-mt-24 grid gap-3 rounded-card border border-line bg-raised p-4" data-junior-row={r.status}>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <b className="font-display text-lg"><bdi>{r.child_first_name}</bdi> · {r.child_birth_year}</b>
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${BADGE[r.status]}`}>{t(`st_${r.status}`)}</span>
-                  {fits ? null : <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-ink-950" data-junior-other-age>{t('otherAge')}</span>}
+                  {own ? <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${own === 'ask' ? 'bg-gold text-ink-950' : 'bg-accent/20 text-pitch'}`} data-junior-own-group={own}>{t(`gr_${own}`)}</span> : <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-ink-950" data-junior-other-age>{t('otherAge')}</span>}
                   {r.child_gender ? <span className="text-sm text-muted">{t(`g_${r.child_gender}`)}</span> : null}
                   <span className="ms-auto text-sm text-muted">{fmt.date.format(new Date(r.created_at))}{r.source ? ` · ${r.source}` : ''}</span>
                 </div>

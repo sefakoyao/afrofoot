@@ -234,3 +234,6 @@ Release-log entry only (no schema change).
 
 ## 0126 Sharing picture with the junior kits
 - Release note only.
+
+## 0127 Three junior groups
+- Release note only. The group follows from `child_birth_year` and `child_gender` in `junior_interest`; it is not stored.
