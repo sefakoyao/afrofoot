@@ -56,6 +56,12 @@ export async function requireArea(area: Area): Promise<Member> {
   return m;
 }
 
+/** May the signed-in person publish on the website (app.can_publish)? Asked once per page view. */
+export const canPublish = cache(async (): Promise<boolean> => {
+  const supabase = await getSupabase();
+  return supabase ? (await supabase.rpc('can_publish')).data === true : false;
+});
+
 /**
  * Guard for what the website's publishers do: admins (with the authenticator code, like the rest of /admin) and the
  * communications people (content_editors, app.can_publish). Anyone else goes to their own home page.
@@ -63,8 +69,6 @@ export async function requireArea(area: Area): Promise<Member> {
 export async function requirePublisher(): Promise<Member> {
   const m = await requireMember('/content');
   if (isAdminRole(m.role)) return requireArea('admin');
-  const supabase = await getSupabase();
-  const { data: ok } = supabase ? await supabase.rpc('can_publish') : { data: false };
-  if (!ok) redirect(homeFor(m.role));
+  if (!(await canPublish())) redirect(homeFor(m.role));
   return m;
 }

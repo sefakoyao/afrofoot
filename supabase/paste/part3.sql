@@ -9316,6 +9316,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.148.2','content','Shorter junior interest form','The two help lines under the birth year and girl or boy are gone; the form still shows the child''s group.','2026-12-26')
 on conflict (version) do nothing;
 
+-- ===== 20260101000131_edit_website_home.sql =====
+-- 0131 "Edit the website" on the home page (release 0.149.0). Release note only: no schema change.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.149.0','feature','Edit the website from your home page','The communications people have a button for every page of the website at the top of their home page, and "Edit website" in the top bar.','2026-12-26')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values

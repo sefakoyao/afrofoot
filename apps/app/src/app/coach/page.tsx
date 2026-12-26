@@ -7,6 +7,7 @@ import { isolate } from '@/lib/format';
 import { getSupabase } from '@/lib/supabase/server';
 import { loadConductStatus } from '@/lib/conduct';
 import { PlayerGuideCard } from '@/components/PlayerGuideCard';
+import { EditWebsite } from '@/components/content/EditWebsite';
 import { StaffReplies } from '@/components/StaffReplies';
 
 type Session = { id: string; title: string; starts_at: string; ends_at: string; status: string; team_season_id: string };
@@ -54,6 +55,7 @@ export default async function CoachHome() {
         <h1 className="font-display text-2xl font-extrabold">{ta('welcome', { name: isolate(member.firstName || member.email || member.phone || '') })}</h1>
         <p className="mt-1 text-muted">{t('lead')}</p>
       </section>
+      <EditWebsite />
 
       {conduct?.version && !conduct.agreedAt ? (
         <div data-conduct-banner className="flex flex-wrap items-center justify-between gap-3 rounded-card border-2 border-danger/40 bg-danger/5 p-4">
