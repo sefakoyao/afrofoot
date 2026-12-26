@@ -266,7 +266,7 @@
     "idleText": "For your security you will be signed out in {time} because the app has not been used.",
     "idleStay": "Stay signed in",
     "idleOut": "Sign out now",
-    "websiteLink": "Website"
+    "websiteLink": "Edit website"
   },
   "privacy": {
     "publicConsent": "Show me on the public player list"
@@ -4029,7 +4029,7 @@
     "postTimeFixed": "Always at",
     "save": "Save",
     "editorsTitle": "Communications people",
-    "editorsLead": "They can change every text on the website, write news, and review, edit and approve suggestions, like admins. They do not see members, fees or the junior families. In the app, \"Website\" is in the menu under their name.",
+    "editorsLead": "They can change every text on the website, write news, and review, edit and approve suggestions, like admins. They do not see members, fees or the junior families. In the app, \"Edit the website\" is at the top of their home page.",
     "editorsNone": "No one yet.",
     "remove": "Remove",
     "editorPick": "Add a member",
@@ -4126,7 +4126,11 @@
     "navAwards": "Awards",
     "navSponsors": "Sponsors",
     "navMedia": "Media",
-    "navTexts": "Page texts"
+    "navTexts": "Page texts",
+    "editTitle": "Edit the website",
+    "editLead": "Choose a page to change its texts in any of the four languages. The website shows a change in about a minute.",
+    "editNews": "Write a news article",
+    "editSuggestions": "Review article suggestions"
   },
   "poster": {
     "title": "Matchday poster",

@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – "Edit the website" on the home page (branch claude/editor-home-link, release 0.149.0, migration 0131)
+- The communications people see "Edit the website" at the top of their home page (player and coach): one button for every page, straight to its texts, and News and Suggestions.
+- "Edit website" in the black top bar on every page (a pencil on phones) and in the account menu; both open Page texts.
+- `canPublish` (lib/auth) asks the database once per page view.
+
 ## Unreleased – Shorter junior interest form (branch claude/junior-form-simpler, release 0.148.2, migration 0130)
 - "Who wants to play?": the two help lines (birth years and ages, own groups at ages 8–9) are gone. "Your child's group" still appears once the birth year and girl or boy are picked.
 

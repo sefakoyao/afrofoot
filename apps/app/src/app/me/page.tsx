@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { EditWebsite } from '@/components/content/EditWebsite';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
@@ -387,6 +388,7 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+      <EditWebsite />
       <div className="empty:hidden"><ResultBanner ns="tasks" result={sp.result} /></div>
       {next ? <NextUp e={next} /> : null}
       {next ? <WeekStrip /> : null}

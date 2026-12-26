@@ -266,7 +266,7 @@
     "idleText": "Turvallisuutesi vuoksi sinut kirjataan ulos {time} kuluttua, koska sovellusta ei ole käytetty.",
     "idleStay": "Pysy kirjautuneena",
     "idleOut": "Kirjaudu ulos nyt",
-    "websiteLink": "Verkkosivut"
+    "websiteLink": "Muokkaa sivustoa"
   },
   "privacy": {
     "publicConsent": "Näytä minut julkisella pelaajalistalla"
@@ -4029,7 +4029,7 @@
     "postTimeFixed": "Aina klo",
     "save": "Tallenna",
     "editorsTitle": "Viestintävastaavat",
-    "editorsLead": "He voivat muuttaa kaikkia verkkosivujen tekstejä, kirjoittaa uutisia sekä tarkistaa, muokata ja hyväksyä ehdotuksia kuten ylläpitäjät. He eivät näe jäseniä, maksuja eivätkä junioriperheitä. Sovelluksessa Verkkosivut löytyy heidän nimensä alla olevasta valikosta.",
+    "editorsLead": "He voivat muuttaa kaikkia verkkosivujen tekstejä, kirjoittaa uutisia sekä tarkistaa, muokata ja hyväksyä ehdotuksia kuten ylläpitäjät. He eivät näe jäseniä, maksuja eivätkä junioriperheitä. Sovelluksessa Muokkaa verkkosivuja on heidän etusivunsa yläosassa.",
     "editorsNone": "Ei vielä ketään.",
     "remove": "Poista",
     "editorPick": "Lisää jäsen",
@@ -4126,7 +4126,11 @@
     "navAwards": "Palkinnot",
     "navSponsors": "Sponsorit",
     "navMedia": "Media",
-    "navTexts": "Sivujen tekstit"
+    "navTexts": "Sivujen tekstit",
+    "editTitle": "Muokkaa verkkosivuja",
+    "editLead": "Valitse sivu ja muuta sen tekstejä millä tahansa neljästä kielestä. Muutos näkyy verkkosivuilla noin minuutissa.",
+    "editNews": "Kirjoita uutinen",
+    "editSuggestions": "Tarkista artikkeliehdotukset"
   },
   "poster": {
     "title": "Ottelujuliste",

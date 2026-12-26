@@ -246,3 +246,6 @@ Release-log entry only (no schema change).
 
 ## 0130 Shorter junior interest form
 - Release note only.
+
+## 0131 Edit the website from the home page
+- Release note only.
