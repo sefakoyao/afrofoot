@@ -3,17 +3,24 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { requireArea } from '@/lib/auth';
+import { isAdminRole } from '@afrofoot/db';
+import { requirePublisher } from '@/lib/auth';
 import { TEXT_LOCALES, checkText, textByKey } from '@/lib/site-texts';
 import { getSupabase } from '@/lib/supabase/server';
 
 /**
- * Admin → Website → Page texts (migration 0108). Save: for each language, a text equal to its default removes the saved
+ * Website → Page texts (migration 0108), under /admin/content and /content. Save: for each language, a text equal to its default removes the saved
  * one, any other text is checked (placeholders, plain text, a valid message) and saved. Reset: back to the defaults.
  * Undo: a change from the history is reversed. RLS decides who may (admins and the communications people).
  */
-const PAGE = '/admin/content/texts';
-const back = z.string().regex(/^\/admin\/content\/texts(\?[\w=&%.+-]*)?$/).catch(PAGE);
+const back = z.string().regex(/^(\/admin)?\/content\/texts(\?[\w=&%.+-]*)?$/);
+/** Only publishers go on; the answer is the page to go back to: the one the form came from, else their own Page texts. */
+async function start(fd: FormData): Promise<string> {
+  const m = await requirePublisher();
+  const to = back.safeParse(fd.get('back'));
+  return to.success ? to.data : isAdminRole(m.role) ? '/admin/content/texts' : '/content/texts';
+}
+const refresh = () => { revalidatePath('/admin/content/texts'); revalidatePath('/content/texts'); };
 /** Back to the list; a text's own result (saved, or what is wrong in which language) is shown on that text. */
 const go = (to: string, result: string, key?: string, lang?: string): never => {
   const q = new URLSearchParams({ result, ...(key ? { key } : {}), ...(lang ? { lang } : {}) });
@@ -21,8 +28,7 @@ const go = (to: string, result: string, key?: string, lang?: string): never => {
 };
 
 export async function saveSiteText(fd: FormData): Promise<void> {
-  await requireArea('admin');
-  const to = back.parse(fd.get('back') ?? undefined);
+  const to = await start(fd);
   const item = textByKey(String(fd.get('key') ?? ''));
   if (!item) return go(to, 'tx_invalid');
   const supabase = await getSupabase();
@@ -45,26 +51,24 @@ export async function saveSiteText(fd: FormData): Promise<void> {
       : await supabase.from('site_texts').upsert({ locale: l, key: item.key, value }, { onConflict: 'locale,key' });
     if (error) { console.error('[texts] save refused', { code: error.code, message: error.message }); return go(to, error.code === '42501' ? 'tx_notAllowed' : error.code === '42P01' ? 'tx_notReady' : 'tx_error', item.key); }
   }
-  revalidatePath(PAGE);
+  refresh();
   go(to, 'tx_saved', item.key);
 }
 
 export async function resetSiteText(fd: FormData): Promise<void> {
-  await requireArea('admin');
-  const to = back.parse(fd.get('back') ?? undefined);
+  const to = await start(fd);
   const item = textByKey(String(fd.get('key') ?? ''));
   if (!item) return go(to, 'tx_invalid');
   const supabase = await getSupabase();
   if (!supabase) return go(to, 'tx_error');
   const { error } = await supabase.from('site_texts').delete().eq('key', item.key);
   if (error) return go(to, error.code === '42501' ? 'tx_notAllowed' : 'tx_error', item.key);
-  revalidatePath(PAGE);
+  refresh();
   go(to, 'tx_reset', item.key);
 }
 
 export async function undoSiteText(fd: FormData): Promise<void> {
-  await requireArea('admin');
-  const to = back.parse(fd.get('back') ?? undefined);
+  const to = await start(fd);
   const id = z.coerce.number().int().positive().safeParse(fd.get('id'));
   if (!id.success) return go(to, 'tx_invalid');
   const supabase = await getSupabase();
@@ -76,6 +80,6 @@ export async function undoSiteText(fd: FormData): Promise<void> {
     ? await supabase.from('site_texts').delete().eq('locale', h.locale).eq('key', h.key)
     : await supabase.from('site_texts').upsert({ locale: h.locale, key: h.key, value: h.old_value }, { onConflict: 'locale,key' });
   if (error) return go(to, error.code === '42501' ? 'tx_notAllowed' : 'tx_error', h.key);
-  revalidatePath(PAGE);
+  refresh();
   go(to, 'tx_undone', h.key);
 }

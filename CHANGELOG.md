@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Page texts for the communications people (branch claude/text-editor-access, release 0.148.0, migration 0128)
+- The communications people (Admin → Website → Suggestions → Communications people) have "Page texts" in their Website pages (`/content/texts`): every text of the website, in the four languages, with search, reset, history and undo. Same component as the admins' page (`PageTexts`).
+- `requirePublisher` guards the actions: admins with their authenticator code, or a communications person. The database already checked the same (`app.can_publish`).
+- New tests: a communications person edits, resets and reads the history, and sees no other member, junior family or invoice.
+
 ## Unreleased – Three junior groups (branch claude/junior-three-groups, release 0.147.0, migration 0127)
 - Ages 6–7 play together (girls and boys); at ages 8–9 girls and boys have their own groups. The juniors page says so everywhere: the lead, "The group at a glance" (three cards), "Football for girls and boys" and the questions from parents, in all four languages.
 - The interest form shows the child's group as soon as the birth year and girl or boy are picked. "Prefer not to say" at ages 8–9: the club asks the family.

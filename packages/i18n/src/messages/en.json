@@ -4043,7 +4043,7 @@
     "postTimeFixed": "Always at",
     "save": "Save",
     "editorsTitle": "Communications people",
-    "editorsLead": "They can review, edit and approve suggestions and write news, like admins. They see a \"Website\" button at the top of the app.",
+    "editorsLead": "They can change every text on the website, write news, and review, edit and approve suggestions, like admins. They do not see members, fees or the junior families. In the app, \"Website\" is in the menu under their name.",
     "editorsNone": "No one yet.",
     "remove": "Remove",
     "editorPick": "Add a member",

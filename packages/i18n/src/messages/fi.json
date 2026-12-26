@@ -4043,7 +4043,7 @@
     "postTimeFixed": "Aina klo",
     "save": "Tallenna",
     "editorsTitle": "Viestintävastaavat",
-    "editorsLead": "He voivat tarkistaa, muokata ja hyväksyä ehdotuksia sekä kirjoittaa uutisia kuten ylläpitäjät. He näkevät sovelluksen yläreunassa Verkkosivut-painikkeen.",
+    "editorsLead": "He voivat muuttaa kaikkia verkkosivujen tekstejä, kirjoittaa uutisia sekä tarkistaa, muokata ja hyväksyä ehdotuksia kuten ylläpitäjät. He eivät näe jäseniä, maksuja eivätkä junioriperheitä. Sovelluksessa Verkkosivut löytyy heidän nimensä alla olevasta valikosta.",
     "editorsNone": "Ei vielä ketään.",
     "remove": "Poista",
     "editorPick": "Lisää jäsen",
