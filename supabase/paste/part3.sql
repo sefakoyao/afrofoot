@@ -9820,7 +9820,8 @@ update site_texts set value = replace(replace(replace(value, 'maaliskuun', 'maal
  where locale = 'fi' and key in ('site.jr_gb2_v', 'site.jr_a3', 'site.ji_trial', 'site.jr_regLead') and value ~ '[Mm]aaliskuun|kokeilutreeneisttä';
 -- The timeline: only where the label is the month alone or the month and the year.
 update site_texts set value = regexp_replace(btrim(value), '^March', 'March–April') where locale = 'en' and key in ('site.jr_step2', 'site.jr_step2_s') and btrim(value) ~ '^March( 2027)?$';
-update site_texts set value = regexp_replace(btrim(value), '^Maaliskuu', 'Maalis–huhtikuu') where locale = 'fi' and key in ('site.jr_step2', 'site.jr_step2_s') and btrim(value) ~ '^Maaliskuu( 2027)?$';
+update site_texts set value = case key when 'site.jr_step2' then 'Maalis–huhtikuu 2027' else 'Maalis–huhti' end -- the short one has to fit beside the ball on a phone
+ where locale = 'fi' and key in ('site.jr_step2', 'site.jr_step2_s') and btrim(value) ~ '^Maaliskuu( 2027)?$';
 insert into app_releases (version, kind, title, notes, released_at) values
  ('0.156.1','content','Juniors: free trials in March and April','The junior pages now say that the free trial sessions are in March and April 2027, in all four languages. Texts edited in Page texts keep their other changes.','2026-12-26')
 on conflict (version) do nothing;
