@@ -1,14 +1,14 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { webUrl } from '@/lib/env';
 import { dateFormats } from '@/lib/format';
-import { LANG_NAMES, PAGE_PATH, SITE_TEXTS, TEXT_LOCALES, TEXT_PAGES, placeholdersOf, textsOfPage, type SiteText, type TextLocale, type TextPage } from '@/lib/site-texts';
+import { LANG_NAMES, PAGE_PATH, SITE_TEXTS, TEXT_LOCALES, TEXT_PAGES, placeholdersOf, sectionsOf, textByKey, textsOfPage, type SiteText, type TextLocale, type TextPage } from '@/lib/site-texts';
 import { TextsEditor } from './TextsEditor';
 import { getSupabase } from '@/lib/supabase/server';
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : '');
 /** At most this many search results; a page always shows all of its texts. */
 const MAX = 120;
-/** Pages with a form: its texts are in the group Forms. */
+/** Pages with a form: the texts all forms share are in the group Forms. */
 const WITH_FORM: readonly TextPage[] = ['juniors', 'membership', 'join', 'calendar', 'sponsors', 'contact'];
 type Saved = { locale: TextLocale; key: string; value: string };
 type Hist = { id: number; locale: TextLocale; key: string; old_value: string | null; new_value: string | null; changed_at: string; profiles: { first_name: string; last_name: string } | null };
@@ -21,7 +21,7 @@ const norm = (s: string) => s.toLocaleLowerCase().normalize('NFD').replace(/\p{M
  */
 export async function PageTexts({ base, sp }: { base: '/admin/content' | '/content'; sp: Record<string, string | string[] | undefined> }) {
   const path = `${base}/texts`;
-  const [t, fmt, supabase] = await Promise.all([getTranslations('txt'), dateFormats(), getSupabase()]);
+  const [t, fmt, supabase, locale] = await Promise.all([getTranslations('txt'), dateFormats(), getSupabase(), getLocale()]);
   const q = one(sp.q).trim().slice(0, 80);
   const edited = one(sp.edited) === '1';
   const page = (TEXT_PAGES as readonly string[]).includes(one(sp.page)) ? (one(sp.page) as TextPage) : q || edited ? null : 'home';
@@ -36,6 +36,11 @@ export async function PageTexts({ base, sp }: { base: '/admin/content' | '/conte
   const list = (page ? textsOfPage(page) : SITE_TEXTS).filter((x) => (!edited || isEdited(x))
     && (!nq || norm(x.key).includes(nq) || TEXT_LOCALES.some((l) => norm(current(x, l)).includes(nq))));
   const shown = page && !nq ? list : list.slice(0, MAX);
+  // a whole page: its texts by the parts of the page, from top to bottom, each headed by its own title on the website
+  const lang = (TEXT_LOCALES as readonly string[]).includes(locale) ? (locale as TextLocale) : 'en';
+  const titleOf = (key: string | null) => { const x = key ? textByKey(key) : undefined; return x ? current(x, lang).replace(/<\/?s>/g, '').split('\n').join(' ') : t('part_other'); };
+  const visible = new Set(shown.map((x) => x.key));
+  const sections = page && !nq ? sectionsOf(page).map((s) => ({ title: s.part ? t(`part_${s.part}`) : titleOf(s.title), path: s.path, keys: s.keys.filter((k) => visible.has(k)) })).filter((s) => s.keys.length) : [];
   const editedCount = (p: TextPage) => textsOfPage(p).filter(isEdited).length;
   const allEdited = SITE_TEXTS.filter(isEdited).length;
   const field = 'w-full rounded-control border border-line bg-raised px-3 py-2 text-[15px] leading-relaxed focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30';
@@ -76,12 +81,12 @@ export async function PageTexts({ base, sp }: { base: '/admin/content' | '/conte
         </p>
       ) : null}
 
-      <TextsEditor key={`${page}|${q}|${edited}`} langs={TEXT_LOCALES.map((id) => ({ id, name: LANG_NAMES[id] }))} bar={base === '/admin/content' ? 'bottom-24 md:bottom-4' : 'bottom-4'}
+      <TextsEditor key={`${page}|${q}|${edited}`} langs={TEXT_LOCALES.map((id) => ({ id, name: LANG_NAMES[id] }))} sections={sections.map((s) => ({ ...s, url: s.path && !s.path.includes('…') ? `${webUrl()}/${lang}${s.path === '/' ? '' : s.path}` : null }))} bar={base === '/admin/content' ? 'bottom-24 md:bottom-4' : 'bottom-4'}
         items={shown.map((x) => ({ key: x.key, page: page ? null : x.pages.map((p) => t(`p_${p}`)).join(', '), keep: placeholdersOf(x.defaults.en).join(' '), def: x.defaults, now: Object.fromEntries(TEXT_LOCALES.map((l) => [l, current(x, l)])) }))}
         history={((histRows ?? []) as unknown as Hist[]).map((h) => ({ id: h.id, key: h.key, before: h.old_value, after: h.new_value,
           meta: `${fmt.dateTime.format(new Date(h.changed_at))} · ${h.profiles ? `${h.profiles.first_name} ${h.profiles.last_name}` : '–'} · ${LANG_NAMES[h.locale] ?? h.locale}` }))}
         labels={{ edited: t('edited'), keep: t('keep'), original: t('original'), reset: t('reset'), saveAll: t('saveAll'), saving: t('saving'), unsaved: t('unsaved'), allSaved: t('allSaved'), notSaved: t('notSaved'),
-          leave: t('leave'), restored: t('restored'), failed: t('tx_error'), none: t('none'), history: t('history'), noHistory: t('noHistory'), theOriginal: t('theOriginal'), undo: t('undo') }} />
+          leave: t('leave'), restored: t('restored'), failed: t('tx_error'), none: t('none'), history: t('history'), noHistory: t('noHistory'), theOriginal: t('theOriginal'), undo: t('undo'), parts: t('parts'), openPart: t('openPage') }} />
     </div>
   );
 }

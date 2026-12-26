@@ -5,8 +5,10 @@ import { resetSiteText, saveSiteTexts, undoSiteText, type TextsResult } from '@/
 
 type Lang = { id: string; name: string };
 export type EditorText = { key: string; page: string | null; keep: string; def: Record<string, string>; now: Record<string, string> };
+/** A part of the page: its heading, the address it is on and its texts in order. */
+export type EditorSection = { title: string; path: string | null; url: string | null; keys: string[] };
 export type EditorHistory = { id: number; meta: string; key: string; before: string | null; after: string | null };
-type Labels = Record<'edited' | 'keep' | 'original' | 'reset' | 'saveAll' | 'saving' | 'unsaved' | 'allSaved' | 'notSaved' | 'leave' | 'restored' | 'failed' | 'none' | 'history' | 'noHistory' | 'theOriginal' | 'undo', string>;
+type Labels = Record<'edited' | 'keep' | 'original' | 'reset' | 'saveAll' | 'saving' | 'unsaved' | 'allSaved' | 'notSaved' | 'leave' | 'restored' | 'failed' | 'none' | 'history' | 'noHistory' | 'theOriginal' | 'undo' | 'parts' | 'openPart', string>;
 
 const idOf = (lang: string, key: string) => `${lang}|${key}`;
 const norm = (s: string) => s.replace(/\r\n/g, '\n').trim();
@@ -58,7 +60,7 @@ const Row = memo(function Row({ item, langs, saved, dirty, errors, busy, labels,
  * loading the page again. Only the changed languages are sent. A text with a mistake stays unsaved, with the reason on it; the
  * others are saved. Leaving with unsaved texts asks first.
  */
-export function TextsEditor({ items: given, history, langs, labels, bar }: { items: EditorText[]; history: EditorHistory[]; langs: Lang[]; labels: Labels; bar: string }) {
+export function TextsEditor({ items: given, sections, history, langs, labels, bar }: { items: EditorText[]; sections: EditorSection[]; history: EditorHistory[]; langs: Lang[]; labels: Labels; bar: string }) {
   // the list stays as it was opened: a text just corrected does not disappear from the search that found it
   const [items] = useState(given);
   const [saved, setSaved] = useState<Record<string, string>>({});
@@ -129,17 +131,43 @@ export function TextsEditor({ items: given, history, langs, labels, bar }: { ite
   const runRef = useRef(run); runRef.current = run;
   const onReset = useCallback((key: string) => { void runRef.current(() => resetSiteText(key), true); }, []);
 
+  const byKey = useMemo(() => new Map(items.map((x) => [x.key, x])), [items]);
+  const row = (x: EditorText) => (
+    <Row key={x.key} item={x} langs={langs} labels={labels} busy={busy} onReset={onReset}
+      saved={JSON.stringify(Object.fromEntries(langs.map((l) => [l.id, base(idOf(l.id, x.key))])))}
+      dirty={langs.filter((l) => dirty.has(idOf(l.id, x.key))).map((l) => l.id).join()}
+      errors={JSON.stringify(Object.fromEntries(langs.filter((l) => errors[idOf(l.id, x.key)]).map((l) => [l.id, errors[idOf(l.id, x.key)]])))} />
+  );
+
   return (
     <div ref={root} className="grid grid-cols-[minmax(0,1fr)] gap-5" data-texts-editor>
       {items.length === 0 ? <p className="rounded-card border border-dashed border-line p-6 text-center text-muted">{labels.none}</p> : (
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-4" onInput={(e) => { const f = e.target as HTMLTextAreaElement; const id = f.dataset.textField; if (id) check(id, f.value); }}>
-          {items.map((x) => (
-            <Row key={x.key} item={x} langs={langs} labels={labels} busy={busy} onReset={onReset}
-              saved={JSON.stringify(Object.fromEntries(langs.map((l) => [l.id, base(idOf(l.id, x.key))])))}
-              dirty={langs.filter((l) => dirty.has(idOf(l.id, x.key))).map((l) => l.id).join()}
-              errors={JSON.stringify(Object.fromEntries(langs.filter((l) => errors[idOf(l.id, x.key)]).map((l) => [l.id, errors[idOf(l.id, x.key)]])))} />
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8" onInput={(e) => { const f = e.target as HTMLTextAreaElement; const id = f.dataset.textField; if (id) check(id, f.value); }}>
+          {sections.length > 1 ? (
+            <nav aria-label={labels.parts} className="rounded-card border border-line bg-raised p-4" data-parts>
+              <h2 className="font-display font-extrabold">{labels.parts}</h2>
+              <ol className="mt-2 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+                {sections.map((s, i) => {
+                  const n = s.keys.reduce((c, k) => c + langs.filter((l) => dirty.has(idOf(l.id, k))).length, 0);
+                  return <li key={i} className="min-w-0"><a href={`#part-${i + 1}`} className="flex min-h-10 items-center gap-2 text-sm font-semibold hover:text-pitch"><span className="w-6 shrink-0 text-end tabular-nums text-muted">{i + 1}</span><bdi className="truncate">{s.title}</bdi>
+                    {n ? <span className="shrink-0 rounded-full bg-gold px-1.5 text-xs font-bold text-ink-950" aria-label={`${labels.unsaved}: ${n}`}>{n}</span> : null}</a></li>;
+                })}
+              </ol>
+            </nav>
+          ) : null}
+          {(sections.length ? sections : [null]).map((s, i) => (
+            <section key={i} id={s ? `part-${i + 1}` : undefined} aria-labelledby={s ? `part-${i + 1}-h` : undefined} className="grid scroll-mt-20 grid-cols-[minmax(0,1fr)] gap-4" data-part={s ? i + 1 : undefined}>
+              {s ? (
+                <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b-2 border-fg pb-2">
+                  <span className="rounded-full bg-fg px-2.5 py-0.5 text-sm font-bold tabular-nums text-raised" dir="ltr">{i + 1} / {sections.length}</span>
+                  <h2 id={`part-${i + 1}-h`} className="min-w-0 font-display text-xl font-extrabold"><bdi>{s.title}</bdi></h2>
+                  {s.path ? s.url ? <a href={s.url} target="_blank" rel="noopener" aria-label={`${labels.openPart} ${s.path}`} className="ms-auto text-sm font-semibold text-pitch underline"><bdi dir="ltr">{s.path}</bdi> ↗</a> : <bdi dir="ltr" className="ms-auto text-sm text-muted">{s.path}</bdi> : null}
+                </header>
+              ) : null}
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-4">{(s ? s.keys.flatMap((k) => byKey.get(k) ?? []) : items).map(row)}</ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
 
       {items.length ? (

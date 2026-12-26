@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Page texts in the order of the page (branch claude/editor-page-order, release 0.154.0, migration 0136)
+- Admin → Website → Page texts follows each page from top to bottom, in numbered parts with the page's own headings, and a list of the parts to jump to. A part with unsaved changes shows how many.
+- The order is read from the website itself (`pnpm texts:order`, then `pnpm texts:pages`). Messages that show only sometimes come next to the texts they belong to; the menu, the footer and the texts for search engines have their own parts.
+- The texts of a form are now on the page the form is on. The group Forms keeps only what all forms share.
+
 ## Unreleased – Page texts show every text (branch claude/editor-all-texts, release 0.153.0, migration 0135)
 - Every page lists all of its texts in page order, including the boxes of the junior page (104 of them were only under Forms). A text used on several pages is listed on each.
 - A page is no longer cut off after 120 texts. The search treats straight and curly quotes, dashes and line breaks as the same.

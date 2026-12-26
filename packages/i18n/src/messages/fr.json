@@ -5480,8 +5480,13 @@
     "restored": "Vos modifications non enregistrées sont toujours là. Pensez à les enregistrer.",
     "savedMany": "{count, plural, one {# modification enregistrée.} other {# modifications enregistrées.}} Le site l’affiche en une minute environ.",
     "toFix": "{count, plural, one {# texte est à corriger : voir le cadre rouge.} other {# textes sont à corriger : voir les cadres rouges.}}",
-    "order": "Dans l’ordre de la page. Un texte utilisé sur plusieurs pages change partout.",
-    "formNote": "Les textes du formulaire sont sous"
+    "order": "Les textes suivent l’ordre de la page, partie par partie. Les messages qui n’apparaissent que parfois sont à côté des textes auxquels ils se rapportent. Un texte utilisé sur plusieurs pages change partout.",
+    "formNote": "Les textes communs à tous les formulaires (choix de la date, contrôle anti-robot) sont sous",
+    "parts": "Les parties de la page, de haut en bas",
+    "part_menu": "Menu",
+    "part_footer": "Pied de page",
+    "part_search": "Pour Google et les liens partagés (non visible sur la page)",
+    "part_other": "Autres textes"
   },
   "acc": {
     "nav": "Invitations",

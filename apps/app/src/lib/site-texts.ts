@@ -23,7 +23,11 @@ export const PAGE_PATH: Record<TextPage, string> = {
 };
 
 const ALL = { en, fi, fr, ar } as const;
-const pagesOf = PAGES_OF as Partial<Record<TextPage, string[]>>;
+/** A part of a page as visitors see it: `title` is the text that heads it, `part` the menu, the footer or the search engine texts. */
+export type TextSection = { path: string | null; part?: 'menu' | 'footer' | 'search'; title: string | null; keys: string[] };
+const pagesOf = PAGES_OF as Partial<Record<TextPage, TextSection[]>>;
+export const sectionsOf = (page: TextPage): TextSection[] => pagesOf[page] ?? [];
+const keysOf = (page: TextPage) => sectionsOf(page).flatMap((s) => s.keys);
 const get = (o: unknown, key: string): string | undefined => {
   let n: unknown = o;
   for (const part of key.split('.')) n = n && typeof n === 'object' ? (n as Record<string, unknown>)[part] : undefined;
@@ -31,7 +35,7 @@ const get = (o: unknown, key: string): string | undefined => {
 };
 export type SiteText = { key: string; pages: TextPage[]; defaults: Record<TextLocale, string> };
 const PAGES_BY_KEY = new Map<string, TextPage[]>();
-for (const p of TEXT_PAGES) for (const key of pagesOf[p] ?? []) PAGES_BY_KEY.set(key, [...(PAGES_BY_KEY.get(key) ?? []), p]);
+for (const p of TEXT_PAGES) for (const key of keysOf(p)) PAGES_BY_KEY.set(key, [...(PAGES_BY_KEY.get(key) ?? []), p]);
 /** Every text the website shows, with its four defaults and every page it is on. */
 export const SITE_TEXTS: SiteText[] = [...PAGES_BY_KEY]
   .map(([key, pages]) => ({ key, pages, defaults: Object.fromEntries(TEXT_LOCALES.map((l) => [l, get(ALL[l], key) ?? get(en, key) ?? ''])) as Record<TextLocale, string> }))
@@ -39,7 +43,7 @@ export const SITE_TEXTS: SiteText[] = [...PAGES_BY_KEY]
 const BY_KEY = new Map(SITE_TEXTS.map((x) => [x.key, x]));
 export const textByKey = (key: string) => BY_KEY.get(key);
 /** The texts of one page, in the order they come on it. */
-export const textsOfPage = (page: TextPage): SiteText[] => (pagesOf[page] ?? []).flatMap((k) => BY_KEY.get(k) ?? []);
+export const textsOfPage = (page: TextPage): SiteText[] => keysOf(page).flatMap((k) => BY_KEY.get(k) ?? []);
 
 /** The placeholders ({count}) and tags (<s>) of a message, or null when it is not a valid message. */
 function shape(text: string): { args: string[]; tags: string[] } | null {
