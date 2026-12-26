@@ -24,15 +24,15 @@ const Answer = ({ children }: { children: ReactNode }) => (
 /**
  * "The group at a glance" (release 0.123.0, design "Tap a picture"): five pictures to tap, and a big scene that changes.
  * Parents can tap their child's birth year, winter or summer, and the first or second child for the planned fee. Every fact is in the
- * page's HTML, only hidden, so search engines and page search find it. `ages`: the age group and the answer for each birth year;
- * the two age groups (release 0.144.0) are always visible and the child's own turns yellow.
+ * page's HTML, only hidden, so search engines and page search find it. `ages`: the groups and the answer for each birth year;
+ * the three groups (release 0.147.0: ages 6–7 mixed, girls 8–9, boys 8–9) are always visible and the ones for the child's year turn yellow.
  */
-export function JuniorGlance({ labels, ages, days }: { labels: Labels; ages: { year: string; group: string; text: string }[]; days: string[] }) {
+export function JuniorGlance({ labels, ages, days }: { labels: Labels; ages: { year: string; groups: string[]; text: string }[]; days: string[] }) {
   const [tab, setTab] = useState<Fact>('age');
   const [year, setYear] = useState('');
   const [season, setSeason] = useState('winter');
   const [fee, setFee] = useState('1');
-  const group = ages.find((a) => a.year === year)?.group;
+  const own = ages.find((a) => a.year === year)?.groups ?? [];
   const scene: Record<Fact, ReactNode> = {
     age: <Scene name="age" />,
     where: <Scene key={season} name={season as SceneName} />,
@@ -43,9 +43,9 @@ export function JuniorGlance({ labels, ages, days }: { labels: Labels; ages: { y
   const more: Partial<Record<Fact, ReactNode>> = {
     age: <>
       <ul className="grid grid-cols-2 gap-3" data-junior-groups>
-        {['jr_grp1', 'jr_grp2'].map((k) => (
-          <li key={k} data-junior-group={k} data-picked={group === k || undefined}
-            className={`rounded-2xl border-[3px] px-3 py-3 leading-snug ${group === k ? 'border-[#25791a] bg-gold' : 'border-[#dfe5da] bg-[#f3faf0]'}`}>
+        {['jr_grp1', 'jr_grp2', 'jr_grp3'].map((k) => (
+          <li key={k} data-junior-group={k} data-picked={own.includes(k) || undefined}
+            className={`rounded-2xl border-[3px] px-3 py-3 leading-snug first:col-span-2 ${own.includes(k) ? 'border-[#25791a] bg-gold' : 'border-[#dfe5da] bg-[#f3faf0]'}`}>
             <b className="block font-display text-xl font-black">{labels[k]}</b>
             <span className="block font-bold">{labels[`${k}_b`]}</span>
             <span className="mt-1 block text-sm">{labels[`${k}_v`]}</span>

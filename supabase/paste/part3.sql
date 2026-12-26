@@ -9291,6 +9291,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.146.2','design','New sharing picture for the juniors','When someone shares a junior page, the picture shows the children in the new kits.','2026-12-26')
 on conflict (version) do nothing;
 
+-- ===== 20260101000127_junior_three_groups.sql =====
+-- 0127 Three junior groups (release 0.147.0). Release note only: no schema change (junior_interest already has the birth year and girl or boy).
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.147.0','feature','Three junior groups','Ages 6–7 play together, girls and boys; at ages 8–9 girls and boys have their own groups. The juniors page, the interest form and Admin → Junior interest show the three groups.','2026-12-26')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values

@@ -25,8 +25,9 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
   const lively = pick(t as unknown as (k: string) => string, JUNIOR_KEYS);
   // the age children turn in the first year with their age group, and Monday to Friday in the page's language (1 Jan 2024 was a Monday)
   const ages = Array.from({ length: JUNIOR_YEARS.last - JUNIOR_YEARS.first + 1 }, (_, i) => JUNIOR_YEARS.first + i).map((y) => {
-    const group = (JUNIOR_GROUPS.find((g) => y >= g.first && y <= g.last) ?? JUNIOR_GROUPS[0]).key;
-    return { year: String(y), group, text: t('jr_gl_ok', { age: String(2027 - y), group: t(group) }) };
+    const groups = JUNIOR_GROUPS.filter((g) => y >= g.first && y <= g.last).map((g) => g.key);
+    const age = String(2027 - y);
+    return { year: String(y), groups, text: groups.length === 1 && groups[0] ? t('jr_gl_ok', { age, group: t(groups[0]) }) : t('jr_gl_ok2', { age }) };
   });
   const days = [1, 2, 3, 4, 5].map((d) => new Intl.DateTimeFormat(intl, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, d)));
   return (

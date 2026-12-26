@@ -16,7 +16,7 @@ export const FORM_KEYS = [
   'sp_company', 'sp_contact', 'sp_pkg', 'sp_send', 'sp_ok', 'sp_err',
   'tr_date', 'tr_date_any', 'tr_e_date',
   'es_first', 'es_last', 'es_email', 'es_phone', 'es_note', 'es_send', 'es_ok', 'es_full', 'es_closed', 'es_err',
-  'ji_cname', 'ji_year', 'ji_year_h', 'ji_gender', 'ji_gender_h', 'ji_g_none', 'ji_g_girl', 'ji_g_boy', 'ji_gname', 'ji_lang',
+  'ji_cname', 'ji_year', 'ji_year_h', 'ji_gender', 'ji_gender_h', 'ji_grp', 'ji_grp_mixed', 'ji_grp_girls', 'ji_grp_boys', 'ji_grp_ask', 'ji_g_none', 'ji_g_girl', 'ji_g_boy', 'ji_gname', 'ji_lang',
   'ji_l_fi', 'ji_l_en', 'ji_l_fr', 'ji_l_ar', 'ji_trial', 'ji_help', 'ji_msg', 'ji_privacy', 'ji_send', 'ji_ok', 'ji_err', 'ji_e_year', 'ji_e_gender',
   'ji_s1', 'ji_s2', 'ji_s3', 'ji_shirt', 'ji_e_name', 'ji_e_gname', 'ji_done_h', 'ji_more', 'ji_more_h', 'jr_regH',
   'jr_hm_hi', 'jr_w1', 'jr_w2', 'jr_w3', 'jr_w4', 'jr_tag',
@@ -24,7 +24,7 @@ export const FORM_KEYS = [
 
 /** Juniors page: the group at a glance, how it starts, get involved. */
 export const JUNIOR_KEYS = [
-  'jr_f_age', 'jr_f_age_v', 'jr_grp1', 'jr_grp1_b', 'jr_grp1_v', 'jr_grp2', 'jr_grp2_b', 'jr_grp2_v', 'jr_f_where', 'jr_f_where_v', 'jr_f_when', 'jr_f_when_v', 'jr_f_fee', 'jr_f_fee_v', 'jr_f_lang', 'jr_f_lang_v',
+  'jr_f_age', 'jr_f_age_v', 'jr_grp1', 'jr_grp1_b', 'jr_grp1_v', 'jr_grp2', 'jr_grp2_b', 'jr_grp2_v', 'jr_grp3', 'jr_grp3_b', 'jr_grp3_v', 'jr_f_where', 'jr_f_where_v', 'jr_f_when', 'jr_f_when_v', 'jr_f_fee', 'jr_f_fee_v', 'jr_f_lang', 'jr_f_lang_v',
   'jr_gl_born', 'jr_gl_tapY', 'jr_gl_winter', 'jr_gl_summer', 'jr_gl_hall', 'jr_gl_turf', 'jr_gl_week', 'jr_gl_feeQ', 'jr_gl_child1', 'jr_gl_child2', 'jr_gl_fee1', 'jr_gl_fee2',
   'jr_kit1', 'jr_kit1_v', 'jr_kit2', 'jr_kit2_v', 'jr_kit3', 'jr_kit3_v', 'jr_kit4', 'jr_kit4_v', 'jr_kit5', 'jr_kit5_v', 'jr_kit6', 'jr_kit6_v', 'jr_kitFee', 'jr_kit_club', 'jr_kit_shop', 'jr_kit_count', 'jr_kit_full',
   'jr_tk_home', 'jr_tk_away', 'jr_tk_kh', 'jr_tk_ka', 'jr_tk_back', 'jr_tk_front', 'jr_tk_sf', 'jr_tk_sb', 'jr_tk_name', 'jr_tk_ph', 'jr_tk_hint', 'jr_tk_pick', 'jr_tk_note', 'jr_tk_glove',

@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Three junior groups (branch claude/junior-three-groups, release 0.147.0, migration 0127)
+- Ages 6–7 play together (girls and boys); at ages 8–9 girls and boys have their own groups. The juniors page says so everywhere: the lead, "The group at a glance" (three cards), "Football for girls and boys" and the questions from parents, in all four languages.
+- The interest form shows the child's group as soon as the birth year and girl or boy are picked. "Prefer not to say" at ages 8–9: the club asks the family.
+- Admin → Junior interest counts the children per group, and every entry shows its group; yellow means "ask which group".
+
 ## Unreleased – Sharing picture with the junior kits (branch claude/share-juniors-kit, release 0.146.2, migration 0126)
 - The picture shown when someone shares a junior page (`share-juniors.jpg`) has the children in the junior kits, like the page.
 

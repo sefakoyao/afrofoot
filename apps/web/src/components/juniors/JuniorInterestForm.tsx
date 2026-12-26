@@ -6,7 +6,7 @@ import { Field, Honeypot, type Labels, PhoneInput, TextArea, TextInput } from '@
 import { RobotCheck } from '@/components/forms/RobotCheck';
 import { Link } from '@/i18n/routing';
 import { IDLE } from '@/lib/formState';
-import { JUNIOR_YEARS, juniorInterestSchema } from '@/lib/schemas';
+import { juniorGroupText, JUNIOR_YEARS, juniorInterestSchema } from '@/lib/schemas';
 import { ClubShirt } from './ClubShirt';
 import { Ball } from './Football';
 
@@ -100,6 +100,7 @@ export function JuniorInterestForm({ labels, locale, privacyHref }: { labels: La
     <h3 ref={(el) => { headings.current[i] = el; }} tabIndex={-1} className="font-display text-2xl font-black leading-tight outline-none sm:text-3xl">{labels[key]}</h3>
   );
   const group = 'text-sm font-semibold';
+  const own = juniorGroupText(year, gender);   // the child's group, shown as soon as it is known (0.147.0)
   const stepCls = (i: number) => (step === i ? 'grid gap-4' : 'hidden');
 
   return (
@@ -150,6 +151,9 @@ export function JuniorInterestForm({ labels, locale, privacyHref }: { labels: La
               </div>
               <small className="mt-2 block text-muted">{labels.ji_gender_h}</small>
             </fieldset>
+            <p aria-live="polite" className={own ? 'rounded-2xl bg-[#e0f4db] px-4 py-3 text-ink-950' : 'sr-only'} data-junior-own-group={own ?? undefined}>
+              {own ? <><span className="block text-sm font-semibold">{labels.ji_grp}</span><b className="font-display text-lg font-black">{labels[own]}</b></> : null}
+            </p>
           </div>
 
           <div className={stepCls(1)}>

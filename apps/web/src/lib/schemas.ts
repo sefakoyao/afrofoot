@@ -103,8 +103,15 @@ export const invoiceSchema = z.object({
  * group's own birth years (ages 6–9 in 2027) are taken since release 0.122.1; the table still allows 2014–2023.
  */
 export const JUNIOR_YEARS = { first: 2018, last: 2021 };
-/** The two age groups (since 0.144.0): ages 6–7 and 8–9 in 2027. Texts: jr_grp1…, jr_grp2…. */
-export const JUNIOR_GROUPS = [{ key: 'jr_grp1', first: 2020, last: 2021 }, { key: 'jr_grp2', first: 2018, last: 2019 }] as const;
+/** The three groups (since 0.147.0): ages 6–7 girls and boys together, girls 8–9 and boys 8–9 (ages in 2027). Texts: jr_grp1…, jr_grp2…, jr_grp3…. */
+export const JUNIOR_GROUPS = [{ key: 'jr_grp1', first: 2020, last: 2021 }, { key: 'jr_grp2', first: 2018, last: 2019 }, { key: 'jr_grp3', first: 2018, last: 2019 }] as const;
+/** The text that names a child's group in the form (ji_grp_…); null until it can be known. No answer about girl or boy at ages 8–9: the club asks. */
+export function juniorGroupText(year: string, gender: string): 'ji_grp_mixed' | 'ji_grp_girls' | 'ji_grp_boys' | 'ji_grp_ask' | null {
+  const y = Number(year);
+  if (!year) return null;
+  if (y >= JUNIOR_GROUPS[0].first && y <= JUNIOR_GROUPS[0].last) return 'ji_grp_mixed';
+  return gender === 'girl' ? 'ji_grp_girls' : gender === 'boy' ? 'ji_grp_boys' : gender === 'none' ? 'ji_grp_ask' : null;
+}
 export const juniorInterestSchema = z.object({
   child_first_name: required(60),
   child_birth_year: z.coerce.number({ invalid_type_error: 'ji_e_year' }).int('ji_e_year').min(JUNIOR_YEARS.first, 'ji_e_year').max(JUNIOR_YEARS.last, 'ji_e_year'),
