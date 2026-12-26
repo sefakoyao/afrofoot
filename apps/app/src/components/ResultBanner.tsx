@@ -14,7 +14,6 @@ const KEYS = {
     err: ['a_error', 'a_invalid', 'a_notReady', 'a_title', 'a_by', 'a_recipient', 'a_description', 'a_year', 'a_credit', 'a_photoType', 'a_photoSize', 'a_storage'] },
   oinv: { ok: ['o_contactAdded', 'o_contactSaved', 'o_modelAdded', 'o_modelSaved', 'o_archived', 'o_restored', 'o_created', 'o_paid', 'o_unpaid', 'o_cancelled', 'o_language'],
     err: ['o_error', 'o_notReady', 'o_duplicate', 'o_invalid', 'o_notAllowed', 'o_name', 'o_country', 'o_businessId', 'o_vatId', 'o_email', 'o_phone', 'o_description', 'o_amount', 'o_vat', 'o_terms', 'o_date', 'o_contact', 'o_quantity', 'o_noLines', 'o_numberRef', 'o_reference', 'o_needs0086'] },
-  txt: { ok: ['tx_saved', 'tx_reset', 'tx_undone'], err: ['tx_invalid', 'tx_error', 'tx_notAllowed', 'tx_notReady'] },
   jri: { ok: ['ji_saved'], err: ['ji_invalid', 'ji_error', 'ji_notAllowed'] },
   precs: { ok: ['pr_archived', 'pr_restored', 'pr_deleted', 'pr_faSaved', 'pr_faCleared'], err: ['pr_invalid', 'pr_confirm', 'pr_error', 'pr_notReady', 'pr_hasHistory', 'pr_hasAccount', 'pr_notAllowed', 'pr_faFormat', 'pr_faTaken'] },
   content: { ok: [], err: ['r_error', 'r_notReady'] },

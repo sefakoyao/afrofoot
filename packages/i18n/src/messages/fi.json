@@ -5400,7 +5400,7 @@
   },
   "txt": {
     "title": "Sivujen tekstit",
-    "lead": "Kaikki verkkosivun tekstit sivuittain ja kaikilla neljällä kielellä. Muuta sana, korjaa kirjoitusvirhe ja tallenna: verkkosivu näyttää sen noin minuutissa. Palauta tuo alkuperäisen tekstin takaisin; alla olevasta historiasta voit perua muutoksen.",
+    "lead": "Kaikki verkkosivun tekstit sivuittain ja kaikilla neljällä kielellä. Muuta niin monta tekstiä kuin haluat ja tallenna ne kaikki yhdellä painikkeella sivun alareunassa: verkkosivu näyttää ne noin minuutissa. Palauta tuo alkuperäisen tekstin takaisin; alla olevasta historiasta voit perua muutoksen.",
     "notReady": "Sivujen tekstejä ei ole vielä asennettu (migraatio 0108).",
     "search": "Hae",
     "searchPh": "Etsi sana millä tahansa kielellä…",
@@ -5416,9 +5416,7 @@
     "edited": "Muutettu",
     "keep": "Säilytä:",
     "original": "Alkuperäinen",
-    "save": "Tallenna",
     "reset": "Palauta alkuperäinen",
-    "saved": "Tallennettu. Verkkosivu näyttää sen noin minuutissa.",
     "reset_done": "Alkuperäinen palautettu.",
     "undone": "Muutos peruttu.",
     "history": "Viimeisimmät muutokset",
@@ -5430,9 +5428,6 @@
     "e_markup": "{lang}: käytä vain tavallista tekstiä, ilman merkkejä < tai >.",
     "e_format": "{lang}: aaltosulje '{' tai '}' puuttuu tai on ylimääräinen. Säilytä paikkamerkit täsmälleen kuten alkuperäisessä.",
     "e_placeholders": "{lang}: säilytä aaltosulkeissa olevat paikkamerkit täsmälleen kuten alkuperäisessä, esim. '{count}'.",
-    "tx_saved": "Tallennettu.",
-    "tx_reset": "Alkuperäinen palautettu.",
-    "tx_undone": "Muutos peruttu.",
     "tx_invalid": "Se ei onnistunut. Lataa sivu uudelleen ja yritä uudestaan.",
     "tx_error": "Tallennus epäonnistui. Yritä uudelleen.",
     "tx_notAllowed": "Vain ylläpitäjät ja viestintätiimi voivat muuttaa verkkosivun tekstejä.",
@@ -5451,6 +5446,15 @@
     "p_sponsors": "Kumppanit",
     "p_staff": "Henkilöstö",
     "p_contact": "Yhteystiedot",
-    "p_privacy": "Tietosuoja"
+    "p_privacy": "Tietosuoja",
+    "saveAll": "Tallenna kaikki muutokset",
+    "saving": "Tallennetaan…",
+    "unsaved": "Tallentamattomia muutoksia",
+    "allSaved": "Kaikki on tallennettu.",
+    "notSaved": "Ei vielä tallennettu",
+    "leave": "Sinulla on tallentamattomia muutoksia. Poistutaanko tallentamatta?",
+    "restored": "Tallentamattomat muutoksesi ovat tallella. Tallenna ne, kun olet valmis.",
+    "savedMany": "{count, plural, one {# muutos tallennettu.} other {# muutosta tallennettu.}} Verkkosivu näyttää sen noin minuutissa.",
+    "toFix": "{count, plural, one {# teksti pitää korjata: katso punainen kenttä.} other {# tekstiä pitää korjata: katso punaiset kentät.}}"
   }
 }

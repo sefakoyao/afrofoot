@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Page texts: one button saves every change (branch claude/save-all-texts, release 0.150.0, migration 0132)
+- A bar at the bottom of Page texts counts the unsaved changes and saves them all at once, without loading the page again or losing your place. The Save button on every text is gone.
+- Only the changed languages are sent. A text with a mistake stays unsaved, with the reason next to it; the others are saved.
+- Reset and Undo no longer load the page again either. Leaving with unsaved changes asks first; a reload or the automatic sign-out keeps them in the tab.
+
 ## Unreleased – "Edit the website" on the home page (branch claude/editor-home-link, release 0.149.0, migration 0131)
 - The communications people see "Edit the website" at the top of their home page (player and coach): one button for every page, straight to its texts, and News and Suggestions.
 - "Edit website" in the black top bar on every page (a pencil on phones) and in the account menu; both open Page texts.
