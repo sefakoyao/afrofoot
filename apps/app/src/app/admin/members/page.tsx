@@ -18,8 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const PAGE_SIZE = 25;
-const RESULTS_OK = ['approve', 'approvedToTeam', 'suspend', 'reactivate', 'roleChanged', 'unchanged', 'mfaReset'];
-const RESULTS_ERR = ['notAllowed', 'lastSuper', 'notFound', 'invalid', 'error', 'approveNoName', 'approveNotPlayer', 'bulkNone', 'bulkNoTeam'];
+const RESULTS_OK = ['approve', 'approvedToTeam', 'suspend', 'reactivate', 'roleChanged', 'unchanged', 'mfaReset', 'declined', 'declinedMail'];
+const RESULTS_ERR = ['notAllowed', 'lastSuper', 'notFound', 'invalid', 'error', 'approveNoName', 'approveNotPlayer', 'bulkNone', 'bulkNoTeam', 'declineHistory'];
 const STATUS_BADGE: Record<string, string> = { active: 'bg-accent/20 text-pitch', pending: 'bg-ink-950 text-white', suspended: 'bg-danger/15 text-danger' };
 
 type Search = Record<string, string | string[] | undefined>;
@@ -95,6 +95,10 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   const { data: playerLinks } = supabase && rows.length ? await supabase.from('players').select('id, profile_id').in('profile_id', rows.map((r) => r.id)) : { data: [] };
   const playerOf = new Map((playerLinks ?? []).map((p) => [p.profile_id, p.id]));
   const paperwork = supabase ? await loadPaperwork(supabase, rows.filter((r) => isPlayerRole(r.role) && playerOf.get(r.id)).map((r) => ({ profileId: r.id, playerId: playerOf.get(r.id)! }))) : new Map<string, Paperwork>();
+  // the invitation behind each account (0133); null before that migration
+  const { data: invited, error: noInvites } = supabase && rows.length ? await supabase.from('signup_invites').select('used_by, purpose').in('used_by', rows.map((r) => r.id)) : { data: [], error: null };
+  const inviteOf = noInvites ? null : new Map((invited ?? []).map((i) => [i.used_by as string, i.purpose as string]));
+  const tc = await getTranslations('acc');
   const locale = fmt.date.resolvedOptions().locale;
   const euro = (cents: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
   const fmts = { monthYear: new Intl.DateTimeFormat(locale, { month: '2-digit', year: 'numeric', timeZone: 'Europe/Helsinki' }), dayMonth: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'Europe/Helsinki' }), date: fmt.date };
@@ -119,7 +123,10 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <header>
-        <h1 className="font-display text-3xl font-extrabold">{t('membersTitle')}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-display text-3xl font-extrabold">{t('membersTitle')}</h1>
+          <Link href="/admin/members/invites" className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-display font-bold text-on-accent hover:brightness-110" data-invite-link>{tc('inviteSomeone')}</Link>
+        </div>
         <p className="mt-1 text-muted">{t('membersLead2')}</p>
       </header>
 
@@ -178,6 +185,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                 const mRole: Role = isRole(m.role) ? m.role : 'player';
                 const manageable = canManageMember(actor, { id: m.id, role: mRole });
                 const name = `${m.first_name} ${m.last_name}`.trim();
+                const helper = mRole === 'player' && inviteOf?.get(m.id) === 'helper' && !playerOf.get(m.id);
                 const initials = (name || m.email || m.phone || '?').split(/[\s@]+/).filter(Boolean).slice(0, 2).map((w: string) => w[0]!.toUpperCase()).join('');
                 const statusBadge = <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS_BADGE[m.status] ?? ''}`}>{ts(m.status)}</span>;
                 return (
@@ -190,20 +198,25 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent font-display text-sm font-black text-on-accent" aria-hidden>{initials}</span>
                         <div className="min-w-0">
-                          <p className="flex flex-wrap items-center gap-x-2 font-bold">{name ? isolate(name) : <span className="text-muted">{t('noName')}</span>}
+                          <p className="flex flex-wrap items-center gap-x-2 font-bold"><Link href={`/admin/members/${m.id}`} className="underline-offset-2 hover:underline" data-member-link>{name ? isolate(name) : <span className="text-muted">{t('noName')}</span>}</Link>
                             {m.id === actor.id ? <span className="rounded-full bg-line px-2 text-xs font-semibold">{t('you')}</span> : null}
                             <span className="md:hidden">{statusBadge}</span></p>
                           <p className="truncate text-xs text-muted" dir="ltr" style={{ textAlign: 'start' }}><bdi>{m.email ?? m.phone}</bdi>{m.email ? null : <span className="ms-2 rounded-full bg-line px-2" dir="auto">{t('phoneAccount')}</span>}
                             </p>
-                          <p className="text-xs text-muted" dir="auto">{tr(mRole)}<span className="hidden md:inline"> · {t('joinedOn', { date: fmts.dayMonth.format(new Date(m.created_at)) })}</span></p>
+                          <p className="text-xs text-muted" dir="auto">{helper ? tc('p_helper') : tr(mRole)}<span className="hidden md:inline"> · {t('joinedOn', { date: fmts.dayMonth.format(new Date(m.created_at)) })}</span></p>
                         </div>
                       </div>
                     </td>
                     <td className="hidden md:table-cell md:px-2 md:py-3">{statusBadge}</td>
-                    <td className="col-span-3 md:px-2 md:py-3">{isPlayerRole(mRole) ? <PaperworkChips pw={paperwork.get(m.id)} playerId={playerOf.get(m.id)} t={t} fmts={fmts} euro={euro} /> : null}</td>
+                    <td className="col-span-3 md:px-2 md:py-3">{m.status === 'pending' && inviteOf ? (
+                      <div className="flex flex-wrap items-center gap-2" data-invited={inviteOf.has(m.id) ? 'yes' : 'no'}>
+                        <span className={`${CHIP} ${inviteOf.has(m.id) ? 'bg-accent/20 text-pitch' : 'bg-gold text-ink-950'}`}>{inviteOf.has(m.id) ? tc('chipInvited') : tc('chipNotInvited')}</span>
+                        <Link href={`/admin/members/${m.id}`} className="inline-flex min-h-9 items-center text-sm font-bold text-pitch underline underline-offset-2" data-details>{tc('seeDetails')}</Link>
+                      </div>
+                    ) : isPlayerRole(mRole) && !helper ? <PaperworkChips pw={paperwork.get(m.id)} playerId={playerOf.get(m.id)} t={t} fmts={fmts} euro={euro} /> : null}</td>
                     <td className="col-start-3 row-start-1 md:whitespace-nowrap md:px-3 md:py-3">
                       <div className="flex items-center justify-end gap-2">
-                        {manageable && m.status === 'pending' ? (isPlayerRole(mRole) && teams.length ? (
+                        {manageable && m.status === 'pending' ? (isPlayerRole(mRole) && !helper && teams.length ? (
                           <details className="relative" data-approve-menu>
                             <summary className="inline-flex min-h-9 cursor-pointer list-none items-center rounded-full bg-accent px-4 font-bold text-on-accent hover:brightness-110 [&::-webkit-details-marker]:hidden">{t('approve')}</summary>
                             <form action={updateMember} className="absolute end-0 top-full z-20 mt-2 grid w-64 gap-2 rounded-card border border-line bg-raised p-3 shadow-xl">

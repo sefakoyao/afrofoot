@@ -54,6 +54,7 @@ const KEYS = {
     ok: ['s_settingsSaved', 's_posted', 's_retrying', 's_cancelled', 's_marked', 's_removed', 's_removedUnpublished', 's_liveWaiting'],
     err: ['s_link', 's_manualNotReady', 's_invalid', 's_error', 's_notAllowed', 's_noService', 's_failed', 's_busy', 's_removeFailed', 's_removeConfirm'],
   },
+  acc: { ok: ['i_created', 'i_emailed', 'i_renewed', 'i_cancelled'], err: ['i_error', 'i_name', 'i_email', 'i_hasAccount', 'i_gone', 'i_noEmail'] },
   req: {
     ok: ['a_emailed', 'a_chatKept', 'r_saved', 'a_invited', 'a_declined'],
     err: ['a_errBody', 'a_errSubject', 'a_notReady', 'a_noEmail', 'r_notAllowed', 'r_invalid', 'r_error', 'r_gone'],

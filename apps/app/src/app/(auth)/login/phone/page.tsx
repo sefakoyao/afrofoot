@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { PhoneForm } from '@/components/signup/SignUpForms';
 import { getMember, homeFor } from '@/lib/auth';
 import { phoneEnabled } from '@/lib/auth-providers';
 import { webUrl } from '@/lib/env';
+import { tryoutUrl } from '@/lib/invites';
 import { safeNext } from '@/lib/paths';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +24,7 @@ export default async function PhoneSignInPage({ searchParams }: { searchParams: 
       <h1 className="font-display text-2xl font-extrabold">{t('phoneSignInTitle')}</h1>
       <p className="mb-5 mt-1 text-muted">{t('phoneSignInLead')}</p>
       <PhoneForm mode="signin" privacyHref={`${webUrl()}/privacy`} next={safeNext(q.next) ?? undefined} />
-      <p className="mt-6 text-center text-sm">{t('noAccount')} <Link href="/signup?with=phone" className="font-semibold text-pitch underline underline-offset-2">{t('signUp')}</Link></p>
+      <p className="mt-6 text-center text-sm">{t('noAccount')} {t('byInvitation')} <a href={tryoutUrl(await getLocale())} className="font-semibold text-pitch underline underline-offset-2">{t('applyTryout')}</a></p>
     </>
   );
 }

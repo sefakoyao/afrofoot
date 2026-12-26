@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useTransition } from 'react';
+import { inviteApplicant } from '@/app/actions/invites';
 import { emailApplicant, whatsappApplicant } from '@/app/actions/applicants';
 
 type Template = 'invite' | 'waitlist' | 'decline' | 'welcome' | 'custom';
 type Texts = Record<Template, { subject: string; body: string }>;
-type Labels = Record<'title' | 'lead' | 'template' | 'date' | 'time' | 'place' | 'subject' | 'body' | 'email' | 'whatsapp' | 'whatsappHint' | 'noPhone' | 'lang' | 'acceptInvite' | 'declineSend' | 'acceptHint' | 'declineHint' | 'whatsappGuardian' | Template, string>;
+type Labels = Record<'title' | 'lead' | 'template' | 'date' | 'time' | 'place' | 'subject' | 'body' | 'email' | 'whatsapp' | 'whatsappHint' | 'noPhone' | 'lang' | 'acceptInvite' | 'declineSend' | 'acceptHint' | 'declineHint' | 'whatsappGuardian' | 'makeLink' | 'makingLink' | 'linkHint' | 'linkReady' | 'linkFailed' | 'linkHasAccount' | Template, string>;
 
 /**
  * Reply to a try-out applicant (migration 0082): a ready text in the applicant's language, filled with their first name
@@ -14,19 +15,27 @@ type Labels = Record<'title' | 'lead' | 'template' | 'date' | 'time' | 'place' |
  * invitation accepts the applicant; sending the decline text declines them (actions/applicants.ts). Changing the ready
  * text or the invitation details writes the text again.
  */
-export function ApplicantReply({ id, firstName, phone, guardianPhone, texts, intl, langName, tryoutOn, startTime = '', place: eventPlace = '', status, appLink, back, labels }: {
+export function ApplicantReply({ id, firstName, phone, guardianPhone, texts, intl, langName, tryoutOn, startTime = '', place: eventPlace = '', status, appLink: madeLink, back, labels }: {
   id: string; firstName: string; phone: string | null; guardianPhone?: string | null; texts: Texts; intl: string; langName: string; tryoutOn: string | null;
-  startTime?: string; place?: string; status?: string; appLink: string; back: string; labels: Labels;
+  startTime?: string; place?: string; status?: string; /** the applicant's personal sign-up link, when one is already open (0133) */ appLink: string | null; back: string; labels: Labels;
 }) {
   const [template, setTemplate] = useState<Template>(status === 'accepted' ? 'welcome' : 'invite');
   const [date, setDate] = useState(tryoutOn ?? '');
   const [time, setTime] = useState(startTime);
   const [place, setPlace] = useState(eventPlace);
+  const [appLink, setLink] = useState(madeLink);
+  const [linkError, setLinkError] = useState('');
+  const [making, startMaking] = useTransition();
+  const makeLink = () => startMaking(async () => {
+    const r = await inviteApplicant(id).catch(() => ({ error: 'failed' as const }));
+    if ('link' in r) { setLink(r.link); setLinkError(''); } else setLinkError(r.error === 'hasAccount' ? labels.linkHasAccount : labels.linkFailed);
+  });
+  const needsLink = template === 'welcome' && !appLink;
   const fill = (s: string) => {
     const d = date ? new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`)) : '…';
-    return s.replaceAll('{name}', firstName).replaceAll('{date}', d).replaceAll('{time}', time || '…').replaceAll('{place}', place || '…').replaceAll('{app}', appLink);
+    return s.replaceAll('{name}', firstName).replaceAll('{date}', d).replaceAll('{time}', time || '…').replaceAll('{place}', place || '…').replaceAll('{app}', appLink ?? '…');
   };
-  const ready = useMemo(() => ({ subject: fill(texts[template].subject), body: fill(texts[template].body) }), [template, date, time, place]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ready = useMemo(() => ({ subject: fill(texts[template].subject), body: fill(texts[template].body) }), [template, date, time, place, appLink]); // eslint-disable-line react-hooks/exhaustive-deps
   const [subject, setSubject] = useState(ready.subject);
   const [body, setBody] = useState(ready.body);
   const [seen, setSeen] = useState(ready);
@@ -62,8 +71,16 @@ export function ApplicantReply({ id, firstName, phone, guardianPhone, texts, int
         <input name="subject" value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} className={field} dir="auto" data-reply-subject /></label>
       <label className="grid gap-1 text-sm font-semibold">{labels.body}
         <textarea name="body" value={body} rows={8} maxLength={4000} required onChange={(e) => setBody(e.target.value)} className={`${field} py-2`} dir="auto" data-reply-body /></label>
-      <div className="flex flex-wrap items-center gap-2">
-        <button className={`min-h-10 rounded-full px-5 font-display font-bold hover:brightness-110 ${template === 'decline' ? 'bg-ink-950 text-white' : 'bg-accent text-on-accent'}`} data-reply-email>{emailLabel}</button>
+      {needsLink ? (
+        <div className="grid gap-2" data-needs-link>
+          <button type="button" onClick={makeLink} disabled={making} className="min-h-11 justify-self-start rounded-full bg-accent px-5 font-display font-bold text-on-accent hover:brightness-110 disabled:opacity-60" data-make-link>{making ? labels.makingLink : labels.makeLink}</button>
+          <p className="text-xs text-muted">{labels.linkHint}</p>
+          {linkError ? <p role="alert" className="text-sm font-semibold text-danger">{linkError}</p> : null}
+        </div>
+      ) : null}
+      {template === 'welcome' && appLink ? <p className="text-xs font-semibold text-pitch" data-link-ready>{labels.linkReady}</p> : null}
+      <div className={needsLink ? 'hidden' : 'flex flex-wrap items-center gap-2'}>
+        <button disabled={needsLink} className={`min-h-10 rounded-full px-5 font-display font-bold hover:brightness-110 ${template === 'decline' ? 'bg-ink-950 text-white' : 'bg-accent text-on-accent'}`} data-reply-email>{emailLabel}</button>
         {wa ? (
           <button formAction={whatsappApplicant} onClick={() => window.open(wa, '_blank', 'noopener')} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#25D366] px-5 font-display font-bold text-black hover:brightness-105" data-reply-whatsapp>{labels.whatsapp}</button>
         ) : <span className="text-xs text-muted">{labels.noPhone}</span>}

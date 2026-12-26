@@ -6,7 +6,7 @@ import { ApplicantReply } from '@/components/admin/ApplicantReply';
 import { ResultBanner } from '@/components/ResultBanner';
 import { applicantHistory, replyTexts } from '@/lib/applicants';
 import { LOCALE_LABELS, isLocale } from '@afrofoot/i18n';
-import { appUrl } from '@/lib/social/publish';
+import { signupLink } from '@/lib/invites';
 import { requireArea } from '@/lib/auth';
 import { dateFormats, isolate } from '@/lib/format';
 import { KINDS, STATUSES, loadRequests, type Kind, type Request } from '@/lib/requests';
@@ -39,9 +39,12 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   // try-out applicants (0082): the history of emails and WhatsApp chats, and the ready texts in each applicant's language
   const tryouts = rows.filter((r) => r.kind === 'tryout');
   const history = supabase ? await applicantHistory(supabase, tryouts.map((r) => r.id)) : null;
+  // the applicants' open personal sign-up links (0133)
+  const { data: open } = supabase && tryouts.length ? await supabase.from('signup_invites').select('request_id, token').in('request_id', tryouts.map((r) => r.id)).is('used_at', null).gt('expires_at', new Date().toISOString()) : { data: [] };
+  const links = new Map((open ?? []).map((i) => [i.request_id as string, signupLink(i.token as string)]));
   const langs = [...new Set(tryouts.map((r) => (r.locale && isLocale(r.locale) ? r.locale : 'en')))];
   const texts = Object.fromEntries(await Promise.all(langs.map(async (l) => [l, await replyTexts(l)] as const)));
-  const replyLabels = Object.fromEntries((['title', 'lead', 'template', 'date', 'time', 'place', 'subject', 'body', 'email', 'whatsapp', 'whatsappHint', 'noPhone', 'lang', 'invite', 'waitlist', 'decline', 'welcome', 'custom', 'acceptInvite', 'declineSend', 'acceptHint', 'declineHint', 'whatsappGuardian'] as const).map((k) => [k, t(`a_${k}` as 'a_title')])) as Parameters<typeof ApplicantReply>[0]['labels'];
+  const replyLabels = Object.fromEntries((['title', 'lead', 'template', 'date', 'time', 'place', 'subject', 'body', 'email', 'whatsapp', 'whatsappHint', 'noPhone', 'lang', 'invite', 'waitlist', 'decline', 'welcome', 'custom', 'acceptInvite', 'declineSend', 'acceptHint', 'declineHint', 'whatsappGuardian', 'makeLink', 'makingLink', 'linkHint', 'linkReady', 'linkFailed', 'linkHasAccount'] as const).map((k) => [k, t(`a_${k}` as 'a_title')])) as Parameters<typeof ApplicantReply>[0]['labels'];
   const counts = Object.fromEntries(KINDS.map((k) => [k, rows.filter((r) => r.kind === k && r.status === 'new').length])) as Record<Kind, number>;
   const href = (k?: Kind, show = all) => `/admin/requests?${new URLSearchParams({ ...(k ? { kind: k } : {}), ...(show ? { show: 'all' } : {}) })}`;
   const back = href(kind, all);
@@ -119,6 +122,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                     ) : null}
                     <button className="min-h-10 justify-self-start rounded-full bg-accent px-5 font-display font-bold text-on-accent hover:brightness-110" data-save>{t('save')}</button>
                   </form>
+                  {r.kind === 'enrolment' ? <a href={`/admin/members/invites?enrolment=${r.id}`} className="inline-flex min-h-11 items-center justify-self-start rounded-full border-2 border-accent px-5 font-display font-bold hover:bg-accent/10" data-enrolment-invite>{t('a_makeLink')}</a> : null}
                   {r.kind === 'tryout' ? (() => {
                     const l = r.locale && isLocale(r.locale) ? r.locale : 'en';
                     const sent = history?.get(r.id) ?? [];
@@ -128,7 +132,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                           <ApplicantReply id={r.id} firstName={r.name.split(' ')[0] ?? r.name} phone={r.phone} texts={texts[l]!.texts} intl={texts[l]!.intl} langName={LOCALE_LABELS[l].native}
                             guardianPhone={r.age != null && r.age < 18 ? r.guardian_phone ?? null : null} status={r.status}
                             tryoutOn={r.tryout_on ?? (r.event ? helsinkiParts(r.event.starts_at).date : null)} startTime={r.event ? helsinkiParts(r.event.starts_at).time : ''} place={r.event?.place ?? ''}
-                            appLink={`${appUrl()}/signup`} back={back} labels={replyLabels} />
+                            appLink={links.get(r.id) ?? null} back={back} labels={replyLabels} />
                         )}
                         <section className="grid gap-2" aria-label={t('a_history')} data-applicant-history>
                           <p className="text-sm font-semibold">{t('a_history')}</p>

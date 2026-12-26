@@ -7,6 +7,8 @@ psql -q -d postgres -c "drop database if exists $DB" -c "create database $DB"
 psql -q -v ON_ERROR_STOP=1 -d $DB -f tests/00_stub_supabase.sql
 for f in migrations/*.sql; do echo "migrate $f"; psql -q -v ON_ERROR_STOP=1 -d $DB -f "$f"; done
 psql -q -v ON_ERROR_STOP=1 -d $DB -f seed.sql
+# the older tests make accounts directly; accounts by invitation only (0133) is tested in F34
+psql -q -v ON_ERROR_STOP=1 -d $DB -c "update signup_settings set invite_only = false"
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/10_rls.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/20_invoices.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/30_conduct.sql
@@ -100,3 +102,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F30_pitch_schedule.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F31_tryout_guests.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F32_staff_attend.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F33_christmas_social.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F34_invite_only.sql

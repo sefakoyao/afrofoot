@@ -252,3 +252,10 @@ Release-log entry only (no schema change).
 
 ## 0132 Page texts: save all
 - Release note only.
+
+## 0133 Accounts by invitation only
+- `signup_invites`: personal sign-up links (`token` 64 hex characters, `purpose` player / coach / helper, name, email, language, `request_id` of a tryout request, 14 days, `used_at`, `used_by`). Admins only (RLS). Cancelling an unused one deletes it.
+- `app.handle_new_user()` raises `invitation_required` for a new `auth.users` row without a valid `invite` in its metadata. For Google and Facebook, which carry no link, an open invitation for the same (provider-checked) email counts. A link used by an account that never confirmed its email or phone can be used again. This also stops "Add user" in the Supabase dashboard: invite the person in the app instead.
+- `signup_settings.invite_only` (default true) is the emergency switch: `update signup_settings set invite_only = false;` in the SQL editor opens sign-up again.
+- `signup_invite(token)` (public): the state of a link, and the name and email to fill in only while it is open.
+- `account_check(profile)` (admins): confirmations, sign-in methods, the invitation and matching tryout requests. `email_signup_invite(…)` and `decline_account(…)` (admins; only pending accounts, through `delete_account`).

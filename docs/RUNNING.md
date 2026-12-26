@@ -150,9 +150,9 @@ so the link works on any device. (The default template only works in the browser
 2. Authentication → Rate limits: keep the SMS limit low (for example 30 per hour) to cap the cost.
 3. The "Phone number" tab on the sign-up page and "Sign in with a phone number" on the sign-in page appear by themselves within 5 minutes.
 
-**Who gets in:** every new account is a pending player, as before. Approve it under Admin → Members, where phone accounts are marked "phone sign-in" and can be found by number. Members with a phone account sign in with a code by text message.
+**Who gets in:** only people with a personal link (release 0.151.0): Admin → People → Invitations, or the Welcome reply to a tryout applicant. The account then waits for approval under Admin → Members, where phone accounts are marked "phone sign-in" and can be found by number. Members with a phone account sign in with a code by text message.
 
-**About robots:** the football check, a hidden honeypot field and a time check protect the app's forms. Supabase's own sign-up address can still be called directly with the public key, but such accounts stay pending and can do nothing. To also protect text-message costs at that level, Supabase's built-in CAPTCHA (Cloudflare Turnstile) can be added later. Do not switch it on in Supabase before the app shows the widget, or sign-up stops working.
+**About robots:** the football check, a hidden honeypot field and a time check protect the app's forms. Supabase's own sign-up address can still be called directly with the public key, but the database refuses accounts without an invitation (0133). To also protect text-message costs at that level, Supabase's built-in CAPTCHA (Cloudflare Turnstile) can be added later. Do not switch it on in Supabase before the app shows the widget, or sign-up stops working.
 
 ## 3l. Invoices after the contract and the Code of Conduct (migration 0036, release 0.24.0)
 **Database:** paste `supabase/migrations/20260101000036_invoice_after_consents.sql` into Supabase → SQL Editor and run it once.

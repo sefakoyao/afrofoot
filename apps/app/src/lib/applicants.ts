@@ -28,6 +28,13 @@ export async function replyTexts(locale: string | null | undefined): Promise<{ t
   return { texts, intl: LOCALE_LABELS[l].intl, locale: l };
 }
 
+/** One ready text (messages → reply) in a person's own language, English when it is missing there. */
+export async function messageTexts(locale: string | null | undefined): Promise<(key: string) => string> {
+  const m = (await loaders[locale && isLocale(locale) ? locale : 'en']()).default.reply;
+  const en = (await loaders.en()).default.reply;
+  return (k) => m[k] ?? en[k] ?? '';
+}
+
 export interface Sent {
   id: string; request_id: string; channel: 'email' | 'whatsapp'; template: Template; subject: string | null; body: string; to: string;
   at: string; by: string | null; status: string | null; error: string | null;
