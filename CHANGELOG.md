@@ -13,6 +13,7 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 - On the day, teammates, coaches and admins see a birthday card on their home page and can write one short greeting each, which the whole team reads. The birthday player reads them for a week.
 - The card never shows the age or birth year. Players turn it off in My profile. For under-18s it stays off until an admin notes that a parent or guardian agrees. The writer, the birthday player and admins can delete a greeting; all are deleted after 400 days.
 - The birth date question and the privacy policy explain this use.
+- **Fix before it went live:** the update has its own under-18 check (`app.under_18`), because the live database does not have migration 0068 (`app.is_minor`).
 
 ## Unreleased – Accounts by invitation only (branch claude/invite-only-signup, release 0.151.0, migration 0133)
 - A new account needs a personal sign-up link from an admin. The link works once, for 14 days. The database refuses every other new account, also through Google, Facebook or Supabase's own sign-up address. Members who already have an account sign in as before.
