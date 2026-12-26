@@ -7,7 +7,7 @@ import { requireMember } from '@/lib/auth';
 import { getSupabase } from '@/lib/supabase/server';
 
 /**
- * The communications people's pages (content assistant, migration 0064): Suggestions and News. Admins use the same pages
+ * The communications people's pages (content assistant, migration 0064): Suggestions, News and Page texts (0.148.0). Admins use the same pages
  * under Admin → Website. Anyone else goes back to their own area; the database checks every action (app.can_publish).
  */
 export default async function Layout({ children }: { children: ReactNode }) {
@@ -20,6 +20,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const nav: NavItem[] = [
     { href: '/content', label: t('navSuggestions'), icon: 'star', exact: true },
     { href: '/content/news', label: t('navNews'), icon: 'list' },
+    { href: '/content/texts', label: t('navTexts'), icon: 'list' },
   ];
   return <AppShell area={canEnter(member.role, 'coach') ? 'coach' : 'me'} member={member} nav={nav}>{children}</AppShell>;
 }

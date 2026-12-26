@@ -237,3 +237,6 @@ Release-log entry only (no schema change).
 
 ## 0127 Three junior groups
 - Release note only. The group follows from `child_birth_year` and `child_gender` in `junior_interest`; it is not stored.
+
+## 0128 Page texts for the communications people
+- Release note only. `site_texts` and `site_text_history` already allowed them (`app.can_publish`).

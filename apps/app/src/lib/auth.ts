@@ -55,3 +55,16 @@ export async function requireArea(area: Area): Promise<Member> {
   if (area === 'admin' && m.aal !== 'aal2') redirect(`/mfa?next=/${area}`);
   return m;
 }
+
+/**
+ * Guard for what the website's publishers do: admins (with the authenticator code, like the rest of /admin) and the
+ * communications people (content_editors, app.can_publish). Anyone else goes to their own home page.
+ */
+export async function requirePublisher(): Promise<Member> {
+  const m = await requireMember('/content');
+  if (isAdminRole(m.role)) return requireArea('admin');
+  const supabase = await getSupabase();
+  const { data: ok } = supabase ? await supabase.rpc('can_publish') : { data: false };
+  if (!ok) redirect(homeFor(m.role));
+  return m;
+}

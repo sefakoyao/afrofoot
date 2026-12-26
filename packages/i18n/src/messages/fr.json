@@ -4043,7 +4043,7 @@
     "postTimeFixed": "Toujours à",
     "save": "Enregistrer",
     "editorsTitle": "Responsables communication",
-    "editorsLead": "Ils peuvent vérifier, modifier et approuver les suggestions et écrire des actualités, comme les administrateurs. Ils voient un bouton « Site web » en haut de l'application.",
+    "editorsLead": "Ils peuvent modifier tous les textes du site, écrire des actualités, et vérifier, modifier et approuver les suggestions, comme les administrateurs. Ils ne voient ni les membres, ni les cotisations, ni les familles des juniors. Dans l'application, « Site web » se trouve dans le menu sous leur nom.",
     "editorsNone": "Personne pour l'instant.",
     "remove": "Retirer",
     "editorPick": "Ajouter un membre",

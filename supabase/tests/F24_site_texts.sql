@@ -7,6 +7,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
 update profiles set role = 'club_admin', status = 'active' where id = 'f2400000-0000-0000-0000-000000000001';
 update profiles set role = 'player', status = 'active' where id in ('f2400000-0000-0000-0000-000000000002', 'f2400000-0000-0000-0000-000000000003');
 insert into content_editors (profile_id) values ('f2400000-0000-0000-0000-000000000002');
+insert into junior_interest (child_first_name, child_birth_year, guardian_name, guardian_email, guardian_phone, privacy_accepted) values ('Tx', 2019, 'Tx Parent', 'tx-parent@example.test', '+358401234567', true);
 
 select t.login('f2400000-0000-0000-0000-000000000001');
 select t.check('an admin changes a text', t.rows($$insert into site_texts (locale, key, value) values ('fi', 'site.jr_h', 'Jalkapalloa 6–9-vuotiaille Myllypurossa')$$) = 1);
@@ -23,6 +24,13 @@ select t.check('a key is letters, digits and dots', t.raises($$insert into site_
 select t.check('one text per language and key', t.raises($$insert into site_texts (locale, key, value) values ('fi', 'site.jr_h', 'Toinen')$$));
 select t.login('f2400000-0000-0000-0000-000000000002');
 select t.check('a communications person (content editor) may edit too', t.rows($$insert into site_texts (locale, key, value) values ('ar', 'site.jr_h', 'كرة القدم للبنات والأولاد')$$) = 1);
+select t.check('…read the history (0128: Page texts for the communications people)', (select count(*) from site_text_history where key = 'site.jr_h') >= 3);
+select t.check('…and reset a text to its original', t.rows($$delete from site_texts where locale = 'ar' and key = 'site.jr_h'$$) = 1);
+select t.check('…but sees no profile except their own', (select array_agg(id) from profiles) = array['f2400000-0000-0000-0000-000000000002'::uuid]);
+select t.check('…no junior family', (select count(*) from junior_interest) = 0);
+select t.check('…no payment', (select count(*) from payments) = 0);
+select t.check('…no contract', (select count(*) from player_contracts) = 0);
+select t.check('…no contact message', (select count(*) from contact_messages) = 0);
 select t.login('f2400000-0000-0000-0000-000000000003');
 select t.check('a player cannot', t.raises($$insert into site_texts (locale, key, value) values ('en', 'site.lead', 'Mine')$$));
 select t.check('…nor change one', t.rows($$update site_texts set value = 'Mine' where key = 'site.jr_h'$$) = 0);
