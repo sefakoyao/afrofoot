@@ -1,4 +1,4 @@
-import { Ball } from './Football';
+import { Ball } from '@afrofoot/ui/football';
 import { Kid } from './JuniorKids';
 
 /**

@@ -5718,17 +5718,18 @@
     "deletePlan": "Remove the plan",
     "tapPart": "Tap a part to see how it works.",
     "coachesOnly": "Only the coaches of the team and admins see the plan.",
-    "sources": "The exercises and drawings are our own. The warm-up follows the ideas of FIFA 11+. The areas are suggestions to start from. More sessions to watch:",
+    "sources": "The exercises and drawings are our own. The warm-up “Run and strength” follows the ideas of FIFA 11+. The areas are suggestions to start from. More sessions to watch:",
     "fifa": "FIFA Training Centre (in English)",
     "p_saved": "The plan is saved to this training.",
     "p_removed": "The plan is removed.",
     "p_invalid": "Something in the plan is not right. Check the parts and try again.",
     "p_notYours": "You can only plan trainings of your own team.",
-    "p_error": "The plan was not saved. Try again in a moment."
+    "p_error": "The plan was not saved. Try again in a moment.",
+    "warmups": "Warm-ups"
   },
   "drills": {
     "warmup": {
-      "title": "Warm-up",
+      "title": "Run and strength",
       "goal": "Warm and ready, with fewer injuries.",
       "s1": "Jog between the cones, side by side. Lift the knees, open the hips, then turn.",
       "s2": "Add side steps, short hops and running backwards. Everyone keeps to their own lane.",
@@ -5737,6 +5738,86 @@
       "t1": "Knees in line with the toes when you land",
       "t2": "Good quality before speed",
       "t3": "Do this before every training and match"
+    },
+    "warm_tag": {
+      "title": "Hunt the ball",
+      "goal": "Everyone moves, and we practise winning the ball at once.",
+      "s1": "Four players run with a ball each. Two hunters start without one.",
+      "s2": "The hunters go for the nearest ball. Turn away and protect it.",
+      "s3": "A hunter wins a ball. Now the player without a ball is a hunter.",
+      "s4": "Keep going for two minutes, then rest and stretch. Three rounds, a little faster each time.",
+      "t1": "Look up while you run with the ball",
+      "t2": "Hunters: small steps before you go in"
+    },
+    "warm_square": {
+      "title": "Pass and follow",
+      "goal": "Warm legs and good passes from the first minute.",
+      "s1": "A square with one player at each cone. Start with two players at the first cone.",
+      "s2": "Pass to the next cone and jog after your ball.",
+      "s3": "Take the ball with one touch and pass on. Always follow your own pass.",
+      "s4": "After two minutes, change direction. Then add a second ball.",
+      "t1": "Firm passes along the ground",
+      "t2": "Start slowly and get faster"
+    },
+    "warm_finish": {
+      "title": "Easy shots",
+      "goal": "Get the feeling for goal without hard shots.",
+      "s1": "One line behind a cone. 9 stands near the goal.",
+      "s2": "Pass to 9 and jog forward.",
+      "s3": "9 plays it back softly. Go to the ball.",
+      "s4": "Place it in the corner with the inside of the foot. Then change places with 9.",
+      "t1": "Placed, not hard: the legs are still cold",
+      "t2": "Both feet, five shots each"
+    },
+    "warm_strike": {
+      "title": "Longer and longer",
+      "goal": "Prepare the kicking foot, step by step.",
+      "s1": "In pairs, 10 metres apart, with one ball.",
+      "s2": "Pass along the ground. Ten passes with each foot.",
+      "s3": "Move back a few steps. Now lift the ball a little.",
+      "s4": "At 25 metres, bend the ball around a cone. Stop before it feels heavy.",
+      "t1": "Look at the ball when you kick it",
+      "t2": "Add distance slowly, never at once"
+    },
+    "warm_gates": {
+      "title": "Through the gates",
+      "goal": "Run with the ball, then change speed.",
+      "s1": "Small gates of two cones all over the area. Everyone has a ball.",
+      "s2": "Run with the ball through a gate, then find a new one.",
+      "s3": "Speed up for five metres after every gate.",
+      "s4": "How many gates in 45 seconds? Three rounds, with a rest after each.",
+      "t1": "Small touches before the gate, a long one after it",
+      "t2": "Look for the free gate"
+    },
+    "warm_mirror": {
+      "title": "Mirror",
+      "goal": "Quick feet and a low body, without a ball.",
+      "s1": "In pairs, face to face, three metres apart. Yellow leads and black follows.",
+      "s2": "Yellow moves to the side. Black does the same, like in a mirror.",
+      "s3": "Change direction often. Stay low and do not cross your feet.",
+      "s4": "Yellow steps back and black follows. Change roles after 20 seconds.",
+      "t1": "Bend the knees, weight on the toes",
+      "t2": "Watch the hips, not the feet"
+    },
+    "warm_jump": {
+      "title": "Jump and head",
+      "goal": "Prepare the body to jump and land.",
+      "s1": "In pairs, with one ball. Jog, skip and do small jumps first.",
+      "s2": "Stand six metres apart. One player throws the ball softly.",
+      "s3": "The other jumps and heads it back into the hands.",
+      "s4": "Five each, then change. Throw a little higher every round.",
+      "t1": "Land softly on both feet",
+      "t2": "Few headers: five to ten each are enough"
+    },
+    "warm_turn": {
+      "title": "Take it and turn",
+      "goal": "Take the ball half turned and play forward.",
+      "s1": "In threes, in a line. The player in the middle comes to the ball.",
+      "s2": "Pass to the middle. Look over the shoulder before the ball comes.",
+      "s3": "Turn with the first touch and pass to the other side.",
+      "s4": "Now the same way back. Change the middle player every minute.",
+      "t1": "Open the body before the ball comes",
+      "t2": "First slowly and well, then faster"
     },
     "free_play": {
       "title": "Free game",

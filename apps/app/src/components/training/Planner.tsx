@@ -45,10 +45,13 @@ export function Planner({ sessions, first, texts, ui }: { sessions: PlanSession[
   const minutes = (d: number) => edit((p) => p.map((x, i) => (i === at ? { ...x, min: Math.min(90, Math.max(5, x.min + d)) } : x)));
   const choose = (id: string) => {
     if (pick === 'swap') edit((p) => p.map((x, i) => (i === at ? { ...x, id } : x)));
-    else { const end = parts.findIndex((p) => ['free', 'cool'].includes(drillById(p.id)!.kind)), i = end < 0 ? parts.length : end; edit((p) => { p.splice(i, 0, { id, min: 15 }); return p; }, i); }
+    else { const end = parts.findIndex((p) => ['free', 'cool'].includes(drillById(p.id)!.kind)), i = drillById(id)!.kind === 'warm' ? parts.filter((p) => drillById(p.id)!.kind === 'warm').length : end < 0 ? parts.length : end; edit((p) => { p.splice(i, 0, { id, min: 15 }); return p; }, i); }
     setPick(null);
     show();
   };
+  const warms = [...DRILLS.filter((d) => d.kind === 'warm')].sort((a, b) => Number(b.theme === theme) - Number(a.theme === theme));
+  const groups = [...(pick === 'swap' && drill.kind === 'warm' ? [] : [theme, ...THEMES.filter((k) => k !== theme)].map((k) => ({ key: k as string, title: ui[`th_${k}`], list: DRILLS.filter((d) => d.theme === k && d.kind !== 'warm') }))),
+    ...(pick === 'swap' && drill.kind !== 'warm' ? [] : [{ key: 'warm', title: ui.warmups, list: warms }])];
   const show = () => requestAnimationFrame(() => { if (window.innerWidth < 1024) detail.current?.scrollIntoView({ block: 'start' }); });
   const chip = (on: boolean) => `min-h-11 rounded-full border-2 px-4 text-sm font-bold ${on ? 'border-fg bg-fg text-raised' : 'border-line bg-raised hover:border-fg'}`;
   const round = 'grid size-11 shrink-0 place-items-center rounded-full border-2 border-fg text-xl font-extrabold leading-none disabled:opacity-40';
@@ -69,7 +72,7 @@ export function Planner({ sessions, first, texts, ui }: { sessions: PlanSession[
           {THEMES.map((k) => (
             <li key={k}><button type="button" data-theme-key={k} aria-pressed={theme === k} onClick={() => { setTheme(k); fresh(k, length, players); }}
               className={`grid h-full w-full content-start gap-2 rounded-card border-2 p-2 text-start font-bold leading-snug ${theme === k ? 'border-accent bg-accent/10' : 'border-line bg-raised hover:border-fg'}`}>
-              <DrillThumb drill={DRILLS.find((d) => d.theme === k)!} step={thumbStep[k]} /><span className="px-1 pb-1">{ui[`th_${k}`]}</span></button></li>))}
+              <DrillThumb drill={DRILLS.find((d) => d.theme === k && d.kind === 'drill')!} step={thumbStep[k]} /><span className="px-1 pb-1">{ui[`th_${k}`]}</span></button></li>))}
         </ul>
       </section>
 
@@ -95,12 +98,12 @@ export function Planner({ sessions, first, texts, ui }: { sessions: PlanSession[
           {pick ? (
             <>
               <div className="flex items-center justify-between gap-2"><h2 className="font-display text-lg font-extrabold">{ui.choose}</h2><button type="button" className={small} onClick={() => setPick(null)}>{ui.close}</button></div>
-              {[theme, ...THEMES.filter((k) => k !== theme)].map((k) => (
-                <div key={k}><h3 className="mb-1.5 text-sm font-bold text-muted">{ui[`th_${k}`]}</h3>
+              {groups.map(({ key, title, list }) => (
+                <div key={key}><h3 className="mb-1.5 text-sm font-bold text-muted">{title}</h3>
                   <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {DRILLS.filter((d) => d.theme === k).map((d) => (
+                    {list.map((d) => (
                       <li key={d.id}><button type="button" data-pick={d.id} onClick={() => choose(d.id)} className="grid h-full w-full content-start gap-1.5 rounded-xl border-2 border-line p-1.5 text-start text-sm font-bold leading-snug hover:border-fg">
-                        <DrillThumb drill={d} step={1} /><span className="px-0.5">{texts[d.id]!.title}<span className="block text-xs font-semibold text-muted">{ui[`k_${d.kind}`]}</span></span></button></li>))}
+                        <DrillThumb drill={d} step={1} /><span className="px-0.5">{texts[d.id]!.title}<span className="block text-xs font-semibold text-muted">{d.kind === 'warm' && d.theme ? ui[`th_${d.theme}`] : ui[`k_${d.kind}`]}</span></span></button></li>))}
                   </ul></div>))}
             </>
           ) : (
@@ -110,7 +113,7 @@ export function Planner({ sessions, first, texts, ui }: { sessions: PlanSession[
                 <span className="flex items-center gap-1.5"><button type="button" className={round} aria-label={ui.shorter} disabled={part.min <= 5} onClick={() => minutes(-5)}>−</button>
                   <span className="min-w-16 text-center font-bold tabular-nums" data-min>{fill(ui.min, { n: part.min })}</span>
                   <button type="button" className={round} aria-label={ui.longer} disabled={part.min >= 90} onClick={() => minutes(5)}>+</button></span>
-                {drill.theme ? <button type="button" className={small} onClick={() => setPick('swap')} data-swap>{ui.swap}</button> : null}
+                {drill.theme || drill.kind === 'warm' ? <button type="button" className={small} onClick={() => setPick('swap')} data-swap>{ui.swap}</button> : null}
                 <button type="button" className={small} disabled={at === 0} onClick={() => edit((p) => { const [x] = p.splice(at, 1); p.splice(at - 1, 0, x!); return p; }, at - 1)} data-up>{ui.up}</button>
                 <button type="button" className={small} disabled={parts.length < 2} onClick={() => edit((p) => { p.splice(at, 1); return p; }, Math.max(0, at - 1))} data-remove>{ui.remove}</button>
               </div>

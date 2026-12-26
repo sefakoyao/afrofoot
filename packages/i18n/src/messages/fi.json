@@ -5718,17 +5718,18 @@
     "deletePlan": "Poista suunnitelma",
     "tapPart": "Napauta osaa, niin näet, miten se tehdään.",
     "coachesOnly": "Vain joukkueen valmentajat ja ylläpitäjät näkevät suunnitelman.",
-    "sources": "Harjoitteet ja kuvat ovat omiamme. Alkulämmittely noudattaa FIFA 11+ -ohjelman ajatuksia. Alueiden koot ovat ehdotuksia, joista voi aloittaa. Lisää harjoituksia katsottavaksi:",
+    "sources": "Harjoitteet ja kuvat ovat omiamme. Alkulämmittely ”Juoksua ja voimaa” noudattaa FIFA 11+ -ohjelman ajatuksia. Alueiden koot ovat ehdotuksia, joista voi aloittaa. Lisää harjoituksia katsottavaksi:",
     "fifa": "FIFA Training Centre (englanniksi)",
     "p_saved": "Suunnitelma on tallennettu tähän harjoitukseen.",
     "p_removed": "Suunnitelma on poistettu.",
     "p_invalid": "Suunnitelmassa on jotain vialla. Tarkista osat ja yritä uudelleen.",
     "p_notYours": "Voit suunnitella vain oman joukkueesi harjoituksia.",
-    "p_error": "Suunnitelmaa ei tallennettu. Yritä hetken kuluttua uudelleen."
+    "p_error": "Suunnitelmaa ei tallennettu. Yritä hetken kuluttua uudelleen.",
+    "warmups": "Alkulämmittelyt"
   },
   "drills": {
     "warmup": {
-      "title": "Alkulämmittely",
+      "title": "Juoksua ja voimaa",
       "goal": "Lämpimänä ja valmiina, vähemmän loukkaantumisia.",
       "s1": "Hölkätkää kartioiden väliä rinnakkain. Nostakaa polvia, avatkaa lonkkia ja kääntykää.",
       "s2": "Lisätkää sivuaskelia, pieniä hyppyjä ja juoksua takaperin. Jokainen pysyy omalla kaistallaan.",
@@ -5737,6 +5738,86 @@
       "t1": "Polvet varpaiden suuntaisesti, kun laskeudut",
       "t2": "Ensin puhdas suoritus, sitten vauhti",
       "t3": "Tehkää tämä ennen jokaista harjoitusta ja ottelua"
+    },
+    "warm_tag": {
+      "title": "Pallojahti",
+      "goal": "Kaikki liikkuvat, ja samalla harjoitellaan pallon riistoa.",
+      "s1": "Neljä pelaajaa kuljettaa, jokaisella oma pallo. Kaksi jahtaajaa aloittaa ilman palloa.",
+      "s2": "Jahtaajat lähtevät lähintä palloa kohti. Käänny pois ja suojaa palloa.",
+      "s3": "Jahtaaja saa pallon. Pallonsa menettäneestä tulee jahtaaja.",
+      "s4": "Jatkakaa kaksi minuuttia, sitten lepo ja venyttely. Kolme kierrosta, joka kerta vähän nopeammin.",
+      "t1": "Katse ylös, kun kuljetat",
+      "t2": "Jahtaajat: lyhyet askeleet ennen riistoa"
+    },
+    "warm_square": {
+      "title": "Syötä ja seuraa",
+      "goal": "Lämpimät jalat ja hyvät syötöt heti alusta.",
+      "s1": "Neliö, jossa on yksi pelaaja joka kartiolla. Ensimmäisellä kartiolla aloittaa kaksi.",
+      "s2": "Syötä seuraavalle kartiolle ja hölkkää pallon perään.",
+      "s3": "Ota pallo haltuun yhdellä kosketuksella ja syötä eteenpäin. Seuraa aina omaa syöttöäsi.",
+      "s4": "Vaihtakaa suuntaa kahden minuutin jälkeen. Lisätkää sitten toinen pallo.",
+      "t1": "Napakat syötöt maata pitkin",
+      "t2": "Aloittakaa rauhassa ja kiihdyttäkää"
+    },
+    "warm_finish": {
+      "title": "Kevyet laukaukset",
+      "goal": "Tuntuma maalintekoon ilman kovia laukauksia.",
+      "s1": "Yksi jono kartion takana. 9 seisoo lähellä maalia.",
+      "s2": "Syötä 9:lle ja hölkkää eteenpäin.",
+      "s3": "9 pelaa pallon pehmeästi takaisin. Mene palloa vastaan.",
+      "s4": "Sijoita pallo kulmaan jalan sisäsyrjällä. Vaihda sitten paikkaa 9:n kanssa.",
+      "t1": "Sijoita, älä lauo kovaa: jalat ovat vielä kylmät",
+      "t2": "Molemmilla jaloilla, viisi laukausta kummallakin"
+    },
+    "warm_strike": {
+      "title": "Yhä pidemmälle",
+      "goal": "Potkujalka valmiiksi vähitellen.",
+      "s1": "Pareittain, 10 metrin välein, yksi pallo.",
+      "s2": "Syöttäkää maata pitkin. Kymmenen syöttöä kummallakin jalalla.",
+      "s3": "Siirtykää muutama askel taaksepäin. Nostakaa nyt palloa hieman ilmaan.",
+      "s4": "25 metristä kierrä pallo kartion ohi. Lopettakaa ennen kuin jalka tuntuu raskaalta.",
+      "t1": "Katso palloa, kun potkaiset",
+      "t2": "Lisätkää matkaa vähitellen, ei kerralla"
+    },
+    "warm_gates": {
+      "title": "Porteista läpi",
+      "goal": "Kuljeta palloa ja vaihda sitten vauhtia.",
+      "s1": "Alueella on kahden kartion portteja. Jokaisella on oma pallo.",
+      "s2": "Kuljeta portin läpi ja etsi uusi portti.",
+      "s3": "Kiihdytä viisi metriä jokaisen portin jälkeen.",
+      "s4": "Montako porttia 45 sekunnissa? Kolme kierrosta, lepo jokaisen jälkeen.",
+      "t1": "Lyhyet kosketukset ennen porttia, pitkä sen jälkeen",
+      "t2": "Etsi vapaa portti"
+    },
+    "warm_mirror": {
+      "title": "Peili",
+      "goal": "Nopeat jalat ja matala asento, ilman palloa.",
+      "s1": "Pareittain vastakkain, kolmen metrin välein. Keltainen johtaa ja musta seuraa.",
+      "s2": "Keltainen liikkuu sivulle. Musta tekee saman kuin peilissä.",
+      "s3": "Vaihtakaa suuntaa usein. Pysykää matalana, älkää ristikö jalkoja.",
+      "s4": "Keltainen peruuttaa ja musta seuraa. Vaihtakaa rooleja 20 sekunnin jälkeen.",
+      "t1": "Polvet koukussa, paino päkiöillä",
+      "t2": "Katso lantiota, älä jalkoja"
+    },
+    "warm_jump": {
+      "title": "Hyppää ja puske",
+      "goal": "Keho valmiiksi hyppyihin ja alastuloihin.",
+      "s1": "Pareittain, yksi pallo. Ensin hölkkää, hyppelyä ja pieniä hyppyjä.",
+      "s2": "Seisokaa kuuden metrin välein. Toinen heittää pallon pehmeästi.",
+      "s3": "Toinen hyppää ja puskee pallon takaisin käsiin.",
+      "s4": "Viisi kummallekin, sitten vaihto. Heittäkää joka kierroksella vähän korkeammalle.",
+      "t1": "Tule alas pehmeästi molemmille jaloille",
+      "t2": "Vain vähän puskuja: 5–10 pelaajaa kohti riittää"
+    },
+    "warm_turn": {
+      "title": "Haltuun ja käänny",
+      "goal": "Ota pallo vastaan puoliksi kääntyneenä ja pelaa eteenpäin.",
+      "s1": "Kolmen ryhmissä, jonossa. Keskimmäinen tulee palloa vastaan.",
+      "s2": "Syöttäkää keskelle. Katso olan yli ennen kuin pallo tulee.",
+      "s3": "Käänny ensimmäisellä kosketuksella ja syötä toiselle puolelle.",
+      "s4": "Sama takaisin. Vaihtakaa keskimmäistä minuutin välein.",
+      "t1": "Avaa vartalo ennen kuin pallo tulee",
+      "t2": "Ensin rauhassa ja hyvin, sitten nopeammin"
     },
     "free_play": {
       "title": "Vapaa peli",

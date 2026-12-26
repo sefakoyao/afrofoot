@@ -11,7 +11,7 @@ export const fill = (s: string | undefined, v: Record<string, string | number>) 
 export function DrillView({ drill, text, ui, players }: { drill: Drill; text: DrillText; ui: Ui; players: number }) {
   const z = sizing(drill, players);
   const steps = Array.from({ length: stepsOf(drill) }, (_, i) => text[`s${i + 1}`]!);
-  const wall = drill.id === 'free_two';
+  const wall = drill.id === 'free_two', all = drill.size && 'l' in drill.size && !('a' in drill.size) ? drill.size : null, area = z ?? all;
   const fact = (label: string | undefined, children: React.ReactNode, wide = '') => <div className={`rounded-xl bg-surface p-2.5 ${wide}`}><dt className="text-xs font-semibold text-muted">{label}</dt><dd className="text-sm font-bold leading-snug">{children}</dd></div>;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
@@ -23,8 +23,8 @@ export function DrillView({ drill, text, ui, players }: { drill: Drill; text: Dr
           {z.groups > 1 ? <span className="block">{fill(ui.groupsN, { n: z.groups })}</span> : null}
           {z.rest ? <span className="block text-xs font-semibold text-muted">{fill(ui.rest, { n: z.rest })}</span> : null}
         </> : z ? '–' : wall ? ui.turns : ui.everyone)}
-        {z || wall ? fact(ui.area, z ? <span dir="auto">{fill(ui.size, { l: z.l, w: z.w })}</span> : ui.fromGoal) : null}
-        {fact(ui.need, drill.needs.length ? drill.needs.map((k) => ui[`need_${k}`]).join(', ') : ui.need_nothing, z || wall ? 'col-span-2 sm:col-span-1' : '')}
+        {area || wall ? fact(ui.area, area ? <span dir="auto">{fill(ui.size, { l: area.l, w: area.w })}</span> : ui.fromGoal) : null}
+        {fact(ui.need, drill.needs.length ? drill.needs.map((k) => ui[`need_${k}`]).join(', ') : ui.need_nothing, area || wall ? 'col-span-2 sm:col-span-1' : '')}
       </dl>
       <DrillPitch key={drill.id} drill={drill} texts={steps} ui={ui} />
       <div className="grid gap-3 sm:grid-cols-2">

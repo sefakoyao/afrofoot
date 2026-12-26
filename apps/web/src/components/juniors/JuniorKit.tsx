@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { Labels } from '@/components/forms/fields';
-import { Ball } from './Football';
+import { Ball } from '@afrofoot/ui/football';
 
 /** From the club: shirt, shorts and socks; from a sports shop: the rest (0.145.3). The number is the text's: jr_kit1… */
 const FROM = { club: ['jersey', 'shorts', 'socks'], shop: ['boots', 'ball', 'bottle'] } as const;
