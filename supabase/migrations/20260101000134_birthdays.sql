@@ -17,7 +17,7 @@ create table if not exists birthday_greetings (
   on_date date not null,
   author_id uuid not null references profiles(id) on delete cascade,
   body text not null check (char_length(btrim(body)) between 1 and 280),
-  created_at timestamptz not null default now(),
+  created_at timestamptz not null default clock_timestamp(),
   unique (player_id, on_date, author_id)
 );
 create index if not exists birthday_greetings_author on birthday_greetings (author_id);
@@ -75,7 +75,7 @@ language sql stable security definer set search_path = public as $$
   select b.id, b.first_name, btrim(b.first_name || ' ' || b.last_name), b.d, b.mine, b.d = b.today and not b.mine,
     (select g.body from birthday_greetings g where g.player_id = b.id and g.on_date = b.d and g.author_id = auth.uid()),
     (select coalesce(jsonb_agg(jsonb_build_object('id', g.id, 'by', coalesce(nullif(btrim(p.first_name || ' ' || p.last_name), ''), '–'), 'me', g.author_id = auth.uid(), 'text', g.body,
-        'can_delete', g.author_id = auth.uid() or b.mine or app.is_admin()) order by g.created_at), '[]'::jsonb)
+        'can_delete', g.author_id = auth.uid() or b.mine or app.is_admin()) order by g.created_at, g.id), '[]'::jsonb)
      from birthday_greetings g join profiles p on p.id = g.author_id where g.player_id = b.id and g.on_date = b.d)
   from b where b.d <= b.today and app.is_club_player(b.id) and app.birthday_card_on(b.id) and app.sees_birthday(b.id)
   order by b.mine desc, 3
