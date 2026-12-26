@@ -243,3 +243,6 @@ Release-log entry only (no schema change).
 
 ## 0129 Simpler juniors page
 - Release note only.
+
+## 0130 Shorter junior interest form
+- Release note only.

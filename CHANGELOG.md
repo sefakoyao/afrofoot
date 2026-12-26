@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Shorter junior interest form (branch claude/junior-form-simpler, release 0.148.2, migration 0130)
+- "Who wants to play?": the two help lines (birth years and ages, own groups at ages 8–9) are gone. "Your child's group" still appears once the birth year and girl or boy are picked.
+
 ## Unreleased – Simpler juniors page (branch claude/junior-page-simpler, release 0.148.1, migration 0129)
 - Top of the page: title, one line, start and one button. The paragraph and the "Free trial sessions" button are gone (the trials are still under "How it starts").
 - "Ages 6–9": the three groups with their birth years; no game formats and no birth year buttons (the interest form shows the child's group).
