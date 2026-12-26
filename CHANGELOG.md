@@ -3,6 +3,14 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Accounts by invitation only (branch claude/invite-only-signup, release 0.151.0, migration 0133)
+- A new account needs a personal sign-up link from an admin. The link works once, for 14 days. The database refuses every other new account, also through Google, Facebook or Supabase's own sign-up address. Members who already have an account sign in as before.
+- Admin → People → Invitations: make a link for a player, a coach or a helper, copy it, send it by WhatsApp or email in the person's language, renew it or cancel it.
+- Requests → Tryouts: the Welcome reply now carries the applicant's own link, made with one button.
+- Members: "See details" on a waiting account shows how it was made, who invited the person and any tryout request with the same email, phone number or name. Accounts nobody invited are marked.
+- Decline deletes a waiting account, with an optional short message that links to the tryout form.
+- The sign-in and sign-up pages send people without an invitation to the tryout form.
+
 ## Unreleased – Page texts: one button saves every change (branch claude/save-all-texts, release 0.150.0, migration 0132)
 - A bar at the bottom of Page texts counts the unsaved changes and saves them all at once, without loading the page again or losing your place. The Save button on every text is gone.
 - Only the changed languages are sent. A text with a mistake stays unsaved, with the reason next to it; the others are saved.

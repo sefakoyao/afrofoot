@@ -32,16 +32,17 @@ function Names({ values }: { values?: Record<string, string> }) {
 }
 
 /** Create an account with email and password. */
-export function EmailSignUpForm({ challenge, privacyHref }: { challenge: ChallengeView; privacyHref: string }) {
+export function EmailSignUpForm({ challenge, privacyHref, invite, person }: { challenge: ChallengeView; privacyHref: string; invite: string; person: Record<string, string> }) {
   const t = useTranslations('auth');
   const [state, action] = useActionState<SignUpState, FormData>(signUpWithEmail, { status: 'idle', challenge });
   if (state.status === 'sent') return <Alert tone="ok"><span data-signup-sent>{t('signUpSent')}</span></Alert>;
   if (state.status === 'created') return <Alert tone="ok"><span data-signup-created>{t('signUpCreated')}</span></Alert>;
   const ch = (state.status === 'error' || state.status === 'idle') && state.challenge ? state.challenge : challenge;
   const error = state.status === 'error' ? state.error : null;
-  const values = state.status === 'error' ? state.values : undefined;
+  const values = state.status === 'error' ? state.values : person;
   return (
     <form action={action} className="grid gap-4" data-signup="email">
+      <input type="hidden" name="invite" value={invite} />
       {error ? <Alert tone="error">{t(error)}</Alert> : null}
       <Names values={values} />
       <Field label={t('email')} name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} defaultValue={values?.email} />
@@ -58,7 +59,7 @@ export function EmailSignUpForm({ challenge, privacyHref }: { challenge: Challen
  * Phone number: step 1 sends a code by text message, step 2 checks it. mode 'signup' creates the account (names,
  * privacy, robot check); mode 'signin' signs an existing member in.
  */
-export function PhoneForm({ mode, challenge, privacyHref, next }: { mode: 'signup' | 'signin'; challenge?: ChallengeView | null; privacyHref: string; next?: string }) {
+export function PhoneForm({ mode, challenge, privacyHref, next, invite, person }: { mode: 'signup' | 'signin'; challenge?: ChallengeView | null; privacyHref: string; next?: string; invite?: string; person?: Record<string, string> }) {
   const t = useTranslations('auth');
   const [sent, send] = useActionState<SignUpState, FormData>(sendPhoneCode, { status: 'idle', challenge });
   const [checked, verify] = useActionState<SignUpState, FormData>(verifyPhoneCode, { status: 'idle' });
@@ -75,16 +76,16 @@ export function PhoneForm({ mode, challenge, privacyHref, next }: { mode: 'signu
         {checked.status === 'error' ? <Alert tone="error">{t(checked.error)}</Alert> : null}
         <Field label={t('smsCode')} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus dir="ltr" hint={t('smsCodeHint')} />
         <SubmitButton label={t('verifyCode')} pendingLabel={t('verifying')} />
-        <p className="text-center text-sm"><a href={mode === 'signup' ? '/signup?with=phone' : '/login/phone'} className="font-semibold text-pitch underline underline-offset-2">{t('codeAgain')}</a></p>
+        <p className="text-center text-sm"><a href={mode === 'signup' ? `/signup?invite=${invite}&with=phone` : '/login/phone'} className="font-semibold text-pitch underline underline-offset-2">{t('codeAgain')}</a></p>
       </form>
     );
   }
   const ch = sent.status === 'error' || sent.status === 'idle' ? sent.challenge ?? challenge : challenge;
   const error = sent.status === 'error' ? sent.error : null;
-  const values = sent.status === 'error' ? sent.values : undefined;
+  const values = sent.status === 'error' ? sent.values : person;
   return (
     <form action={send} className="grid gap-4" data-phone-step="number" data-signup={mode === 'signup' ? 'phone' : undefined}>
-      <input type="hidden" name="mode" value={mode} />
+      <input type="hidden" name="mode" value={mode} />{invite ? <input type="hidden" name="invite" value={invite} /> : null}
       {error ? <Alert tone="error">{t(error)}</Alert> : null}
       {mode === 'signup' ? <Names values={values} /> : null}
       <Field label={t('phone')} name="phone" type="tel" autoComplete="tel" inputMode="tel" required maxLength={20} placeholder="+358 40 123 4567" defaultValue={values?.phone} dir="ltr" hint={t('phoneHint')} autoFocus={mode === 'signin'} />

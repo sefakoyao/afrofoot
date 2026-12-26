@@ -18,6 +18,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   // pairs of accounts sharing an email or phone (migration 0065: Merge accounts)
   const duplicates = supabase ? ((await supabase.rpc('duplicate_accounts')).data as unknown[] | null)?.length ?? 0 : 0;
   const tg = await getTranslations('merge');
+  const tacc = await getTranslations('acc');
   const tp = await getTranslations('perm');
   const tpl = await getTranslations('places');
   const shirtRequests = supabase ? (await supabase.from('jersey_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending')).count ?? 0 : 0;
@@ -29,6 +30,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     { href: '/admin', label: t('navOverview'), icon: 'home' },
     { href: '/admin/requests', label: t('navRequests'), badge: requests, group: people, icon: 'inbox', groupIcon: 'users' },
     { href: '/admin/members', label: t('navMembers'), badge: pending, group: people, exact: true, icon: 'users' },
+    { href: '/admin/members/invites', label: tacc('nav'), group: people, icon: 'link' },
     { href: '/admin/signin-help', label: t('navSigninHelp'), group: people, icon: 'key' },
     { href: '/admin/members/permissions', label: tp('nav'), group: people, icon: 'team' },
     { href: '/admin/members/merge', label: tg('navMerge'), badge: duplicates, group: people, icon: 'merge' },

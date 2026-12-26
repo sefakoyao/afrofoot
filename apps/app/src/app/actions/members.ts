@@ -5,7 +5,9 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { assignableRoles, canManageMember, isPlayerRole, isRole, ROLES } from '@afrofoot/db';
 import { requireArea } from '@/lib/auth';
+import { messageTexts } from '@/lib/applicants';
 import { autoContracts, autoParams } from '@/lib/auto-contracts';
+import { tryoutUrl } from '@/lib/invites';
 import { addToTeam, ensurePlayerRecord } from '@/lib/roster';
 import { getSupabase } from '@/lib/supabase/server';
 
@@ -74,6 +76,35 @@ export async function updateMember(fd: FormData): Promise<void> {
   }
   revalidatePath('/admin', 'layout');
   back(fd, a.op === 'role' ? 'roleChanged' : a.op);
+}
+
+/**
+ * Decline an account that waits for approval (0133): the account is removed; when ticked, a short email says how to apply
+ * for a tryout, in the chosen language. The database accepts only waiting accounts without any history.
+ */
+export async function declineMember(fd: FormData): Promise<void> {
+  const actor = await requireArea('admin');
+  const id = z.string().uuid().safeParse(fd.get('id'));
+  if (!id.success || fd.get('sure') !== 'on') back(fd, 'invalid');
+  const supabase = await getSupabase();
+  if (!supabase) back(fd, 'error');
+  const { data: target } = await supabase.from('profiles').select('id, role, status, first_name, email').eq('id', id.data).maybeSingle();
+  if (!target || !isRole(target.role)) back(fd, 'notFound');
+  if (!canManageMember(actor, { id: target.id, role: target.role })) back(fd, 'notAllowed');
+  const locale = String(fd.get('locale') ?? 'en');
+  let subject: string | null = null, body: string | null = null;
+  if (fd.get('message') === 'on' && target.email) {
+    const m = await messageTexts(locale);
+    subject = m('noaccount_s');
+    body = m('noaccount_b').replace(/ ?\{name\}/, target.first_name ? ` ${target.first_name}` : '').replace('{link}', tryoutUrl(locale));
+  }
+  const { error } = await supabase.rpc('decline_account', { p_profile: target.id, p_subject: subject, p_body: body, p_locale: locale });
+  if (error) {
+    console.error('[members] decline refused', { code: error.code, message: error.message });
+    back(fd, error.code === '23503' ? 'declineHistory' : error.code === '42501' ? 'notAllowed' : error.code === '22023' ? 'unchanged' : 'error');
+  }
+  revalidatePath('/admin', 'layout');
+  back(fd, body ? 'declinedMail' : 'declined');
 }
 
 const bulkSchema = z.object({

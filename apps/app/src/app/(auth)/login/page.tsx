@@ -1,13 +1,14 @@
 import { FifaBadge } from '@afrofoot/ui/fifa-badge';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { getMember, homeFor } from '@/lib/auth';
 import { safeNext } from '@/lib/paths';
 import { SocialSignIn } from '@/components/SocialSignIn';
 import Link from 'next/link';
 import { enabledProviders, phoneEnabled } from '@/lib/auth-providers';
 import { webUrl } from '@/lib/env';
+import { tryoutUrl } from '@/lib/invites';
 import { LoginForm } from './LoginForm';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** ?reason= comes from the middleware, area guards and email links; only known values are shown. */
 const REASONS: Record<string, string> = {
   blocked: 'blocked', pending: 'pending', suspended: 'suspended', link: 'linkProblem', unavailable: 'unavailable',
-  oauthCancelled: 'oauthCancelled', oauthFailed: 'oauthFailed', oauthNoEmail: 'oauthNoEmail', idle: 'idleSignedOut',
+  oauthCancelled: 'oauthCancelled', oauthFailed: 'oauthFailed', oauthNoEmail: 'oauthNoEmail', idle: 'idleSignedOut', inviteOnly: 'inviteNeeded',
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -43,7 +44,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <SocialSignIn providers={providers} next={next} />
       <div className="mt-6 rounded-card border border-line bg-surface p-4 text-center" data-signup-cta>
         <p className="font-semibold">{t('noAccount')}</p>
-        <Link href="/signup" className="mt-2 inline-flex min-h-11 items-center rounded-full bg-ink-950 px-6 font-display font-bold text-white hover:brightness-125" data-signup-link>{t('signUp')}</Link>
+        <p className="mt-1 text-sm text-muted">{t('byInvitation')}</p>
+        <a href={tryoutUrl(await getLocale())} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-ink-950 px-6 font-display font-bold text-white hover:brightness-125" data-tryout-link>{t('applyTryout')}</a>
       </div>
       <p className="mt-5 text-center"><FifaBadge label={t('fifaId')} tone="light" /></p>
       <p className="mt-3 text-center text-xs text-muted"><a href={`${webUrl()}/privacy`} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-pitch" data-privacy-link>{t('privacy')}</a></p>

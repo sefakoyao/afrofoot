@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { isLocale } from '@afrofoot/i18n';
 import type { AuthError } from '@supabase/supabase-js';
 import { getMember, homeFor } from '@/lib/auth';
+import { checkInvite, INVITE_ERROR } from '@/lib/invites';
 import { LOCALE_COOKIE, LOCALE_COOKIE_OPTIONS } from '@/lib/locale';
 import { safeNext } from '@/lib/paths';
 import { checkAnswer, honeypotFilled, newChallenge, type Challenge } from '@/lib/robot-check';
@@ -15,7 +16,7 @@ import { isFeeBlock } from '@/lib/supabase/middleware';
 
 /**
  * Creating an account in the member app (email and password, or a phone number with a code by text message) and signing
- * in with a phone number. Every new account is a pending player until an admin approves it (handle_new_user, 0035); the
+ * in with a phone number. A new account needs an admin's personal link (0133). Every new account is pending until an admin approves it (handle_new_user, 0035); the
  * fee block (0022) applies here too. Sign-up forms carry the football robot check (lib/robot-check.ts) and a honeypot.
  * Messages are keys under auth.*; answers never reveal whether an email address or phone number already has an account.
  */
@@ -75,11 +76,13 @@ export async function signUpWithEmail(_: SignUpState, fd: FormData): Promise<Sig
   if (r !== 'pass') return retry(r, fd);
   const p = signUpSchema.safeParse(fields(fd));
   if (!p.success) return retry(p.error.issues[0]?.message ?? 'unavailable', fd);
+  const invite = await checkInvite(fd.get('invite'));   // the database checks it again when the account is made (0133)
+  if (invite.state !== 'open') return retry(INVITE_ERROR[invite.state], fd);
   const supabase = await getSupabase();
   if (!supabase) return retry('signUpUnavailable', fd);
   const { data, error } = await supabase.auth.signUp({
     email: p.data.email, password: p.data.password,
-    options: { emailRedirectTo: `${await appOrigin()}/auth/confirm`, data: { first_name: p.data.first_name, last_name: p.data.last_name } },
+    options: { emailRedirectTo: `${await appOrigin()}/auth/confirm`, data: { first_name: p.data.first_name, last_name: p.data.last_name, invite: String(fd.get('invite')) } },
   });
   if (error && error.code !== 'user_already_exists' && error.code !== 'email_exists') return retry(authFailure(error, 'email sign-up refused'), fd);
   // Supabase "Confirm email" off: the account is created at once (with a session, signed out here: it is still
@@ -98,7 +101,9 @@ export async function sendPhoneCode(_: SignUpState, fd: FormData): Promise<SignU
     if (r !== 'pass') return retry(r, fd);
     const p = phoneSignUpSchema.safeParse(fields(fd));
     if (!p.success) return retry(p.error.issues[0]?.message ?? 'invalidPhone', fd);
-    phone = p.data.phone; data = { first_name: p.data.first_name, last_name: p.data.last_name };
+    const invite = await checkInvite(fd.get('invite'));
+    if (invite.state !== 'open') return retry(INVITE_ERROR[invite.state], fd);
+    phone = p.data.phone; data = { first_name: p.data.first_name, last_name: p.data.last_name, invite: String(fd.get('invite')) };
   } else {
     const p = signInPhone.safeParse(fd.get('phone') ?? '');
     if (!p.success) return { status: 'error', error: 'invalidPhone', values: keep(fd) };

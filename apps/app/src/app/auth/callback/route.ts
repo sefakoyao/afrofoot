@@ -21,6 +21,8 @@ export async function GET(request: NextRequest) {
   if (oauthError) {
     const text = `${q.get('error_description') ?? ''}`.toLowerCase();
     if (oauthError === 'access_denied' && !text.includes('membership_fees_overdue')) return to('/login?reason=oauthCancelled');
+    // 0133: the database refuses a new account without an invitation (Supabase words it this way)
+    if (text.includes('invitation_required') || text.includes('database error saving new user')) return to('/login?reason=inviteOnly');
     if (text.includes('email')) return to('/login?reason=oauthNoEmail');
     if (text.includes('membership_fees_overdue')) return to('/login?reason=blocked');
     console.error('[auth] provider returned an error', { error: oauthError, description: q.get('error_description')?.slice(0, 200) });
