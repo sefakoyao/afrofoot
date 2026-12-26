@@ -3,6 +3,7 @@ begin;
 select t.check('29 February: the 28th in a common year, the 29th in a leap year', app.birthday_in('2000-02-29', 2027) = '2027-02-28' and app.birthday_in('2000-02-29', 2028) = '2028-02-29');
 select t.check('every day of a year keeps its day and month', (select bool_and(to_char(app.birthday_in(d::date, 2027), 'MM-DD') = to_char(d, 'MM-DD')) from generate_series('1999-01-01'::date, '1999-12-31', '1 day') d));
 select t.check('next birthday crosses New Year', app.next_birthday('2000-01-02', '2026-12-30') = '2027-01-02' and app.next_birthday('2000-12-30', '2026-12-30') = '2026-12-30');
+select t.check('under 18 until the day before the 18th birthday', app.under_18((app.today() + 1 - interval '18 years')::date) and not app.under_18((app.today() - interval '18 years')::date));
 insert into auth.users (id, email, raw_user_meta_data) select ('f3500000-0000-0000-0000-00000000000' || n)::uuid, 'u' || n || '@f35.test', jsonb_build_object('first_name', 'First' || n, 'last_name', 'Last') from generate_series(1, 8) n;
 update profiles set status = 'active' where email like '%@f35.test';
 update profiles set role = 'club_admin' where email = 'u5@f35.test';
@@ -66,6 +67,9 @@ select t.check('morning email to the admin for today''s two birthdays, once', (s
 select t.check('the email names the player, not the age', exists (select 1 from email_outbox where kind = 'birthday_alert' and subject = 'Birthday today: First1 Last' and body_text not like '%24%'));
 select t.check('greetings older than 400 days are deleted', not exists (select 1 from birthday_greetings where body = 'old'));
 select t.check('release 0.152.0 present', exists (select 1 from app_releases where version = '0.152.0'));
+-- the live database has no app.is_minor (0068 was never installed there): the update must not need it
+alter function app.is_minor(uuid) rename to is_minor_away;
 \i migrations/20260101000134_birthdays.sql
+select t.check('works without migration 0068', (select count(*) from birthday_cards where app.birthday_card_on(player_id)) >= 0);
 select t.check('migration runs again, choices kept', (select hidden from birthday_cards where player_id = 'f3500000-0000-0000-0001-000000000001'));
 rollback;

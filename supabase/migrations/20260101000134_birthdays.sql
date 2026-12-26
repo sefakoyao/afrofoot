@@ -43,6 +43,9 @@ create or replace function app.next_birthday(p_born date, p_from date) returns d
               else app.birthday_in(p_born, extract(year from p_from)::int + 1) end
 $$;
 
+-- own helper: app.is_minor (0068, contracts of under-18s) is not installed in every database
+create or replace function app.under_18(p_born date) returns boolean language sql stable as $$ select p_born > (app.today() - interval '18 years')::date $$;
+
 -- players of the club now: on a team of the current season, or with an active account and not a former player
 create or replace function app.is_club_player(p_player uuid) returns boolean language sql stable security definer set search_path = public as $$
   select exists (select 1 from team_players tp join team_seasons ts on ts.id = tp.team_season_id join seasons s on s.id = ts.season_id
@@ -51,7 +54,7 @@ create or replace function app.is_club_player(p_player uuid) returns boolean lan
                  where pl.id = p_player and pr.status = 'active' and pr.role in ('player', 'player_coach') and pl.status not in ('inactive', 'alumni'))
 $$;
 create or replace function app.birthday_card_on(p_player uuid) returns boolean language sql stable security definer set search_path = public as $$
-  select pl.date_of_birth is not null and not coalesce(c.hidden, false) and (not app.is_minor(pl.id) or c.guardian_agreed_at is not null)
+  select pl.date_of_birth is not null and not coalesce(c.hidden, false) and (not app.under_18(pl.date_of_birth) or c.guardian_agreed_at is not null)
   from players pl left join birthday_cards c on c.player_id = pl.id where pl.id = p_player
 $$;
 -- the same team this season, as a player or on its staff; admins see every card
@@ -136,7 +139,7 @@ language plpgsql stable security definer set search_path = public as $$
 begin
   if not app.is_admin() then raise exception 'admins only' using errcode = '42501'; end if;
   return query
-  select pl.id, pl.first_name, btrim(pl.first_name || ' ' || pl.last_name), n.d, app.is_minor(pl.id),
+  select pl.id, pl.first_name, btrim(pl.first_name || ' ' || pl.last_name), n.d, app.under_18(pl.date_of_birth),
     case when c.hidden then 'off' when app.birthday_card_on(pl.id) then 'on' else 'guardian' end,
     pr.email::text, coalesce(pr.phone, pp.phone), coalesce(pr.locale, 'en'),
     (select o.created_at from email_outbox o where o.kind = 'birthday_wish' and o.ref_id = app.birthday_ref(pl.id, n.d) limit 1),
