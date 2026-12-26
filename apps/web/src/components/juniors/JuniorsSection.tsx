@@ -1,8 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, type Locale } from '@afrofoot/i18n';
-import { Check, H2, Section, Tag } from '@/components/Page';
+import { Check, H2, Section } from '@/components/Page';
 import { FORM_KEYS, JUNIOR_KEYS, pick } from '@/lib/labels';
-import { JUNIOR_GROUPS, JUNIOR_YEARS } from '@/lib/schemas';
 import { JuniorGlance } from './JuniorGlance';
 import { JuniorInterestForm } from './JuniorInterestForm';
 import { JuniorTabs, ParentsCard, PreviewBanner } from './JuniorPages';
@@ -23,12 +22,7 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
   const n = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => t(`${prefix}${i + 1}` as never));
   const intl = LOCALE_LABELS[locale as Locale]?.intl ?? 'en-GB';
   const lively = pick(t as unknown as (k: string) => string, JUNIOR_KEYS);
-  // the age children turn in the first year with their age group, and Monday to Friday in the page's language (1 Jan 2024 was a Monday)
-  const ages = Array.from({ length: JUNIOR_YEARS.last - JUNIOR_YEARS.first + 1 }, (_, i) => JUNIOR_YEARS.first + i).map((y) => {
-    const groups = JUNIOR_GROUPS.filter((g) => y >= g.first && y <= g.last).map((g) => g.key);
-    const age = String(2027 - y);
-    return { year: String(y), groups, text: groups.length === 1 && groups[0] ? t('jr_gl_ok', { age, group: t(groups[0]) }) : t('jr_gl_ok2', { age }) };
-  });
+  // Monday to Friday in the page's language (1 Jan 2024 was a Monday)
   const days = [1, 2, 3, 4, 5].map((d) => new Intl.DateTimeFormat(intl, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, d)));
   return (
     <>
@@ -37,7 +31,7 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
       {/* "Sunny pitch" (release 0.121.1; yellow sky and green pitch like the posters since 0.132.0): a bright pitch with girls and boys playing, for children as much as parents */}
       <section className="relative isolate overflow-hidden bg-gold text-ink-950" data-juniors-hero>
         <PitchBackdrop />
-        {/* phones: one column, the text before the buttons; from md the text is top right, on the yellow, above the children (0.145.2) */}
+        {/* kept simple since 0.148.1: title, one line, start, one button; phones: one column; from md the children stand on the right */}
         <div className="relative mx-auto grid max-w-6xl gap-4 px-4 pt-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-x-10 md:pt-10">
           <div className="contents md:grid md:content-start md:gap-4 md:pb-10">
             <div className="order-1 grid gap-4">
@@ -48,11 +42,9 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
             </div>
             <div className="order-3 mt-1 flex flex-wrap gap-3">
               <a href="#register" className="inline-block rounded-full bg-ink-950 px-7 py-3.5 font-display text-lg font-black text-white hover:bg-pitch md:px-6 md:py-3 md:text-base" data-juniors-cta>{t('jr_cta1')} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></a>
-              <a href="#trials" className="inline-block rounded-full border-[3px] border-ink-950 bg-white px-6 py-3 font-display text-lg font-extrabold hover:bg-[#e0f4db] md:px-5 md:py-2.5 md:text-base">{t('jr_cta2')}</a>
             </div>
           </div>
-          <div className="contents md:flex md:flex-col md:justify-between md:gap-4">
-            <p className="order-2 text-lg font-semibold md:max-w-md md:text-xl md:font-bold" data-juniors-lead>{t('jr_lead')}</p>
+          <div className="contents md:flex md:flex-col md:justify-end">
             <KidsPlaying className="order-4 mx-auto mt-2 block h-auto w-full max-w-[640px] md:mt-0 md:max-w-[560px]" />
           </div>
         </div>
@@ -61,9 +53,9 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
       <JuniorTabs at="juniors" />
 
       <Section id="facts">
-        <div className="flex flex-wrap items-center justify-between gap-2"><H2>{t('jr_factsH')}</H2><Tag>{t('jr_plan')}</Tag></div>
+        <H2>{t('jr_factsH')}</H2>
         <p className="mt-2 text-muted">{t('jr_gl_tap')}</p>
-        <JuniorGlance labels={lively} ages={ages} days={days} />
+        <JuniorGlance labels={lively} days={days} />
       </Section>
 
       <Section id="why">
@@ -73,8 +65,6 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
       </Section>
 
       <Section id="girls-and-boys">
-        <H2>{t('jr_gbH')}</H2>
-        <p className="mt-2 max-w-3xl text-muted">{t('jr_gbLead')}</p>
         <JuniorTogether pass={t('jr_st_pass')} points={(['womancoach', 'friends', 'goal', 'girls'] as const).map((art, i) => ({ title: t(`jr_gb${i + 1}` as never), text: t(`jr_gb${i + 1}_v` as never), icon: <LivelyPicture name={art} /> }))} />
       </Section>
 

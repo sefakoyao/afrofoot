@@ -240,3 +240,6 @@ Release-log entry only (no schema change).
 
 ## 0128 Page texts for the communications people
 - Release note only. `site_texts` and `site_text_history` already allowed them (`app.can_publish`).
+
+## 0129 Simpler juniors page
+- Release note only.

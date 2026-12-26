@@ -9304,6 +9304,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.148.0','feature','Page texts for the communications people','The communications people (Admin → Website → Suggestions) can now also edit every text on the website, in all four languages. They do not see members, fees or the junior families.','2026-12-26')
 on conflict (version) do nothing;
 
+-- ===== 20260101000129_simpler_juniors_page.sql =====
+-- 0129 Simpler juniors page (release 0.148.1). Release note only: no schema change.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.148.1','content','Simpler juniors page','A shorter top, only the ages and birth years for the three groups, and every child can bring a friend to the trial sessions.','2026-12-26')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
