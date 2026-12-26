@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Juniors: free trials in March and April (branch claude/junior-trials-march-april, release 0.156.1, migration 0141)
+- The junior pages, the timeline, the answer about fees and the sign-up form say that the free trial sessions are in March and April, like the new poster. Four languages.
+- Texts already edited in Page texts get the new months and keep the rest of the edits. One spelling mistake in the Finnish form text is fixed.
+
 ## Unreleased – More warm-ups and players in our kit (branch claude/training-warmups-juniors, release 0.156.0, migration 0140)
 - Training ideas had one warm-up for every theme. Now there are nine: each theme starts with its own, and Swap on the warm-up shows the others.
 - The drawings show players in the club's yellow kit (goalkeeper in white with gloves, opponents in black) who run, instead of circles with numbers. The numbers stay on the shirts, because the instructions use them. After a goal our players cheer.

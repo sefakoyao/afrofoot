@@ -284,3 +284,6 @@ Release-log entry only (no schema change).
 
 ## 0140 More warm-ups and players in our kit
 - Release note only. New exercise ids `warm_*` in `apps/app/src/lib/drills.ts`; plans saved before keep `warmup` (now “Run and strength”).
+
+## 0141 Juniors: free trials in March and April
+- Changes the month inside edited texts (`site_texts`, keys `site.jr_gb2_v`, `jr_a3`, `ji_trial`, `jr_regLead`, `jr_step2`, `jr_step2_s`), because they replace the defaults in `packages/i18n`.
