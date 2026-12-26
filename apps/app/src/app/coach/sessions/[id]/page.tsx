@@ -8,12 +8,9 @@ import { ReplyByForm } from '@/components/events/ReplyByForm';
 import { EventTasks } from '@/components/events/EventTasks';
 import { CancelConfirm } from '@/components/events/CancelConfirm';
 import { ResultBanner } from '@/components/ResultBanner';
-import { PlanView } from '@/components/training/PlanView';
-import { deletePlan } from '@/app/actions/training-plan';
+import { PlanPanel } from '@/components/training/PlanPanel';
 import { requireArea } from '@/lib/auth';
 import { ATTENDANCE } from '@/lib/coach';
-import { readParts } from '@/lib/drills';
-import { trainingTexts } from '@/lib/training-texts';
 import { getSupabase } from '@/lib/supabase/server';
 import { helsinkiToday } from '@/lib/time';
 
@@ -60,11 +57,6 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
   const saidYes = roster.filter((r) => byPlayer.get(r.players.id)?.availability === 'yes').length;
   const pct = (n: number) => (roster.length ? Math.round((n / roster.length) * 100) : 0);
 
-  // the plan from Training ideas (0137)
-  const [{ data: plan }, tt] = await Promise.all([supabase.from('training_plans').select('theme, players, parts').eq('session_id', id).maybeSingle(), getTranslations('train')]);
-  const parts = readParts(plan?.parts);
-  const planTexts = parts.length ? await trainingTexts([...new Set(parts.map((p) => p.id))]) : null;
-
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <Link href={`/coach/teams/${s.team_season_id}`} className="text-sm font-semibold text-pitch underline underline-offset-2">← {teamName}</Link>
@@ -78,19 +70,7 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
       </header>
       <ResultBanner ns="coach" result={sp.result} />
 
-      <ResultBanner ns="train" result={sp.result} />
-
-      {parts.length || s.status === 'scheduled' ? (
-        <section id="plan" className="grid scroll-mt-20 grid-cols-[minmax(0,1fr)] gap-4 rounded-card border border-line bg-raised p-4 sm:p-6" aria-labelledby="plan-h">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><h2 id="plan-h" className="font-display text-lg font-extrabold">{tt('planTitle')}{plan && parts.length ? `: ${tt(`th_${plan.theme}` as 'th_press')}` : ''}</h2>
-              <p className="text-sm text-muted">{parts.length ? tt('coachesOnly') : tt('noPlan')}</p></div>
-            {s.status === 'scheduled' ? <Link href={`/coach/training?session=${id}`} data-plan-link className={`inline-flex min-h-11 items-center rounded-full px-5 font-bold ${parts.length ? 'border-2 border-fg hover:bg-fg hover:text-raised' : 'bg-accent text-on-accent hover:brightness-110'}`}>{tt(parts.length ? 'changePlan' : 'makePlan')}</Link> : null}
-          </div>
-          {planTexts ? <PlanView parts={parts} players={plan!.players} texts={planTexts.texts} ui={planTexts.ui} /> : null}
-          {parts.length && s.status === 'scheduled' ? <form action={deletePlan} className="justify-self-start"><input type="hidden" name="session_id" value={id} /><button className="min-h-11 text-sm font-semibold text-danger underline underline-offset-2">{tt('deletePlan')}</button></form> : null}
-        </section>
-      ) : null}
+      <PlanPanel sessionId={id} status={s.status} area="coach" result={sp.result} />
 
       <EventTasks db={supabase} kind="session" eventId={s.id} teamSeasonId={s.team_season_id} back={back} result={sp.result} />
 

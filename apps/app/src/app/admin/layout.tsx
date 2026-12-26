@@ -27,6 +27,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const people = t('navGroupPeople'), teamsGroup = t('navGroupTeams'), club = t('navGroupClub'), finance = tm('navGroup');
   const tsq = await getTranslations('squad');
   const tpw = await getTranslations('pitch');
+  const ttr = await getTranslations('train');
   const nav: NavItem[] = [
     { href: '/admin', label: t('navOverview'), icon: 'home' },
     { href: '/admin/requests', label: t('navRequests'), badge: requests, group: people, icon: 'inbox', groupIcon: 'users' },
@@ -42,6 +43,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     { href: '/admin/contracts', label: t('navContracts'), badge: toCountersign, group: people, icon: 'contract' },
     { href: '/admin/teams', label: t('navTeams'), group: teamsGroup, icon: 'team', groupIcon: 'ball' },
     { href: '/admin/events', label: t('navEvents'), group: teamsGroup, icon: 'calendar' },
+    { href: '/admin/training', label: ttr('nav'), group: teamsGroup, icon: 'whistle' },
     { href: '/admin/squad', label: tsq('nav'), group: teamsGroup, icon: 'lineup' },
     { href: '/admin/places', label: tpl('nav'), group: teamsGroup, icon: 'pin' },
     { href: '/admin/pitches', label: tpw('nav'), group: teamsGroup, icon: 'calendar' },
