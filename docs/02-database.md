@@ -293,3 +293,6 @@ Release-log entry only (no schema change).
 
 ## 0143 The next exercise inside the full view
 - Release note only.
+
+## 0144 More exercises and warm-ups
+- Release note only. New exercise ids in `apps/app/src/lib/drills.ts`.

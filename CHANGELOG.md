@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – More exercises and warm-ups (branch claude/training-more-drills, release 0.159.0, migration 0144)
+- Training ideas: 16 new exercises in four languages, 51 in all. Each theme has one more drill (press the back pass, find the middle, behind the defence, quick free kick, the keeper starts it, slow them down, defend the corner, over the press) and one more warm-up (on the signal, handball, around the cones and shoot, football bowling, relay with the ball, catch the tail, keep it in the air, along the back line).
+- The suggested trainings are the same as before; the new ones are under Swap and Add an exercise.
+
 ## Unreleased – The next exercise inside the full view (branch claude/drill-next-in-full-view, release 0.158.0, migration 0143)
 - The full view shows which exercise of the training is open ("2 / 5") and has Next, with its name, and Previous. Page Down and Page Up do the same on a keyboard. After closing, the page shows the exercise you were on.
 

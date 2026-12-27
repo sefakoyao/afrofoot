@@ -9838,6 +9838,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.158.0','feature','Go through the whole training on the full screen','Training ideas and saved plans: the full view now has Next and Previous, so you can go from the warm-up to the last exercise without closing it.','2026-12-26')
 on conflict (version) do nothing;
 
+-- ===== 20260101000144_more_exercises.sql =====
+-- 0144 More exercises and warm-ups (release 0.159.0). Only the release note. Re-runnable.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.159.0','feature','16 new exercises for training','Training ideas: eight new drills and eight new warm-ups, one of each for every theme. Tap Swap or Add an exercise to see them.','2026-12-27')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
