@@ -5744,7 +5744,10 @@
     "dlSingles": "Exercices seuls",
     "dlCount": "Exercices : {n}",
     "dlRemove": "Supprimer le téléchargement",
-    "dlAbout": "Enregistré uniquement sur cet appareil. Sans internet, ouvrez l’application comme d’habitude et cette page s’affiche. La déconnexion supprime les téléchargements."
+    "dlAbout": "Enregistré uniquement sur cet appareil. Sans internet, ouvrez l’application comme d’habitude et cette page s’affiche. La déconnexion supprime les téléchargements.",
+    "sidesReset": "Revenir à {v}",
+    "sidesHint": "Choisissez le nombre de joueurs par groupe. L’image et les groupes s’adaptent.",
+    "sidesKeeper": "Le gardien est en plus."
   },
   "drills": {
     "warmup": {
@@ -5872,9 +5875,9 @@
     "press_box": {
       "title": "Cinq secondes pour récupérer",
       "goal": "Réagir tout de suite à la perte du ballon.",
-      "s1": "Quatre joueurs gardent le ballon contre trois.",
+      "s1": "Notre équipe garde le ballon. Les adversaires essaient de le prendre.",
       "s2": "La passe est coupée. Personne ne reste immobile : criez « Maintenant ! »",
-      "s3": "Les quatre courent vers le ballon de côtés différents.",
+      "s3": "Tous courent vers le ballon de côtés différents.",
       "s4": "Récupérez le ballon en cinq secondes, puis écartez-vous de nouveau.",
       "easy": "Réduisez le carré.",
       "hard": "Seulement quatre secondes pour récupérer.",
@@ -5895,10 +5898,10 @@
       "t2": "Féliciter la course, même sans récupération"
     },
     "keep_rondo": {
-      "title": "Cinq contre deux",
+      "title": "Le toro",
       "goal": "Beaucoup de touches, des passes rapides, toujours deux choix.",
-      "s1": "Cinq joueurs autour d’un carré. Deux essaient de prendre le ballon.",
-      "s2": "Passe sur le côté. Les deux du milieu bougent avec le ballon.",
+      "s1": "Nos joueurs sont autour d’un carré. Les adversaires au milieu essaient de prendre le ballon.",
+      "s2": "Passe sur le côté. Ceux du milieu bougent avec le ballon.",
       "s3": "Passez en une ou deux touches, avant qu’ils arrivent.",
       "s4": "Huit passes de suite valent 1 point. Celui qui perd le ballon va au milieu.",
       "easy": "Agrandissez le carré.",
@@ -5910,7 +5913,7 @@
     "keep_switch": {
       "title": "Trouver le côté libre",
       "goal": "Attirer les adversaires d’un côté, puis jouer de l’autre.",
-      "s1": "Deux joueurs de chaque côté, deux au milieu. Le 1 a le ballon.",
+      "s1": "Des joueurs de chaque côté et au milieu. Le 1 a le ballon.",
       "s2": "Passe au 2. Les adversaires viennent de ce côté.",
       "s3": "Le 2 trouve le 3 au milieu.",
       "s4": "Le 3 se tourne et passe du côté libre. C’est 1 point.",
@@ -6008,10 +6011,10 @@
       "t2": "Laisser les joueurs choisir lequel utiliser"
     },
     "counter_three": {
-      "title": "Trois contre deux",
+      "title": "Attaque rapide",
       "goal": "Attaquer vite avant le retour des adversaires.",
       "s1": "Le 6 récupère le ballon. Le 7 et le 11 sont prêts à courir.",
-      "s2": "Le 6 passe aussitôt vers l’avant. Les trois courent.",
+      "s2": "Le 6 passe aussitôt vers l’avant. Tout le monde court.",
       "s3": "Le 7 va vers le défenseur, qui doit s’approcher.",
       "s4": "Le 11 est maintenant libre. Passe devant le 11.",
       "s5": "Le 11 conclut au ras du sol, à l’opposé du gardien.",
@@ -6047,9 +6050,9 @@
       "t2": "Si ce n’est pas possible, garder le ballon"
     },
     "defend_line": {
-      "title": "Quatre comme un seul",
+      "title": "Bouger comme un seul",
       "goal": "Garder la ligne ensemble quand le ballon bouge.",
-      "s1": "Quatre adversaires se passent le ballon d’un côté à l’autre. Le plus proche de nous sort.",
+      "s1": "Les adversaires se passent le ballon d’un côté à l’autre. Le plus proche de nous sort.",
       "s2": "Le ballon va sur le côté. Le 2 sort, les autres coulissent.",
       "s3": "Le ballon revient à l’intérieur. Le 4 sort, le 2 recule.",
       "s4": "Le ballon va à l’autre joueur du milieu. Le 5 sort à son tour.",
@@ -6061,8 +6064,8 @@
     },
     "defend_cover": {
       "title": "Un y va, l’autre couvre",
-      "goal": "Deux défenseurs s’entraident.",
-      "s1": "Deux attaquants contre deux défenseurs.",
+      "goal": "Les défenseurs s’entraident.",
+      "s1": "Les attaquants ont le ballon. Nos défenseurs sont prêts.",
       "s2": "Le 4 va vers le ballon. Le 5 reste derrière et couvre.",
       "s3": "Le ballon est passé. On change : le 5 y va, le 4 couvre.",
       "s4": "Le 5 attend le bon moment et prend le ballon.",
@@ -6177,7 +6180,7 @@
     "keep_middle": {
       "title": "Trouver l’axe",
       "goal": "Jouer à travers le milieu et pas seulement autour.",
-      "s1": "Quatre joueurs sont à l’extérieur, le 10 est libre au milieu. Trois essaient de prendre le ballon.",
+      "s1": "Nos joueurs sont à l’extérieur, le 10 est libre au milieu. Les adversaires essaient de prendre le ballon.",
       "s2": "Passez à l’extérieur pour attirer les adversaires d’un côté.",
       "s3": "Le 10 se place dans l’espace et reçoit le ballon.",
       "s4": "Le 10 passe du côté opposé : 1 point. Puis on recommence.",
@@ -6192,7 +6195,7 @@
       "goal": "Le bon appel au bon moment.",
       "s1": "Le 10 a le ballon. Le 9 est à côté d’un défenseur.",
       "s2": "Le 10 avance avec le ballon. Le 9 s’écarte d’abord pour créer de l’espace.",
-      "s3": "Le 9 part maintenant entre les deux défenseurs. Le 10 passe dans l’espace.",
+      "s3": "Le 9 dépasse maintenant les défenseurs. Le 10 passe dans l’espace.",
       "s4": "Regardez le gardien et placez le ballon hors de sa portée.",
       "easy": "Jouez contre un seul défenseur.",
       "hard": "Le 10 n’a que trois secondes pour passer.",
@@ -6231,7 +6234,7 @@
     "defend_slow": {
       "title": "Ralentir l’attaque",
       "goal": "Gagner du temps jusqu’à l’arrivée de l’aide.",
-      "s1": "Trois attaquants contre deux défenseurs. Le 6 est encore loin et revient en courant.",
+      "s1": "Les adversaires attaquent en surnombre. Le 6 est encore loin et revient en courant.",
       "s2": "Le 4 et le 5 ne vont pas vers le ballon. Ils reculent ensemble et protègent l’axe.",
       "s3": "Le ballon part sur le côté : très bien. Le 4 sort, le 5 reste au centre.",
       "s4": "Le 6 est revenu et aide le 4. Ensemble, nous récupérons le ballon.",

@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Choose the number of players in a drill (branch claude/training-drill-players, release 0.161.0, migration 0146)
+- Drills: how many play for our team and how many against, chosen separately (up to two more a side than the original, fewer where the exercise still works). The moving picture, the number of groups, who takes turns and the size of a marked area follow. Saved with the plan and with a download.
+- On a saved plan and in Downloads the number can be changed on the spot, without changing the saved plan.
+- Exercise texts no longer name a fixed number of players ("Five against two" is now "Keep the ball in a circle").
+
 ## Unreleased – Training ideas without internet (branch claude/training-offline, release 0.160.0, migration 0145)
 - Download: a whole training (from Training ideas or a saved plan) or a single exercise. It plays without a connection, with the moving pictures and the full view.
 - Downloads page (`/downloads`), linked from Training ideas. Without internet, opening any page of the app leads there.

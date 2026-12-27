@@ -14,6 +14,8 @@ export type Track = readonly (string | Point)[];
 export interface Drill {
   id: string; kind: DrillKind; theme: Theme | null; view: 'half' | 'full' | 'box' | 'zones' | 'open' | 'plain';
   p: Readonly<Record<string, readonly Point[]>>; ball: Track | null; tips: number; needs: readonly Need[];
+  /** who can be left out with fewer players, in this order (never someone with the ball) */ less?: readonly string[];
+  /** fixed places for added players, where the general rule does not fit the exercise */ extra?: { o: readonly (readonly Point[])[]; x: readonly (readonly Point[])[] };
   /** more balls */ more?: readonly Track[]; cones?: readonly Point[];
   /** our team plays towards the right */ right?: true; /** the ball is thrown and headed, not on the ground */ air?: true;
   /** a fixed group (a against b, optionally with a goalkeeper) in one area, a game where everyone plays (m² per player), or everyone in one area */
@@ -38,54 +40,54 @@ export const DRILLS: readonly Drill[] = [
   { id: 'free_play', kind: 'free', theme: null, view: 'full', tips: 2, needs: ['goals', 'bibs', 'balls'], size: { m2: 110 }, ball: ['o1', 'o6', 'o9'], p: Object.fromEntries(Object.entries(SHOOT).map(([k, v]) => [k, v.slice(0, 3)])) },
   { id: 'cooldown', kind: 'cool', theme: null, view: 'open', tips: 2, needs: [], size: null, ball: null, p: Object.fromEntries(RING.map((_, i) => [`o${i + 1}`, ring(i)])) },
 
-  { id: 'press_side', kind: 'drill', theme: 'press', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 4, b: 4, gk: true, l: 40, w: 35 }, ball: ['x4', 'x2', 'o9', [2, 34]], p: all(4, {
+  { id: 'press_side', kind: 'drill', less: ['o11', 'x3'], theme: 'press', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 4, b: 4, gk: true, l: 40, w: 35 }, ball: ['x4', 'x2', 'o9', [2, 34]], p: all(4, {
     o9: [[52, 32], [48, 24], [30, 17], [22, 24]], o7: [[60, 14], [52, 12], [38, 8], [36, 12]], o10: [[62, 36], [56, 30], [43, 25], [36, 32]], o11: [[60, 52], [54, 46], [44, 40], [34, 46]],
     x4: [[22, 36], [22, 36], [21, 33], [18, 36]], x2: [[24, 10], [22, 9], [21, 10], [20, 10]], x3: [[24, 54], [24, 53], [24, 50], [22, 52]], x6: [[40, 36], [40, 34], [36, 31], [30, 38]], x1: [[7, 32], [7, 32], [7, 30], [7, 25]] }) },
-  { id: 'press_box', kind: 'drill', theme: 'press', view: 'box', tips: 3, needs: ['cones', 'bibs', 'balls'], size: { a: 4, b: 3, l: 20, w: 20 }, ball: ['o1', 'x5', 'x5', 'o3'], p: all(4, {
+  { id: 'press_box', kind: 'drill', less: ['o4', 'x6'], theme: 'press', view: 'box', tips: 3, needs: ['cones', 'bibs', 'balls'], size: { a: 4, b: 3, l: 20, w: 20 }, ball: ['o1', 'x5', 'x5', 'o3'], p: all(4, {
     o1: [[28, 14], [28, 15], [41, 24], [34, 18]], o2: [[70, 14], [70, 16], [59, 24], [68, 18]], o3: [[70, 50], [68, 48], [58, 41], [62, 46]], o4: [[28, 50], [30, 48], [41, 41], [32, 48]],
     x4: [[40, 26], [36, 31], [31, 33], [34, 33]], x5: [[52, 22], [50, 32], [50, 33], [50, 34]], x6: [[60, 38], [62, 34], [68, 33], [66, 32]] }) },
   { id: 'press_game', kind: 'game', theme: 'press', view: 'full', tips: 2, needs: ['goals', 'bibs', 'balls'], size: { m2: 100 }, ball: ['x1', 'x4', 'o7', [2, 30]], p: all(4, {
     o1: [[91, 32]], o6: [[60, 40], [54, 34], [48, 32], [42, 32]], o7: [[46, 16], [32, 12], [26, 14], [20, 21]], o9: [[36, 30], [32, 24], [18, 32], [15, 38]], o11: [[46, 52], [38, 42], [34, 44], [26, 46]],
     x1: [[9, 32], [8, 31], [8, 28], [7, 33]], x4: [[24, 18], [22, 16], [18, 20], [15, 29]], x5: [[24, 46], [24, 46], [22, 42], [20, 44]], x8: [[48, 36], [44, 27], [38, 24], [32, 26]], x9: [[64, 26], [62, 26], [58, 24], [54, 24]] }) },
 
-  { id: 'keep_rondo', kind: 'drill', theme: 'keep', view: 'box', tips: 3, needs: ['cones', 'bibs', 'balls'], size: { a: 5, b: 2, l: 12, w: 12 }, ball: ['o1', 'o2', 'o3', 'o4'], p: all(4, {
+  { id: 'keep_rondo', kind: 'drill', less: ['o5', 'x6'], extra: { o: [[[22, 41], [22, 41], [22, 41], [22, 41]], [[79, 41], [79, 41], [79, 41], [79, 41]]], x: [[[37, 28], [43, 25], [46, 25], [42, 27]], [[36, 41], [44, 46], [43, 45], [33, 40]]] }, theme: 'keep', view: 'box', tips: 3, needs: ['cones', 'bibs', 'balls'], size: { a: 5, b: 2, l: 12, w: 12 }, ball: ['o1', 'o2', 'o3', 'o4'], p: all(4, {
     o1: [[50, 10], [50, 10], [50, 10], [52, 12]], o2: [[75, 24], [75, 24], [75, 28], [75, 26]], o3: [[67, 53], [67, 53], [67, 53], [66, 52]], o4: [[33, 53], [33, 53], [33, 53], [34, 51]], o5: [[25, 24], [25, 24], [26, 22], [25, 26]],
     x4: [[50, 24], [60, 27], [62, 35], [56, 40]], x6: [[48, 38], [56, 38], [54, 36], [44, 38]] }) },
-  { id: 'keep_switch', kind: 'drill', theme: 'keep', view: 'box', tips: 3, needs: ['cones', 'bibs', 'balls'], size: { a: 6, b: 3, l: 25, w: 20 }, ball: ['o1', 'o2', 'o3', 'o6'], p: all(4, {
+  { id: 'keep_switch', kind: 'drill', less: ['o5', 'o4', 'x6'], theme: 'keep', view: 'box', tips: 3, needs: ['cones', 'bibs', 'balls'], size: { a: 6, b: 3, l: 25, w: 20 }, ball: ['o1', 'o2', 'o3', 'o6'], p: all(4, {
     o1: [[26, 14], [26, 14], [26, 16], [28, 18]], o2: [[26, 50], [26, 50], [26, 50], [30, 48]], o3: [[43, 32], [43, 30], [44, 30], [46, 32]], o4: [[60, 26], [60, 24], [62, 20], [62, 22]], o5: [[74, 14], [74, 14], [74, 14], [74, 18]], o6: [[74, 50], [74, 50], [74, 50], [73, 48]],
     x4: [[35, 20], [34, 29], [37, 23], [44, 22]], x5: [[36, 41], [33, 42], [40, 44], [49, 45]], x6: [[50, 22], [48, 38], [52, 27], [61, 40]] }) },
   { id: 'keep_zones', kind: 'game', theme: 'keep', view: 'zones', tips: 2, needs: ['cones', 'bibs', 'balls'], size: { m2: 80 }, ball: ['o6', 'o3', 'o10', 'o8'], p: all(4, {
     o2: [[74, 16], [72, 16], [66, 17], [56, 17]], o3: [[74, 48], [74, 48], [70, 46], [60, 44]], o6: [[62, 32], [60, 32], [54, 33], [46, 34]], o8: [[44, 14], [42, 14], [32, 18], [12, 24]], o10: [[42, 47], [44, 50], [40, 50], [40, 50]],
     x2: [[54, 24], [58, 41], [48, 42], [47, 43]], x3: [[56, 42], [68, 38], [60, 40], [53, 44]], x6: [[38, 22], [40, 24], [34, 27], [24, 26]], x8: [[34, 40], [36, 42], [34, 37], [36, 38]], x9: [[66, 22], [66, 26], [62, 25], [54, 26]] }) },
 
-  { id: 'score_wide', kind: 'drill', theme: 'score', view: 'half', tips: 3, needs: ['goal', 'cones', 'balls'], size: { a: 3, b: 2, gk: true, l: 30, w: 40 }, ball: ['o10', 'o7', 'o10', [2, 36]], p: all(4, {
+  { id: 'score_wide', kind: 'drill', less: ['x3'], theme: 'score', view: 'half', tips: 3, needs: ['goal', 'cones', 'balls'], size: { a: 3, b: 2, gk: true, l: 30, w: 40 }, ball: ['o10', 'o7', 'o10', [2, 36]], p: all(4, {
     o10: [[62, 34], [56, 33], [34, 32], [24, 33]], o7: [[56, 56], [36, 57], [18, 56], [18, 56]], o9: [[46, 24], [36, 23], [22, 20], [11, 20]],
     x4: [[34, 26], [28, 26], [19, 27], [14, 26]], x3: [[34, 45], [30, 49], [20, 48], [17, 47]], x1: [[7, 32], [7, 33], [6, 35], [6, 31]] }) },
-  { id: 'score_wall', kind: 'drill', theme: 'score', view: 'half', tips: 3, needs: ['goal', 'cones', 'balls'], size: { a: 2, b: 1, gk: true, l: 25, w: 25 }, ball: ['o10', 'o9', 'o10', [2, 27]], p: all(4, {
+  { id: 'score_wall', kind: 'drill', less: ['x4'], theme: 'score', view: 'half', tips: 3, needs: ['goal', 'cones', 'balls'], size: { a: 2, b: 1, gk: true, l: 25, w: 25 }, ball: ['o10', 'o9', 'o10', [2, 27]], p: all(4, {
     o10: [[56, 42], [48, 44], [35, 42], [28, 41]], o9: [[32, 30], [37, 31], [36, 30], [26, 21]], x4: [[25, 30], [30, 30], [28, 32], [22, 30]], x1: [[7, 32], [7, 32], [6, 34], [6, 35]] }) },
   { id: 'score_game', kind: 'game', theme: 'score', view: 'full', tips: 2, needs: ['goals', 'bibs', 'balls'], size: { m2: 60 }, ball: ['o1', 'o6', 'o9', [2, 28]], p: SHOOT },
 
   { id: 'free_two', kind: 'drill', theme: 'free', view: 'half', tips: 3, needs: ['goal', 'cones', 'balls'], size: null, ball: [[34, 32], [34, 32], [34, 32], [2, 27]], p: all(4, {
     o10: [[41, 38], [29, 42], [24, 53], [20, 55]], o8: [[42, 26], [42, 26], [38, 28], [34, 28]], o9: [[22, 14], [22, 14], [21, 16], [12, 21]],
     x4: [[20, 31], [20, 31], [20, 35], [20, 35]], x5: [[20, 37.3], [20, 37.3], [20, 41.3], [20, 41.3]], x6: [[20, 43.6], [20, 43.6], [20, 47.6], [20, 47.6]], x1: [[7, 30], [7, 30], [6, 35], [6, 32]] }) },
-  { id: 'free_wide', kind: 'drill', theme: 'free', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 4, b: 3, gk: true, l: 30, w: 50 }, ball: [[35, 8], [35, 8], 'o4', [2, 29]], p: all(4, {
+  { id: 'free_wide', kind: 'drill', less: ['x4', 'x3', 'x2'], theme: 'free', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 4, b: 3, gk: true, l: 30, w: 50 }, ball: [[35, 8], [35, 8], 'o4', [2, 29]], p: all(4, {
     o7: [[41, 6], [41, 6], [38, 10], [38, 12]], o4: [[30, 26], [33, 24], [13, 23], [11, 25]], o5: [[30, 35], [34, 35], [15, 33], [13, 34]], o9: [[30, 44], [33, 46], [13, 43], [11, 42]],
     x2: [[23, 26], [23, 26], [20, 26], [18, 25]], x3: [[23, 35], [23, 35], [22, 35], [20, 35]], x4: [[23, 44], [23, 44], [20, 43], [18, 43]], x1: [[7, 32], [7, 32], [6, 31], [6, 33]] }) },
   { id: 'free_game', kind: 'game', theme: 'free', view: 'full', tips: 2, needs: ['goals', 'bibs', 'balls'], size: { m2: 90 }, ball: ['o8', [35, 31], [2, 27]], p: all(3, {
     o1: [[91, 32]], o3: [[70, 20], [62, 20], [56, 22]], o8: [[48, 32], [41, 36], [30, 47]], o10: [[56, 46], [41, 26], [38, 27]],
     x1: [[9, 32], [7, 30], [6, 33]], x3: [[34, 22], [22, 35], [22, 35]], x6: [[38, 44], [22, 41.3], [22, 41.3]], x9: [[62, 34], [52, 42], [46, 42]] }) },
 
-  { id: 'counter_three', kind: 'drill', theme: 'counter', view: 'half', tips: 3, needs: ['goal', 'cones', 'balls'], size: { a: 3, b: 2, gk: true, l: 45, w: 40 }, ball: ['o6', 'o7', 'o7', 'o11', [2, 29]], p: all(5, {
+  { id: 'counter_three', kind: 'drill', less: ['x5'], theme: 'counter', view: 'half', tips: 3, needs: ['goal', 'cones', 'balls'], size: { a: 3, b: 2, gk: true, l: 45, w: 40 }, ball: ['o6', 'o7', 'o7', 'o11', [2, 29]], p: all(5, {
     o6: [[84, 34], [68, 32], [50, 32], [36, 32], [28, 32]], o7: [[76, 12], [58, 12], [38, 16], [31, 16], [24, 18]], o11: [[76, 54], [58, 53], [34, 48], [19, 44], [15, 42]],
     x4: [[42, 24], [38, 21], [29, 20], [23, 22], [18, 24]], x5: [[42, 42], [36, 37], [28, 34], [17, 34], [15, 34]], x1: [[7, 32], [7, 32], [7, 31], [7, 38], [6, 41]] }) },
-  { id: 'counter_out', kind: 'drill', right: true, theme: 'counter', view: 'box', tips: 3, needs: ['cones', 'bibs', 'balls'], size: { a: 4, b: 4, l: 25, w: 20 }, ball: ['x2', 'o6', 'o8', 'o9'], p: all(4, {
+  { id: 'counter_out', kind: 'drill', less: ['o4', 'x5', 'x3'], right: true, theme: 'counter', view: 'box', tips: 3, needs: ['cones', 'bibs', 'balls'], size: { a: 4, b: 4, l: 25, w: 20 }, ball: ['x2', 'o6', 'o8', 'o9'], p: all(4, {
     o6: [[46, 24], [49, 15], [48, 18], [52, 22]], o8: [[56, 38], [57, 36], [59, 34], [64, 31]], o4: [[38, 40], [39, 38], [42, 36], [48, 34]], o9: [[91, 32]],
     x2: [[28, 13], [30, 14], [38, 19], [42, 22]], x3: [[71, 14], [68, 16], [60, 20], [62, 22]], x5: [[71, 51], [70, 50], [66, 46], [68, 42]], x6: [[28, 51], [30, 50], [40, 46], [48, 44]] }) },
   { id: 'counter_game', kind: 'game', theme: 'counter', view: 'full', tips: 2, needs: ['goals', 'bibs', 'balls'], size: { m2: 120 }, ball: ['x9', 'o4', 'o9', [2, 34]], p: all(4, {
     o1: [[91, 32]], o3: [[77, 22], [75, 20], [68, 20], [60, 22]], o4: [[76, 40], [68, 37], [62, 38], [54, 38]], o6: [[58, 46], [54, 48], [40, 48], [24, 47]], o9: [[46, 18], [44, 16], [34, 16], [20, 24]],
     x1: [[9, 32], [8, 32], [8, 29], [7, 25]], x3: [[34, 26], [32, 26], [28, 24], [21, 32]], x6: [[50, 34], [52, 34], [44, 34], [36, 36]], x8: [[60, 12], [62, 12], [54, 14], [46, 16]], x9: [[65, 30], [62, 28], [56, 28], [50, 27]] }) },
 
-  { id: 'defend_line', kind: 'drill', theme: 'defend', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 4, b: 4, gk: true, l: 30, w: 40 }, ball: ['x8', 'x7', 'x8', 'x10'], p: all(4, {
+  { id: 'defend_line', kind: 'drill', less: ['o3', 'x11'], theme: 'defend', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 4, b: 4, gk: true, l: 30, w: 40 }, ball: ['x8', 'x7', 'x8', 'x10'], p: all(4, {
     o1: [[7, 32], [8, 29], [7, 32], [7, 34]], o2: [[30, 14], [38, 11], [31, 14], [28, 20]], o4: [[37, 25], [31, 21], [38, 25], [30, 30]], o5: [[30, 36], [29, 31], [31, 35], [39, 40]], o3: [[28, 48], [28, 41], [28, 45], [31, 50]],
     x7: [[48, 8], [47, 9], [48, 8], [48, 10]], x8: [[54, 24], [54, 23], [54, 24], [54, 25]], x10: [[54, 41], [54, 40], [54, 41], [53, 41]], x11: [[48, 56], [48, 55], [48, 56], [48, 55]] }) },
   { id: 'defend_cover', kind: 'drill', theme: 'defend', view: 'half', tips: 3, needs: ['goal', 'cones', 'balls'], size: { a: 2, b: 2, gk: true, l: 25, w: 20 }, ball: ['x9', 'x9', 'x10', 'o5'], p: all(4, {
@@ -94,20 +96,20 @@ export const DRILLS: readonly Drill[] = [
     o1: [[91, 32], [91, 30], [91, 32]], o4: [[72, 25], [72, 19], [66, 25]], o5: [[72, 39], [72, 31], [66, 38]], o6: [[58, 24], [62, 14], [54, 24]], o9: [[56, 38], [56, 26], [50, 36]],
     x1: [[9, 32]], x3: [[28, 20], [32, 20], [26, 20]], x6: [[46, 32], [44, 32], [41, 32]], x7: [[52, 12], [53, 11], [50, 12]], x9: [[64, 48], [66, 45], [60, 46]] }) },
 
-  { id: 'corner_near', kind: 'drill', theme: 'corner', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 5, b: 3, gk: true, l: 30, w: 50 }, ball: [[5, 3], [5, 3], 'o9', 'o5', [2, 35]], p: all(5, {
+  { id: 'corner_near', kind: 'drill', less: ['x5', 'x6', 'x4'], theme: 'corner', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 5, b: 3, gk: true, l: 30, w: 50 }, ball: [[5, 3], [5, 3], 'o9', 'o5', [2, 35]], p: all(5, {
     o7: [[11, 6], [11, 6], [12, 7], [16, 9], [20, 10]], o9: [[26, 22], [20, 20], [14, 19], [13, 20], [15, 21]], o4: [[29, 32], [25, 31], [17, 30], [17, 29], [15, 29]], o5: [[27, 42], [23, 43], [16, 43], [13, 43], [11, 42]], o10: [[42, 32], [41, 32], [38, 32], [36, 32], [36, 32]],
     x4: [[15, 24], [14, 25], [20, 22], [20, 23], [21, 24]], x5: [[15, 33], [15, 33], [13, 35], [19, 36], [18, 36]], x6: [[15, 42], [14, 42], [9, 40], [20, 46], [18, 45]], x1: [[7, 32], [7, 31], [6, 28], [6, 32], [6, 32]] }) },
-  { id: 'corner_short', kind: 'drill', theme: 'corner', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 4, b: 3, gk: true, l: 30, w: 50 }, ball: [[5, 3], 'o8', 'o8', 'o4', [2, 37]], p: all(5, {
+  { id: 'corner_short', kind: 'drill', less: ['x6', 'x5'], theme: 'corner', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 4, b: 3, gk: true, l: 30, w: 50 }, ball: [[5, 3], 'o8', 'o8', 'o4', [2, 37]], p: all(5, {
     o7: [[8, 9], [8, 9], [19, 6], [23, 8], [24, 10]], o8: [[24, 14], [24, 10], [31, 17], [30, 18], [28, 20]], o9: [[27, 28], [26, 28], [23, 29], [14, 24], [13, 25]], o4: [[28, 39], [27, 40], [22, 42], [12, 41], [10, 40]],
     x2: [[15, 14], [18, 19], [24, 18], [23, 17], [21, 20]], x5: [[15, 30], [15, 30], [15, 30], [23, 33], [21, 32]], x6: [[15, 39], [15, 39], [15, 38], [18, 38], [17, 38]], x1: [[7, 32], [6, 31], [6, 31], [6, 34], [6, 32]] }) },
   { id: 'corner_game', kind: 'game', theme: 'corner', view: 'full', tips: 2, needs: ['goals', 'bibs', 'balls'], size: { m2: 80 }, ball: ['o8', [5, 3], 'o9', [2, 35]], p: all(4, {
     o1: [[91, 32]], o3: [[66, 36], [60, 32], [56, 32], [54, 32]], o7: [[34, 11], [14, 5], [10, 7], [15, 9]], o8: [[41, 28], [27, 40], [20, 43], [14, 43]], o9: [[28, 38], [25, 28], [14, 30], [12, 31]],
     x1: [[9, 32], [8, 32], [7, 32], [7, 25]], x3: [[30, 22], [16, 24], [17, 23], [18, 24]], x6: [[36, 46], [16, 38], [18, 36], [19, 36]], x9: [[54, 24], [50, 30], [46, 30], [46, 30]] }) },
 
-  { id: 'build_wide', kind: 'drill', right: true, theme: 'build', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 5, b: 3, gk: true, l: 45, w: 50 }, ball: ['o1', 'o4', 'o3', 'o6'], p: all(4, {
+  { id: 'build_wide', kind: 'drill', less: ['o5', 'o2', 'x10', 'x7'], right: true, theme: 'build', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 5, b: 3, gk: true, l: 45, w: 50 }, ball: ['o1', 'o4', 'o3', 'o6'], p: all(4, {
     o1: [[8, 32], [9, 31], [10, 30], [12, 30]], o4: [[24, 18], [22, 18], [24, 18], [28, 19]], o5: [[24, 46], [26, 44], [28, 41], [33, 40]], o2: [[38, 57], [40, 56], [45, 55], [54, 54]], o3: [[38, 8], [41, 7], [42, 8], [47, 9]], o6: [[44, 32], [44, 30], [51, 30], [56, 29]],
     x9: [[38, 24], [33, 23], [32, 25], [37, 22]], x10: [[40, 42], [40, 38], [43, 38], [48, 36]], x7: [[58, 14], [53, 13], [51, 12], [55, 16]] }) },
-  { id: 'build_third', kind: 'drill', right: true, theme: 'build', view: 'box', tips: 3, needs: ['cones', 'bibs', 'balls'], size: { a: 3, b: 2, l: 20, w: 15 }, ball: ['o4', 'o9', 'o8', 'o8'], p: all(4, {
+  { id: 'build_third', kind: 'drill', less: ['x5'], right: true, theme: 'build', view: 'box', tips: 3, needs: ['cones', 'bibs', 'balls'], size: { a: 3, b: 2, l: 20, w: 15 }, ball: ['o4', 'o9', 'o8', 'o8'], p: all(4, {
     o4: [[27, 32], [27, 32], [30, 32], [36, 32]], o9: [[61, 32], [55, 32], [55, 31], [60, 24]], o8: [[38, 50], [46, 49], [58, 47], [74, 44]], x6: [[40, 23], [41, 25], [48, 25], [54, 33]], x5: [[69, 32], [62, 31], [64, 36], [68, 36]] }) },
   { id: 'build_game', kind: 'game', theme: 'build', view: 'full', tips: 2, needs: ['goals', 'bibs', 'balls'], size: { m2: 110 }, ball: ['o1', 'o5', 'o6', 'o9'], p: all(4, {
     o1: [[91, 32]], o4: [[76, 16], [76, 16], [72, 17], [66, 18]], o5: [[76, 48], [77, 50], [76, 50], [70, 48]], o6: [[62, 32], [62, 33], [60, 36], [54, 36]], o9: [[36, 30], [35, 34], [32, 38], [31, 38]],
@@ -135,27 +137,27 @@ export const DRILLS: readonly Drill[] = [
     o4: [[84, 16]], o6: [[52, 16], [62, 16], [54, 18], [42, 16]], o9: [[16, 16]], o5: [[84, 44]], o8: [[52, 44], [62, 44], [54, 46], [42, 44]], o10: [[16, 44]] }) },
 
   // One more exercise and one more warm-up for each theme (0144). The suggested training still starts from the first ones.
-  { id: 'press_back', kind: 'drill', theme: 'press', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 3, b: 3, gk: true, l: 35, w: 40 }, ball: ['x2', 'x1', 'o11', [2, 35]], p: all(4, {
+  { id: 'press_back', kind: 'drill', less: ['x6'], theme: 'press', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 3, b: 3, gk: true, l: 35, w: 40 }, ball: ['x2', 'x1', 'o11', [2, 35]], p: all(4, {
     o9: [[45, 32], [31, 28], [18, 22], [18, 23]], o7: [[42, 13], [40, 12], [39, 12], [32, 17]], o11: [[46, 51], [42, 50], [33, 46], [26, 40]],
     x2: [[30, 10], [28, 8], [27, 8], [22, 7]], x3: [[28, 53], [27, 54], [22, 54], [24, 54]], x6: [[58, 38], [53, 36], [47, 33], [40, 32]], x1: [[7, 32], [8, 32], [8, 34], [7, 31]] }) },
-  { id: 'keep_middle', kind: 'drill', theme: 'keep', view: 'box', tips: 3, needs: ['cones', 'bibs', 'balls'], size: { a: 5, b: 3, l: 20, w: 20 }, ball: ['o2', 'o3', 'o10', 'o4'], p: all(4, {
+  { id: 'keep_middle', kind: 'drill', less: ['o5', 'x5'], theme: 'keep', view: 'box', tips: 3, needs: ['cones', 'bibs', 'balls'], size: { a: 5, b: 3, l: 20, w: 20 }, ball: ['o2', 'o3', 'o10', 'o4'], p: all(4, {
     o2: [[26, 32], [26, 32], [27, 30], [27, 34]], o3: [[50, 11]], o5: [[75, 34], [75, 34], [75, 34], [74, 38]], o4: [[50, 54], [50, 54], [50, 54], [49, 54]], o10: [[64, 44], [62, 38], [57, 32], [58, 32]],
     x4: [[36, 26], [39, 21], [41, 21], [45, 26]], x5: [[57, 24], [64, 18], [66, 20], [69, 24]], x6: [[48, 38], [46, 35], [44, 36], [39, 44]] }) },
-  { id: 'score_behind', kind: 'drill', theme: 'score', view: 'half', tips: 3, needs: ['goal', 'cones', 'balls'], size: { a: 2, b: 2, gk: true, l: 35, w: 25 }, ball: ['o10', 'o10', 'o9', [2, 28]], p: all(4, {
+  { id: 'score_behind', kind: 'drill', less: ['x4'], theme: 'score', view: 'half', tips: 3, needs: ['goal', 'cones', 'balls'], size: { a: 2, b: 2, gk: true, l: 35, w: 25 }, ball: ['o10', 'o10', 'o9', [2, 28]], p: all(4, {
     o10: [[64, 34], [54, 33], [51, 33], [42, 33]], o9: [[46, 43], [38, 51], [20, 36], [18, 33]], x4: [[34, 24], [35, 24], [31, 23], [25, 21]], x5: [[34, 40], [36, 38], [31, 46], [27, 45]], x1: [[7, 32], [7, 32], [9, 34], [8, 40]] }) },
-  { id: 'free_quick', kind: 'drill', theme: 'free', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 3, b: 3, gk: true, l: 30, w: 50 }, ball: [[38, 18], 'o7', 'o7', 'o9', [2, 35]], p: all(5, {
+  { id: 'free_quick', kind: 'drill', less: ['x4', 'x5'], theme: 'free', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 3, b: 3, gk: true, l: 30, w: 50 }, ball: [[38, 18], 'o7', 'o7', 'o9', [2, 35]], p: all(5, {
     o8: [[44, 22], [44, 22], [41, 22], [38, 26], [36, 28]], o7: [[44, 7], [34, 6], [18, 6], [17, 7], [19, 8]], o9: [[41, 42], [37, 40], [27, 38], [13, 31], [14, 33]],
     x2: [[30, 18], [28, 18], [27, 14], [27, 15], [28, 17]], x4: [[25, 32], [24, 32], [22, 26], [22, 25], [23, 27]], x5: [[27, 48], [26, 48], [19, 48], [23, 42], [23, 43]], x1: [[7, 32], [7, 31], [7, 27], [6, 27], [6, 28]] }) },
-  { id: 'counter_keeper', kind: 'drill', theme: 'counter', view: 'full', tips: 3, needs: ['goals', 'bibs', 'balls'], size: { a: 4, b: 3, gk: true, l: 60, w: 40 }, ball: ['o1', 'o7', 'o7', 'o9', [2, 29]], p: all(5, {
+  { id: 'counter_keeper', kind: 'drill', less: ['x9'], theme: 'counter', view: 'full', tips: 3, needs: ['goals', 'bibs', 'balls'], size: { a: 4, b: 3, gk: true, l: 60, w: 40 }, ball: ['o1', 'o7', 'o7', 'o9', [2, 29]], p: all(5, {
     o1: [[91, 32], [89, 31], [87, 32], [87, 32], [87, 32]], o7: [[72, 12], [62, 10], [38, 11], [36, 12], [34, 14]], o9: [[58, 36], [50, 34], [31, 34], [20, 31], [16, 31]], o11: [[74, 53], [64, 52], [42, 53], [31, 50], [28, 49]],
     x3: [[44, 20], [42, 19], [28, 18], [27, 21], [26, 23]], x4: [[42, 42], [40, 42], [26, 47], [19, 44], [18, 44]], x9: [[80, 26], [76, 28], [62, 30], [52, 30], [46, 30]], x1: [[9, 32], [9, 32], [8, 30], [7, 32], [6, 37]] }) },
-  { id: 'defend_slow', kind: 'drill', theme: 'defend', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 3, b: 3, gk: true, l: 40, w: 40 }, ball: ['x9', 'x9', 'x7', 'o6'], p: all(4, {
+  { id: 'defend_slow', kind: 'drill', less: ['x11'], theme: 'defend', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 3, b: 3, gk: true, l: 40, w: 40 }, ball: ['x9', 'x9', 'x7', 'o6'], p: all(4, {
     o1: [[7, 32], [8, 32], [8, 30], [8, 28]], o4: [[36, 26], [29, 26], [26, 17], [24, 14]], o5: [[36, 41], [29, 38], [26, 33], [27, 33]], o6: [[72, 38], [57, 34], [46, 23], [38, 17]],
     x9: [[58, 32], [46, 31], [41, 36], [38, 36]], x7: [[54, 11], [42, 10], [35, 10], [31, 9]], x11: [[54, 53], [43, 53], [35, 50], [32, 49]] }) },
-  { id: 'corner_against', kind: 'drill', theme: 'corner', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 5, b: 4, gk: true, l: 30, w: 50 }, ball: [[5, 3], [5, 3], 'o4', 'o7'], p: all(4, {
+  { id: 'corner_against', kind: 'drill', less: ['x5', 'x9'], theme: 'corner', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 5, b: 4, gk: true, l: 30, w: 50 }, ball: [[5, 3], [5, 3], 'o4', 'o7'], p: all(4, {
     o1: [[6, 32], [6, 31], [6, 30], [8, 31]], o6: [[15, 18], [15, 18], [15, 16], [25, 13]], o4: [[15, 30], [14, 30], [16, 27], [25, 27]], o5: [[14, 43], [13, 42], [13, 41], [24, 41]], o3: [[27, 39], [23, 42], [23, 42], [34, 48]], o7: [[41, 18], [40, 18], [40, 17], [45, 15]],
     x7: [[10, 7], [10, 7], [11, 7], [13, 7]], x9: [[28, 23], [23, 21], [25, 21], [35, 22]], x4: [[38, 36], [31, 32], [31, 31], [37, 35]], x5: [[27, 53], [18, 55], [18, 54], [24, 55]] }) },
-  { id: 'build_over', kind: 'drill', right: true, theme: 'build', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 5, b: 3, gk: true, l: 60, w: 40 }, ball: ['o4', 'o1', 'o9', 'o8'], p: all(4, {
+  { id: 'build_over', kind: 'drill', less: ['o5', 'x5'], right: true, theme: 'build', view: 'half', tips: 3, needs: ['goal', 'bibs', 'balls'], size: { a: 5, b: 3, gk: true, l: 60, w: 40 }, ball: ['o4', 'o1', 'o9', 'o8'], p: all(4, {
     o1: [[8, 32], [9, 32], [10, 32], [13, 32]], o4: [[24, 16], [22, 15], [28, 11], [36, 13]], o5: [[24, 49], [24, 49], [29, 52], [37, 51]], o6: [[50, 45], [46, 46], [46, 47], [56, 47]], o9: [[70, 30], [66, 30], [60, 31], [62, 31]], o8: [[60, 55], [62, 53], [67, 48], [76, 43]],
     x9: [[39, 19], [32, 17], [20, 22], [27, 25]], x10: [[39, 34], [27, 32], [18, 42], [26, 39]], x5: [[80, 30], [77, 30], [70, 29], [73, 30]] }) },
 
@@ -222,7 +224,61 @@ export function sizing(d: Drill, n: number): Sizing | null {
   return { ok: groups > 0, min: one, groups, a: s.a, b: s.b, gk: !!s.gk, rest: groups ? n - groups * one : 0, l: s.l, w: s.w };
 }
 
-export interface Part { id: string; min: number }
+/** How many players a side in one group (goalkeeper not counted), when the coach has changed it. */
+export interface Sides { a: number; b: number }
+const EXTRA = 2;
+const fixedSize = (d: Drill) => (d.size && 'a' in d.size && d.kind === 'drill' ? d.size : null);
+/** What a coach can choose for an exercise; null where the number is not fixed (games, warm-ups) or cannot change. */
+export function sideLimits(d: Drill): { a: [number, number]; b: [number, number] } | null {
+  const s = fixedSize(d);
+  if (!s) return null;
+  const out = (k: string) => d.less?.filter((x) => x.startsWith(k)).length ?? 0;
+  return { a: [s.a - out('o'), s.a + EXTRA], b: [s.b - out('x'), s.b + EXTRA] };
+}
+const inside = (v: number, [lo, hi]: [number, number]) => Math.min(hi, Math.max(lo, v));
+/** The exercise with the chosen number of players: some left out, or more added where there is room. */
+export function withSides(d: Drill, v?: Partial<Sides>): Drill {
+  const s = fixedSize(d), lim = sideLimits(d);
+  if (!s || !lim || (v?.a === undefined && v?.b === undefined)) return d;
+  const a = inside(v.a ?? s.a, lim.a), b = inside(v.b ?? s.b, lim.b);
+  if (a === s.a && b === s.b) return d;
+  const p: Record<string, readonly Point[]> = { ...d.p };
+  for (const [k, n] of [['o', s.a - a], ['x', s.b - b]] as const) for (const id of (d.less ?? []).filter((x) => x.startsWith(k)).slice(0, Math.max(0, n))) delete p[id];
+  for (const [k, n] of [['o', a - s.a], ['x', b - s.b]] as const) for (let i = 0; i < n; i++) {
+    const num = [8, 6, 11, 10, 2, 3, 5, 9, 7, 4].find((x) => !p[k + x])!;
+    p[k + num] = d.extra?.[k][i] ?? place(d, p, k);
+  }
+  // a marked area grows and shrinks with the players; a pitch with a goal stays as it is
+  const f = s.gk ? 1 : Math.sqrt((a + b) / (s.a + s.b)), m = (x: number) => Math.round(x * f);
+  return { ...d, p, size: { ...s, a, b, l: m(s.l), w: m(s.w) } };
+}
+/** A place for one more player: where there is most room through the whole exercise, moving along with the team, clear of the ball. */
+function place(d: Drill, p: Record<string, readonly Point[]>, side: 'o' | 'x'): Point[] {
+  const n = stepsOf(d), box = d.view === 'box', all = Object.entries(p);
+  const mates = all.filter(([id]) => id.startsWith(side) && id.slice(1) !== '1').map(([, t]) => t), mean = (s: number): Point => [mates.reduce((q, t) => q + t[s]![0], 0) / mates.length, mates.reduce((q, t) => q + t[s]![1], 0) / mates.length];
+  const c = Array.from({ length: n }, (_, s) => mean(s)), balls = Array.from({ length: n }, (_, s) => ballAt(d, s));
+  const foes = all.filter(([id]) => !id.startsWith(side) && id.slice(1) !== '1').map(([, t]) => t);
+  let best: Point[] = [], top = -Infinity;
+  for (let x = box ? 24 : 16; x <= (box ? 76 : 88); x += 4) for (let y = box ? 11 : 9; y <= (box ? 55 : 58); y += 3) {
+    const t = c.map((q): Point => [inside(x + (q[0] - c[0]![0]) * 0.7, box ? [24, 76] : [14, 88]), inside(y + (q[1] - c[0]![1]) * 0.5, box ? [11, 55] : [9, 58])]);
+    let room = 99, cost = 0;
+    for (let s = 0; s < n; s++) {
+      const [u, w] = t[s]!;
+      // players are taller than wide, so they need more room above and below each other
+      for (const [, o] of all) room = Math.min(room, Math.hypot(o[s]![0] - u, (o[s]![1] - w) * 0.8));
+      const from = balls[Math.max(0, s - 1)], to = balls[s];
+      if (from && to) { const L = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1, q = inside(((u - from[0]) * (to[0] - from[0]) + (w - from[1]) * (to[1] - from[1])) / L ** 2, [0, 1]); room = Math.min(room, Math.hypot(from[0] + (to[0] - from[0]) * q - u, from[1] + (to[1] - from[1]) * q - w) + 2); }
+      cost += Math.hypot(u - c[s]![0], w - c[s]![1]) / n;
+      // attacking the goal on the left: never behind the last defender, so never offside
+      if (side === 'o' && d.view !== 'box' && !d.right && d.theme !== 'defend' && foes.length > 1) cost += Math.max(0, Math.min(...foes.map((o) => o[s]![0])) - u) * 2;
+    }
+    const score = Math.min(room, 13) * 3 - cost * 0.5;
+    if (score > top) { top = score; best = t; }
+  }
+  return best;
+}
+
+export interface Part { id: string; min: number; /** players a side, only when changed */ a?: number; b?: number }
 export const PLAYERS = { min: 6, max: 30 } as const;
 export const MAX_PARTS = 8;
 /** The suggested training for a theme: warm-up, exercise, game with the theme, free game, cool-down. Always adds up to `total`. */
@@ -236,5 +292,5 @@ export function suggest(theme: Theme, total: number, n = 14): Part[] {
 }
 /** A saved plan read back safely: unknown exercises are left out. */
 export function readParts(v: unknown): Part[] {
-  return Array.isArray(v) ? v.filter((x): x is Part => !!x && typeof x.id === 'string' && !!drillById(x.id) && Number.isInteger(x.min)).map(({ id, min }) => ({ id, min })) : [];
+  return Array.isArray(v) ? v.filter((x): x is Part => !!x && typeof x.id === 'string' && !!drillById(x.id) && Number.isInteger(x.min)).map(({ id, min, a, b }) => ({ id, min, ...(Number.isInteger(a) && Number.isInteger(b) ? { a, b } : {}) })) : [];
 }

@@ -5744,7 +5744,10 @@
     "dlSingles": "Yksittäiset harjoitteet",
     "dlCount": "Harjoitteita: {n}",
     "dlRemove": "Poista lataus",
-    "dlAbout": "Tallennettu vain tälle laitteelle. Jos nettiä ei ole, avaa sovellus tavalliseen tapaan, niin tämä sivu tulee näkyviin. Uloskirjautuminen poistaa lataukset."
+    "dlAbout": "Tallennettu vain tälle laitteelle. Jos nettiä ei ole, avaa sovellus tavalliseen tapaan, niin tämä sivu tulee näkyviin. Uloskirjautuminen poistaa lataukset.",
+    "sidesReset": "Takaisin: {v}",
+    "sidesHint": "Valitse, montako pelaa yhdessä ryhmässä. Kuva ja ryhmät muuttuvat mukana.",
+    "sidesKeeper": "Maalivahti tulee lisäksi."
   },
   "drills": {
     "warmup": {
@@ -5872,9 +5875,9 @@
     "press_box": {
       "title": "Viisi sekuntia aikaa riistää",
       "goal": "Reagoidaan heti, kun menetämme pallon.",
-      "s1": "Neljä pelaajaa pitää palloa kolmea vastaan.",
+      "s1": "Joukkueemme pitää palloa. Vastustajat yrittävät riistää sen.",
       "s2": "Syöttö katkeaa. Kukaan ei jää seisomaan: huutakaa ”Nyt!”",
-      "s3": "Kaikki neljä juoksevat kohti palloa eri suunnista.",
+      "s3": "Kaikki juoksevat kohti palloa eri suunnista.",
       "s4": "Riistäkää pallo viidessä sekunnissa ja levittäytykää taas.",
       "easy": "Pienentäkää neliötä.",
       "hard": "Aikaa riistoon vain neljä sekuntia.",
@@ -5895,9 +5898,9 @@
       "t2": "Kehu juoksua, vaikka palloa ei saataisi"
     },
     "keep_rondo": {
-      "title": "Viisi vastaan kaksi",
+      "title": "Rondo",
       "goal": "Paljon kosketuksia, nopeita syöttöjä, aina kaksi vaihtoehtoa.",
-      "s1": "Viisi pelaajaa seisoo neliön ympärillä. Kaksi yrittää riistää pallon.",
+      "s1": "Pelaajamme seisovat neliön ympärillä. Keskellä olevat vastustajat yrittävät riistää pallon.",
       "s2": "Syöttö sivulle. Keskellä olevat liikkuvat pallon mukana.",
       "s3": "Syötä eteenpäin yhdellä tai kahdella kosketuksella, ennen kuin he ehtivät.",
       "s4": "Kahdeksan syöttöä peräkkäin on 1 piste. Pallon menettäjä menee keskelle.",
@@ -5910,7 +5913,7 @@
     "keep_switch": {
       "title": "Löydä vapaa puoli",
       "goal": "Houkutelkaa vastustaja yhdelle puolelle ja pelatkaa toiselle.",
-      "s1": "Kaksi pelaajaa kummallakin puolella, kaksi keskellä. Pallo on 1:llä.",
+      "s1": "Pelaajia on molemmilla puolilla ja keskellä. Pallo on 1:llä.",
       "s2": "Syöttö 2:lle. Vastustajat siirtyvät tälle puolelle.",
       "s3": "2 löytää 3:n keskeltä.",
       "s4": "3 kääntyy ja syöttää vapaalle puolelle. Se on 1 piste.",
@@ -6008,10 +6011,10 @@
       "t2": "Anna pelaajien valita, mitä käytetään"
     },
     "counter_three": {
-      "title": "Kolme vastaan kaksi",
+      "title": "Nopea hyökkäys",
       "goal": "Hyökätään nopeasti, ennen kuin vastustaja ehtii takaisin.",
       "s1": "6 riistää pallon. 7 ja 11 ovat valmiina juoksemaan.",
-      "s2": "6 syöttää heti eteenpäin. Kaikki kolme juoksevat.",
+      "s2": "6 syöttää heti eteenpäin. Kaikki juoksevat.",
       "s3": "7 haastaa puolustajan, jonka on tultava lähemmäs.",
       "s4": "Nyt 11 on vapaana. Syötä 11:n eteen.",
       "s5": "11 viimeistelee matalana maalivahdin ohi takakulmaan.",
@@ -6047,9 +6050,9 @@
       "t2": "Jos paikkaa ei ole, pitäkää pallo"
     },
     "defend_line": {
-      "title": "Neljä liikkuu yhdessä",
+      "title": "Liikutaan yhdessä",
       "goal": "Linja pysyy koossa, kun pallo liikkuu.",
-      "s1": "Neljä vastustajaa syöttää puolelta toiselle. Lähin meistä nousee vastaan.",
+      "s1": "Vastustajat syöttävät puolelta toiselle. Lähin meistä nousee vastaan.",
       "s2": "Pallo menee laitaan. 2 nousee, muut siirtyvät mukana.",
       "s3": "Pallo palaa keskelle. 4 nousee, 2 laskeutuu.",
       "s4": "Pallo menee toiselle keskikentän pelaajalle. Nyt 5 nousee.",
@@ -6061,8 +6064,8 @@
     },
     "defend_cover": {
       "title": "Yksi menee, toinen varmistaa",
-      "goal": "Kaksi puolustajaa auttaa toisiaan.",
-      "s1": "Kaksi hyökkääjää kahta puolustajaa vastaan.",
+      "goal": "Puolustajat auttavat toisiaan.",
+      "s1": "Pallo on hyökkääjillä. Puolustajamme ovat valmiina.",
       "s2": "4 menee palloon. 5 on takana ja varmistaa.",
       "s3": "Pallo syötetään. Roolit vaihtuvat: 5 menee, 4 varmistaa.",
       "s4": "5 odottaa oikeaa hetkeä ja riistää pallon.",
@@ -6177,7 +6180,7 @@
     "keep_middle": {
       "title": "Löydä keskusta",
       "goal": "Pelataan keskeltä läpi eikä vain ympäri.",
-      "s1": "Neljä pelaajaa on ulkona ja 10 on vapaana keskellä. Kolme yrittää riistää pallon.",
+      "s1": "Pelaajamme ovat ulkona ja 10 on vapaana keskellä. Vastustajat yrittävät riistää pallon.",
       "s2": "Syöttäkää ulkona, niin vastustajat siirtyvät yhdelle puolelle.",
       "s3": "10 liikkuu väliin ja saa pallon.",
       "s4": "10 syöttää vastakkaiselle puolelle: 1 piste. Sitten alusta.",
@@ -6192,7 +6195,7 @@
       "goal": "Oikea juoksu oikealla hetkellä.",
       "s1": "Pallo on 10:llä. 9 seisoo puolustajan vieressä.",
       "s2": "10 kuljettaa palloa. 9 liikkuu ensin poispäin ja tekee tilaa.",
-      "s3": "Nyt 9 juoksee puolustajien välistä. 10 syöttää tilaan.",
+      "s3": "Nyt 9 juoksee puolustajien ohi. 10 syöttää tilaan.",
       "s4": "Katso maalivahtia ja sijoita pallo hänen ohitseen.",
       "easy": "Pelatkaa yhtä puolustajaa vastaan.",
       "hard": "10:llä on vain kolme sekuntia aikaa syöttää.",
@@ -6231,7 +6234,7 @@
     "defend_slow": {
       "title": "Hidasta hyökkäystä",
       "goal": "Voitetaan aikaa, kunnes apu ehtii.",
-      "s1": "Kolme hyökkääjää kahta puolustajaa vastaan. 6 on vielä kaukana ja juoksee takaisin.",
+      "s1": "Vastustajat hyökkäävät ylivoimalla. 6 on vielä kaukana ja juoksee takaisin.",
       "s2": "4 ja 5 eivät mene palloon. He perääntyvät yhdessä ja suojaavat keskustaa.",
       "s3": "Pallo menee laitaan: hyvä. 4 menee vastaan, 5 jää keskelle.",
       "s4": "6 on palannut ja auttaa 4:ää. Yhdessä riistämme pallon.",
