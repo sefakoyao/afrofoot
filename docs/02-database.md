@@ -296,3 +296,6 @@ Release-log entry only (no schema change).
 
 ## 0144 More exercises and warm-ups
 - Release note only. New exercise ids in `apps/app/src/lib/drills.ts`.
+
+## 0145 Trainings to download
+- Release note only. Downloads are kept in the coach's browser, not in the database.

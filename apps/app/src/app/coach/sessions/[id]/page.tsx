@@ -70,7 +70,7 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
       </header>
       <ResultBanner ns="coach" result={sp.result} />
 
-      <PlanPanel sessionId={id} status={s.status} area="coach" result={sp.result} />
+      <PlanPanel sessionId={id} name={`${teamName} · ${s.title}`} startsAt={s.starts_at} status={s.status} area="coach" result={sp.result} />
 
       <EventTasks db={supabase} kind="session" eventId={s.id} teamSeasonId={s.team_season_id} back={back} result={sp.result} />
 

@@ -5730,7 +5730,21 @@
     "turnPhone": "Turn your phone sideways for an even bigger picture.",
     "nextDrill": "Next",
     "prevDrill": "Previous exercise",
-    "lastDrill": "This is the last exercise"
+    "lastDrill": "This is the last exercise",
+    "dl": "Download",
+    "dlDrill": "Download this exercise",
+    "dlBusy": "Downloading…",
+    "dlDone": "Downloaded",
+    "dlFail": "Not downloaded. Try again",
+    "dlTitle": "Downloads",
+    "dlHint": "No internet at the pitch? Download a training or an exercise here first, then it plays without a connection.",
+    "dlOffline": "No internet connection. Everything here still works.",
+    "dlBack": "Back to Training ideas",
+    "dlEmpty": "Nothing downloaded on this device yet. Open Training ideas and tap Download.",
+    "dlSingles": "Single exercises",
+    "dlCount": "Exercises: {n}",
+    "dlRemove": "Remove the download",
+    "dlAbout": "Saved only on this device. If there is no internet, open the app as usual and this page appears. Signing out removes the downloads."
   },
   "drills": {
     "warmup": {

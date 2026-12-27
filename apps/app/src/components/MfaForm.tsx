@@ -2,7 +2,7 @@
 
 import { useActionState, type ReactNode } from 'react';
 import { verifyMfa, type MfaState } from '@/app/actions/mfa';
-import { signOut } from '@/app/actions/auth';
+import { SignOutForm } from './SignOutForm';
 
 type Labels = Record<'title' | 'leadSetup' | 'leadVerify' | 'step1' | 'step2' | 'step3' | 'apps' | 'secretLabel' | 'code' | 'codeHint' | 'verify' | 'verifying' | 'signOut' | 'why' | 'lost' | 'remember' | 'rememberHint', string> & { errors: Record<string, string> };
 
@@ -54,7 +54,7 @@ export function MfaForm({ factorId, setup, next, email, labels, remember = false
       </form>
       <div className="grid gap-3 border-t border-line pt-4">
         <p className="text-xs leading-relaxed text-muted">{labels.why} {labels.lost}</p>
-        <form action={signOut}><button className="text-sm font-semibold text-muted underline underline-offset-2 hover:text-fg">{labels.signOut}</button></form>
+        <SignOutForm><button className="text-sm font-semibold text-muted underline underline-offset-2 hover:text-fg">{labels.signOut}</button></SignOutForm>
       </div>
     </div>
   );

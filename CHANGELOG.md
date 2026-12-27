@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Training ideas without internet (branch claude/training-offline, release 0.160.0, migration 0145)
+- Download: a whole training (from Training ideas or a saved plan) or a single exercise. It plays without a connection, with the moving pictures and the full view.
+- Downloads page (`/downloads`), linked from Training ideas. Without internet, opening any page of the app leads there.
+- Only the exercises and the training's name are kept on the device (`lib/downloads.ts`, `public/sw.js`); no other page of the app is. Signing out removes them, being signed out for inactivity does not.
+
 ## Unreleased – More exercises and warm-ups (branch claude/training-more-drills, release 0.159.0, migration 0144)
 - Training ideas: 16 new exercises in four languages, 51 in all. Each theme has one more drill (press the back pass, find the middle, behind the defence, quick free kick, the keeper starts it, slow them down, defend the corner, over the press) and one more warm-up (on the signal, handball, around the cones and shoot, football bowling, relay with the ball, catch the tail, keep it in the air, along the back line).
 - The suggested trainings are the same as before; the new ones are under Swap and Add an exercise.

@@ -9844,6 +9844,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.159.0','feature','16 new exercises for training','Training ideas: eight new drills and eight new warm-ups, one of each for every theme. Tap Swap or Add an exercise to see them.','2026-12-27')
 on conflict (version) do nothing;
 
+-- ===== 20260101000145_training_downloads.sql =====
+-- 0145 Trainings to download and play without internet (release 0.160.0). Only the release note. Re-runnable.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.160.0','feature','Training ideas without internet','Coaches can download a training or a single exercise to their phone and play it at the pitch without a connection. Tap Download in Training ideas or on a saved plan.','2026-12-27')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values

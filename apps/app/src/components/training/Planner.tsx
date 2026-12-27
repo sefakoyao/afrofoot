@@ -5,6 +5,7 @@ import { useFormStatus } from 'react-dom';
 import { savePlan } from '@/app/actions/training-plan';
 import { DRILLS, MAX_PARTS, PLAYERS, THEMES, drillById, suggest, type Part, type Theme } from '@/lib/drills';
 import { DrillThumb } from './DrillPitch';
+import { DownloadButton } from './Downloads';
 import { DrillView, fill, type DrillText, type Ui } from './DrillView';
 import { PartList } from './PartList';
 
@@ -116,6 +117,7 @@ export function Planner({ sessions, first, texts, ui }: { sessions: PlanSession[
                 {drill.theme || drill.kind === 'warm' ? <button type="button" className={small} onClick={() => setPick('swap')} data-swap>{ui.swap}</button> : null}
                 <button type="button" className={small} disabled={at === 0} onClick={() => edit((p) => { const [x] = p.splice(at, 1); p.splice(at - 1, 0, x!); return p; }, at - 1)} data-up>{ui.up}</button>
                 <button type="button" className={small} disabled={parts.length < 2} onClick={() => edit((p) => { p.splice(at, 1); return p; }, Math.max(0, at - 1))} data-remove>{ui.remove}</button>
+                <DownloadButton item={{ key: `x:${part.id}`, title: '', players, parts: [part] }} label={ui.dlDrill} ui={ui} />
               </div>
               <DrillView drill={drill} text={texts[part.id]!} ui={ui} players={players} nav={{ at: at, titles: parts.map((p) => texts[p.id]!.title!), go: setOpen }} />
             </>)}
@@ -125,6 +127,7 @@ export function Planner({ sessions, first, texts, ui }: { sessions: PlanSession[
       <form action={savePlan} className="sticky bottom-20 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-raised p-3 shadow-lg md:bottom-2">
         <input type="hidden" name="session_id" value={sid} /><input type="hidden" name="theme" value={theme} /><input type="hidden" name="players" value={players} /><input type="hidden" name="parts" value={JSON.stringify(parts)} />
         <span className={`min-w-0 text-sm font-semibold ${session ? 'hidden sm:inline' : ''}`}>{session ? session.label : sessions.length ? ui.pickSession : ui.noUpcoming}</span>
+        <DownloadButton item={{ key: sid || `t:${theme}`, title: session ? session.label : ui[`th_${theme}`]!, players, parts }} ui={ui} className="max-sm:flex-1" />
         {session ? <Save ui={ui} saved={!!session.plan} disabled={false} /> : null}
       </form>
     </>

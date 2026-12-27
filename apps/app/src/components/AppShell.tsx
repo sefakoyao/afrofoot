@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { canEnter, type Area } from '@afrofoot/db';
 import { canPublish, type Member } from '@/lib/auth';
-import { signOut } from '@/app/actions/auth';
+import { SignOutForm } from './SignOutForm';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Logo } from './Logo';
 import { AreaNav } from './AreaNav';
@@ -68,9 +68,9 @@ export async function AppShell({ area, member, nav, tabs, children }: { area: Ar
               {area === 'me' && canEnter(member.role, 'coach') ? <a href="/coach" className="flex min-h-11 items-center rounded-control px-2 font-semibold hover:bg-accent/10">{t('switchToCoach')}</a> : null}
               {publisher ? <a href="/content/texts" className="flex min-h-11 items-center rounded-control px-2 font-semibold hover:bg-accent/10" data-content-link>{t('websiteLink')}</a> : null}
               <div className="flex items-center justify-between gap-2 rounded-control bg-ink-950 px-2 py-1.5"><span className="text-sm font-semibold text-white">{tn('language')}</span><LanguageSwitcher /></div>
-              <form action={signOut} className="pt-1">
+              <SignOutForm className="pt-1">
                 <button type="submit" className="min-h-11 w-full rounded-full border-2 border-fg px-4 text-sm font-bold hover:bg-fg hover:text-raised">{tn('logout')}</button>
-              </form>
+              </SignOutForm>
             </div>
           </details>
         </div>
