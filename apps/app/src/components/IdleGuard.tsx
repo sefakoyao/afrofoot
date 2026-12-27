@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { signOutForInactivity } from '@/app/actions/auth';
+import { clearDownloads, hasDownloads } from '@/lib/downloads';
 import { WARN_BEFORE_MS } from '@/lib/idle';
 
 const KEY = 'af-last-activity';
@@ -26,6 +27,8 @@ export function IdleGuard({ minutes }: { minutes: number }) {
   const signOut = useCallback(() => {
     if (signingOut.current) return;
     signingOut.current = true;
+    // no connection at the pitch: leave this page for the downloaded trainings; the server signs the session out at the next request
+    if (!navigator.onLine && hasDownloads()) { window.location.assign('/downloads'); return; }
     start(() => signOutForInactivity());
   }, []);
 
@@ -75,7 +78,7 @@ export function IdleGuard({ minutes }: { minutes: number }) {
         <div className="mt-5 flex flex-wrap gap-3">
           {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
           <button type="button" autoFocus onClick={() => { beat.current = 0; active(); }} className="min-h-11 rounded-full bg-accent px-6 font-display font-bold text-on-accent hover:brightness-110" data-idle-stay>{t('idleStay')}</button>
-          <button type="button" onClick={signOut} className="min-h-11 rounded-full border-2 border-fg px-6 font-display font-bold hover:bg-fg hover:text-raised" data-idle-out>{t('idleOut')}</button>
+          <button type="button" onClick={() => { if (navigator.onLine) clearDownloads(); signOut(); }} className="min-h-11 rounded-full border-2 border-fg px-6 font-display font-bold hover:bg-fg hover:text-raised" data-idle-out>{t('idleOut')}</button>
         </div>
       </div>
     </div>

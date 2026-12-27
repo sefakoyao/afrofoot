@@ -5730,7 +5730,21 @@
     "turnPhone": "Käännä puhelin vaakaan, niin kuva on vielä suurempi.",
     "nextDrill": "Seuraava",
     "prevDrill": "Edellinen harjoite",
-    "lastDrill": "Tämä on viimeinen harjoite"
+    "lastDrill": "Tämä on viimeinen harjoite",
+    "dl": "Lataa",
+    "dlDrill": "Lataa tämä harjoite",
+    "dlBusy": "Ladataan…",
+    "dlDone": "Ladattu",
+    "dlFail": "Lataus ei onnistunut. Yritä uudelleen",
+    "dlTitle": "Ladatut",
+    "dlHint": "Eikö kentällä ole nettiä? Lataa harjoitus tai harjoite täällä etukäteen, niin se toimii ilman yhteyttä.",
+    "dlOffline": "Ei nettiyhteyttä. Kaikki täällä toimii silti.",
+    "dlBack": "Takaisin harjoitusideoihin",
+    "dlEmpty": "Tällä laitteella ei ole vielä mitään ladattuna. Avaa Harjoitusideat ja napauta Lataa.",
+    "dlSingles": "Yksittäiset harjoitteet",
+    "dlCount": "Harjoitteita: {n}",
+    "dlRemove": "Poista lataus",
+    "dlAbout": "Tallennettu vain tälle laitteelle. Jos nettiä ei ole, avaa sovellus tavalliseen tapaan, niin tämä sivu tulee näkyviin. Uloskirjautuminen poistaa lataukset."
   },
   "drills": {
     "warmup": {

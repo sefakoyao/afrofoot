@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
 import { ResultBanner } from '@/components/ResultBanner';
+import { DownloadsLink } from './Downloads';
 import { Planner, type PlanSession } from './Planner';
 import { requireArea, type Member } from '@/lib/auth';
 import { myTeams } from '@/lib/coach';
@@ -49,6 +50,7 @@ export async function TrainingIdeas({ sp, area }: { sp: Record<string, string | 
         <p className="mt-1 text-muted">{t('lead')}</p>
       </header>
       <ResultBanner ns="train" result={sp.result} />
+      <DownloadsLink ui={ui} />
       <Planner key={first ?? 'none'} sessions={sessions} first={first} texts={texts} ui={ui} />
       <footer className="grid gap-1 text-sm text-muted">
         <p>{t('adults')} {t('coachesOnly')}</p>

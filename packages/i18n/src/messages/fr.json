@@ -5730,7 +5730,21 @@
     "turnPhone": "Tournez votre téléphone à l’horizontale pour une image encore plus grande.",
     "nextDrill": "Suivant",
     "prevDrill": "Exercice précédent",
-    "lastDrill": "C’est le dernier exercice"
+    "lastDrill": "C’est le dernier exercice",
+    "dl": "Télécharger",
+    "dlDrill": "Télécharger cet exercice",
+    "dlBusy": "Téléchargement…",
+    "dlDone": "Téléchargé",
+    "dlFail": "Échec. Réessayer",
+    "dlTitle": "Téléchargements",
+    "dlHint": "Pas d’internet au terrain ? Téléchargez ici un entraînement ou un exercice à l’avance : il fonctionnera sans connexion.",
+    "dlOffline": "Pas de connexion internet. Tout fonctionne quand même ici.",
+    "dlBack": "Retour aux idées d’entraînement",
+    "dlEmpty": "Rien n’est encore téléchargé sur cet appareil. Ouvrez Idées d’entraînement et touchez Télécharger.",
+    "dlSingles": "Exercices seuls",
+    "dlCount": "Exercices : {n}",
+    "dlRemove": "Supprimer le téléchargement",
+    "dlAbout": "Enregistré uniquement sur cet appareil. Sans internet, ouvrez l’application comme d’habitude et cette page s’affiche. La déconnexion supprime les téléchargements."
   },
   "drills": {
     "warmup": {
