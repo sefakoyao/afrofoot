@@ -45,7 +45,7 @@ export function Planner({ sessions, first, texts, ui }: { sessions: PlanSession[
   const edit = (f: (p: Part[]) => Part[], sel = at) => { setParts((p) => f([...p])); setOpen(sel); };
   const minutes = (d: number) => edit((p) => p.map((x, i) => (i === at ? { ...x, min: Math.min(90, Math.max(5, x.min + d)) } : x)));
   const choose = (id: string) => {
-    if (pick === 'swap') edit((p) => p.map((x, i) => (i === at ? { ...x, id } : x)));
+    if (pick === 'swap') edit((p) => p.map((x, i) => (i === at ? { id, min: x.min } : x)));
     else { const end = parts.findIndex((p) => ['free', 'cool'].includes(drillById(p.id)!.kind)), i = drillById(id)!.kind === 'warm' ? parts.filter((p) => drillById(p.id)!.kind === 'warm').length : end < 0 ? parts.length : end; edit((p) => { p.splice(i, 0, { id, min: 15 }); return p; }, i); }
     setPick(null);
     show();
@@ -119,7 +119,7 @@ export function Planner({ sessions, first, texts, ui }: { sessions: PlanSession[
                 <button type="button" className={small} disabled={parts.length < 2} onClick={() => edit((p) => { p.splice(at, 1); return p; }, Math.max(0, at - 1))} data-remove>{ui.remove}</button>
                 <DownloadButton item={{ key: `x:${part.id}`, title: '', players, parts: [part] }} label={ui.dlDrill} ui={ui} />
               </div>
-              <DrillView drill={drill} text={texts[part.id]!} ui={ui} players={players} nav={{ at: at, titles: parts.map((p) => texts[p.id]!.title!), go: setOpen }} />
+              <DrillView drill={drill} sides={part} onSides={(v) => edit((p) => p.map((x, i) => (i === at ? { id: x.id, min: x.min, ...(v ?? {}) } : x)))} text={texts[part.id]!} ui={ui} players={players} nav={{ at: at, titles: parts.map((p) => texts[p.id]!.title!), go: setOpen }} />
             </>)}
         </section>
       </div>

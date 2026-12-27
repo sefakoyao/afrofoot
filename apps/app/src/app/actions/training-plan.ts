@@ -17,7 +17,7 @@ const uuid = z.string().uuid();
 const schema = z.object({
   theme: z.enum(THEMES),
   players: z.coerce.number().int().min(PLAYERS.min).max(PLAYERS.max),
-  parts: z.array(z.object({ id: z.string().refine((v) => !!drillById(v)), min: z.number().int().min(5).max(90).multipleOf(5) }).strict()).min(1).max(MAX_PARTS),
+  parts: z.array(z.object({ id: z.string().refine((v) => !!drillById(v)), min: z.number().int().min(5).max(90).multipleOf(5), a: z.number().int().min(1).max(11).optional(), b: z.number().int().min(0).max(11).optional() }).strict()).min(1).max(MAX_PARTS),
 });
 
 function json(v: unknown): unknown { try { return JSON.parse(String(v)); } catch { return null; } }

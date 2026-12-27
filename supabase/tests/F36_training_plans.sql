@@ -3,6 +3,9 @@ begin;
 select t.check('good parts accepted', app.valid_plan_parts('[{"id":"warmup","min":15},{"id":"press_side","min":20}]'));
 select t.check('bad parts refused', not exists (select 1 from unnest(array['[]', '{}', '"x"', 'null', '[1]', '[{"id":"warmup"}]', '[{"id":"warmup","min":"15"}]', '[{"id":"warmup","min":7}]', '[{"id":"warmup","min":95}]',
   '[{"id":"Warm Up","min":15}]', '[{"id":"warmup","min":15,"x":1}]']) v where app.valid_plan_parts(v::jsonb)));
+select t.check('0146: players a side accepted', app.valid_plan_parts('[{"id":"keep_rondo","min":20,"a":4,"b":0},{"id":"press_side","min":20,"a":11,"b":6}]'));
+select t.check('0146: bad players a side refused', not exists (select 1 from unnest(array['[{"id":"keep_rondo","min":20,"a":4}]', '[{"id":"keep_rondo","min":20,"b":1}]', '[{"id":"keep_rondo","min":20,"a":0,"b":1}]',
+  '[{"id":"keep_rondo","min":20,"a":12,"b":1}]', '[{"id":"keep_rondo","min":20,"a":"4","b":1}]', '[{"id":"keep_rondo","min":20,"a":4.5,"b":1}]', '[{"id":"keep_rondo","min":20,"a":4,"b":null}]']) v where app.valid_plan_parts(v::jsonb)));
 select t.check('at most eight parts', not app.valid_plan_parts((select jsonb_agg('{"id":"warmup","min":5}'::jsonb) from generate_series(1, 9))));
 insert into auth.users (id, email, raw_user_meta_data) select ('f3600000-0000-0000-0000-00000000000' || n)::uuid, 'u' || n || '@f36.test', jsonb_build_object('first_name', 'First' || n, 'last_name', 'Last') from generate_series(1, 4) n;
 update profiles set status = 'active' where email like '%@f36.test';

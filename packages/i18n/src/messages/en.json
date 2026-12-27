@@ -5744,7 +5744,10 @@
     "dlSingles": "Single exercises",
     "dlCount": "Exercises: {n}",
     "dlRemove": "Remove the download",
-    "dlAbout": "Saved only on this device. If there is no internet, open the app as usual and this page appears. Signing out removes the downloads."
+    "dlAbout": "Saved only on this device. If there is no internet, open the app as usual and this page appears. Signing out removes the downloads.",
+    "sidesReset": "Back to {v}",
+    "sidesHint": "Choose how many play in one group. The picture and the groups follow.",
+    "sidesKeeper": "The goalkeeper is extra."
   },
   "drills": {
     "warmup": {
@@ -5872,9 +5875,9 @@
     "press_box": {
       "title": "Five seconds to win it back",
       "goal": "React at once when we lose the ball.",
-      "s1": "Four players keep the ball against three.",
+      "s1": "Our team keeps the ball. The opponents try to win it.",
       "s2": "The pass is cut out. Nobody stands still: shout “Now!”",
-      "s3": "All four run at the ball from different sides.",
+      "s3": "Everyone runs at the ball from different sides.",
       "s4": "Win the ball within five seconds, then spread out again.",
       "easy": "Make the square smaller.",
       "hard": "Only four seconds to win it back.",
@@ -5895,10 +5898,10 @@
       "t2": "Praise the run, even without winning the ball"
     },
     "keep_rondo": {
-      "title": "Five against two",
+      "title": "Keep the ball in a circle",
       "goal": "Many touches, quick passes, always two choices.",
-      "s1": "Five players stand around a square. Two try to win the ball.",
-      "s2": "Pass to the side. The two in the middle move with the ball.",
+      "s1": "Our players stand around a square. The opponents in the middle try to win the ball.",
+      "s2": "Pass to the side. The players in the middle move with the ball.",
       "s3": "Pass on with one or two touches, before they arrive.",
       "s4": "Eight passes in a row are 1 point. Whoever loses the ball goes into the middle.",
       "easy": "Make the square bigger.",
@@ -5910,7 +5913,7 @@
     "keep_switch": {
       "title": "Find the free side",
       "goal": "Draw the opponents to one side, then play to the other.",
-      "s1": "Two players on each side, two in the middle. 1 has the ball.",
+      "s1": "Players on both sides and in the middle. 1 has the ball.",
       "s2": "Pass to 2. The opponents move to this side.",
       "s3": "2 finds 3 in the middle.",
       "s4": "3 turns and passes to the free side. That is 1 point.",
@@ -6008,10 +6011,10 @@
       "t2": "Let the players choose which one to use"
     },
     "counter_three": {
-      "title": "Three against two",
+      "title": "Fast break",
       "goal": "Attack fast before the opponents are back.",
       "s1": "6 wins the ball. 7 and 11 are ready to run.",
-      "s2": "6 passes forward at once. All three run.",
+      "s2": "6 passes forward at once. Everyone runs.",
       "s3": "7 runs at the defender, who has to come closer.",
       "s4": "Now 11 is free. Pass in front of 11.",
       "s5": "11 finishes, low and across the goalkeeper.",
@@ -6047,9 +6050,9 @@
       "t2": "If it is not on, keep the ball"
     },
     "defend_line": {
-      "title": "Four move as one",
+      "title": "Move as one",
       "goal": "Keep the line together when the ball moves.",
-      "s1": "Four opponents pass from side to side. The nearest of us steps out.",
+      "s1": "The opponents pass from side to side. The nearest of us steps out.",
       "s2": "The ball goes wide. 2 steps out, the others move across.",
       "s3": "The ball goes back inside. 4 steps out, 2 drops in.",
       "s4": "The ball goes to the other middle player. Now 5 steps out.",
@@ -6061,8 +6064,8 @@
     },
     "defend_cover": {
       "title": "One goes, one covers",
-      "goal": "Two defenders help each other.",
-      "s1": "Two attackers against two defenders.",
+      "goal": "The defenders help each other.",
+      "s1": "The attackers have the ball. Our defenders are ready.",
       "s2": "4 goes to the ball. 5 stands behind and covers.",
       "s3": "The ball is passed. Change roles: 5 goes, 4 covers.",
       "s4": "5 waits for the right moment and wins the ball.",
@@ -6177,7 +6180,7 @@
     "keep_middle": {
       "title": "Find the middle",
       "goal": "Play through the middle instead of around it.",
-      "s1": "Four players stand outside, 10 is free in the middle. Three try to win the ball.",
+      "s1": "Our players stand outside, 10 is free in the middle. The opponents try to win the ball.",
       "s2": "Pass outside to pull the opponents to one side.",
       "s3": "10 moves into the gap and gets the ball.",
       "s4": "10 passes on to the far side: 1 point. Then start again.",
@@ -6192,7 +6195,7 @@
       "goal": "The right run at the right moment.",
       "s1": "10 has the ball. 9 stands next to a defender.",
       "s2": "10 runs with the ball. 9 moves away first, to make room.",
-      "s3": "Now 9 runs between the two defenders. 10 passes into the space.",
+      "s3": "Now 9 runs past the defenders. 10 passes into the space.",
       "s4": "Look at the goalkeeper and place the ball past them.",
       "easy": "Play with one defender.",
       "hard": "10 has only three seconds to pass.",
@@ -6231,7 +6234,7 @@
     "defend_slow": {
       "title": "Slow them down",
       "goal": "Win time until help comes.",
-      "s1": "Three attackers against two defenders. 6 is still far away and runs back.",
+      "s1": "The opponents attack with more players. 6 is still far away and runs back.",
       "s2": "4 and 5 do not go to the ball. They drop back together and guard the middle.",
       "s3": "The ball goes to the side: good. 4 goes out, 5 stays in the middle.",
       "s4": "6 is back and helps 4. Together we win the ball.",

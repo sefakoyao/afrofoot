@@ -299,3 +299,6 @@ Release-log entry only (no schema change).
 
 ## 0145 Trainings to download
 - Release note only. Downloads are kept in the coach's browser, not in the database.
+
+## 0146 Players per side in an exercise
+- `app.valid_plan_parts` accepts two optional numbers in a part: `a` (our team, 1–11) and `b` (opponents, 0–11), both or neither. Limits per exercise: `sideLimits` in `apps/app/src/lib/drills.ts`.
