@@ -39,8 +39,8 @@ const KEYS = {
     err: ['r_noKey', 'r_refused', 'r_failed', 'r_settings', 'r_error', 'r_taken', 'r_invalid', 'r_streamLink', 'r_streamNotReady', 'r_notAllowed', 'r_channelBad', 'r_channelNotFound', 'r_valueBad'],
   },
   places: {
-    ok: ['r_created', 'r_saved', 'r_hidden', 'r_shown', 'r_deleted'],
-    err: ['r_invalid', 'r_duplicate', 'r_inUse', 'r_notAllowed', 'r_error'],
+    ok: ['r_created', 'r_saved', 'r_hidden', 'r_shown', 'r_deleted', 'r_photoSaved', 'r_photoRemoved'],
+    err: ['r_invalid', 'r_duplicate', 'r_inUse', 'r_notAllowed', 'r_error', 'r_photoPick', 'r_photoError'],
   },
   events: {
     ok: ['e_created', 'e_cancelled', 'e_restored', 'e_trainingCreated', 'e_madeTraining', 'e_matchCreated', 'e_signedIn', 'e_signedOut', 'e_replyCleared', 'e_attendeeAdded', 'e_guestRemoved', 'e_updated', 'e_signupRemoved'],
@@ -89,6 +89,7 @@ const KEYS = {
     ok: ['m_merged', 'm_deleted'],
     err: ['m_notReady', 'm_setup', 'm_contracts', 'm_invalid', 'm_confirm', 'm_confirmDelete', 'm_hasHistory', 'm_selfDelete', 'm_notShared', 'm_notAllowed', 'm_adminOnlySuper', 'm_self', 'm_gone', 'm_error'],
   },
+  mquiz: { ok: [], err: ['m_error', 'm_none', 'm_answerAll'] },
   quizAdmin: {
     ok: ['r_added', 'r_saved', 'r_deleted'],
     err: ['r_invalid', 'r_error', 'r_gone', 'r_questionEn', 'r_optionEn', 'r_options', 'r_answer', 'r_explainEn'],

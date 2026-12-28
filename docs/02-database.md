@@ -326,3 +326,8 @@ Release-log entry only (no schema change).
 
 ## 0154 Photos of places
 - `locations.photo_path`: a JPEG in `public-media` under `places/<place id>/`, set by admins only (trigger `guard_place_photo`). `public_schedule` ends with `venue_kind` and `venue_photo`. The website's `/api/calendar/<id>` gives one public event as an `.ics` file. Test: `F44_place_photos`.
+
+## 0155 Quiz of the month
+- `quiz_months` (one row per player and month) and `quiz_attempts` (the questions as shown, the picks, the score), read and written only through functions. `start_month_quiz` draws 10 questions (up to 2 from the club's data, least seen first) and keeps an open quiz; `my_month_quiz` returns it without the right answers; `submit_month_quiz` marks it (70 % passes).
+- `quiz_month_results`, `quiz_month_hard`, `quiz_month_list`, `remind_month_quiz`: admins for everybody, coaches for their own players. Players under 10 are left out. First month: January 2027.
+- Job `afrofoot-month-quiz` (`app.quiz_month_job`, daily 06:21 UTC): adds the month's players until the 21st, sends `quiz_open` and, in the last week, `quiz_reminder`; deletes after 400 days. Test: `F45_month_quiz`.

@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Quiz of the month (branch claude/monthly-quiz, release 0.170.0, migration 0155)
+- Every player takes a quiz once a month from January 2027: 10 random questions, 70 % to pass, retakes with new questions. On the player's home page until passed; emails when it opens and in the last week.
+- Admin → Quiz → Results and Coach → Quiz: who has passed, scores, tries, hardest questions, reminders, earlier months.
+- 40 new questions in four languages, checked against the IFAB Laws of the Game 2026/27.
+- Fixed: Admin → Places shows its message after a photo is saved, removed or refused.
+
 ## Unreleased – New calendar page (branch claude/calendar-design, release 0.169.0, migration 0154)
 - Calendar on the website: events on the left, the chosen event's place on the right (photo, map, directions, "Add to my calendar"); on a phone the place opens inside the event. A low green top instead of the large black one.
 - Admin → Places: a photo per place, used by every event there. Without a photo a drawn hall or pitch is shown.

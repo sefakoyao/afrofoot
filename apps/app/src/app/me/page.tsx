@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
+import { Ball } from '@afrofoot/ui/football';
 import { BirthdayCards } from '@/components/birthday/BirthdayCards';
+import { MonthQuizCard } from '@/components/quiz/MonthQuizCard';
+import { myMonthQuiz } from '@/lib/month-quiz';
 import { EditWebsite } from '@/components/content/EditWebsite';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -109,6 +112,8 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
   const shirtOf = new Map(rosterRows.map((r) => [r.player_id, r.jersey_number]));
   const slotsOf = new Map(((formations ?? []) as { code: string; slots: LineupSlot[] }[]).map((f) => [f.code, f.slots]));
   const info = new Map(((matchInfo as MatchInfo[] | null) ?? []).map((x) => [x.id, x]));
+  // the quiz of the month (0155): on the home page until passed
+  const monthQuiz = await myMonthQuiz(supabase);
   const [tmatch, tev, tt] = await Promise.all([getTranslations('match'), getTranslations('events'), getTranslations('tasks')]);
   // 0099: club events open for sign-up that this member can see (club_events_read), and their own answers (not tryouts: those take applications)
   type OpenEvent = { id: string; kind: string; title: string; starts_at: string; signup_closes_at: string | null; locations: { name: string } | null };
@@ -393,6 +398,7 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
       <EditWebsite />
       <div className="empty:hidden"><ResultBanner ns="tasks" result={sp.result} /></div>
       {next ? <NextUp e={next} /> : null}
+      {monthQuiz && !monthQuiz.passed ? <MonthQuizCard quiz={monthQuiz} /> : null}
       {next ? <WeekStrip /> : null}
       {coming.length ? (
         <section aria-labelledby="coming-h" className="grid gap-2" data-coming>
@@ -442,7 +448,7 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
 
       {/* a football quiz after signing in; brought forward when nothing is on today (migration 0049) */}
       <a href="/me/quiz" className={`group flex items-center gap-4 rounded-card border-2 p-4 transition hover:border-accent ${events.some((x) => dayKey(x.starts_at) === dayKey(nowIso) && !CANCELLED.has(x.status)) ? 'border-line bg-raised' : 'border-accent bg-accent/10'}`} data-quiz-card>
-        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-fg text-2xl" aria-hidden="true">⚽</span>
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-fg" aria-hidden="true"><svg viewBox="0 0 24 24" className="size-8" aria-hidden="true"><Ball x={12} y={12} r={11} /></svg></span>
         <span className="grid min-w-0 flex-1">
           <span className="font-display text-lg font-extrabold">{tq('cardTitle')}</span>
           <span className="text-sm text-muted">{tq('cardLead')}</span>
