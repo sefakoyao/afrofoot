@@ -3,10 +3,11 @@ import { staticPageMeta } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { LOCALE_LABELS, type Locale } from '@afrofoot/i18n';
 import { ClubCalendar, type CalItem } from '@/components/ClubCalendar';
-import { Hero, Section } from '@/components/Page';
+import { Section } from '@/components/Page';
 import { getPublicClient } from '@/lib/supabase';
 import { Link } from '@/i18n/routing';
 import { openEvents } from '@/lib/openEvents';
+import { directionsTo, isGame, mapEmbed, titleOf, venuePhoto, type ScheduleRow } from '@/lib/schedule';
 
 // Rebuilt at most once a minute: training, games and events created in the member app appear here without a deploy.
 export const revalidate = 60;
@@ -14,12 +15,6 @@ export const revalidate = 60;
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   return staticPageMeta((await params).locale, '/calendar', 'cal_h', 'seo_cal');
 }
-
-type Row = { id: string; event_type: 'game' | 'friendly' | 'practice' | 'event'; kind: string | null; team_name: string | null; title: string; home_away: string | null; division: string | null;
-  starts_at: string; ends_at: string; status: string; goals_for: number | null; goals_against: number | null; venue: string | null; venue_address: string | null; city: string | null; maps_url: string | null; description: string | null };
-
-const mapsFor = (r: Row) => (r.maps_url && /^https:\/\//.test(r.maps_url) ? r.maps_url
-  : r.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([r.venue, r.venue_address, r.city].filter(Boolean).join(', '))}` : null);
 
 /** Club calendar (view public_schedule, migration 0034): public teams' games, training and events, from today on. */
 export default async function CalendarPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -31,22 +26,26 @@ export default async function CalendarPage({ params }: { params: Promise<{ local
   const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: tz });
   const dayLabel = new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long', timeZone: tz });
   const hm = new Intl.DateTimeFormat(intl, { hour: '2-digit', minute: '2-digit', timeZone: tz });
+  const part = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(intl, { ...o, timeZone: tz });
+  const wd = part({ weekday: 'short' }), dn = part({ day: 'numeric' }), mo = part({ month: 'short' });
   const db = getPublicClient();
   const since = new Date(); since.setHours(since.getHours() - 3);
   // Cancelled trainings, games and club events are left out; postponed ones stay, marked, until they get a new date.
   const { data } = db ? await db.from('public_schedule').select('*').gte('ends_at', since.toISOString()).neq('status', 'cancelled').order('starts_at').limit(200) : { data: [] };
-  const items: CalItem[] = ((data ?? []) as Row[]).map((r) => {
+  const items: CalItem[] = ((data ?? []) as ScheduleRow[]).map((r) => {
     const group = r.event_type === 'friendly' ? 'game' : r.event_type;
     const multiDay = dayKey.format(new Date(r.starts_at)) !== dayKey.format(new Date(r.ends_at));
     const status = r.status === 'cancelled' ? 'cancelled' : r.status === 'postponed' ? 'postponed' : 'on';
-    const versus = r.home_away === 'away' ? `${r.title} – ${r.team_name}` : `${r.team_name} – ${r.title}`;
+    const start = new Date(r.starts_at);
     return {
-      id: r.id, group, day: dayKey.format(new Date(r.starts_at)), dayLabel: dayLabel.format(new Date(r.starts_at)),
-      time: multiDay ? `${hm.format(new Date(r.starts_at))} → ${dayLabel.format(new Date(r.ends_at))}` : `${hm.format(new Date(r.starts_at))}–${hm.format(new Date(r.ends_at))}`,
+      id: r.id, group, day: dayKey.format(new Date(r.starts_at)), dayLabel: dayLabel.format(start),
+      date: { weekday: wd.format(start), day: dn.format(start), month: mo.format(start).replace(/\.$/, '') },
+      time: multiDay ? `${hm.format(new Date(r.starts_at))} – ${dayLabel.format(new Date(r.ends_at))}` : `${hm.format(new Date(r.starts_at))}–${hm.format(new Date(r.ends_at))}`,
       badge: r.event_type === 'event' ? te(`kind_${r.kind ?? 'other'}` as 'kind_other') : t(`ev_${r.event_type}`),
-      title: r.event_type === 'game' || r.event_type === 'friendly' ? versus : r.title,
-      sub: r.event_type === 'game' || r.event_type === 'friendly' ? r.division : r.team_name ?? te('wholeClub'),
-      place: r.venue ? [r.venue, r.venue_address, r.city].filter(Boolean).join(', ') : null, maps: mapsFor(r),
+      title: titleOf(r),
+      sub: isGame(r) ? r.division : r.team_name ?? te('wholeClub'),
+      venue: r.venue, address: [r.venue_address, r.city].filter(Boolean).join(', ') || null, indoor: ['hall', 'gym'].includes(r.venue_kind ?? '') || (!r.venue_kind && /hall/i.test(r.venue ?? '')),
+      photo: venuePhoto(r.venue_photo), photoAlt: t('cal_photoAlt', { place: r.venue ?? '' }), directions: directionsTo(r), map: mapEmbed(r, locale), mapTitle: t('cal_mapTitle', { place: r.venue ?? '' }),
       status, statusLabel: status === 'cancelled' ? t('cal_cancelled') : status === 'postponed' ? t('cal_postponed') : null,
       score: r.status === 'played' && r.goals_for !== null ? `${r.goals_for}–${r.goals_against ?? 0}` : null,
       description: r.event_type === 'event' ? r.description : null,
@@ -56,7 +55,15 @@ export default async function CalendarPage({ params }: { params: Promise<{ local
   const open = await openEvents(intl);
   return (
     <>
-      <Hero title={t('cal_h')} lead={t('cal_lead')} />
+      {/* green, like the match pages, and low, so the next event is in sight */}
+      <section className="relative overflow-hidden border-b-[7px] border-gold bg-accent text-on-accent" data-cal-hero>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/lion-watermark.webp" alt="" width={1200} height={1190} className="absolute -end-32 -top-24 h-auto w-[340px] max-w-none opacity-[.12] brightness-0 sm:-end-6 sm:-top-44 sm:w-[520px]" />
+        <div className="relative mx-auto max-w-6xl px-4 py-7 sm:py-9">
+          <h1 className="font-display text-4xl font-black sm:text-5xl">{t('cal_h')}</h1>
+          <p className="mt-2 max-w-xl text-base sm:text-lg rtl:mt-5">{t('cal_lead')}</p>
+        </div>
+      </section>
       {open.length ? (
         <Section>
           <h2 className="font-display text-2xl font-extrabold text-pitch">{t('es_open_h')}</h2>
@@ -78,7 +85,7 @@ export default async function CalendarPage({ params }: { params: Promise<{ local
         </Section>
       ) : null}
       <Section>
-        <ClubCalendar items={items} labels={{ all: t('cal_all'), game: t('cal_games'), practice: t('cal_training'), event: t('cal_events'), none: t('cal_none'), maps: t('route_g'), newTab: t('cal_newTab'), filter: t('cal_filter') }} />
+        <ClubCalendar items={items} labels={{ all: t('cal_all'), game: t('cal_games'), practice: t('cal_training'), event: t('cal_events'), none: t('cal_none'), directions: t('cal_directions'), add: t('cal_add'), showMap: t('cal_showMap'), mapNote: t('cal_mapNote'), newTab: t('cal_newTab'), filter: t('cal_filter') }} />
       </Section>
     </>
   );

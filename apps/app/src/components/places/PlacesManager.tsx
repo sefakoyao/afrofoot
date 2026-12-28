@@ -1,11 +1,12 @@
 import { getTranslations } from 'next-intl/server';
-import { deletePlace, setPlaceActive } from '@/app/actions/places';
+import { deletePlace, savePlacePhoto, setPlaceActive } from '@/app/actions/places';
 import { ResultBanner } from '@/components/ResultBanner';
 import { PinIcon } from '@/components/events/LocationPicker';
 import { mapsLinkFor } from '@/lib/locations';
 import { PLACE_COLUMNS, type PlaceRow } from '@/lib/places';
 import { getSupabase } from '@/lib/supabase/server';
 import { PlaceForm } from './PlaceForm';
+import { StaffPhotoPicker } from '@/components/staff-page/StaffPhotoPicker';
 import { ScrollIntoView } from './ScrollIntoView';
 
 /**
@@ -64,6 +65,17 @@ export async function PlacesManager({ area, result, focus }: { area: 'admin' | '
           <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-full border-2 border-fg px-4 text-sm font-bold">{t('edit')}</summary>
           <div className="mt-3 border-t border-line pt-3"><PlaceForm area={area} place={p} /></div>
         </details>
+        {admin ? (
+          <details className="mt-3" data-place-photo={p.photo_path ? 'yes' : 'no'}>
+            <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border-2 border-fg px-4 text-sm font-bold">{t('photo')}{p.photo_path ? <span className="size-2.5 rounded-full bg-accent" aria-hidden="true" /> : null}</summary>
+            <form action={savePlacePhoto} className="mt-3 grid gap-3 border-t border-line pt-3">
+              <input type="hidden" name="area" value="admin" /><input type="hidden" name="id" value={p.id} />
+              <StaffPhotoPicker current={p.photo_path ? `${(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/+$/, '')}/storage/v1/object/public/public-media/${p.photo_path}` : null} initials="–" crop={false} max={1600}
+                labels={{ choose: t('photoChoose'), change: t('photoChange'), remove: t('photoRemove'), note: t('photoHint') }} />
+              <button className="inline-flex min-h-11 w-fit items-center rounded-full bg-accent px-6 font-display font-bold text-on-accent hover:brightness-110" data-save-photo>{t('photoSave')}</button>
+            </form>
+          </details>
+        ) : null}
       </li>
     );
   };

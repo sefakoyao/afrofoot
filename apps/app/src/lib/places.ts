@@ -6,10 +6,10 @@ export const PLACE_KINDS = ['pitch', 'hall', 'gym', 'field', 'other'] as const;
 export type PlaceKind = (typeof PLACE_KINDS)[number];
 
 /** Every column the Places page shows and edits. */
-export const PLACE_COLUMNS = 'id, name, kind, address, postal_code, city, maps_url, directions, transit, parking, notes, active, created_by';
+export const PLACE_COLUMNS = 'id, name, kind, address, postal_code, city, maps_url, directions, transit, parking, notes, active, created_by, photo_path';
 export type PlaceRow = {
   id: string; name: string; kind: PlaceKind; address: string | null; postal_code: string | null; city: string | null; maps_url: string | null;
-  directions: string | null; transit: string | null; parking: string | null; notes: string | null; active: boolean; created_by: string | null;
+  directions: string | null; transit: string | null; parking: string | null; notes: string | null; active: boolean; created_by: string | null; photo_path: string | null;
 };
 
 const opt = (max: number) => z.string().trim().max(max).transform((v) => v || null);

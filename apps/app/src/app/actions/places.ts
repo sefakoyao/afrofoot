@@ -1,7 +1,9 @@
 'use server';
 
+import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import sharp from 'sharp';
 import { z } from 'zod';
 import { requireMember, isVerifiedAdmin } from '@/lib/auth';
 import { googleMapsSearch } from '@/lib/locations';
@@ -52,6 +54,38 @@ export async function savePlace(fd: FormData): Promise<void> {
   back(fd, id ? 'r_saved' : 'r_created', savedId);
 }
 
+/**
+ * The place's photo on the website's calendar (locations.photo_path, migration 0154); admins only. Shrunk in the browser,
+ * re-encoded here as a JPEG without metadata, longest side at most 1600 px. The old file is removed.
+ */
+export async function savePlacePhoto(fd: FormData): Promise<void> {
+  const id = uuid.safeParse(fd.get('id'));
+  if (!id.success) back(fd, 'r_invalid');
+  const { supabase } = await writer(fd, true);
+  const { data: old } = await supabase.from('locations').select('photo_path').eq('id', id.data).maybeSingle();
+  if (!old) back(fd, 'r_invalid');
+  const remove = fd.get('remove_photo') === 'on', f = fd.get('photo');
+  let path: string | null = null;
+  if (!remove) {
+    if (!(f instanceof File) || f.size === 0 || f.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) back(fd, 'r_photoPick', id.data);
+    let jpg: Buffer | null = null;
+    try { jpg = await sharp(Buffer.from(await f.arrayBuffer())).rotate().resize(1600, 1600, { fit: 'inside', withoutEnlargement: true }).flatten({ background: '#ffffff' }).jpeg({ quality: 84, mozjpeg: true }).toBuffer(); } catch { /* not a picture */ }
+    if (!jpg) back(fd, 'r_photoPick', id.data);
+    path = `places/${id.data}/${randomUUID()}.jpg`;
+    const { error } = await supabase.storage.from('public-media').upload(path, jpg, { contentType: 'image/jpeg', upsert: false });
+    if (error) { console.error('[places] photo refused', { message: error.message }); back(fd, 'r_photoError', id.data); }
+  }
+  const { data, error } = await supabase.from('locations').update({ photo_path: path }).eq('id', id.data).select('id');
+  if (error || !data?.length) {
+    if (error) console.error('[places] photo not saved', { code: error.code, message: error.message });
+    if (path) await supabase.storage.from('public-media').remove([path]);
+    back(fd, 'r_photoError', id.data);
+  }
+  if (old.photo_path) await supabase.storage.from('public-media').remove([old.photo_path]);
+  refresh();
+  back(fd, remove ? 'r_photoRemoved' : 'r_photoSaved', id.data);
+}
+
 /** Hide a place from event forms, or show it again (admins). */
 export async function setPlaceActive(fd: FormData): Promise<void> {
   const id = uuid.safeParse(fd.get('id'));
@@ -69,9 +103,10 @@ export async function deletePlace(fd: FormData): Promise<void> {
   const id = uuid.safeParse(fd.get('id'));
   if (!id.success) back(fd, 'r_invalid');
   const { supabase } = await writer(fd, true);
-  const { data, error } = await supabase.from('locations').delete().eq('id', id.data).select('id');
+  const { data, error } = await supabase.from('locations').delete().eq('id', id.data).select('id, photo_path');
   if (error?.code === '23503') back(fd, 'r_inUse', id.data);
   if (error || !data?.length) { if (error) console.error('[places] delete refused', { code: error.code, message: error.message }); back(fd, 'r_notAllowed', id.data); }
+  if (data[0]?.photo_path) await supabase.storage.from('public-media').remove([data[0].photo_path]);
   refresh();
   back(fd, 'r_deleted');
 }

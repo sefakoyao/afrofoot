@@ -1109,7 +1109,7 @@
     "priv_read": "Lue tietosuojaseloste",
     "n_cal": "Kalenteri",
     "cal_h": "Seuran kalenteri",
-    "cal_lead": "Harjoitukset, ottelut ja seuran tapahtumat suoraan valmentajien suunnitelmista. Tule katsomaan tai kokeilemaan.",
+    "cal_lead": "Harjoitukset, ottelut ja seuran tapahtumat. Tule katsomaan tai kokeilemaan.",
     "cal_all": "Kaikki",
     "cal_games": "Ottelut",
     "cal_training": "Harjoitukset",
@@ -1530,7 +1530,13 @@
     "md_part": "Osa {n}",
     "md_onYoutube": "YouTubessa",
     "md_watchStream": "Katso striimi",
-    "md_tasoNote": "Avautuu sivulla <s>{site}</s>. Linkki Palloliiton tulospalvelusta."
+    "md_tasoNote": "Avautuu sivulla <s>{site}</s>. Linkki Palloliiton tulospalvelusta.",
+    "cal_directions": "Reittiohjeet",
+    "cal_add": "Lisää omaan kalenteriin",
+    "cal_showMap": "Näytä kartta",
+    "cal_mapNote": "Google Mapsista",
+    "cal_mapTitle": "Kartta: {place}",
+    "cal_photoAlt": "Kuva paikasta {place}"
   },
   "admin": {
     "navOverview": "Yleiskatsaus",
@@ -3009,7 +3015,7 @@
     "h_children": "Lapset",
     "children_text": "Junioripelaajat voivat olla jäseniä. Alle 18-vuotiailta hakijoilta pyydämme huoltajan nimen ja puhelinnumeron. Alle 13-vuotiaat voivat käyttää jäsensovellusta vain huoltajan suostumuksella, ja huoltaja voi käyttää näitä oikeuksia lapsen puolesta. Junioreiden kiinnostuslomakkeen täyttää huoltaja, ei lapsi.",
     "h_cookies": "Evästeet",
-    "cookies_text": "Käytämme vain palvelujen toiminnan kannalta välttämättömiä evästeitä: yksi pitää sinut kirjautuneena jäsensovellukseen ja yksi muistaa kielesi. Emme käytä mainos- tai seurantaevästeitä. Verkkosivut käyttävät kävijämäärien seurantaan Vercel Web Analyticsia, joka ei aseta evästeitä eikä tunnista sinua: se laskee sivujen katselut, viittaavan sivuston, maan ja laitetyypin tallentamatta IP-osoitettasi.",
+    "cookies_text": "Käytämme vain palvelujen toiminnan kannalta välttämättömiä evästeitä: yksi pitää sinut kirjautuneena jäsensovellukseen ja yksi muistaa kielesi. Emme käytä mainos- tai seurantaevästeitä. Verkkosivut käyttävät kävijämäärien seurantaan Vercel Web Analyticsia, joka ei aseta evästeitä eikä tunnista sinua: se laskee sivujen katselut, viittaavan sivuston, maan ja laitetyypin tallentamatta IP-osoitettasi. Kalenterisivun kartta tulee Google Mapsista. Se latautuu vasta, kun painat ”Näytä kartta”; silloin Google saa IP-osoitteesi ja voi käyttää omia evästeitään.",
     "h_security": "Tietoturva",
     "security_text": "Pääsy tietoihin on rajattu roolin mukaan: tietokanta tarkistaa jokaisen pyynnön, joten jokainen näkee vain tarvitsemansa. Yhteydet ovat salattuja (HTTPS), salasanat tallennetaan tiivistettyinä ja jäsensovelluksen muutokset kirjataan lokiin.",
     "h_changes": "Muutokset",
@@ -4460,7 +4466,17 @@
     "r_duplicate": "Tällä nimellä on jo paikka tässä kaupungissa.",
     "r_inUse": "Paikkaa käytetään harjoituksissa, otteluissa tai tapahtumissa, joten sitä ei voi poistaa. Piilota se.",
     "r_notAllowed": "Sinulla ei ole oikeutta tähän.",
-    "r_error": "Jokin meni vikaan. Yritä uudelleen."
+    "r_error": "Jokin meni vikaan. Yritä uudelleen.",
+    "photo": "Kuva verkkosivuille",
+    "photoHint": "Näkyy kalenterisivulla jokaisen täällä pidettävän tapahtuman vieressä. Käytä omaa kuvaa tai kuvaa, johon sinulla on lupa, mieluiten ilman tunnistettavia ihmisiä. Leveä kuva toimii parhaiten.",
+    "photoChoose": "Valitse kuva",
+    "photoChange": "Vaihda kuva",
+    "photoRemove": "Poista kuva",
+    "photoSave": "Tallenna kuva",
+    "r_photoSaved": "Kuva tallennettu. Se näkyy kalenterissa minuutin sisällä.",
+    "r_photoRemoved": "Kuva poistettu. Kalenterissa näkyy sen tilalla piirros.",
+    "r_photoPick": "Valitse ensin kuva (JPG, PNG tai WebP, enintään 5 Mt).",
+    "r_photoError": "Kuvaa ei voitu tallentaa. Yritä uudelleen."
   },
   "social": {
     "title": "Some",

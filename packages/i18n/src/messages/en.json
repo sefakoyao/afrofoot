@@ -1109,7 +1109,7 @@
     "priv_read": "Read the privacy policy",
     "n_cal": "Calendar",
     "cal_h": "Club calendar",
-    "cal_lead": "Training, games and club events, straight from the coaches’ planning. Come and watch, or come and try.",
+    "cal_lead": "Training, games and club events. Come and watch, or come and try.",
     "cal_all": "All",
     "cal_games": "Games",
     "cal_training": "Training",
@@ -1530,7 +1530,13 @@
     "md_part": "Part {n}",
     "md_onYoutube": "On YouTube",
     "md_watchStream": "Watch the stream",
-    "md_tasoNote": "Opens <s>{site}</s>. Link from Palloliitto’s results service."
+    "md_tasoNote": "Opens <s>{site}</s>. Link from Palloliitto’s results service.",
+    "cal_directions": "Get directions",
+    "cal_add": "Add to my calendar",
+    "cal_showMap": "Show map",
+    "cal_mapNote": "From Google Maps",
+    "cal_mapTitle": "Map: {place}",
+    "cal_photoAlt": "Photo of {place}"
   },
   "admin": {
     "navOverview": "Overview",
@@ -3009,7 +3015,7 @@
     "h_children": "Children",
     "children_text": "Junior players can be members. For applicants under 18 we ask for a parent's or guardian's name and phone number. Children under 13 may use the member app only with a parent's or guardian's consent, and parents can exercise these rights on their child's behalf. A parent or guardian, not the child, fills in the junior interest form.",
     "h_cookies": "Cookies",
-    "cookies_text": "We only use cookies that the services need to work: one keeps you signed in to the member app and one remembers your language. We do not use advertising or tracking cookies. To see which pages are visited, the website uses Vercel Web Analytics, which sets no cookies and does not identify you: it counts page views, the referring site, country and device type, without storing your IP address.",
+    "cookies_text": "We only use cookies that the services need to work: one keeps you signed in to the member app and one remembers your language. We do not use advertising or tracking cookies. To see which pages are visited, the website uses Vercel Web Analytics, which sets no cookies and does not identify you: it counts page views, the referring site, country and device type, without storing your IP address. The map on the calendar page comes from Google Maps. It loads only when you press “Show map”; Google then receives your IP address and may use its own cookies.",
     "h_security": "Security",
     "security_text": "Access is limited by role: the database checks every request, so each member sees only what they need. Connections are encrypted (HTTPS), passwords are stored hashed, and changes in the member app are logged.",
     "h_changes": "Changes to this policy",
@@ -4460,7 +4466,17 @@
     "r_duplicate": "A place with this name already exists in this city.",
     "r_inUse": "This place is used by trainings, games or events, so it cannot be deleted. Hide it instead.",
     "r_notAllowed": "You are not allowed to do this.",
-    "r_error": "Something went wrong. Please try again."
+    "r_error": "Something went wrong. Please try again.",
+    "photo": "Photo for the website",
+    "photoHint": "Shown on the calendar page beside every event here. Use your own photo or one you may use, best without people who can be recognised. A wide photo works best.",
+    "photoChoose": "Choose a photo",
+    "photoChange": "Change the photo",
+    "photoRemove": "Remove the photo",
+    "photoSave": "Save the photo",
+    "r_photoSaved": "Photo saved. The calendar shows it within a minute.",
+    "r_photoRemoved": "Photo removed. The calendar shows a drawing instead.",
+    "r_photoPick": "Choose a photo first (JPG, PNG or WebP, at most 5 MB).",
+    "r_photoError": "The photo could not be saved. Please try again."
   },
   "social": {
     "title": "Social media",

@@ -1109,7 +1109,7 @@
     "priv_read": "Lire la politique de confidentialité",
     "n_cal": "Calendrier",
     "cal_h": "Calendrier du club",
-    "cal_lead": "Entraînements, matchs et événements du club, directement depuis le planning des entraîneurs. Venez voir, ou venez essayer.",
+    "cal_lead": "Entraînements, matchs et événements du club. Venez voir, ou venez essayer.",
     "cal_all": "Tout",
     "cal_games": "Matchs",
     "cal_training": "Entraînements",
@@ -1530,7 +1530,13 @@
     "md_part": "Partie {n}",
     "md_onYoutube": "Sur YouTube",
     "md_watchStream": "Voir la diffusion",
-    "md_tasoNote": "Ouvre <s>{site}</s>. Lien du service de résultats de Palloliitto."
+    "md_tasoNote": "Ouvre <s>{site}</s>. Lien du service de résultats de Palloliitto.",
+    "cal_directions": "Itinéraire",
+    "cal_add": "Ajouter à mon calendrier",
+    "cal_showMap": "Afficher la carte",
+    "cal_mapNote": "De Google Maps",
+    "cal_mapTitle": "Carte : {place}",
+    "cal_photoAlt": "Photo de {place}"
   },
   "admin": {
     "navOverview": "Vue d’ensemble",
@@ -3009,7 +3015,7 @@
     "h_children": "Enfants",
     "children_text": "Les jeunes joueurs peuvent être membres. Pour les candidats de moins de 18 ans, nous demandons le nom et le téléphone d'un parent ou tuteur. Les enfants de moins de 13 ans ne peuvent utiliser l'application qu'avec le consentement d'un parent ou tuteur, qui peut exercer ces droits pour l'enfant. Le formulaire d'intérêt pour les juniors est rempli par un parent ou tuteur, pas par l'enfant.",
     "h_cookies": "Cookies",
-    "cookies_text": "Nous n'utilisons que les cookies nécessaires au fonctionnement : l'un vous garde connecté à l'application membres, l'autre retient votre langue. Nous n'utilisons pas de cookies de publicité ou de suivi. Pour savoir quelles pages sont consultées, le site utilise Vercel Web Analytics, qui ne dépose aucun cookie et ne vous identifie pas : il compte les pages vues, le site d'origine, le pays et le type d'appareil, sans enregistrer votre adresse IP.",
+    "cookies_text": "Nous n'utilisons que les cookies nécessaires au fonctionnement : l'un vous garde connecté à l'application membres, l'autre retient votre langue. Nous n'utilisons pas de cookies de publicité ou de suivi. Pour savoir quelles pages sont consultées, le site utilise Vercel Web Analytics, qui ne dépose aucun cookie et ne vous identifie pas : il compte les pages vues, le site d'origine, le pays et le type d'appareil, sans enregistrer votre adresse IP. La carte de la page calendrier vient de Google Maps. Elle ne se charge que si vous appuyez sur « Afficher la carte » ; Google reçoit alors votre adresse IP et peut utiliser ses propres cookies.",
     "h_security": "Sécurité",
     "security_text": "L'accès est limité par rôle : la base de données vérifie chaque requête, chacun ne voit que ce dont il a besoin. Les connexions sont chiffrées (HTTPS), les mots de passe sont hachés et les modifications dans l'application sont journalisées.",
     "h_changes": "Modifications",
@@ -4460,7 +4466,17 @@
     "r_duplicate": "Un lieu porte déjà ce nom dans cette ville.",
     "r_inUse": "Ce lieu est utilisé par des entraînements, matchs ou événements : il ne peut pas être supprimé. Masquez-le plutôt.",
     "r_notAllowed": "Vous n’êtes pas autorisé à faire ceci.",
-    "r_error": "Une erreur s’est produite. Veuillez réessayer."
+    "r_error": "Une erreur s’est produite. Veuillez réessayer.",
+    "photo": "Photo pour le site",
+    "photoHint": "Affichée sur la page calendrier à côté de chaque événement ici. Utilisez votre propre photo ou une photo autorisée, de préférence sans personnes reconnaissables. Une photo large convient le mieux.",
+    "photoChoose": "Choisir une photo",
+    "photoChange": "Changer la photo",
+    "photoRemove": "Supprimer la photo",
+    "photoSave": "Enregistrer la photo",
+    "r_photoSaved": "Photo enregistrée. Le calendrier l’affiche dans la minute.",
+    "r_photoRemoved": "Photo supprimée. Le calendrier affiche un dessin à la place.",
+    "r_photoPick": "Choisissez d’abord une photo (JPG, PNG ou WebP, 5 Mo maximum).",
+    "r_photoError": "La photo n’a pas pu être enregistrée. Réessayez."
   },
   "social": {
     "title": "Réseaux sociaux",

@@ -323,3 +323,6 @@ Release-log entry only (no schema change).
 
 ## 0153 The league table updates by itself
 - pg_cron `afrofoot-league-sync` runs `app.ping_league_sync()` at 11 past every hour; it asks the member app's `/api/league/sync` when `app.league_sync_due()`: each morning from 06:00 Helsinki until one run is ok, and 2 to 8 hours after a club game's kick-off until the result is in. The app project needs `CRON_SECRET`, `TORNEOPAL_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY`; the Vault needs `cron_secret`. `sync_runs.note`: what a run could not read. Test: `F43_league_auto_update`.
+
+## 0154 Photos of places
+- `locations.photo_path`: a JPEG in `public-media` under `places/<place id>/`, set by admins only (trigger `guard_place_photo`). `public_schedule` ends with `venue_kind` and `venue_photo`. The website's `/api/calendar/<id>` gives one public event as an `.ics` file. Test: `F44_place_photos`.
