@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Opponents' streams from Taso (branch claude/taso-stream-links, release 0.165.0, migration 0150)
+- A stream link that either team adds to a game in Palloliitto's Taso shows on the game's page on the website: "Watch the stream", with the site it opens, marked LIVE around kick-off. The club's own Veo link or recording comes first; at home so does the club's YouTube channel.
+- Read with the daily sync and, from 90 minutes before kick-off until 2½ hours after, every 10 minutes (needs `TORNEOPAL_API_KEY` in the app's Vercel project).
+- Admin or Coach → Palloliitto → Live streams: the link is listed under its game, with Hide / Show again.
+
 ## Unreleased – Match recordings, automatically (branch claude/match-recordings, release 0.164.0, migration 0149)
 - A club game streamed with Veo Live to the club's YouTube channel stays on the game's page on the website. The app finds the video while the game is on (checked every 10 minutes) and keeps it: no link to paste. A stream that was started again gives "Part 1", "Part 2".
 - Admin or Coach → Palloliitto → Live streams: the list of recordings, each can be hidden or shown again. The box of a game also accepts a YouTube link, for a game that was not streamed; it lists the games of the last 14 days.

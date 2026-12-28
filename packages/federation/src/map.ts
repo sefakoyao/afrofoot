@@ -10,6 +10,23 @@ const int = (v: unknown): number => { const n = Number.parseInt(str(v), 10); ret
 const intOrNull = (v: unknown): number | null => { const s = str(v); if (!/^\d+$/.test(s)) return null; return Number.parseInt(s, 10); };
 const https = (v: unknown): string | null => (/^https:\/\/\S+$/.test(str(v)) ? str(v) : null);
 
+/**
+ * The stream link a team added to a game in Taso ("Streamin linkki"): the address in `stream`, else the one inside the
+ * HTML of `stream_url`. Always https, no quotes, spaces or sign-in details; null when there is none or it is not a web address.
+ */
+export function streamOf(m: Json): string | null {
+  let s = str(m.stream) || (/href=["']([^"']+)["']/i.exec(str(m.stream_url))?.[1] ?? str(m.stream_url));
+  s = s.replace(/&amp;/g, '&').trim();
+  if (!s || /[\s"'<>]/.test(s)) return null;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = `https://${s.replace(/^\/+/, '')}`;
+  try {
+    const u = new URL(s);
+    if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password || !/\.[a-z]{2,}$/i.test(u.hostname)) return null;
+    u.protocol = 'https:';
+    return u.href.length <= 500 && !/["'<>\s]/.test(u.href) ? u.href : null;
+  } catch { return null; }
+}
+
 export type CompetitionKind = 'league' | 'cup' | 'friendly';
 
 /** One group of one category of one competition, e.g. "etejp26/M4/4" (Etelä 2026, Miesten Nelonen, group 4). */
@@ -75,6 +92,8 @@ export function mapGroup(groupAnswer: Json): { key: string; standings: StandingR
 export interface MatchRow {
   external_id: string; competition_external_id: string; home_external_id: string; away_external_id: string; home_name: string; away_name: string;
   kickoff_at: string | null; venue: string | null; status: string; home_goals: number | null; away_goals: number | null;
+  /** Left out when the answer has no stream fields, so a link found earlier stays. */
+  stream_url?: string | null;
 }
 
 /**
@@ -115,6 +134,7 @@ export function mapMatches(matchesAnswer: Json, onlyKeys?: Set<string>): { match
       home_external_id: str(m.team_A_id), away_external_id: str(m.team_B_id), home_name: str(m.team_A_name), away_name: str(m.team_B_name),
       kickoff_at: kickoffOf(m), venue: str(m.venue_name) || null, status,
       home_goals: scored ? intOrNull(m.fs_A) : null, away_goals: scored ? intOrNull(m.fs_B) : null,
+      ...('stream' in m || 'stream_url' in m ? { stream_url: streamOf(m) } : {}),
     });
   }
   return { matches, competitions: [...competitions.values()] };

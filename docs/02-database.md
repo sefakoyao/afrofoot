@@ -311,3 +311,6 @@ Release-log entry only (no schema change).
 
 ## 0149 Match recordings
 - `match_recordings` (YouTube video id, Palloliitto game, `hidden`); admins and coaches. `record_match_video(video)` (service role) adds the video that is live now to the club game being played (`app.match_on_now()`). The website reads `public_match_recordings`. `app.ping_social_publisher()` also calls the app while a game is on.
+
+## 0150 Stream links from Taso
+- `federation_matches.stream_url` (https, from the results service) and `stream_hidden` (the address taken off the website, `hide_taso_stream(match, hidden)`, admins and coaches). The website reads `public_match_taso_streams`. `app.matches_near_kickoff()` lists the games the 10-minute job checks.

@@ -1073,20 +1073,22 @@
       "keys": [
         "site.md_back",
         "site.md_ht",
-        "site.md_watchTitle",
-        "site.md_onYoutube",
-        "site.md_part",
         "site.md_live",
         "site.md_liveTitle",
         "site.md_liveSoon",
-        "site.md_liveYoutube",
+        "site.md_watchTitle",
+        "site.md_watchStream",
         "site.md_liveVeo",
         "site.md_liveFrame",
         "site.md_watchOnYoutube",
         "site.md_ytChannel",
         "site.md_watchOnVeo",
         "site.md_liveOnVeo",
-        "site.cal_newTab"
+        "site.cal_newTab",
+        "site.md_tasoNote",
+        "site.md_onYoutube",
+        "site.md_part",
+        "site.md_liveYoutube"
       ]
     },
     {

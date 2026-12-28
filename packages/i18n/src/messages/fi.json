@@ -1528,7 +1528,9 @@
     "jr_cheer": "Hurrataan!",
     "news_more": "Lisää uutisia",
     "md_part": "Osa {n}",
-    "md_onYoutube": "YouTubessa"
+    "md_onYoutube": "YouTubessa",
+    "md_watchStream": "Katso striimi",
+    "md_tasoNote": "Avautuu sivulla <s>{site}</s>. Linkki Palloliiton tulospalvelusta."
   },
   "admin": {
     "navOverview": "Yleiskatsaus",
@@ -3344,7 +3346,10 @@
     "recShow": "Näytä taas",
     "r_recordingSaved": "Tallenne lisätty. Ottelun sivu näyttää sen minuutin sisällä.",
     "r_recordingHidden": "Tallenne piilotettu verkkosivuilta.",
-    "r_recordingShown": "Tallenne näkyy taas verkkosivuilla."
+    "r_recordingShown": "Tallenne näkyy taas verkkosivuilla.",
+    "tasoLink": "Striimilinkki Palloliitosta (Taso):",
+    "r_tasoHidden": "Striimilinkki piilotettu verkkosivuilta.",
+    "r_tasoShown": "Striimilinkki näkyy taas verkkosivuilla."
   },
   "signin": {
     "title": "Kirjautumisapu",

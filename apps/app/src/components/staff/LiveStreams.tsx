@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
-import { hideRecording, saveLiveChannel, saveLivePosts, setMatchStream } from '@/app/actions/federation';
+import { hideRecording, hideTasoStream, saveLiveChannel, saveLivePosts, setMatchStream } from '@/app/actions/federation';
 import { webUrl } from '@/lib/env';
 import { getSupabase } from '@/lib/supabase/server';
 
@@ -34,6 +34,9 @@ export async function LiveStreams({ admin = false }: { admin?: boolean }) {
   const when = new Intl.DateTimeFormat(tag, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TIME_ZONE });
   const url = new Map(((streams ?? []) as { match_external_id: string; url: string }[]).map((s) => [s.match_external_id, s.url]));
   const list = (games ?? []) as Game[];
+  // the stream links teams added in Taso (0150); none before that migration
+  const { data: tasoRows } = list.length ? await supabase.from('federation_matches').select('external_id, stream_url, stream_hidden').in('external_id', list.map((g) => g.external_id)).not('stream_url', 'is', null) : { data: [] };
+  const taso = new Map(((tasoRows ?? []) as { external_id: string; stream_url: string; stream_hidden: string | null }[]).map((r) => [r.external_id, r]));
   const recs = (recRows ?? []) as unknown as { youtube_id: string; hidden: boolean; match_external_id: string; federation_matches: { home_name: string; away_name: string; kickoff_at: string | null } }[];
   const field = 'min-h-10 w-full min-w-0 rounded-control border border-line bg-raised px-3 text-sm';
   return (
@@ -74,6 +77,7 @@ export async function LiveStreams({ admin = false }: { admin?: boolean }) {
           <ul className="mt-4 grid gap-3">
             {list.map((g) => {
               const current = url.get(g.external_id) ?? '';
+              const link = taso.get(g.external_id), off = !!link && link.stream_hidden === link.stream_url;
               return (
                 <li key={g.external_id} className={`grid gap-2 rounded-card border p-3 ${current ? 'border-accent bg-accent/5' : 'border-line'}`} data-live-game={g.external_id}>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -82,6 +86,15 @@ export async function LiveStreams({ admin = false }: { admin?: boolean }) {
                     {current ? <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-on-accent" data-live-set>{t('liveSet')}</span> : null}
                     <a href={`${webUrl()}/results/${encodeURIComponent(g.external_id)}`} target="_blank" rel="noopener" className="ms-auto text-sm font-semibold text-pitch underline">{t('liveOnSite')} ↗</a>
                   </div>
+                  {link ? (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-surface px-3 py-1 text-sm" data-taso={g.external_id} data-taso-hidden={off || undefined}>
+                      <span className={off ? 'text-muted' : 'font-semibold'}>{t('tasoLink')}</span>
+                      <a href={link.stream_url} target="_blank" rel="noopener noreferrer" className="min-w-0 max-w-full truncate font-semibold text-pitch underline" dir="ltr">{new URL(link.stream_url).hostname} ↗</a>
+                      {off ? <span className="rounded-full bg-line px-2 py-0.5 text-xs font-bold text-muted">{t('recHidden')}</span> : null}
+                      <form action={hideTasoStream} className="ms-auto"><input type="hidden" name="game" value={g.external_id} /><input type="hidden" name="hidden" value={off ? '0' : '1'} />
+                        <button className={`min-h-9 font-semibold underline ${off ? 'text-pitch' : 'text-danger'}`} data-taso-toggle>{off ? t('recShow') : t('recHide')}</button></form>
+                    </div>
+                  ) : null}
                   <form action={setMatchStream} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="game" value={g.external_id} />
                     <input name="url" defaultValue={current} placeholder={t('livePlaceholder')} dir="ltr" className={`${field} flex-1 basis-72`} aria-label={t('liveLabel', { game: `${g.home_name} – ${g.away_name}` })} data-live-url />

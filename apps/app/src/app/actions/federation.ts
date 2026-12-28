@@ -128,6 +128,21 @@ export async function setMatchStream(fd: FormData): Promise<void> {
   back(url ? 'r_streamSaved' : 'r_streamRemoved');
 }
 
+/** Takes the stream link from Taso off the game's page, or shows it again (0150). Admins and coaches (checked in the database). */
+export async function hideTasoStream(fd: FormData): Promise<void> {
+  const member = await requireMember();
+  const area = isAdminRole(member.role) ? 'admin' : 'coach';
+  const back = (r: string): never => redirect(`/${area}/palloliitto?result=${r}#live`);
+  const game = String(fd.get('game') ?? ''), hidden = fd.get('hidden') === '1';
+  if (!/^\d{1,12}$/.test(game)) back('r_invalid');
+  const supabase = await getSupabase();
+  if (!supabase) return back('r_error');
+  const { error } = await supabase.rpc('hide_taso_stream', { p_match: game, p_hidden: hidden });
+  if (error) { console.error('[federation] taso stream refused', { code: error.code, message: error.message }); back(error.code === '42501' ? 'r_notAllowed' : 'r_error'); }
+  revalidatePath(`/${area}/palloliitto`);
+  back(hidden ? 'r_tasoHidden' : 'r_tasoShown');
+}
+
 /** Takes a recording off the website, or shows it again (0149). Admins and coaches (RLS). */
 export async function hideRecording(fd: FormData): Promise<void> {
   const member = await requireMember();
