@@ -8,12 +8,13 @@ import type { PosterSponsor } from '@/lib/poster-sponsor';
 
 /**
  * The picture of a "We're LIVE" post (release 0.166.0): the two crests face to face, the club's side green and the other
- * side black (home team on the left), the league or cup beside Palloliitto's logo, the venue, and the short address www.afrofoot.club/live. A team
+ * side black (home team on the left), the league or cup beside Palloliitto's logo (Suomen Cup: the cup's own logo), the venue, and the short address www.afrofoot.club/live. A team
  * without a readable crest gets its initials. Square (1080 × 1080) or tall (1080 × 1920, for stories).
  */
 export type LiveGame = { home_name: string; away_name: string; home_is_club: boolean; home_logo: string | null; away_logo: string | null; category: string | null; competition: string | null; kind?: string | null; venue: string | null };
 
 const SPL = 262 / 202;   // Palloliitto's logo, height / width
+const CUP = 400 / 265;   // Suomen Cup's logo, height / width
 const GREEN = '#3DAF2C', GOLD = '#EDF70F', INK = '#0b0b0b';
 const FONTS = [
   { name: 'Figtree', weight: 700 as const, style: 'normal' as const, data: Buffer.from(FONT_BOLD, 'base64') },
@@ -43,7 +44,9 @@ const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimE
 
 export async function liveCard(g: LiveGame, sponsor: PosterSponsor | null, tall = false): Promise<ImageResponse> {
   const W = 1080, H = tall ? 1920 : 1080, bar = tall ? 330 : 200, body = H - bar;
-  const [crest, lion, spl, other] = await Promise.all([file('afc-logo.png'), file('posters/live/lion.png'), file('posters/live/palloliitto.png'), readCrest(g.home_is_club ? g.away_logo : g.home_logo)]);
+  // Suomen Cup (men): the cup's own logo from Palloliitto's material bank, white on black and black on green
+  const cup = /suomen cup/i.test(`${g.competition ?? ''} ${g.category ?? ''}`) && !/nais/i.test(`${g.competition ?? ''} ${g.category ?? ''}`);
+  const [crest, lion, spl, other] = await Promise.all([file('afc-logo.png'), file('posters/live/lion.png'), file(cup ? `posters/live/suomen-cup-${g.home_is_club ? 'white' : 'black'}.png` : 'posters/live/palloliitto.png'), readCrest(g.home_is_club ? g.away_logo : g.home_logo)]);
   // the diagonal: its x at the top and at the bottom of the picture, the same distance from the middle
   const x1 = W / 2 + 74, x2 = W / 2 - 74, edge = 12;
   const left = g.home_is_club ? GREEN : INK, right = g.home_is_club ? INK : GREEN;
@@ -74,7 +77,7 @@ export async function liveCard(g: LiveGame, sponsor: PosterSponsor | null, tall 
 
   // a cup whose category is only "Miehet": the competition's own name ("Suomen Cup 2027")
   const league = cut((g.kind === 'cup' && !/cup/i.test(g.category ?? '') ? g.competition : g.category) || g.competition || '', 34), venue = cut(g.venue ?? '', 34);
-  const splW = tall ? 96 : 80;
+  const ratio = cup ? CUP : SPL, splW = Math.round((tall ? 125 : 104) / SPL * (cup ? 1.3 * SPL / CUP : 1));
   const onRight = g.home_is_club ? '#fff' : INK;
   const sw = sponsor ? Math.round(Math.min(200, 56 * sponsor.ratio)) : 0;
   return new ImageResponse(
@@ -93,7 +96,7 @@ export async function liveCard(g: LiveGame, sponsor: PosterSponsor | null, tall 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', textAlign: 'right', width: tall ? 270 : 290, fontSize: tall ? 30 : 28, lineHeight: 1.2 }}>
             {league ? <span style={{ fontWeight: 900 }}>{league}</span> : null}{venue ? <span>{venue}</span> : null}
           </div>
-          <img src={spl} alt="" width={splW} height={Math.round(splW * SPL)} style={{ marginLeft: 18 }} />
+          <img src={spl} alt="" width={splW} height={Math.round(splW * ratio)} style={{ marginLeft: 18 }} />
         </div>
         <div style={{ position: 'absolute', left: 0, top, width: W, display: 'flex', justifyContent: 'space-between', padding: '0 26px' }}>{side(g.home_is_club, g.home_name)}{side(!g.home_is_club, g.away_name)}</div>
         <div style={{ position: 'absolute', left: W / 2 - 60, top: top + Math.round(crestH / 2) - 60, width: 120, height: 120, borderRadius: 999, background: GOLD, color: INK, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 48, fontWeight: 900 }}>VS</div>

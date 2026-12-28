@@ -6,6 +6,7 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 ## Unreleased – New LIVE picture and afrofoot.club/live (branch claude/live-post-design, release 0.166.0, migration 0151)
 - The automatic "We're LIVE" post has a new picture: both crests face to face (the club's side green), league or cup beside Palloliitto's logo, venue, main sponsor and the short address. A team without a crest in Palloliitto gets its initials. Also tall, for stories: Admin → Website → Social media.
 - `www.afrofoot.club/live` opens the game that is on, else the next one or the latest recording.
+- Suomen Cup games show the cup's own logo on the picture.
 - Cup games (Suomen Cup): recognised by the competition's name too, and marked LIVE 40 minutes longer for extra time and penalties.
 - The captions have no emoji; Instagram's names afrofoot.club/live.
 
