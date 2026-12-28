@@ -1073,10 +1073,12 @@
       "keys": [
         "site.md_back",
         "site.md_ht",
+        "site.md_watchTitle",
+        "site.md_onYoutube",
+        "site.md_part",
         "site.md_live",
         "site.md_liveTitle",
         "site.md_liveSoon",
-        "site.md_watchTitle",
         "site.md_liveYoutube",
         "site.md_liveVeo",
         "site.md_liveFrame",

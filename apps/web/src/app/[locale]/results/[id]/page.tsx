@@ -21,21 +21,24 @@ type Ev = { seq: number; kind: 'goal' | 'yellow' | 'red'; minute: number | null;
 const ID = /^\d{1,12}$/;
 
 /** One game from the Palloliitto results service (views public_league_fixtures and public_league_match_events, migration 0047). */
-async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: string | null; channel: string | null } | null> {
+async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: string | null; channel: string | null; videos: string[] } | null> {
   const db = getPublicClient();
   if (!db || !ID.test(id)) return null;
-  const [{ data: g }, { data: ev }, { data: st }, { data: lv }] = await Promise.all([
+  const [{ data: g }, { data: ev }, { data: st }, { data: lv }, { data: rec }] = await Promise.all([
     db.from('public_league_fixtures').select('external_id, competition, category, season, kickoff_at, home_name, away_name, home_goals, away_goals, venue, status, home_is_club, away_is_club, ht_home, ht_away, attendance, home_logo, away_logo, has_details').eq('external_id', id).maybeSingle(),
     db.from('public_league_match_events').select('seq, kind, minute, side, is_club, player_name, score_home, score_away').eq('match_external_id', id).order('seq'),
     // the club's Veo stream of this game (migration 0104); none before that migration
     db.from('public_match_streams').select('url').eq('match_external_id', id).maybeSingle().then((r) => (r.error ? { data: null } : r)),
     // the club's YouTube channel, where Veo Live sends every stream (public site setting "live")
     db.from('site_settings').select('value').eq('key', 'live').maybeSingle(),
+    // the recordings of this game on YouTube, in order (migration 0149); none before that migration
+    db.from('public_match_recordings').select('youtube_id').eq('match_external_id', id).order('created_at').limit(6).then((r) => (r.error ? { data: null } : r)),
   ]);
   const ch = (lv?.value as { youtube_channel?: unknown } | null)?.youtube_channel;
   const channel = typeof ch === 'string' && /^UC[\w-]{22}$/.test(ch) ? ch : null;
   const stream = typeof st?.url === 'string' && /^https:\/\/([a-z0-9-]+\.)*veo\.co\//.test(st.url) ? st.url : null;
-  return g ? { game: g as Game, events: (ev ?? []) as Ev[], stream, channel } : null;
+  const videos = ((rec ?? []) as { youtube_id: string }[]).map((r) => r.youtube_id).filter((v) => /^[\w-]{11}$/.test(v));
+  return g ? { game: g as Game, events: (ev ?? []) as Ev[], stream, channel, videos } : null;
 }
 
 const scoreOf = (g: Game) => (g.home_goals !== null && g.away_goals !== null ? `${g.home_goals} – ${g.away_goals}` : null);
@@ -63,12 +66,14 @@ export default async function GamePage({ params }: { params: Promise<{ locale: s
   const { game: g, events, channel } = x;
   // the stream: this game's own Veo link, or else the club's YouTube channel (Veo Live streams there) for a club game in
   // the week before it and two days after; LIVE from 30 minutes before kick-off until 2½ hours after, "from kick-off"
-  // before that, the recording after it
+  // before that, the recording after it. Once a recording of the game is saved (0149) it stays, in place of the channel link
   const ko = g.kickoff_at ? Date.parse(g.kickoff_at) : NaN, now = Date.now();
   const club = g.home_is_club || g.away_is_club;
   const yt = !x.stream && channel && club && !Number.isNaN(ko) && now >= ko - 7 * 86400000 && now <= ko + 2 * 86400000 ? channel : null;
   const stream = x.stream ?? (yt ? `https://www.youtube.com/channel/${yt}` : null);
   const phase = !stream ? null : Number.isNaN(ko) ? 'watch' : now < ko - 30 * 60000 ? 'soon' : now <= ko + 150 * 60000 ? 'live' : 'watch';
+  const live = phase === 'live' && !!stream;
+  const videos = live || x.stream ? [] : x.videos;   // during the game the live player; a Veo link replaces both
   const embed = yt ? (phase === 'live' ? `https://www.youtube.com/embed/live_stream?channel=${yt}` : null)
     : stream && /^https:\/\/[^/]+\/embed\//.test(stream) ? stream : null;
   const outLink = yt ? (phase === 'watch' ? `https://www.youtube.com/channel/${yt}/streams` : `https://www.youtube.com/channel/${yt}`) : stream;
@@ -108,7 +113,25 @@ export default async function GamePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
 
-        {stream ? (
+        {videos.length ? (
+          <section className="mt-5 overflow-hidden rounded-card border border-line bg-raised" aria-labelledby="live-h" data-stream="watch" data-stream-source="recording">
+            <div className="flex flex-wrap items-center gap-3 p-4 sm:px-5">
+              <h2 id="live-h" className="font-display text-xl font-extrabold">{t('md_watchTitle')}</h2>
+              <span className="text-sm text-muted">{t('md_onYoutube')}</span>
+            </div>
+            <div className={videos.length > 1 ? 'grid gap-4 px-4 pb-5 sm:grid-cols-2 sm:px-5' : ''}>
+              {videos.map((v, i) => (
+                <div key={v}>
+                  {videos.length > 1 ? <p className="mb-1 font-semibold">{t('md_part', { n: i + 1 })}</p> : null}
+                  <div className="relative aspect-video w-full overflow-hidden bg-fg">
+                    <iframe src={`https://www.youtube.com/embed/${v}`} title={`${t('md_watchTitle')}: ${g.home_name} – ${g.away_name}${videos.length > 1 ? `, ${t('md_part', { n: i + 1 })}` : ''}`} className="absolute inset-0 size-full border-0"
+                      allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" loading="lazy" data-recording={v} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : stream ? (
           <section className="mt-5 overflow-hidden rounded-card border border-line bg-raised" aria-labelledby="live-h" data-stream={phase} data-stream-source={yt ? 'youtube' : 'veo'}>
             <div className="flex flex-wrap items-center gap-3 p-4 sm:px-5">
               {phase === 'live' ? <span className="inline-flex items-center gap-2 rounded-full bg-danger px-3 py-1 text-sm font-black tracking-wider text-white" data-live-badge><span aria-hidden className="size-2.5 animate-pulse rounded-full bg-white" />{t('md_live')}</span> : null}

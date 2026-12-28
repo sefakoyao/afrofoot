@@ -308,3 +308,6 @@ Release-log entry only (no schema change).
 
 ## 0148 Cancel an invoice
 - `payment_status` has the value `cancelled`; `payments.cancelled_at`, `cancel_reason`. `cancel_invoice(payment, reason, stop, never_paid)` and `reopen_invoice(payment)`, admins only. Count what is owed with `status in ('pending','failed')`, never with `status <> 'paid'`.
+
+## 0149 Match recordings
+- `match_recordings` (YouTube video id, Palloliitto game, `hidden`); admins and coaches. `record_match_video(video)` (service role) adds the video that is live now to the club game being played (`app.match_on_now()`). The website reads `public_match_recordings`. `app.ping_social_publisher()` also calls the app while a game is on.
