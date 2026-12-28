@@ -21,10 +21,10 @@ type Ev = { seq: number; kind: 'goal' | 'yellow' | 'red'; minute: number | null;
 const ID = /^\d{1,12}$/;
 
 /** One game from the Palloliitto results service (views public_league_fixtures and public_league_match_events, migration 0047). */
-async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: string | null; channel: string | null; videos: string[] } | null> {
+async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: string | null; channel: string | null; videos: string[]; taso: string | null } | null> {
   const db = getPublicClient();
   if (!db || !ID.test(id)) return null;
-  const [{ data: g }, { data: ev }, { data: st }, { data: lv }, { data: rec }] = await Promise.all([
+  const [{ data: g }, { data: ev }, { data: st }, { data: lv }, { data: rec }, { data: ts }] = await Promise.all([
     db.from('public_league_fixtures').select('external_id, competition, category, season, kickoff_at, home_name, away_name, home_goals, away_goals, venue, status, home_is_club, away_is_club, ht_home, ht_away, attendance, home_logo, away_logo, has_details').eq('external_id', id).maybeSingle(),
     db.from('public_league_match_events').select('seq, kind, minute, side, is_club, player_name, score_home, score_away').eq('match_external_id', id).order('seq'),
     // the club's Veo stream of this game (migration 0104); none before that migration
@@ -33,12 +33,19 @@ async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: 
     db.from('site_settings').select('value').eq('key', 'live').maybeSingle(),
     // the recordings of this game on YouTube, in order (migration 0149); none before that migration
     db.from('public_match_recordings').select('youtube_id').eq('match_external_id', id).order('created_at').limit(6).then((r) => (r.error ? { data: null } : r)),
+    // a stream link a team added in Palloliitto's Taso (migration 0150)
+    db.from('public_match_taso_streams').select('url').eq('match_external_id', id).maybeSingle().then((r) => (r.error ? { data: null } : r)),
   ]);
   const ch = (lv?.value as { youtube_channel?: unknown } | null)?.youtube_channel;
   const channel = typeof ch === 'string' && /^UC[\w-]{22}$/.test(ch) ? ch : null;
   const stream = typeof st?.url === 'string' && /^https:\/\/([a-z0-9-]+\.)*veo\.co\//.test(st.url) ? st.url : null;
+  // not when it is the club's own channel: the page plays that itself
+  const label = String((lv?.value as { youtube_label?: unknown } | null)?.youtube_label ?? '').toLowerCase();
+  const link = typeof ts?.url === 'string' && URL.canParse(ts.url) && ts.url.startsWith('https://') ? ts.url : null;
+  const own = !!link && ((!!channel && link.includes(channel)) || (label.startsWith('@') && link.toLowerCase().includes(`/${label}`)));
+  const taso = own ? null : link;
   const videos = ((rec ?? []) as { youtube_id: string }[]).map((r) => r.youtube_id).filter((v) => /^[\w-]{11}$/.test(v));
-  return g ? { game: g as Game, events: (ev ?? []) as Ev[], stream, channel, videos } : null;
+  return g ? { game: g as Game, events: (ev ?? []) as Ev[], stream, channel, videos, taso } : null;
 }
 
 const scoreOf = (g: Game) => (g.home_goals !== null && g.away_goals !== null ? `${g.home_goals} – ${g.away_goals}` : null);
@@ -70,6 +77,9 @@ export default async function GamePage({ params }: { params: Promise<{ locale: s
   const ko = g.kickoff_at ? Date.parse(g.kickoff_at) : NaN, now = Date.now();
   const club = g.home_is_club || g.away_is_club;
   const yt = !x.stream && channel && club && !Number.isNaN(ko) && now >= ko - 7 * 86400000 && now <= ko + 2 * 86400000 ? channel : null;
+  // the link from Taso, mostly the opponent's stream: with no video of our own; at home our channel comes first
+  const taso = x.taso && !x.stream && !x.videos.length && (!yt || !g.home_is_club) ? x.taso : null;
+  const tasoPhase = !taso || Number.isNaN(ko) ? 'watch' : now < ko - 30 * 60000 ? 'soon' : now <= ko + 150 * 60000 ? 'live' : 'watch';
   const stream = x.stream ?? (yt ? `https://www.youtube.com/channel/${yt}` : null);
   const phase = !stream ? null : Number.isNaN(ko) ? 'watch' : now < ko - 30 * 60000 ? 'soon' : now <= ko + 150 * 60000 ? 'live' : 'watch';
   const live = phase === 'live' && !!stream;
@@ -113,7 +123,19 @@ export default async function GamePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
 
-        {videos.length ? (
+        {taso ? (
+          <section className="mt-5 overflow-hidden rounded-card border border-line bg-raised" aria-labelledby="live-h" data-stream={tasoPhase} data-stream-source="taso">
+            <div className="flex flex-wrap items-center gap-3 p-4 sm:px-5">
+              {tasoPhase === 'live' ? <span className="inline-flex items-center gap-2 rounded-full bg-danger px-3 py-1 text-sm font-black tracking-wider text-white" data-live-badge><span aria-hidden className="size-2.5 animate-pulse rounded-full bg-white" />{t('md_live')}</span> : null}
+              <h2 id="live-h" className="font-display text-xl font-extrabold">{tasoPhase === 'live' ? t('md_liveTitle') : tasoPhase === 'soon' ? t('md_liveSoon') : t('md_watchTitle')}</h2>
+            </div>
+            <div className="px-4 pb-5 sm:px-5">
+              <a href={taso} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 font-display font-bold text-on-accent hover:brightness-110" data-stream-link>
+                <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>{t('md_watchStream')}<span className="sr-only"> ({t('cal_newTab')})</span></a>
+              <p className="mt-2 text-sm text-muted">{t.rich('md_tasoNote', { site: new URL(taso).hostname.replace(/^www\./, ''), s: (c) => <bdi dir="ltr" className="font-semibold">{c}</bdi> })}</p>
+            </div>
+          </section>
+        ) : videos.length ? (
           <section className="mt-5 overflow-hidden rounded-card border border-line bg-raised" aria-labelledby="live-h" data-stream="watch" data-stream-source="recording">
             <div className="flex flex-wrap items-center gap-3 p-4 sm:px-5">
               <h2 id="live-h" className="font-display text-xl font-extrabold">{t('md_watchTitle')}</h2>

@@ -1528,7 +1528,9 @@
     "jr_cheer": "هيا نهتف!",
     "news_more": "مزيد من الأخبار",
     "md_part": "الجزء {n}",
-    "md_onYoutube": "على يوتيوب"
+    "md_onYoutube": "على يوتيوب",
+    "md_watchStream": "شاهد البث",
+    "md_tasoNote": "يفتح <s>{site}</s>. الرابط من خدمة نتائج Palloliitto."
   },
   "admin": {
     "navOverview": "نظرة عامة",
@@ -3344,7 +3346,10 @@
     "recShow": "إظهار مجددًا",
     "r_recordingSaved": "أُضيف التسجيل. تعرضه صفحة المباراة خلال دقيقة.",
     "r_recordingHidden": "أُخفي التسجيل من الموقع.",
-    "r_recordingShown": "يظهر التسجيل على الموقع من جديد."
+    "r_recordingShown": "يظهر التسجيل على الموقع من جديد.",
+    "tasoLink": "رابط بث من Palloliitto (Taso):",
+    "r_tasoHidden": "أُخفي رابط البث من الموقع.",
+    "r_tasoShown": "يظهر رابط البث على الموقع من جديد."
   },
   "signin": {
     "title": "مساعدة تسجيل الدخول",

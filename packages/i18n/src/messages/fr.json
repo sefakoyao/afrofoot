@@ -1528,7 +1528,9 @@
     "jr_cheer": "On fête ça !",
     "news_more": "Plus d’actualités",
     "md_part": "Partie {n}",
-    "md_onYoutube": "Sur YouTube"
+    "md_onYoutube": "Sur YouTube",
+    "md_watchStream": "Voir la diffusion",
+    "md_tasoNote": "Ouvre <s>{site}</s>. Lien du service de résultats de Palloliitto."
   },
   "admin": {
     "navOverview": "Vue d’ensemble",
@@ -3344,7 +3346,10 @@
     "recShow": "Afficher à nouveau",
     "r_recordingSaved": "Enregistrement ajouté. La page du match l’affiche d’ici une minute.",
     "r_recordingHidden": "Enregistrement masqué du site.",
-    "r_recordingShown": "Enregistrement affiché à nouveau sur le site."
+    "r_recordingShown": "Enregistrement affiché à nouveau sur le site.",
+    "tasoLink": "Lien de diffusion de Palloliitto (Taso) :",
+    "r_tasoHidden": "Lien de diffusion masqué du site.",
+    "r_tasoShown": "Lien de diffusion affiché à nouveau sur le site."
   },
   "signin": {
     "title": "Aide à la connexion",

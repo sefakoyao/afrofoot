@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { competitionFrom, groupKey, groupsToSync, kickoffOf, kindOf, mapGroup, mapMatches, seasonOf, statusOf, teamsFromMatches } from './map.ts';
+import { competitionFrom, groupKey, groupsToSync, kickoffOf, kindOf, mapGroup, mapMatches, seasonOf, statusOf, teamsFromMatches, streamOf } from './map.ts';
 
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), 'utf8'));
 const team = fixture('getTeam'), group = fixture('getGroup'), matches = fixture('getMatches');
@@ -96,4 +96,18 @@ test('competition from a game carries season and kind', () => {
   const m = matches.matches.find((x: Record<string, unknown>) => x.competition_id === 'spljp26');
   assert.equal(competitionFrom(m).kind, 'cup');
   assert.equal(competitionFrom(m).season, 2026);
+});
+
+test('the stream link a team added in Taso', () => {
+  const html = "<span style='flex-grow:1'></span><a rel='nofollow'  target='_blank' href='https://tv.example/event/1?a=1&amp;b=2' class='streamlink '><img src='https://cdn.example/PLAY.png'></a> ";
+  assert.equal(streamOf({ stream: 'https://tv.example/event/1', stream_url: html }), 'https://tv.example/event/1');
+  assert.equal(streamOf({ stream: '', stream_url: html }), 'https://tv.example/event/1?a=1&b=2');
+  assert.equal(streamOf({ stream: 'www.youtube.com/watch?v=abc' }), 'https://www.youtube.com/watch?v=abc');
+  assert.equal(streamOf({ stream: 'http://tv.example/x' }), 'https://tv.example/x');
+  for (const bad of ['', 'javascript:alert(1)', 'tulossa', 'see tv.example', 'https://a:b@tv.example/', 'data:text/html,x', '"><script>']) assert.equal(streamOf({ stream: bad }), null, bad);
+  const game = { ...matches.matches[0] };
+  const of = (g) => mapMatches({ matches: [g] }).matches[0];
+  assert.equal('stream_url' in of(game), false, 'no stream field in the answer: what is stored stays');
+  assert.equal(of({ ...game, stream: '', stream_url: '' }).stream_url, null, 'removed in Taso: removed here');
+  assert.equal(of({ ...game, stream: 'https://tv.example/e' }).stream_url, 'https://tv.example/e');
 });

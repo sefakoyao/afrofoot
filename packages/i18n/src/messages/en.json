@@ -1528,7 +1528,9 @@
     "jr_cheer": "Let’s cheer!",
     "news_more": "More news",
     "md_part": "Part {n}",
-    "md_onYoutube": "On YouTube"
+    "md_onYoutube": "On YouTube",
+    "md_watchStream": "Watch the stream",
+    "md_tasoNote": "Opens <s>{site}</s>. Link from Palloliitto’s results service."
   },
   "admin": {
     "navOverview": "Overview",
@@ -3344,7 +3346,10 @@
     "recShow": "Show again",
     "r_recordingSaved": "Recording saved. The game's page on the website shows it within a minute.",
     "r_recordingHidden": "Recording hidden from the website.",
-    "r_recordingShown": "Recording shown on the website again."
+    "r_recordingShown": "Recording shown on the website again.",
+    "tasoLink": "Stream link from Palloliitto (Taso):",
+    "r_tasoHidden": "Stream link hidden from the website.",
+    "r_tasoShown": "Stream link shown on the website again."
   },
   "signin": {
     "title": "Sign-in help",
