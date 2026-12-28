@@ -924,7 +924,10 @@
         "site.es_phone",
         "site.ph_hint",
         "site.es_note",
-        "site.rc_unavailable",
+        "site.rc_title",
+        "site.rc_ask",
+        "site.rc_new",
+        "site.rc_lead",
         "site.es_send"
       ]
     }
@@ -936,18 +939,21 @@
       "keys": [
         "site.md_back",
         "site.md_ht",
+        "site.res_win",
+        "site.md_goal",
         "site.md_watchTitle",
         "site.md_liveVeo",
         "site.md_watchOnVeo",
-        "site.cal_newTab"
+        "site.cal_newTab",
+        "site.md_details",
+        "site.md_timeline",
+        "site.md_facts"
       ]
     },
     {
       "path": "/results/…",
       "title": "site.md_timeline",
       "keys": [
-        "site.md_timeline",
-        "site.md_goal",
         "site.md_yellow",
         "site.md_red"
       ]
@@ -956,7 +962,6 @@
       "path": "/results/…",
       "title": "site.md_facts",
       "keys": [
-        "site.md_facts",
         "site.md_kickoff",
         "site.md_venue",
         "site.md_map",

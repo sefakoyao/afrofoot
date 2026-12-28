@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { LOCALE_LABELS, type Locale } from '@afrofoot/i18n';
-import { Crest } from '@/components/Crest';
+import { BallIcon, MatchBanner, type Scorer } from '@/components/MatchBanner';
 import { Section } from '@/components/Page';
 import { Link } from '@/i18n/routing';
 import { pageMeta } from '@/lib/seo';
@@ -17,14 +18,15 @@ type Game = {
   ht_home: number | null; ht_away: number | null; attendance: number | null; home_logo: string | null; away_logo: string | null; has_details: boolean;
 };
 type Ev = { seq: number; kind: 'goal' | 'yellow' | 'red'; minute: number | null; side: 'home' | 'away'; is_club: boolean; player_name: string | null; score_home: number | null; score_away: number | null };
+type Starter = { player_name: string; shirt_number: number | null; goalkeeper: boolean; goals: number; yellow: number; red: number };
 
 const ID = /^\d{1,12}$/;
 
 /** One game from the Palloliitto results service (views public_league_fixtures and public_league_match_events, migration 0047). */
-async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: string | null; channel: string | null; videos: string[]; taso: string | null } | null> {
+async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: string | null; channel: string | null; videos: string[]; taso: string | null; starters: Starter[] } | null> {
   const db = getPublicClient();
   if (!db || !ID.test(id)) return null;
-  const [{ data: g }, { data: ev }, { data: st }, { data: lv }, { data: rec }, { data: ts }] = await Promise.all([
+  const [{ data: g }, { data: ev }, { data: st }, { data: lv }, { data: rec }, { data: ts }, { data: lu }] = await Promise.all([
     db.from('public_league_fixtures').select('external_id, competition, category, kind, season, kickoff_at, home_name, away_name, home_goals, away_goals, venue, status, home_is_club, away_is_club, ht_home, ht_away, attendance, home_logo, away_logo, has_details').eq('external_id', id).maybeSingle(),
     db.from('public_league_match_events').select('seq, kind, minute, side, is_club, player_name, score_home, score_away').eq('match_external_id', id).order('seq'),
     // the club's Veo stream of this game (migration 0104); none before that migration
@@ -35,6 +37,8 @@ async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: 
     db.from('public_match_recordings').select('youtube_id').eq('match_external_id', id).order('created_at').limit(6).then((r) => (r.error ? { data: null } : r)),
     // a stream link a team added in Palloliitto's Taso (migration 0150)
     db.from('public_match_taso_streams').select('url').eq('match_external_id', id).maybeSingle().then((r) => (r.error ? { data: null } : r)),
+    // the club's own starting line-up, without players hidden from the website (migration 0152)
+    db.from('public_match_starters').select('player_name, shirt_number, goalkeeper, goals, yellow, red').eq('match_external_id', id).then((r) => (r.error ? { data: null } : r)),
   ]);
   const ch = (lv?.value as { youtube_channel?: unknown } | null)?.youtube_channel;
   const channel = typeof ch === 'string' && /^UC[\w-]{22}$/.test(ch) ? ch : null;
@@ -45,7 +49,8 @@ async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: 
   const own = !!link && ((!!channel && link.includes(channel)) || (label.startsWith('@') && link.toLowerCase().includes(`/${label}`)));
   const taso = own ? null : link;
   const videos = ((rec ?? []) as { youtube_id: string }[]).map((r) => r.youtube_id).filter((v) => /^[\w-]{11}$/.test(v));
-  return g ? { game: g as Game, events: (ev ?? []) as Ev[], stream, channel, videos, taso } : null;
+  const starters = ((lu ?? []) as Starter[]).sort((a, b) => Number(b.goalkeeper) - Number(a.goalkeeper) || (a.shirt_number ?? 999) - (b.shirt_number ?? 999) || a.player_name.localeCompare(b.player_name));
+  return g ? { game: g as Game, events: (ev ?? []) as Ev[], stream, channel, videos, taso, starters } : null;
 }
 
 const scoreOf = (g: Game) => (g.home_goals !== null && g.away_goals !== null ? `${g.home_goals} – ${g.away_goals}` : null);
@@ -59,18 +64,32 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMeta({ locale, path: `/results/${id}`, title, description: t('md_desc', { competition: x.game.category ?? x.game.competition, home: x.game.home_name, away: x.game.away_name }) });
 }
 
-/** Football, yellow card, red card: the timeline markers. */
+/** Football, yellow card, red card: the markers of the match events and the line-up. */
 function Mark({ kind, label }: { kind: Ev['kind']; label: string }) {
-  if (kind === 'goal') return <span title={label} className="grid size-7 shrink-0 place-items-center text-xl leading-none" aria-hidden="false"><span aria-hidden="true">⚽</span><span className="sr-only">{label}</span></span>;
-  return <span title={label} className={`inline-block h-6 w-[18px] shrink-0 rounded-[3px] ${kind === 'yellow' ? 'bg-gold' : 'bg-danger'} shadow-sm`}><span className="sr-only">{label}</span></span>;
+  if (kind === 'goal') return <span title={label} className="inline-flex shrink-0"><BallIcon className="size-6" /><span className="sr-only">{label}</span></span>;
+  return <span title={label} className={`inline-block h-[21px] w-[15px] shrink-0 rounded-[3px] ring-1 ring-black/15 ${kind === 'yellow' ? 'bg-gold' : 'bg-danger'}`}><span className="sr-only">{label}</span></span>;
 }
+
+/** The scorers of one team for the banner: last name and all their minutes on one row. */
+function scorersOf(events: Ev[], side: Ev['side'], hidden: string): Scorer[] {
+  const out = new Map<string, Scorer>();
+  for (const e of events.filter((x) => x.kind === 'goal' && x.side === side)) {
+    const key = e.player_name ?? '';
+    const row = out.get(key) ?? { name: e.player_name ? e.player_name.trim().split(/\s+/).at(-1)! : e.is_club ? hidden : '–', minutes: [] };
+    row.minutes.push(e.minute);
+    out.set(key, row);
+  }
+  return [...out.values()];
+}
+
+const HalfTime = ({ children }: { children: ReactNode }) => <p className="my-1.5 text-center"><span className="inline-block rounded-full bg-fg px-4 py-1 font-display text-sm font-bold text-white">{children}</span></p>;
 
 export default async function GamePage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   const x = await getGame(id);
   if (!x) notFound();
-  const { game: g, events, channel } = x;
+  const { game: g, events, channel, starters } = x;
   // the stream: this game's own Veo link, or else the club's YouTube channel (Veo Live streams there) for a club game in
   // the week before it and two days after; LIVE from 30 minutes before kick-off until 2½ hours after, "from kick-off"
   // before that, the recording after it. Once a recording of the game is saved (0149) it stays, in place of the channel link
@@ -93,6 +112,21 @@ export default async function GamePage({ params }: { params: Promise<{ locale: s
   const score = scoreOf(g);
   const name = (e: Ev) => e.player_name ?? (e.is_club ? t('md_clubPlayer') : '–');
   const markLabel = (k: Ev['kind']) => t(k === 'goal' ? 'md_goal' : k === 'yellow' ? 'md_yellow' : 'md_red');
+  const over = score !== null && ['played', 'forfeited'].includes(g.status);
+  const oneClub = g.home_is_club !== g.away_is_club;
+  const diff = ((g.home_goals ?? 0) - (g.away_goals ?? 0)) * (g.home_is_club ? 1 : -1);
+  const result = over && oneClub ? (diff > 0 ? 'win' : diff < 0 ? 'loss' : 'draw') : null;
+  const onNow = !over && (phase === 'live' || tasoPhase === 'live') && now >= ko;
+  const fmt = (o: Intl.DateTimeFormatOptions) => (g.kickoff_at ? new Intl.DateTimeFormat(intl, { ...o, timeZone: 'Europe/Helsinki' }).format(new Date(g.kickoff_at)) : null);
+  const time = fmt({ hour: '2-digit', minute: '2-digit' });
+  const day = fmt({ weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' });
+  const ht = g.ht_home !== null && g.ht_away !== null ? <span dir="auto" data-game-ht>{t.rich('md_ht', { score: `${g.ht_home}–${g.ht_away}`, s: (c) => <bdi dir="ltr">{c}</bdi> })}</span> : null;
+  const team = (k: 'home' | 'away') => ({ name: g[`${k}_name`], logo: g[`${k}_logo`], club: oneClub && g[`${k}_is_club`], scorers: scorersOf(events, k, t('md_clubPlayer')) });
+  // half-time stands before the first event of the second half
+  const second = events.findIndex((e) => e.minute === null || e.minute > 45);
+  const htAt = !ht || !events.length ? -1 : second < 0 ? events.length : second;
+  // a few names missing (hidden players) is fine, a line-up with half the team is not
+  const lineup = starters.length >= 7 ? starters : [];
   const maps = g.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.venue)}` : null;
 
   return (
@@ -100,28 +134,10 @@ export default async function GamePage({ params }: { params: Promise<{ locale: s
       <Section>
         <Link href="/#standings" className="text-sm font-semibold text-pitch underline underline-offset-2">← {t('md_back')}</Link>
 
-        {/* scoreboard: black, with the logo band; always home on the left, like the score */}
-        <div className="relative mt-4 overflow-hidden rounded-card bg-fg text-white shadow-sm" data-game={g.external_id}>
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-logo-band rtl:-scale-x-100" />
-          <div className="px-5 pb-6 pt-7 sm:px-8">
-            <p className="text-center text-sm text-white/70">{[g.category ?? g.competition, g.season].filter(Boolean).join(' · ')}</p>
-            {when ? <p className="mt-0.5 text-center text-sm font-semibold">{when}</p> : null}
-            <div dir="ltr" className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-6">
-              <div className="grid justify-items-center gap-2 text-center">
-                <Crest src={g.home_logo} name={g.home_name} />
-                <bdi className={`font-display text-base font-extrabold sm:text-xl ${g.home_is_club ? 'text-accent' : ''}`}>{g.home_name}</bdi>
-              </div>
-              <div className="text-center">
-                <p className="font-display text-5xl font-black tabular-nums sm:text-6xl" data-game-score>{score ?? '–'}</p>
-                {g.ht_home !== null && g.ht_away !== null ? <p className="mt-1 text-sm text-white/70" data-game-ht>{t.rich('md_ht', { score: `${g.ht_home}–${g.ht_away}`, s: (c) => <bdi dir="ltr">{c}</bdi> })}</p> : null}
-              </div>
-              <div className="grid justify-items-center gap-2 text-center">
-                <Crest src={g.away_logo} name={g.away_name} />
-                <bdi className={`font-display text-base font-extrabold sm:text-xl ${g.away_is_club ? 'text-accent' : ''}`}>{g.away_name}</bdi>
-              </div>
-            </div>
-          </div>
-        </div>
+        <MatchBanner id={g.external_id} league={[g.category ?? g.competition, g.season].filter(Boolean).join(' · ')} when={over ? [day, time].filter(Boolean).join(' ') || null : day}
+          home={team('home')} away={team('away')} middle={score?.replaceAll(' ', '') ?? time ?? '–'} isScore={score !== null} below={ht ?? (score === null && time ? t('md_kickoff') : null)} goalLabel={t('md_goal')}
+          chip={result ? <span className="inline-block rounded-full bg-gold px-4 py-1 font-display text-sm font-black uppercase tracking-wide text-fg" data-game-result={result}>{t(`res_${result}`)}</span>
+            : onNow ? <span className="inline-flex items-center gap-2 rounded-full bg-danger px-4 py-1 font-display text-sm font-black tracking-wider text-white" data-game-live><span aria-hidden className="size-2.5 animate-pulse rounded-full bg-white motion-reduce:animate-none" />{t('md_live')}</span> : null} />
 
         {taso ? (
           <section className="mt-5 overflow-hidden rounded-card border border-line bg-raised" aria-labelledby="live-h" data-stream={tasoPhase} data-stream-source="taso">
@@ -174,26 +190,58 @@ export default async function GamePage({ params }: { params: Promise<{ locale: s
           </section>
         ) : null}
 
-        <div className="mt-5 grid gap-5 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <section className="rounded-card border border-line bg-raised p-5" aria-labelledby="tl-h" data-timeline>
+        <nav aria-label={t('md_details')} className="mt-5 flex flex-wrap gap-2" data-game-nav>
+          {([['tl', 'md_timeline'], ...(lineup.length ? [['lu', 'lineup']] : []), ['facts', 'md_facts']] as [string, 'md_timeline' | 'lineup' | 'md_facts'][]).map(([id_, k]) => (
+            <a key={id_} href={`#${id_}`} className="inline-flex min-h-11 items-center rounded-full border border-line bg-raised px-4 font-display text-sm font-bold hover:border-accent sm:px-5 sm:text-base">{t(k)}</a>
+          ))}
+        </nav>
+
+        <div className="mt-4 grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_330px]">
+          <div className="grid min-w-0 gap-5">
+          <section id="tl" className="scroll-mt-28 rounded-card border border-line bg-raised p-4 sm:p-6" aria-labelledby="tl-h" data-timeline>
             <h2 id="tl-h" className="font-display text-xl font-extrabold">{t('md_timeline')}</h2>
             {events.length ? (
-              <ol dir="ltr" className="mt-3 grid gap-2">
-                {events.map((e) => (
-                  <li key={e.seq} data-event={e.kind} data-side={e.side}
-                    className={`flex items-center gap-3 rounded-control px-3 py-2 ${e.is_club ? 'bg-accent/10' : 'bg-surface'} ${e.side === 'away' ? 'flex-row-reverse text-right' : ''}`}>
-                    <span className="w-10 shrink-0 text-center font-display font-black tabular-nums text-muted">{e.minute !== null ? `${e.minute}'` : ''}</span>
-                    <Mark kind={e.kind} label={markLabel(e.kind)} />
-                    <bdi className="min-w-0 flex-1 truncate font-semibold">{name(e)}</bdi>
-                    {e.kind === 'goal' && e.score_home !== null && e.score_away !== null
-                      ? <span className="shrink-0 rounded-full bg-fg px-2.5 py-0.5 font-display text-sm font-black tabular-nums text-white">{e.score_home}–{e.score_away}</span> : null}
-                  </li>
-                ))}
+              // home on the left, away on the right, the minutes down the middle
+              <ol dir="ltr" className="mt-3 grid gap-1">
+                {events.map((e, i) => {
+                  const pill = e.kind === 'goal' && e.score_home !== null && e.score_away !== null
+                    ? <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 font-display text-sm font-black tabular-nums ${e.is_club ? 'bg-accent text-on-accent' : 'bg-line text-fg'}`}>{e.score_home}–{e.score_away}</span> : null;
+                  return (
+                    <li key={e.seq} data-event={e.kind} data-side={e.side}>
+                      {i === htAt ? <HalfTime>{ht}</HalfTime> : null}
+                      <div className="grid min-h-12 grid-cols-[minmax(0,1fr)_3.25rem_minmax(0,1fr)] items-center">
+                        <span className="col-start-2 row-start-1 text-center font-display font-black tabular-nums text-muted">{e.minute !== null ? `${e.minute}'` : ''}{pill ? <span className="block sm:hidden">{pill}</span> : null}</span>
+                        <span className={`row-start-1 flex min-w-0 items-center gap-2 sm:gap-3 ${e.side === 'home' ? 'col-start-1 flex-row-reverse text-right' : 'col-start-3'}`}>
+                          <Mark kind={e.kind} label={markLabel(e.kind)} />
+                          <bdi className={`min-w-0 break-words text-sm sm:text-base ${e.kind === 'goal' ? 'font-extrabold' : ''}`}>{name(e)}</bdi>
+                          {pill ? <span className="hidden sm:block">{pill}</span> : null}
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
+                {htAt === events.length ? <li><HalfTime>{ht}</HalfTime></li> : null}
               </ol>
             ) : <p className="mt-2 text-muted" data-no-details>{g.has_details ? t('md_noEvents') : t('md_noDetails')}</p>}
           </section>
 
-          <section className="rounded-card border border-line bg-raised p-5" aria-labelledby="facts-h">
+          {lineup.length ? (
+            <section id="lu" className="scroll-mt-28 rounded-card border border-line bg-raised p-4 sm:p-6" aria-labelledby="lu-h" data-starters={lineup.length}>
+              <h2 id="lu-h" className="font-display text-xl font-extrabold">{t('starters')}</h2>
+              <ul className="mt-3 gap-x-8 sm:columns-2">
+                {lineup.map((p, i) => (
+                  <li key={i} className="flex min-h-[52px] break-inside-avoid items-center gap-3 border-b border-line py-2">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-fg font-display font-black tabular-nums text-white">{p.shirt_number ?? '–'}</span>
+                    <span className="min-w-0 flex-1 break-words font-bold"><bdi>{p.player_name}</bdi>{p.goalkeeper ? <span className="font-normal text-muted"> · {t('position_gk').toLocaleLowerCase(intl)}</span> : null}</span>
+                    {(['goal', 'yellow', 'red'] as const).flatMap((k) => Array.from({ length: Math.min(k === 'goal' ? p.goals : p[k], 9) }, (_, n) => <Mark key={k + n} kind={k} label={markLabel(k)} />))}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          </div>
+
+          <section id="facts" className="scroll-mt-28 rounded-card border border-line bg-raised p-4 sm:p-6" aria-labelledby="facts-h">
             <h2 id="facts-h" className="font-display text-xl font-extrabold">{t('md_facts')}</h2>
             <dl className="mt-3 grid gap-3">
               {when ? <div><dt className="text-sm text-muted">{t('md_kickoff')}</dt><dd className="font-semibold">{when}</dd></div> : null}

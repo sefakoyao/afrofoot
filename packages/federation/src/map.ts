@@ -223,11 +223,13 @@ export interface MatchEventRow {
   match_external_id: string; seq: number; kind: MatchEventKind; minute: number | null; team_external_id: string;
   player_external_id: string | null; player_name: string | null; score_home: number | null; score_away: number | null;
 }
-/** One player of one team in one game: whether they started and whether they played in goal. */
-export interface LineupRow { match_external_id: string; player_external_id: string; team_external_id: string; started: boolean; goalkeeper: boolean }
+/** One player of one team in one game: whether they started, whether they played in goal, and their number in that game. */
+export interface LineupRow { match_external_id: string; player_external_id: string; team_external_id: string; started: boolean; goalkeeper: boolean; shirt_number: number | null }
 export interface MatchDetails { external_id: string; ht_home: number | null; ht_away: number | null; attendance: number | null; events: MatchEventRow[]; lineups: LineupRow[] }
 
 const yes = (v: unknown): boolean => /^(1|true|yes|y|k|kyll[aä])$/i.test(str(v));
+/** A shirt number 0 to 999, else null. */
+const shirtOf = (v: unknown): number | null => { const n = intOrNull(v); return n !== null && n >= 0 && n <= 999 ? n : null; };
 /**
  * A game's line-ups (getMatch → lineups): one row per player with an id, all teams (the sync keeps the club's only).
  * Started: the service's start flag ("start", or "starting"/"in_start" in other answers). In goal: a goalkeeper position
@@ -240,6 +242,7 @@ export function mapLineups(matchId: string, list: unknown): LineupRow[] {
       match_external_id: matchId, player_external_id: str(l.player_id), team_external_id: str(l.team_id),
       started: yes(l.start) || yes(l.starting) || yes(l.in_start) || yes(l.starter),
       goalkeeper: positionOf(l) === 'goalkeeper' || yes(l.goalkeeper) || yes(l.gk),
+      shirt_number: shirtOf(l.shirt_number),
     }));
   return [...new Map(rows.map((r) => [r.player_external_id, r])).values()];
 }

@@ -110,3 +110,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F38_cancel_invoice.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F39_match_recordings.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F40_taso_streams.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F41_live_captions.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F42_match_starters.sql

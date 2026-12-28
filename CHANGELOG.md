@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – New match page (branch claude/match-page-design, release 0.167.0, migration 0152)
+- A game's page on the website starts with both teams face to face, like the LIVE posts: the club's side green, full crests (no longer cropped), the score, the scorers with minutes, and win, draw or loss. Before the game the kick-off time stands in place of the score; during it a LIVE sign.
+- Match events: minutes down the middle, home left, away right, half-time marked, the score after each goal. The drawn football instead of the emoji.
+- The club's starting line-up with the numbers worn in that game, goals and cards. Players hidden from the website are left out; the other team's line-up is not stored.
+- Buttons jump to the events, the line-up and the game's facts.
+
 ## Unreleased – New LIVE picture and afrofoot.club/live (branch claude/live-post-design, release 0.166.0, migration 0151)
 - The automatic "We're LIVE" post has a new picture: both crests face to face (the club's side green), league or cup beside Palloliitto's logo, venue, main sponsor and the short address. A team without a crest in Palloliitto gets its initials. Also tall, for stories: Admin → Website → Social media.
 - `www.afrofoot.club/live` opens the game that is on, else the next one or the latest recording.

@@ -1057,7 +1057,10 @@
         "site.es_phone",
         "site.ph_hint",
         "site.es_note",
-        "site.rc_unavailable",
+        "site.rc_title",
+        "site.rc_ask",
+        "site.rc_new",
+        "site.rc_lead",
         "site.es_send",
         "site.es_ok",
         "site.es_full",
@@ -1073,9 +1076,13 @@
       "keys": [
         "site.md_back",
         "site.md_ht",
+        "site.res_win",
         "site.md_live",
         "site.md_liveTitle",
         "site.md_liveSoon",
+        "site.live",
+        "site.md_clubPlayer",
+        "site.md_goal",
         "site.md_watchTitle",
         "site.md_watchStream",
         "site.md_liveVeo",
@@ -1088,19 +1095,20 @@
         "site.md_tasoNote",
         "site.md_onYoutube",
         "site.md_part",
-        "site.md_liveYoutube"
+        "site.md_liveYoutube",
+        "site.md_details",
+        "site.md_timeline",
+        "site.lineup",
+        "site.md_facts",
+        "site.md_noEvents",
+        "site.md_noDetails",
+        "site.starters"
       ]
     },
     {
       "path": "/results/…",
       "title": "site.md_timeline",
       "keys": [
-        "site.md_timeline",
-        "site.md_noEvents",
-        "site.md_noDetails",
-        "site.live",
-        "site.md_clubPlayer",
-        "site.md_goal",
         "site.md_yellow",
         "site.md_red"
       ]
@@ -1109,7 +1117,6 @@
       "path": "/results/…",
       "title": "site.md_facts",
       "keys": [
-        "site.md_facts",
         "site.md_kickoff",
         "site.md_venue",
         "site.md_map",
@@ -1500,10 +1507,6 @@
         "site.dp_month",
         "site.dp_year",
         "site.dp_close",
-        "site.rc_title",
-        "site.rc_ask",
-        "site.rc_new",
-        "site.rc_lead",
         "site.rc_wrong",
         "site.rc_missing",
         "site.rc_expired",
