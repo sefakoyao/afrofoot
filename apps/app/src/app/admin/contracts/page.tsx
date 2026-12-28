@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const input = 'min-h-11 w-full rounded-control border border-line bg-raised px-3';
-type Row = { id: string; title: string; status: ContractStatus; starts_on: string; ends_on: string; years: number; player_id: string; is_minor?: boolean; sent_at: string | null; player_signed_at: string | null; club_signed_at: string | null; players: { first_name: string; last_name: string } };
+type Row = { id: string; title: string; status: ContractStatus; starts_on: string; ends_on: string; years: number; player_id: string; is_minor?: boolean; sent_at: string | null; player_signed_at: string | null; club_signed_at: string | null; declined_at: string | null; cancelled_at: string | null; terminated_on: string | null; players: { first_name: string; last_name: string } };
 
 /** Admin → Contracts: list with status filter, new contract (1, 2 or 3 years) from the template, and the template itself. */
 export default async function ContractsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -30,7 +30,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: Pr
   const player = typeof sp.player === 'string' && /^[0-9a-f-]{36}$/.test(sp.player) ? sp.player : '';
   // 0068's under-18 column only where installed (readContracts reads again without it on an older database)
   const listQuery = (extra: string) => {
-    let q = supabase!.from('player_contracts').select(`id, title, status, starts_on, ends_on, years, player_id, sent_at, player_signed_at, club_signed_at${extra ? ', is_minor' : ''}, players!inner(first_name, last_name)`).order('created_at', { ascending: false }).limit(200);
+    let q = supabase!.from('player_contracts').select(`id, title, status, starts_on, ends_on, years, player_id, sent_at, player_signed_at, club_signed_at, declined_at, cancelled_at, terminated_on${extra ? ', is_minor' : ''}, players!inner(first_name, last_name)`).order('created_at', { ascending: false }).limit(200);
     if (status) q = q.eq('status', status);
     if (player) q = q.eq('player_id', player);
     return q;
@@ -85,7 +85,11 @@ export default async function ContractsPage({ searchParams }: { searchParams: Pr
           <ul className="mt-3 divide-y divide-line" data-contract-list>
             {list.map((c) => {
               const st = shownStatus(c, today);
-              const when = c.club_signed_at ? t('rowSignedBoth', { date: fmt.date.format(new Date(c.club_signed_at)) })
+              // how it ended comes first: a declined or cancelled contract waits for nobody
+              const ended = c.status === 'declined' && c.declined_at ? t('declinedAt', { date: fmt.date.format(new Date(c.declined_at)) })
+                : c.status === 'cancelled' && c.cancelled_at ? t('rowCancelled', { date: fmt.date.format(new Date(c.cancelled_at)) })
+                : c.status === 'terminated' && c.terminated_on ? t('terminatedInfo', { date: fmt.date.format(new Date(`${c.terminated_on}T12:00:00Z`)) }) : null;
+              const when = ended ? ended : c.club_signed_at ? t('rowSignedBoth', { date: fmt.date.format(new Date(c.club_signed_at)) })
                 : c.player_signed_at ? t('rowSignedPlayer', { date: fmt.date.format(new Date(c.player_signed_at)) })
                 : c.sent_at ? t('rowSent', { date: fmt.date.format(new Date(c.sent_at)) }) : t('rowDraft');
               return (

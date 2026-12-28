@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { requireArea } from '@/lib/auth';
 import { buildContract } from '@/lib/auto-contracts';
-import { defaultEnd, hasBlanks, maxEnd } from '@/lib/contracts';
+import { LIVE_STATUSES, defaultEnd, hasBlanks, maxEnd } from '@/lib/contracts';
 import { isMinorOn } from '@/lib/paperwork';
 import { getSupabase } from '@/lib/supabase/server';
 import { helsinkiToday } from '@/lib/time';
@@ -82,7 +82,7 @@ export async function saveContract(fd: FormData): Promise<void> {
 }
 
 const opSchema = z.object({
-  id: uuid, op: z.enum(['send', 'countersign', 'cancel', 'delete', 'terminate', 'refill']),
+  id: uuid, op: z.enum(['send', 'countersign', 'cancel', 'delete', 'terminate', 'refill', 'again']),
   terminated_on: z.union([z.literal(''), isoDate]), reason: z.string().trim().max(500, 'r_reason'),
 });
 
@@ -92,7 +92,7 @@ export async function contractStep(fd: FormData): Promise<void> {
   if (!parsed.success) go('/admin/contracts', 'r_invalid');
   const { id, op, terminated_on, reason } = parsed.data;
   const back = `/admin/contracts/${id}`;
-  const { data: c } = await supabase.from('player_contracts').select('status, body, starts_on, ends_on, years, player_id, team_season_id').eq('id', id).maybeSingle();
+  const { data: c } = await supabase.from('player_contracts').select('status, title, body, starts_on, ends_on, years, player_id, team_season_id').eq('id', id).maybeSingle();
   if (!c) go('/admin/contracts', 'r_gone');
   // 0037: a draft made before the team's objectives or the fee lines were written picks them up again from the template
   if (op === 'refill') {
@@ -103,6 +103,17 @@ export async function contractStep(fd: FormData): Promise<void> {
     if (error) go(back, errKey(error));
     refresh();
     go(back, hasBlanks(row.body) ? 'r_refilledBlanks' : 'r_refilled');
+  }
+  // declined by mistake, or cancelled: the same text and dates as a new contract, sent at once. The old one stays as a record.
+  if (op === 'again') {
+    if ((c.status !== 'declined' && c.status !== 'cancelled') || c.ends_on < helsinkiToday()) go(back, 'r_gone');
+    const { data: there } = await supabase.from('player_contracts').select('id').eq('player_id', c.player_id).in('status', [...LIVE_STATUSES, 'draft']).lte('starts_on', c.ends_on).gte('ends_on', c.starts_on).limit(1);
+    if (there?.length) go(back, 'r_overlap');
+    const { data: made, error } = await supabase.from('player_contracts').insert({ player_id: c.player_id, team_season_id: c.team_season_id, title: c.title, years: c.years, starts_on: c.starts_on, ends_on: c.ends_on, body: c.body }).select('id').single();
+    if (error || !made) go(back, error ? errKey(error) : 'r_error');
+    const { error: sendError } = await supabase.from('player_contracts').update({ status: 'sent' }).eq('id', made.id).eq('status', 'draft');
+    refresh();
+    go(`/admin/contracts/${made.id}`, sendError ? errKey(sendError) : 'r_sent');
   }
   if (op === 'send' && hasBlanks(c.body)) go(back, 'r_blanks');
   if (op === 'terminate' && (!terminated_on || terminated_on < c.starts_on)) go(back, 'r_dates');

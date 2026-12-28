@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Contracts: send again, and an email to the player (branch claude/contract-send-again, release 0.162.0, migration 0147)
+- Declined and cancelled contracts have a "Send again" button: a new contract with the same text and dates, sent at once. The old one stays as a record.
+- The player gets an email in their language when a contract waits for their signature (also for automatic contracts).
+- A draft, declined or cancelled contract shows when the player already has another contract for the same dates, with a link and what to do.
+- The list says "Declined on", "Cancelled on" or "Terminated" instead of "waiting for the player".
+
 ## Unreleased – Choose the number of players in a drill (branch claude/training-drill-players, release 0.161.0, migration 0146)
 - Drills: how many play for our team and how many against, chosen separately (up to two more a side than the original, fewer where the exercise still works). The moving picture, the number of groups, who takes turns and the size of a marked area follow. Saved with the plan and with a download.
 - On a saved plan and in Downloads the number can be changed on the spot, without changing the saved plan.
