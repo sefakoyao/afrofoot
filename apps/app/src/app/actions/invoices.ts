@@ -184,6 +184,26 @@ export async function recordPartPayment(fd: FormData): Promise<void> {
   done(fd, (data as { paid?: boolean } | null)?.paid ? 'r_markedPaid' : 'r_partRecorded');
 }
 
+/** Cancels an invoice with a reason (a paid one only when confirmed that the money never came); optionally the player gets no more automatic invoices (public.cancel_invoice, 0148). */
+export async function cancelInvoice(fd: FormData): Promise<void> {
+  const p = z.object({ payment_id: uuid, reason: z.string().trim().min(3, 'r_cancelReason').max(200, 'r_cancelReason') }).safeParse({ payment_id: fd.get('payment_id'), reason: String(fd.get('reason') ?? '') });
+  if (!p.success) back(fd, p.error.issues[0]?.message === 'r_cancelReason' ? 'r_cancelReason' : 'r_invalid');
+  const { supabase } = await admin(fd);
+  const { data, error } = await supabase.rpc('cancel_invoice', { p_payment: p.data.payment_id, p_reason: p.data.reason, p_stop: fd.get('stop') === 'on', p_never_paid: fd.get('never_paid') === 'on' });
+  if (error) { if (error.code === '23514') back(fd, /MobilePay/.test(error.message) ? 'r_cancelMobilePay' : 'r_cancelPaid'); fail(fd, 'cancel invoice', error); }
+  done(fd, Number(data) > 0 ? 'r_cancelledStopped' : 'r_cancelled');
+}
+
+/** A cancelled invoice is owed again, with the same number and due date. */
+export async function reopenInvoice(fd: FormData): Promise<void> {
+  const id = uuid.safeParse(fd.get('payment_id'));
+  if (!id.success) back(fd, 'r_invalid');
+  const { supabase } = await admin(fd);
+  const { error } = await supabase.rpc('reopen_invoice', { p_payment: id.data });
+  if (error) fail(fd, 'reopen invoice', error);
+  done(fd, 'r_reopened');
+}
+
 /** Deletes a payment recorded by mistake; a paid invoice opens again. */
 export async function deleteReceipt(fd: FormData): Promise<void> {
   const id = uuid.safeParse(fd.get('receipt_id'));

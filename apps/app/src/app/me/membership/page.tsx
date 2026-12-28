@@ -24,7 +24,7 @@ type Summary = {
 };
 type Payment = { id: string; amount_cents: number; currency: string; due_on: string | null; paid_at: string | null; reference: string | null; invoice_number: string | null; checkout_url: string | null; display_status: string; title?: string | null; season_name?: string | null; paid_cents?: number; due_cents?: number };
 
-const BADGE: Record<string, string> = { paid: 'bg-accent/20 text-pitch', overdue: 'bg-danger/15 text-danger', pending: 'bg-line text-fg', failed: 'bg-danger/15 text-danger', refunded: 'bg-line text-muted' };
+const BADGE: Record<string, string> = { paid: 'bg-accent/20 text-pitch', overdue: 'bg-danger/15 text-danger', pending: 'bg-line text-fg', failed: 'bg-danger/15 text-danger', refunded: 'bg-line text-muted', cancelled: 'bg-line text-muted' };
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`); // a date without time, shown in Helsinki time
 
 /**
@@ -60,7 +60,7 @@ export default async function MembershipTab({ searchParams }: { searchParams: Pr
   const period = (id: string) => { const x = span.get(id); if (!x) return null; const a = monthYear.format(day(x.from)), b = monthYear.format(day(x.to)); return a === b ? a : `${a} – ${b}`; };
   const payments = (paymentRows as Payment[] | null) ?? [];
   // 0056: what is still due on a payment (part payments deducted), and the payments received on own invoices
-  const left = (p: Payment) => (p.display_status === 'paid' ? 0 : p.due_cents ?? p.amount_cents);
+  const left = (p: Payment) => (p.display_status === 'paid' || p.display_status === 'cancelled' ? 0 : p.due_cents ?? p.amount_cents);
   const { data: receiptRows } = supabase && invoices.length
     ? await supabase.from('payment_receipts').select('id, payment_id, amount_cents, paid_on').in('payment_id', invoices.map((p) => p.id)).order('paid_on') : { data: [] };
   const receipts = new Map<string, { id: string; amount_cents: number; paid_on: string }[]>();
@@ -163,7 +163,7 @@ export default async function MembershipTab({ searchParams }: { searchParams: Pr
         {invoices.length === 0 ? <p className="mt-2 text-muted">{t('noInvoices')}</p> : (
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {invoices.map((p) => {
-              const st = p.display_status === 'overdue' ? 'overdue' : p.display_status === 'paid' ? 'paid' : 'open';
+              const st = p.display_status === 'overdue' ? 'overdue' : p.display_status === 'paid' ? 'paid' : p.display_status === 'cancelled' ? 'cancelled' : 'open';
               const per = period(p.id);
               return (
                 <li key={p.id} data-my-invoice={p.invoice_number} className={`grid gap-2 rounded-card border-2 p-4 ${st === 'overdue' ? 'border-danger/40 bg-danger/5' : st === 'paid' ? 'border-line' : 'border-accent/50'}`}>
@@ -172,7 +172,7 @@ export default async function MembershipTab({ searchParams }: { searchParams: Pr
                       <p className="text-sm text-muted">{t('invoiceNo')} <span dir="ltr" className="font-semibold text-fg">{p.invoice_number}</span></p>
                       {p.title ? <p className="font-semibold" data-invoice-title><bdi>{p.title}</bdi>{p.season_name ? <span className="font-normal text-muted"> · {p.season_name}</span> : null}</p> : per ? <p className="font-semibold">{per}</p> : null}
                     </div>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${BADGE[st === 'open' ? 'pending' : st] ?? ''}`}>{st === 'overdue' ? t('st_overdue') : st === 'paid' ? ts('paid') : t('st_open')}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${BADGE[st === 'open' ? 'pending' : st] ?? ''}`}>{st === 'overdue' ? t('st_overdue') : st === 'paid' || st === 'cancelled' ? ts(st) : t('st_open')}</span>
                   </div>
                   <p className="font-display text-2xl font-black">{eur(p.amount_cents)}</p>
                   {st !== 'paid' && (p.paid_cents ?? 0) > 0 ? (
@@ -221,7 +221,7 @@ export default async function MembershipTab({ searchParams }: { searchParams: Pr
                       <span className="flex flex-wrap justify-end gap-3">
                         {p.invoice_number ? <a href={`/invoices/${p.id}`} target="_blank" rel="noopener" data-invoice={p.invoice_number} className="font-semibold text-pitch underline">{t('invoicePdf')}</a> : null}
                         {p.invoice_number ? <PdfLangLinks href={`/invoices/${p.id}`} /> : null}
-                        {p.checkout_url && p.display_status !== 'paid' && /^https:\/\//.test(p.checkout_url)
+                        {p.checkout_url && !['paid', 'cancelled'].includes(p.display_status) && /^https:\/\//.test(p.checkout_url)
                           ? <a href={p.checkout_url} rel="noopener noreferrer" className="font-semibold text-pitch underline">{t('payNow')}</a> : null}
                       </span>
                     </td>

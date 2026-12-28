@@ -37,7 +37,7 @@ export default async function PastSeasonsPage({ searchParams }: { searchParams: 
 
   const [{ data: invRows }, { data: playerRows }, { data: tsRows }] = await Promise.all([
     supabase.from('payments').select('id, player_id, invoice_number, amount_cents, paid_cents, status, due_on, players!inner(first_name, last_name), payment_lines(line_date)')
-      .eq('season_id', season.id).eq('notes', 'season invoice').neq('status', 'refunded'),
+      .eq('season_id', season.id).eq('notes', 'season invoice').not('status', 'in', '(refunded,cancelled)'),
     supabase.from('players').select('id, first_name, last_name').order('last_name'),
     supabase.from('team_seasons').select('id, team_players(player_id)').eq('season_id', season.id),
   ]);

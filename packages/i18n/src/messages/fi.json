@@ -2410,7 +2410,21 @@
     "mps_expired": "Vanhentunut",
     "mps_cancelled": "Peruttu",
     "mps_failed": "Epäonnistui",
-    "mps_refund_needed": "Palautettava"
+    "mps_refund_needed": "Palautettava",
+    "st_cancelled": "Mitätöity",
+    "cancelInvoice": "Mitätöi lasku",
+    "cancelLead": "Tätä laskua ei enää tarvitse maksaa. Se jää talteen numeroineen, ja voit avata sen uudelleen. Pelaajalle ei lähetetä viestiä.",
+    "cancelReason": "Syy (seuran kirjanpitoon)",
+    "cancelReasonEg": "Testitili",
+    "cancelStop": "Lopeta myös pelaajan automaattinen laskutus",
+    "reopen": "Avaa uudelleen",
+    "r_cancelled": "Lasku mitätöity.",
+    "r_cancelledStopped": "Lasku mitätöity ja pelaajan automaattinen laskutus lopetettu.",
+    "r_reopened": "Lasku on taas avoinna.",
+    "r_cancelReason": "Kirjoita syy (3–200 merkkiä).",
+    "r_cancelPaid": "Laskua ei mitätöity: siihen on kirjattu maksu. Vahvista, ettei rahaa koskaan saatu.",
+    "cancelNeverPaid": "Kirjattua maksua {amount} ei koskaan saatu (virhe tai testi). Poista myös se.",
+    "r_cancelMobilePay": "Lasku on maksettu MobilePaylla, joten sitä ei voi mitätöidä täällä. Palauta raha ensin MobilePayssa."
   },
   "conduct": {
     "title": "Toimintaohjeet",

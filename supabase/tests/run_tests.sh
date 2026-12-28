@@ -106,3 +106,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F34_invite_only.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F35_birthdays.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F36_training_plans.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F37_contract_emails.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F38_cancel_invoice.sql

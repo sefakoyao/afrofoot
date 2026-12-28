@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Cancel an invoice (branch claude/cancel-invoice, release 0.163.0, migration 0148)
+- Admin → Invoices: "Cancel invoice" with a reason, and optionally "Stop automatic invoices" for that player. "Open again" undoes it.
+- A cancelled invoice keeps its number and PDF (marked CANCELLED), can be found with the status filter, and no longer counts as owed or overdue anywhere. If a payment is recorded on it, the admin confirms that the money never arrived and the payment is removed. Not possible for MobilePay payments.
+
 ## Unreleased – Contracts: send again, and an email to the player (branch claude/contract-send-again, release 0.162.0, migration 0147)
 - Declined and cancelled contracts have a "Send again" button: a new contract with the same text and dates, sent at once. The old one stays as a record.
 - The player gets an email in their language when a contract waits for their signature (also for automatic contracts).

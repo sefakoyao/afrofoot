@@ -305,3 +305,6 @@ Release-log entry only (no schema change).
 
 ## 0147 Email when a contract waits for a signature
 - Trigger `tell_contract_sent` on `player_contracts` queues the email kind `contract_sent` (one per contract) when the status becomes `sent`; leaving `sent` drops an email that has not gone out. Nothing from the contract is in the email.
+
+## 0148 Cancel an invoice
+- `payment_status` has the value `cancelled`; `payments.cancelled_at`, `cancel_reason`. `cancel_invoice(payment, reason, stop, never_paid)` and `reopen_invoice(payment)`, admins only. Count what is owed with `status in ('pending','failed')`, never with `status <> 'paid'`.

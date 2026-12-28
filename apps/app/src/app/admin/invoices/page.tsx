@@ -2,7 +2,7 @@ import { PdfLangLinks } from '@/components/PdfLangLinks';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { CURRENCY, LOCALE_LABELS, isLocale } from '@afrofoot/i18n';
-import { addMembership, addPastDue, createBalanceInvoices, createPlan, deleteReceipt, markPaid, recordPartPayment, removePastDue, runInvoicingNow, saveBilling, setAutoRenew, setInvoiceStart, setPlanActive } from '@/app/actions/invoices';
+import { addMembership, addPastDue, cancelInvoice, createBalanceInvoices, createPlan, deleteReceipt, markPaid, recordPartPayment, removePastDue, reopenInvoice, runInvoicingNow, saveBilling, setAutoRenew, setInvoiceStart, setPlanActive } from '@/app/actions/invoices';
 import { ResultBanner } from '@/components/ResultBanner';
 import { MobilePayPanel } from '@/components/admin/MobilePayPanel';
 import { requireArea } from '@/lib/auth';
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const PERIODS = ['month', 'quarter', 'year', 'season', 'one_off'] as const;
 const input = 'min-h-10 w-full rounded-control border border-line bg-raised px-3';
 const btn = 'min-h-10 rounded-full bg-accent px-5 font-bold text-on-accent hover:brightness-110';
-const BADGE: Record<string, string> = { paid: 'bg-accent/20 text-pitch', pending: 'bg-line', failed: 'bg-danger/10 text-danger', refunded: 'bg-line text-muted', overdue: 'bg-danger/10 text-danger' };
+const BADGE: Record<string, string> = { paid: 'bg-accent/20 text-pitch', pending: 'bg-line', failed: 'bg-danger/10 text-danger', refunded: 'bg-line text-muted', cancelled: 'bg-line text-muted', overdue: 'bg-danger/10 text-danger' };
 
 type MembershipRow = { id: string; player_id: string; status: string; auto_renew: boolean; next_due_on: string | null; players: { first_name: string; last_name: string }; membership_plans: { name: string; amount_cents: number; period: string } };
 
@@ -237,7 +237,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                         {pastDue.get(r.id)?.length ? <span className="block text-xs text-muted" data-past-due-total>{t('pastDueIncl', { amount: eur(pastDue.get(r.id)!.reduce((a, l) => a + l.cents, 0)) })}</span> : null}</td>
                       <td className="whitespace-nowrap px-2 py-2">{day(r.dueOn)}</td>
                       <td className="px-2 py-2"><span className={`rounded-full px-2 py-0.5 text-xs font-bold ${BADGE[st === 'open' ? 'pending' : st] ?? ''}`} data-status-badge={st}>{t(`st_${st === 'open' ? 'pending' : st}` as 'st_paid')}</span>
-                        {st !== 'paid' && r.paidCents > 0 ? <span className="mt-1 block w-fit rounded-full bg-accent/15 px-2 py-0.5 text-xs font-bold text-pitch" data-part-badge>{t('st_partial')}</span> : null}</td>
+                        {st !== 'paid' && r.paidCents > 0 ? <span className="mt-1 block w-fit rounded-full bg-accent/15 px-2 py-0.5 text-xs font-bold text-pitch" data-part-badge>{t('st_partial')}</span> : null}
+                        {r.status === 'cancelled' && r.cancelReason ? <span className="mt-1 block max-w-48 text-xs text-muted" data-cancel-reason><bdi>{r.cancelReason}</bdi></span> : null}</td>
                       <td className="px-2 py-2">
                         <div className="flex flex-wrap justify-end gap-2">
                           <a href={`/invoices/${r.id}`} target="_blank" rel="noopener" className="inline-flex min-h-9 items-center rounded-full border border-line px-3 font-semibold hover:border-accent">PDF</a>
@@ -268,6 +269,28 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                           {r.status === 'pending' || r.status === 'failed' ? (
                             <form action={markPaid}><input type="hidden" name="payment_id" value={r.id} /><input type="hidden" name="back" value={back} />
                               <button className="min-h-9 rounded-full bg-accent px-3 font-bold text-on-accent hover:brightness-110" data-mark-paid>{r.paidCents > 0 ? t('markPaidRest', { amount: eur(r.amountCents - r.paidCents) }) : t('markPaid')}</button></form>
+                          ) : null}
+                          {['pending', 'failed', 'paid'].includes(r.status) ? (
+                            <details className="w-full" data-cancel={r.invoiceNumber}>
+                              <summary className="ms-auto flex min-h-9 w-fit cursor-pointer list-none items-center rounded-full border border-danger px-3 font-semibold text-danger hover:bg-danger/10">{t('cancelInvoice')}</summary>
+                              <form action={cancelInvoice} className="ms-auto mt-2 grid w-72 max-w-[80vw] gap-3 rounded-card border border-line bg-raised p-3 text-start shadow-sm" data-cancel-form>
+                                <input type="hidden" name="payment_id" value={r.id} /><input type="hidden" name="back" value={back} />
+                                <p className="text-xs text-muted">{t('cancelLead')}</p>
+                                <label className="grid gap-1 text-xs font-semibold">{t('cancelReason')}
+                                  <input name="reason" required minLength={3} maxLength={200} placeholder={t('cancelReasonEg')} className={input} /></label>
+                                {r.paidCents > 0 || r.status === 'paid' ? (
+                                  <label className="flex items-start gap-2 rounded-control bg-danger/10 p-2 text-xs font-semibold text-danger"><input type="checkbox" name="never_paid" required className="mt-0.5 size-4 shrink-0 accent-accent" />{t('cancelNeverPaid', { amount: eur(r.status === 'paid' ? r.amountCents : r.paidCents) })}</label>
+                                ) : null}
+                                {msRows.some((m) => m.player_id === r.playerId && m.auto_renew) ? (
+                                  <label className="flex items-start gap-2 text-xs font-semibold"><input type="checkbox" name="stop" className="mt-0.5 size-4 accent-accent" />{t('cancelStop')}</label>
+                                ) : null}
+                                <button className="min-h-10 rounded-full border-2 border-danger px-4 font-bold text-danger hover:bg-danger/10" data-cancel-save>{t('cancelInvoice')}</button>
+                              </form>
+                            </details>
+                          ) : null}
+                          {r.status === 'cancelled' ? (
+                            <form action={reopenInvoice}><input type="hidden" name="payment_id" value={r.id} /><input type="hidden" name="back" value={back} />
+                              <button className="min-h-9 rounded-full border border-line px-3 font-semibold hover:border-accent" data-reopen>{t('reopen')}</button></form>
                           ) : null}
                           {r.status === 'pending' || r.status === 'failed' || receipts.get(r.id)?.length ? (
                             <details className="w-full" data-payments={r.invoiceNumber}>

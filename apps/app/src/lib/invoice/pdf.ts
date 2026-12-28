@@ -28,13 +28,13 @@ const INK = rgb(0.08, 0.08, 0.08), GREY = rgb(0.86, 0.86, 0.86), MUTED = rgb(0.3
 export type InvoiceLang = 'en' | 'fi';
 const P = {
   en: { title: 'INVOICE', number: 'Invoice number:', date: 'Invoice date:', terms: 'Payment terms:', days: 'days', due: 'Due date:', interest: 'Late payment interest:', ref: 'Viitenumero (Finland):',
-    paid: 'PAID', desc: 'Description', dateCol: 'Date', qty: 'Qty', unit: 'Unit', price: 'Unit price', vat: 'VAT %', total: 'Total', net: 'Total excl. VAT', vatRow: 'VAT',
+    paid: 'PAID', cancelled: 'CANCELLED', desc: 'Description', dateCol: 'Date', qty: 'Qty', unit: 'Unit', price: 'Unit price', vat: 'VAT %', total: 'Total', net: 'Total excl. VAT', vatRow: 'VAT',
     invTotal: 'Invoice total', paidSoFar: 'Paid so far', stillDue: 'Amount still due', due2: 'Total amount due', company: 'Company', address: 'Address', companyNo: 'Company number', tel: 'Tel.', email: 'E-mail',
     acct: "Recipient's\naccount\nnumber", recipient: 'Recipient', payer: "Payer's name\nand address", status: 'Your invoices and payment status:', payHint: ['Pay by bank transfer with the', 'reference number below.'], qrPay: ['Scan with your', 'banking app:', 'all payment details.'], qrStatus: 'Your invoices:',
     sign: 'Signature', refNo: 'Ref. No.', from: 'From account\nno.', dueDate: 'Due Date', totalSlip: 'Total',
     legal: ['The payment will be cleared for the recipient in accordance with the', 'General terms for payment transmission and only on the basis of the', 'account number given by the payer.'] },
   fi: { title: 'LASKU', number: 'Laskun numero:', date: 'Laskun päivämäärä:', terms: 'Maksuehto:', days: 'päivää', due: 'Eräpäivä:', interest: 'Viivästyskorko:', ref: 'Viitenumero:',
-    paid: 'MAKSETTU', desc: 'Kuvaus', dateCol: 'Päivä', qty: 'Määrä', unit: 'Yksikkö', price: 'À-hinta', vat: 'Alv %', total: 'Yhteensä', net: 'Yhteensä (alv 0 %)', vatRow: 'Alv',
+    paid: 'MAKSETTU', cancelled: 'MITÄTÖITY', desc: 'Kuvaus', dateCol: 'Päivä', qty: 'Määrä', unit: 'Yksikkö', price: 'À-hinta', vat: 'Alv %', total: 'Yhteensä', net: 'Yhteensä (alv 0 %)', vatRow: 'Alv',
     invTotal: 'Laskun summa', paidSoFar: 'Maksettu', stillDue: 'Maksettavaa jäljellä', due2: 'Maksettava yhteensä', company: 'Yritys', address: 'Osoite', companyNo: 'Y-tunnus', tel: 'Puh.', email: 'Sähköposti',
     acct: 'Saajan\ntilinumero', recipient: 'Saaja', payer: 'Maksajan\nnimi ja\nosoite', status: 'Laskusi ja maksujen tila:', payHint: ['Maksa pankkisiirrolla alla', 'olevalla viitenumerolla.'], qrPay: ['Skannaa', 'pankkisovelluksella:', 'kaikki maksutiedot.'], qrStatus: 'Laskusi:',
     sign: 'Allekirjoitus', refNo: 'Viitenro', from: 'Tililtä nro', dueDate: 'Eräpäivä', totalSlip: 'Euro',
@@ -78,6 +78,7 @@ export async function renderInvoicePdf(billing: Billing, inv: InvoiceData, lang:
   ];
   rows.forEach(([k, v], i) => { text(k, 331, 82 + i * 16.6, 8.5, bold); text(v, 485, 82 + i * 16.6, 8.5); });
   if (inv.status === 'paid') text(`${t.paid}${inv.paidAt ? ` ${fi(inv.paidAt.slice(0, 10))}` : ''}`, 570, 196, 11, bold, { align: 'right', color: GREEN });
+  if (inv.status === 'cancelled') text(t.cancelled, 570, 196, 11, bold, { align: 'right', color: rgb(0.7, 0.1, 0.1) });
 
   // ---------- lines ----------
   page.drawRectangle({ x: 29, y: H - 250, width: 541, height: 21, color: GREY });
@@ -99,7 +100,7 @@ export async function renderInvoicePdf(billing: Billing, inv: InvoiceData, lang:
   });
   const tTop = 258 + inv.lines.length * step + 14;
   const vatLabel = inv.lines.every((l) => l.vatPercent === inv.lines[0]?.vatPercent) ? (fiNum ? `${t.vatRow} ${num(inv.lines[0]?.vatPercent ?? 0)} %` : `VAT ${(inv.lines[0]?.vatPercent ?? 0).toFixed(2)}%`) : t.vatRow;
-  const dueCents = inv.status === 'paid' ? 0 : inv.amountCents - inv.paidCents;
+  const dueCents = inv.status === 'paid' || inv.status === 'cancelled' ? 0 : inv.amountCents - inv.paidCents;
   const partly = inv.status !== 'paid' && inv.paidCents > 0;
   // left edge of the totals block: measured, so a long label (Finnish) never runs into its amount
   const tx = Math.min(418, 566 - 14 - Math.max(...([[t.net, eur(netCents), 8], [vatLabel, eur(vatCents), 8], [t.invTotal, eur(inv.amountCents), 9], [t.paidSoFar, `− ${eur(inv.paidCents)}`, 9],
