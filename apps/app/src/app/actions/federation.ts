@@ -6,7 +6,7 @@ import { TorneopalClient, syncFromSettings } from '@afrofoot/federation';
 import { isAdminRole } from '@afrofoot/db';
 import { requireArea, requireMember } from '@/lib/auth';
 import { veoAddress } from '@/lib/veo';
-import { channelIdOf, isChannelId, parseChannel } from '@/lib/youtube';
+import { channelIdOf, isChannelId, parseChannel, videoIdOf } from '@/lib/youtube';
 import { getSupabase } from '@/lib/supabase/server';
 import { serviceClient } from '@/lib/supabase/service';
 import { queueLive } from '@/lib/social/publish';
@@ -105,6 +105,16 @@ export async function setMatchStream(fd: FormData): Promise<void> {
   const game = String(fd.get('game') ?? '');
   if (!/^[\w:./-]{1,80}$/.test(game)) back('r_invalid');
   const raw = String(fd.get('url') ?? '').slice(0, 4000);
+  // a YouTube link is a recording of the game (0149), next to a Veo link or the club's channel
+  const video = videoIdOf(raw);
+  if (video) {
+    const db = await getSupabase();
+    if (!db) return back('r_error');
+    const { error } = await db.from('match_recordings').upsert({ youtube_id: video, match_external_id: game, hidden: false }, { onConflict: 'youtube_id' });
+    if (error) { console.error('[federation] recording refused', { code: error.code, message: error.message }); back(error.code === '42501' ? 'r_notAllowed' : 'r_error'); }
+    revalidatePath(`/${area}/palloliitto`);
+    back('r_recordingSaved');
+  }
   const url = raw.trim() ? veoAddress(raw) : null;
   if (raw.trim() && !url) back('r_streamLink');
   const supabase = await getSupabase();
@@ -116,6 +126,21 @@ export async function setMatchStream(fd: FormData): Promise<void> {
   await requeue();
   revalidatePath(`/${area}/palloliitto`);
   back(url ? 'r_streamSaved' : 'r_streamRemoved');
+}
+
+/** Takes a recording off the website, or shows it again (0149). Admins and coaches (RLS). */
+export async function hideRecording(fd: FormData): Promise<void> {
+  const member = await requireMember();
+  const area = isAdminRole(member.role) ? 'admin' : 'coach';
+  const back = (r: string): never => redirect(`/${area}/palloliitto?result=${r}#recordings`);
+  const video = String(fd.get('video') ?? ''), hidden = fd.get('hidden') === '1';
+  if (!/^[\w-]{11}$/.test(video)) back('r_invalid');
+  const supabase = await getSupabase();
+  if (!supabase) return back('r_error');
+  const { data, error } = await supabase.from('match_recordings').update({ hidden }).eq('youtube_id', video).select('youtube_id');
+  if (error || !data?.length) { if (error) console.error('[federation] recording refused', { code: error.code, message: error.message }); back(error ? 'r_error' : 'r_notAllowed'); }
+  revalidatePath(`/${area}/palloliitto`);
+  back(hidden ? 'r_recordingHidden' : 'r_recordingShown');
 }
 
 /**

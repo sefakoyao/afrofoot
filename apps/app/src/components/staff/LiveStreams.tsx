@@ -1,27 +1,29 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALE_LABELS, TIME_ZONE, isLocale } from '@afrofoot/i18n';
-import { saveLiveChannel, saveLivePosts, setMatchStream } from '@/app/actions/federation';
+import { hideRecording, saveLiveChannel, saveLivePosts, setMatchStream } from '@/app/actions/federation';
 import { webUrl } from '@/lib/env';
 import { getSupabase } from '@/lib/supabase/server';
 
 type Game = { external_id: string; kickoff_at: string | null; home_name: string; away_name: string; category: string | null; competition: string | null };
 
 /**
- * Admin or Coach → Palloliitto → Live streams (migration 0104): the club's games from 3 days ago to 5 weeks ahead (the
+ * Admin or Coach → Palloliitto → Live streams (migration 0104): the club's games from 14 days ago to 5 weeks ahead (the
  * Palloliitto results service, as on the website), each with its Veo link. The game's page on the website shows it.
  */
 export async function LiveStreams({ admin = false }: { admin?: boolean }) {
   const [t, rawLocale, supabase] = await Promise.all([getTranslations('fed'), getLocale(), getSupabase()]);
   if (!supabase) return null;
-  const from = new Date(Date.now() - 3 * 86400000).toISOString(), to = new Date(Date.now() + 35 * 86400000).toISOString();
-  const [{ data: games }, { data: streams, error }, { data: liveRow }, { data: postsRow }, { data: socialRow }] = await Promise.all([
+  const from = new Date(Date.now() - 14 * 86400000).toISOString(), to = new Date(Date.now() + 35 * 86400000).toISOString();
+  const [{ data: games }, { data: streams, error }, { data: liveRow }, { data: postsRow }, { data: socialRow }, { data: recRows }] = await Promise.all([
     supabase.from('public_league_fixtures').select('external_id, kickoff_at, home_name, away_name, category, competition').or('home_is_club.eq.true,away_is_club.eq.true')
-      .gte('kickoff_at', from).lte('kickoff_at', to).order('kickoff_at').limit(25),
+      .gte('kickoff_at', from).lte('kickoff_at', to).order('kickoff_at').limit(40),
     supabase.from('match_streams').select('match_external_id, url'),
     supabase.from('site_settings').select('value').eq('key', 'live').maybeSingle(),
     // "We're LIVE" posts (0105, not public: admins read them) and the platforms switched on for automatic posting (0071)
     admin ? supabase.from('site_settings').select('value').eq('key', 'live_posts').maybeSingle() : Promise.resolve({ data: null }),
     admin ? supabase.from('site_settings').select('value').eq('key', 'social_posting').maybeSingle() : Promise.resolve({ data: null }),
+    // the recordings kept on the game pages (0149); none before that migration
+    supabase.from('match_recordings').select('youtube_id, hidden, match_external_id, federation_matches!inner(home_name, away_name, kickoff_at)').order('created_at', { ascending: false }).limit(40),
   ]);
   const postsOn = (postsRow?.value as { on?: unknown } | null)?.on === true;
   const platforms = Object.entries((socialRow?.value ?? {}) as Record<string, unknown>).filter(([, v]) => v === true).map(([k]) => k);
@@ -32,6 +34,7 @@ export async function LiveStreams({ admin = false }: { admin?: boolean }) {
   const when = new Intl.DateTimeFormat(tag, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TIME_ZONE });
   const url = new Map(((streams ?? []) as { match_external_id: string; url: string }[]).map((s) => [s.match_external_id, s.url]));
   const list = (games ?? []) as Game[];
+  const recs = (recRows ?? []) as unknown as { youtube_id: string; hidden: boolean; match_external_id: string; federation_matches: { home_name: string; away_name: string; kickoff_at: string | null } }[];
   const field = 'min-h-10 w-full min-w-0 rounded-control border border-line bg-raised px-3 text-sm';
   return (
     <section id="live" className="scroll-mt-24 rounded-card border border-line bg-raised p-4 sm:p-6" aria-labelledby="live-h" data-live-streams>
@@ -94,6 +97,26 @@ export async function LiveStreams({ admin = false }: { admin?: boolean }) {
           </ul>
         )}
       <p className="mt-3 text-xs text-muted">{t('liveHow')}</p>
+      <div id="recordings" className="mt-6 scroll-mt-24 border-t border-line pt-4" data-recordings={recs.length}>
+        <h3 className="font-display text-lg font-extrabold">{t('recTitle')}</h3>
+        <p className="mt-1 text-sm text-muted">{t('recLead')}</p>
+        {recs.length === 0 ? <p className="mt-3 text-sm text-muted">{t('recNone')}</p> : (
+          <ul className="mt-3 divide-y divide-line">
+            {recs.map((r) => (
+              <li key={r.youtube_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm" data-recording={r.youtube_id} data-hidden={r.hidden || undefined}>
+                <b className={r.hidden ? 'text-muted' : ''}><bdi>{r.federation_matches.home_name}</bdi> – <bdi>{r.federation_matches.away_name}</bdi></b>
+                <span className="text-muted">{r.federation_matches.kickoff_at ? when.format(new Date(r.federation_matches.kickoff_at)) : ''}</span>
+                {r.hidden ? <span className="rounded-full bg-line px-2 py-0.5 text-xs font-bold text-muted">{t('recHidden')}</span> : null}
+                <span className="ms-auto flex items-center gap-3">
+                  <a href={`https://www.youtube.com/watch?v=${r.youtube_id}`} target="_blank" rel="noopener" className="font-semibold text-pitch underline">YouTube ↗</a>
+                  <form action={hideRecording}><input type="hidden" name="video" value={r.youtube_id} /><input type="hidden" name="hidden" value={r.hidden ? '0' : '1'} />
+                    <button className={`min-h-9 font-semibold underline ${r.hidden ? 'text-pitch' : 'text-danger'}`} data-rec-toggle>{r.hidden ? t('recShow') : t('recHide')}</button></form>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }

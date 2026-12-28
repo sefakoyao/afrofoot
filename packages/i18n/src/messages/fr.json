@@ -1526,7 +1526,9 @@
     "jr_q8": "Puis-je filmer mon enfant à l’entraînement ?",
     "jr_a8": "Demandez d’abord à l’entraîneur et ne filmez que votre enfant. Ne partagez pas d’images d’autres enfants sans l’accord de leurs parents. Il est toujours interdit de filmer dans les vestiaires.",
     "jr_cheer": "On fête ça !",
-    "news_more": "Plus d’actualités"
+    "news_more": "Plus d’actualités",
+    "md_part": "Partie {n}",
+    "md_onYoutube": "Sur YouTube"
   },
   "admin": {
     "navOverview": "Vue d’ensemble",
@@ -3301,7 +3303,7 @@
     "liveLabel": "Lien Veo pour {game}",
     "liveSave": "Enregistrer",
     "liveRemove": "Retirer le direct",
-    "liveHow": "Dans Veo, ouvrez le match → Partager. Le code d’intégration (Embed) affiche le lecteur Veo sur le site ; un lien de partage affiche un bouton « Regarder en direct sur Veo ». Seuls les liens veo.co sont acceptés.",
+    "liveHow": "Dans Veo, ouvrez le match → Partager. Le code d’intégration (Embed) affiche le lecteur Veo sur le site ; un lien de partage affiche un bouton « Regarder en direct sur Veo ». Pour un match non diffusé en direct, vous pouvez aussi coller le lien YouTube de son enregistrement. Seuls les liens veo.co et YouTube sont acceptés.",
     "r_streamSaved": "Direct enregistré. La page du match l’affiche d’ici une minute.",
     "r_streamRemoved": "Direct retiré.",
     "r_streamLink": "Ce n’est pas un lien Veo. Collez le lien ou le code d’intégration de Veo (https://app.veo.co/…).",
@@ -3310,7 +3312,7 @@
     "ytTitle": "Chaîne YouTube du club (automatique)",
     "ytOn": "Activé",
     "ytLead": "Enregistrez une fois la chaîne YouTube du club. Quand Veo Live y diffuse, la page de chaque match du club sur le site lit le direct toute seule : aucun lien par match.",
-    "ytOnLead": "La page de chaque match du club lit le direct de cette chaîne dès 30 minutes avant le coup d’envoi, puis renvoie à la rediffusion pendant deux jours. Un lien Veo sur un match ci-dessous le remplace pour ce match.",
+    "ytOnLead": "La page de chaque match du club lit le direct de cette chaîne dès 30 minutes avant le coup d’envoi. L’application trouve la vidéo pendant le match et garde l’enregistrement sur la page. Un lien Veo sur un match ci-dessous remplace les deux pour ce match.",
     "ytPlaceholder": "@afrofootclub, l’adresse ou l’identifiant de la chaîne (UC…)",
     "ytHow": "Dans l’app web Veo : Veo Live → connectez le compte YouTube du club et laissez les directs publics. Puis lancez le direct depuis l’app Veo Cam comme d’habitude.",
     "liveOrPerGame": "Ou un lien Veo pour un seul match :",
@@ -3333,7 +3335,16 @@
     "mPublic": "Afficher la valeur sur le site (seulement avec l’accord du joueur ; d’un tuteur pour les moins de 18 ans)",
     "mOpen": "Ouvert aux offres (une étiquette et un lien « Contacter le club » sur le site)",
     "r_valueSaved": "Valeur enregistrée.",
-    "r_valueBad": "Saisissez la valeur en euros entiers, par ex. 15000."
+    "r_valueBad": "Saisissez la valeur en euros entiers, par ex. 15000.",
+    "recTitle": "Enregistrements des matchs",
+    "recLead": "Ajoutés par l’application quand un match est en direct sur la chaîne YouTube du club, et affichés sur la page du match sur le site.",
+    "recNone": "Pas encore d’enregistrement.",
+    "recHidden": "Masqué",
+    "recHide": "Masquer",
+    "recShow": "Afficher à nouveau",
+    "r_recordingSaved": "Enregistrement ajouté. La page du match l’affiche d’ici une minute.",
+    "r_recordingHidden": "Enregistrement masqué du site.",
+    "r_recordingShown": "Enregistrement affiché à nouveau sur le site."
   },
   "signin": {
     "title": "Aide à la connexion",

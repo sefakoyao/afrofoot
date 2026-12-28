@@ -35,7 +35,7 @@ const KEYS = {
       'r_goalsEarly', 'r_goalsInvalid', 'r_evInvalid', 'r_evPlayer', 'r_evNotSquad', 'r_evNotOnPitch', 'r_evAlreadyPlayed', 'r_evOnlySub', 'r_evFinished', 'r_phaseOrder'],
   },
   fed: {
-    ok: ['r_synced', 'r_disabled', 'r_linked', 'r_hidden', 'r_shown', 'r_streamSaved', 'r_streamRemoved', 'r_channelSaved', 'r_channelRemoved', 'r_livePostsOn', 'r_livePostsOff', 'r_valueSaved'],
+    ok: ['r_synced', 'r_disabled', 'r_linked', 'r_hidden', 'r_shown', 'r_streamSaved', 'r_streamRemoved', 'r_channelSaved', 'r_channelRemoved', 'r_livePostsOn', 'r_livePostsOff', 'r_valueSaved', 'r_recordingSaved', 'r_recordingHidden', 'r_recordingShown'],
     err: ['r_noKey', 'r_refused', 'r_failed', 'r_settings', 'r_error', 'r_taken', 'r_invalid', 'r_streamLink', 'r_streamNotReady', 'r_notAllowed', 'r_channelBad', 'r_channelNotFound', 'r_valueBad'],
   },
   places: {

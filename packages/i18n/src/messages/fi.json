@@ -1526,7 +1526,9 @@
     "jr_q8": "Voinko kuvata lastani harjoituksissa?",
     "jr_a8": "Kysy ensin valmentajalta ja kuvaa vain omaa lastasi. Älä jaa kuvia muista lapsista ilman heidän vanhempiensa lupaa. Pukuhuoneessa kuvaaminen on aina kielletty.",
     "jr_cheer": "Hurrataan!",
-    "news_more": "Lisää uutisia"
+    "news_more": "Lisää uutisia",
+    "md_part": "Osa {n}",
+    "md_onYoutube": "YouTubessa"
   },
   "admin": {
     "navOverview": "Yleiskatsaus",
@@ -3301,7 +3303,7 @@
     "liveLabel": "Veo-linkki: {game}",
     "liveSave": "Tallenna",
     "liveRemove": "Poista lähetys",
-    "liveHow": "Avaa ottelu Veossa → Jaa. Upotuskoodi (Embed) näyttää Veo-soittimen verkkosivuilla; jakolinkki näyttää painikkeen \"Katso suorana Veossa\". Vain veo.co-linkit hyväksytään.",
+    "liveHow": "Avaa ottelu Veossa → Jaa. Upotuskoodi (Embed) näyttää Veo-soittimen verkkosivuilla; jakolinkki näyttää painikkeen \"Katso suorana Veossa\". Jos ottelua ei lähetetty suorana, voit liittää myös sen tallenteen YouTube-linkin. Vain veo.co- ja YouTube-linkit hyväksytään.",
     "r_streamSaved": "Lähetys tallennettu. Ottelun sivu näyttää sen minuutin sisällä.",
     "r_streamRemoved": "Lähetys poistettu.",
     "r_streamLink": "Se ei ole Veo-linkki. Liitä linkki tai upotuskoodi Veosta (https://app.veo.co/…).",
@@ -3310,7 +3312,7 @@
     "ytTitle": "Seuran YouTube-kanava (automaattinen)",
     "ytOn": "Käytössä",
     "ytLead": "Tallenna seuran YouTube-kanava kerran. Kun Veo Live lähettää sinne, jokaisen seuran ottelun sivu verkkosivuilla näyttää suoran lähetyksen itsestään: ei linkkiä otteluittain.",
-    "ytOnLead": "Jokaisen seuran ottelun sivu näyttää kanavan suoran lähetyksen 30 minuuttia ennen aloitusta ja linkittää tallenteeseen kahden päivän ajan. Alla otteluun lisätty Veo-linkki korvaa sen kyseisessä ottelussa.",
+    "ytOnLead": "Jokaisen seuran ottelun sivu näyttää kanavan suoran lähetyksen 30 minuuttia ennen aloitusta. Sovellus löytää videon ottelun aikana ja säilyttää tallenteen sivulla. Alla otteluun lisätty Veo-linkki korvaa molemmat kyseisessä ottelussa.",
     "ytPlaceholder": "@afrofootclub, kanavan osoite tai kanavan tunnus (UC…)",
     "ytHow": "Veon verkkosovelluksessa: Veo Live → yhdistä seuran YouTube-tili ja pidä lähetykset julkisina. Aloita lähetys sitten Veo Cam -sovelluksesta tavalliseen tapaan.",
     "liveOrPerGame": "Tai Veo-linkki yhteen otteluun:",
@@ -3333,7 +3335,16 @@
     "mPublic": "Näytä arvo verkkosivulla (vain pelaajan luvalla; alle 18-vuotiaalla huoltajan)",
     "mOpen": "Avoin tarjouksille (merkintä ja ”Ota yhteyttä seuraan” -linkki verkkosivulla)",
     "r_valueSaved": "Markkina-arvo tallennettu.",
-    "r_valueBad": "Kirjoita arvo kokonaisina euroina, esim. 15000."
+    "r_valueBad": "Kirjoita arvo kokonaisina euroina, esim. 15000.",
+    "recTitle": "Ottelutallenteet",
+    "recLead": "Sovellus lisää nämä, kun ottelu näkyy suorana seuran YouTube-kanavalla. Ne näkyvät ottelun sivulla verkkosivuilla.",
+    "recNone": "Ei vielä tallenteita.",
+    "recHidden": "Piilotettu",
+    "recHide": "Piilota",
+    "recShow": "Näytä taas",
+    "r_recordingSaved": "Tallenne lisätty. Ottelun sivu näyttää sen minuutin sisällä.",
+    "r_recordingHidden": "Tallenne piilotettu verkkosivuilta.",
+    "r_recordingShown": "Tallenne näkyy taas verkkosivuilla."
   },
   "signin": {
     "title": "Kirjautumisapu",

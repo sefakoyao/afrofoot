@@ -1526,7 +1526,9 @@
     "jr_q8": "Can I film my child at training?",
     "jr_a8": "Please ask the coach first, and film only your own child. Don’t share pictures of other children without their parents’ permission. Filming is never allowed in the changing rooms.",
     "jr_cheer": "Let’s cheer!",
-    "news_more": "More news"
+    "news_more": "More news",
+    "md_part": "Part {n}",
+    "md_onYoutube": "On YouTube"
   },
   "admin": {
     "navOverview": "Overview",
@@ -3301,7 +3303,7 @@
     "liveLabel": "Veo link for {game}",
     "liveSave": "Save",
     "liveRemove": "Remove the stream",
-    "liveHow": "In Veo, open the game → Share. The embed code (Embed) shows the Veo player on the website; a share link shows a \"Watch live on Veo\" button. Only veo.co links are accepted.",
+    "liveHow": "In Veo, open the game → Share. The embed code (Embed) shows the Veo player on the website; a share link shows a \"Watch live on Veo\" button. For a game that was not streamed you can also paste a YouTube link of its recording. Only veo.co and YouTube links are accepted.",
     "r_streamSaved": "Stream saved. The game's page on the website shows it within a minute.",
     "r_streamRemoved": "Stream removed.",
     "r_streamLink": "That is not a Veo link. Paste the link or embed code from Veo (https://app.veo.co/…).",
@@ -3310,7 +3312,7 @@
     "ytTitle": "Club YouTube channel (automatic)",
     "ytOn": "On",
     "ytLead": "Save the club's YouTube channel once. When Veo Live streams to it, every club game's page on the website plays the live stream by itself: no link per game.",
-    "ytOnLead": "Every club game's page plays this channel's live stream from 30 minutes before kick-off, and links to the recording for two days after. A Veo link on a game below replaces it for that game.",
+    "ytOnLead": "Every club game's page plays this channel's live stream from 30 minutes before kick-off. The app finds the video during the game and keeps the recording on the page. A Veo link on a game below replaces both for that game.",
     "ytPlaceholder": "@afrofootclub, a channel address or a channel id (UC…)",
     "ytHow": "In the Veo web app: Veo Live → connect the club's YouTube account, and keep the streams public. Then start the stream from the Veo Cam app as usual.",
     "liveOrPerGame": "Or a Veo link for one game:",
@@ -3333,7 +3335,16 @@
     "mPublic": "Show the value on the website (only with the player’s OK; a guardian’s for under-18s)",
     "mOpen": "Open to offers (a tag and a \"Contact the club\" link on the website)",
     "r_valueSaved": "Market value saved.",
-    "r_valueBad": "Type the value in whole euros, e.g. 15000."
+    "r_valueBad": "Type the value in whole euros, e.g. 15000.",
+    "recTitle": "Match recordings",
+    "recLead": "Added by the app when a game is live on the club's YouTube channel, and shown on the game's page on the website.",
+    "recNone": "No recordings yet.",
+    "recHidden": "Hidden",
+    "recHide": "Hide",
+    "recShow": "Show again",
+    "r_recordingSaved": "Recording saved. The game's page on the website shows it within a minute.",
+    "r_recordingHidden": "Recording hidden from the website.",
+    "r_recordingShown": "Recording shown on the website again."
   },
   "signin": {
     "title": "Sign-in help",

@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Match recordings, automatically (branch claude/match-recordings, release 0.164.0, migration 0149)
+- A club game streamed with Veo Live to the club's YouTube channel stays on the game's page on the website. The app finds the video while the game is on (checked every 10 minutes) and keeps it: no link to paste. A stream that was started again gives "Part 1", "Part 2".
+- Admin or Coach → Palloliitto → Live streams: the list of recordings, each can be hidden or shown again. The box of a game also accepts a YouTube link, for a game that was not streamed; it lists the games of the last 14 days.
+- The channel's own "live" check now also reads the video's id (`lib/youtube.ts`, `channelLive`).
+
 ## Unreleased – Cancel an invoice (branch claude/cancel-invoice, release 0.163.0, migration 0148)
 - Admin → Invoices: "Cancel invoice" with a reason, and optionally "Stop automatic invoices" for that player. "Open again" undoes it.
 - A cancelled invoice keeps its number and PDF (marked CANCELLED), can be found with the status filter, and no longer counts as owed or overdue anywhere. If a payment is recorded on it, the admin confirms that the money never arrived and the payment is removed. Not possible for MobilePay payments.
