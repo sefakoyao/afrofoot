@@ -314,3 +314,6 @@ Release-log entry only (no schema change).
 
 ## 0150 Stream links from Taso
 - `federation_matches.stream_url` (https, from the results service) and `stream_hidden` (the address taken off the website, `hide_taso_stream(match, hidden)`, admins and coaches). The website reads `public_match_taso_streams`. `app.matches_near_kickoff()` lists the games the 10-minute job checks.
+
+## 0151 Captions of the LIVE posts
+- `app.queue_live_posts` (0105) with captions without the red dot; Instagram's names `afrofoot.club/live`. Waiting posts are changed too. Test: `F41_live_captions`.

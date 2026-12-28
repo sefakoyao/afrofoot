@@ -111,3 +111,11 @@ test('the stream link a team added in Taso', () => {
   assert.equal(of({ ...game, stream: '', stream_url: '' }).stream_url, null, 'removed in Taso: removed here');
   assert.equal(of({ ...game, stream: 'https://tv.example/e' }).stream_url, 'https://tv.example/e');
 });
+
+test('Suomen Cup games are cup games, also when only the competition says so', () => {
+  assert.equal(kindOf({ competition_name: 'Suomen Cup 2027', category_name: 'Miehet', group_type: '' }), 'cup');
+  assert.equal(kindOf({ competition_name: 'Etelä Jalkapallo 2027', category_name: 'Miesten Kutonen', group_type: '' }), 'league');
+  const game = { ...matches.matches[0], competition_id: 'spl27', competition_name: 'Suomen Cup 2027', category_id: 'MSC', category_name: 'Miehet', competition_season: '2027', competition_officiality: 'official' };
+  const out = mapMatches({ matches: [game] });
+  assert.equal(out.matches.length, 1); assert.equal(out.competitions[0].kind, 'cup'); assert.equal(out.competitions[0].name, 'Suomen Cup 2027');
+});

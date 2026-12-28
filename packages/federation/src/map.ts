@@ -43,7 +43,7 @@ export function seasonOf(o: Json): number | null {
 /** League (official group stage), cup (knockout) or friendly (practice games). */
 export function kindOf(o: Json): CompetitionKind {
   if (str(o.competition_officiality) === 'practice' || /harjoitus/i.test(str(o.category_name))) return 'friendly';
-  if (/knockout|cup/i.test(str(o.group_type)) || /cup/i.test(str(o.category_name))) return 'cup';
+  if (/knockout|cup/i.test(str(o.group_type)) || /\bcup\b/i.test(`${str(o.category_name)} ${str(o.competition_name)}`)) return 'cup';
   return 'league';
 }
 

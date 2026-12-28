@@ -3,6 +3,13 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – New LIVE picture and afrofoot.club/live (branch claude/live-post-design, release 0.166.0, migration 0151)
+- The automatic "We're LIVE" post has a new picture: both crests face to face (the club's side green), league or cup beside Palloliitto's logo, venue, main sponsor and the short address. A team without a crest in Palloliitto gets its initials. Also tall, for stories: Admin → Website → Social media.
+- `www.afrofoot.club/live` opens the game that is on, else the next one or the latest recording.
+- Suomen Cup games show the cup's own logo on the picture.
+- Cup games (Suomen Cup): recognised by the competition's name too, and marked LIVE 40 minutes longer for extra time and penalties.
+- The captions have no emoji; Instagram's names afrofoot.club/live.
+
 ## Unreleased – Opponents' streams from Taso (branch claude/taso-stream-links, release 0.165.0, migration 0150)
 - A stream link that either team adds to a game in Palloliitto's Taso shows on the game's page on the website: "Watch the stream", with the site it opens, marked LIVE around kick-off. The club's own Veo link or recording comes first; at home so does the club's YouTube channel.
 - Read with the daily sync and, from 90 minutes before kick-off until 2½ hours after, every 10 minutes (needs `TORNEOPAL_API_KEY` in the app's Vercel project).
