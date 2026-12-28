@@ -238,6 +238,18 @@ test('line-ups: started and in goal per player, ids only, no names or birth year
   assert.deepEqual(mapLineups('1', [{ player_id: '5', team_id: '6', starting: 'true', goalkeeper: '1' }]).map((l) => [l.started, l.goalkeeper]), [[true, true]]);
 });
 
+test('line-up numbers: other field names work, 0 is no number, and a run without any says which fields came', async () => {
+  const { mapLineups } = await import('./map.ts');
+  const n = (x: Record<string, string>) => mapLineups('1', [{ player_id: '5', team_id: '6', ...x }])[0]!.shirt_number;
+  assert.deepEqual([n({ shirt_number: '9' }), n({ shirt: '11' }), n({ jersey_no: '7' }), n({ shirt_number: '0' }), n({ shirt_color: 'green' }), n({})], [9, 11, 7, null, null, null]);
+  const { store } = memoryStore(); const api = fakeApi(); const base = api.call.bind(api);
+  assert.equal((await runSync(fakeApi(), store, ['35118195'])).note, undefined, 'nothing to say when numbers came');
+  const strip = async (cmd: string, p: Record<string, string>) => { const a = await base(cmd, p) as { match?: { lineups?: Record<string, unknown>[] } }; a.match?.lineups?.forEach((l) => { delete l.shirt_number; }); return a; };
+  api.call = strip as typeof api.call;
+  const note = (await runSync(api, memoryStore().store, ['35118195'])).note ?? '';
+  assert.match(note, /no shirt numbers in \d+ line-ups; fields: .*player_id/); assert.ok(!/Test|Striker|birth|1999/.test(note), 'field names only');
+});
+
 test('a run keeps the club line-up only', async () => {
   const { db, store } = memoryStore();
   await runSync(fakeApi(), store, ['35118195']);

@@ -85,14 +85,15 @@ export async function syncFromSettings(db: Db, api: Api, apiKey: string): Promis
   if (!teams.length) return { ok: false, reason: 'no_team', error: 'no team_ids in the federation settings' };
 
   const { data: run } = await db.from('sync_runs').insert({ kind: 'federation' }).select('id').single();
-  const finish = (status: 'ok' | 'failed', rows: number, error: string | null) =>
-    run ? db.from('sync_runs').update({ status, rows_upserted: rows, error, finished_at: now() }).eq('id', run.id) : Promise.resolve();
+  const clean = (s: string) => s.split(apiKey || '\u0000').join('[key]');
+  const finish = (status: 'ok' | 'failed', rows: number, error: string | null, note: string | null = null) =>
+    run ? db.from('sync_runs').update({ status, rows_upserted: rows, error, note, finished_at: now() }).eq('id', run.id) : Promise.resolve();
   try {
     const result = await runSync(api, supabaseStore(db), teams);
-    await finish('ok', result.standings + result.matches + result.competitions + result.players, null);
+    await finish('ok', result.standings + result.matches + result.competitions + result.players, null, result.note ? clean(result.note) : null);
     return { ok: true, ...result };
   } catch (e) {
-    const message = (e instanceof Error ? e.message : 'Sync failed').split(apiKey || '\u0000').join('[key]').slice(0, 300);
+    const message = clean(e instanceof Error ? e.message : 'Sync failed').slice(0, 300);
     await finish('failed', 0, message);
     return { ok: false, reason: 'failed', error: message };
   }

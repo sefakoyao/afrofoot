@@ -3255,7 +3255,7 @@
   },
   "fed": {
     "title": "Sarjataulukko (Palloliitto)",
-    "lead": "Verkkosivut näyttävät sarjataulukon ja tulokset Palloliiton tulospalvelusta. Ne päivittyvät joka yö; päivitä heti ottelun jälkeen.",
+    "lead": "Verkkosivut näyttävät sarjataulukon, tulokset ja kokoonpanot Palloliiton tulospalvelusta. Ne päivittyvät itsestään joka aamu ja muutama tunti seuran jokaisen ottelun jälkeen.",
     "button": "Päivitä sarjataulukko nyt",
     "lastOk": "Viimeisin päivitys: {date}",
     "lastFailed": "Viimeisin yritys epäonnistui {date}: {error}",
@@ -3349,7 +3349,9 @@
     "r_recordingShown": "Tallenne näkyy taas verkkosivuilla.",
     "tasoLink": "Striimilinkki Palloliitosta (Taso):",
     "r_tasoHidden": "Striimilinkki piilotettu verkkosivuilta.",
-    "r_tasoShown": "Striimilinkki näkyy taas verkkosivuilla."
+    "r_tasoShown": "Striimilinkki näkyy taas verkkosivuilla.",
+    "stale": "Automaattinen päivitys ei ole toiminut yli vuorokauteen. Päivitä nyt painikkeella ja kerro asiasta sovelluksen ylläpitäjälle.",
+    "note": "Tekninen huomautus viime päivityksestä"
   },
   "signin": {
     "title": "Kirjautumisapu",

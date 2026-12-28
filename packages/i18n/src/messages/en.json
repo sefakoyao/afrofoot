@@ -3255,7 +3255,7 @@
   },
   "fed": {
     "title": "League table (Palloliitto)",
-    "lead": "The website shows the league table and results from the Palloliitto results service. They update every night; update them now after a game.",
+    "lead": "The website shows the league table, results and line-ups from Palloliitto. They update by themselves every morning and a few hours after each of the club’s games.",
     "button": "Update the league table now",
     "lastOk": "Last update: {date}",
     "lastFailed": "Last attempt failed on {date}: {error}",
@@ -3349,7 +3349,9 @@
     "r_recordingShown": "Recording shown on the website again.",
     "tasoLink": "Stream link from Palloliitto (Taso):",
     "r_tasoHidden": "Stream link hidden from the website.",
-    "r_tasoShown": "Stream link shown on the website again."
+    "r_tasoShown": "Stream link shown on the website again.",
+    "stale": "The automatic update has not run for over a day. Press the button to update now, and tell the person who looks after the app.",
+    "note": "Technical note from the last update"
   },
   "signin": {
     "title": "Sign-in help",

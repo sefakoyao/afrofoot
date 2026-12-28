@@ -320,3 +320,6 @@ Release-log entry only (no schema change).
 
 ## 0152 Starting line-up on the match page
 - `federation_match_lineups.shirt_number`: the number worn in that game. The website reads `public_match_starters`: the club's starters of public games with number, goals and cards; no bench, no other team, no player hidden from the website. The page shows it from seven names up. Test: `F42_match_starters`.
+
+## 0153 The league table updates by itself
+- pg_cron `afrofoot-league-sync` runs `app.ping_league_sync()` at 11 past every hour; it asks the member app's `/api/league/sync` when `app.league_sync_due()`: each morning from 06:00 Helsinki until one run is ok, and 2 to 8 hours after a club game's kick-off until the result is in. The app project needs `CRON_SECRET`, `TORNEOPAL_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY`; the Vault needs `cron_secret`. `sync_runs.note`: what a run could not read. Test: `F43_league_auto_update`.

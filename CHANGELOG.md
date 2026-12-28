@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – The league table updates by itself (branch claude/league-auto-update, release 0.168.0, migration 0153)
+- League table, results and line-ups from Palloliitto update every morning and after each of the club's games; a failed update is tried again an hour later. Admin home says when the updates have stopped for over a day.
+- Match page: the number worn in the game is found under other field names too; a player without a number shows a dash, not 0. If no numbers come, Admin home shows which fields did.
+
 ## Unreleased – New match page (branch claude/match-page-design, release 0.167.0, migration 0152)
 - A game's page on the website starts with both teams face to face, like the LIVE posts: the club's side green, full crests (no longer cropped), the score, the scorers with minutes, and win, draw or loss. Before the game the kick-off time stands in place of the score; during it a LIVE sign.
 - Match events: minutes down the middle, home left, away right, half-time marked, the score after each goal. The drawn football instead of the emoji.

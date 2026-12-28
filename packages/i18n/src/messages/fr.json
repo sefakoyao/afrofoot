@@ -3255,7 +3255,7 @@
   },
   "fed": {
     "title": "Classement (Palloliitto)",
-    "lead": "Le site affiche le classement et les résultats du service de résultats de Palloliitto. Ils se mettent à jour chaque nuit ; mettez-les à jour après un match.",
+    "lead": "Le site affiche le classement, les résultats et les compositions de Palloliitto. Ils se mettent à jour tout seuls chaque matin et quelques heures après chaque match du club.",
     "button": "Mettre à jour le classement",
     "lastOk": "Dernière mise à jour : {date}",
     "lastFailed": "La dernière tentative a échoué le {date} : {error}",
@@ -3349,7 +3349,9 @@
     "r_recordingShown": "Enregistrement affiché à nouveau sur le site.",
     "tasoLink": "Lien de diffusion de Palloliitto (Taso) :",
     "r_tasoHidden": "Lien de diffusion masqué du site.",
-    "r_tasoShown": "Lien de diffusion affiché à nouveau sur le site."
+    "r_tasoShown": "Lien de diffusion affiché à nouveau sur le site.",
+    "stale": "La mise à jour automatique n’a pas tourné depuis plus d’un jour. Mettez à jour avec le bouton et prévenez la personne qui gère l’application.",
+    "note": "Note technique de la dernière mise à jour"
   },
   "signin": {
     "title": "Aide à la connexion",

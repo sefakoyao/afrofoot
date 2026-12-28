@@ -225,11 +225,19 @@ export interface MatchEventRow {
 }
 /** One player of one team in one game: whether they started, whether they played in goal, and their number in that game. */
 export interface LineupRow { match_external_id: string; player_external_id: string; team_external_id: string; started: boolean; goalkeeper: boolean; shirt_number: number | null }
-export interface MatchDetails { external_id: string; ht_home: number | null; ht_away: number | null; attendance: number | null; events: MatchEventRow[]; lineups: LineupRow[] }
+export interface MatchDetails { external_id: string; ht_home: number | null; ht_away: number | null; attendance: number | null; events: MatchEventRow[]; lineups: LineupRow[]; /** the names (never the values) of the line-up's fields, for a note when no number is found */ lineupFields?: string[] }
 
 const yes = (v: unknown): boolean => /^(1|true|yes|y|k|kyll[aä])$/i.test(str(v));
-/** A shirt number 0 to 999, else null. */
-const shirtOf = (v: unknown): number | null => { const n = intOrNull(v); return n !== null && n >= 0 && n <= 999 ? n : null; };
+/**
+ * The number worn in the game: 1 to 999, else null (the service writes 0 for "no number"). The usual name first, then
+ * any other field that names a shirt, jersey or number.
+ */
+const SHIRT = ['shirt_number', 'shirtnumber', 'shirt_no', 'shirt', 'jersey_number', 'jersey', 'player_number', 'number', 'nro'];
+const shirtOf = (l: Json): number | null => {
+  const keys = [...SHIRT, ...Object.keys(l).filter((k) => !SHIRT.includes(k) && /shirt|jersey|pelinumero/i.test(k))];
+  for (const k of keys) { const n = intOrNull(l[k]); if (n !== null && n > 0 && n <= 999) return n; }
+  return null;
+};
 /**
  * A game's line-ups (getMatch → lineups): one row per player with an id, all teams (the sync keeps the club's only).
  * Started: the service's start flag ("start", or "starting"/"in_start" in other answers). In goal: a goalkeeper position
@@ -242,7 +250,7 @@ export function mapLineups(matchId: string, list: unknown): LineupRow[] {
       match_external_id: matchId, player_external_id: str(l.player_id), team_external_id: str(l.team_id),
       started: yes(l.start) || yes(l.starting) || yes(l.in_start) || yes(l.starter),
       goalkeeper: positionOf(l) === 'goalkeeper' || yes(l.goalkeeper) || yes(l.gk),
-      shirt_number: shirtOf(l.shirt_number),
+      shirt_number: shirtOf(l),
     }));
   return [...new Map(rows.map((r) => [r.player_external_id, r])).values()];
 }
@@ -277,5 +285,6 @@ export function mapMatchDetails(matchAnswer: Json): MatchDetails | null {
     external_id: id, ht_home: intOrNull(m.hts_A), ht_away: intOrNull(m.hts_B), attendance: attendance && attendance > 0 ? attendance : null,
     events: raw.map((e, i) => ({ ...e, seq: i + 1 })),
     lineups: mapLineups(id, m.lineups),
+    lineupFields: Object.keys(((Array.isArray(m.lineups) ? m.lineups : []) as Json[]).find((l) => str(l.player_id)) ?? {}).filter((k) => /^\w{1,40}$/.test(k) && !/birth|name/i.test(k)).slice(0, 60),
   };
 }
