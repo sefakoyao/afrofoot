@@ -4539,7 +4539,9 @@
     "liveTag": "LIVE",
     "liveWhen": "Goes out at kick-off, once the stream is live.",
     "liveNotPosted": "Not posted: the game was not streamed, or LIVE posts were switched off.",
-    "s_liveWaiting": "The stream has not started yet. The post goes out as soon as it is live."
+    "s_liveWaiting": "The stream has not started yet. The post goes out as soon as it is live.",
+    "livePicture": "See the picture",
+    "liveStory": "Download for stories"
   },
   "announce": {
     "title": "Player announcement",

@@ -42,7 +42,7 @@ export const ownGame = (m: Fixture): Game => ({
   outcome: outcomeOf(m.goals_for, m.goals_against),
 });
 export const fedGame = (m: FedGame): Game => ({
-  id: m.external_id, label: `${m.home_name}  vs  ${m.away_name}`, tag: m.category || m.competition, kickoff_at: m.kickoff_at ?? '', place: m.venue,
+  id: m.external_id, label: `${m.home_name}  vs  ${m.away_name}`, tag: (m.kind === 'cup' && !/cup/i.test(m.category ?? '') ? m.competition : m.category) || m.competition, kickoff_at: m.kickoff_at ?? '', place: m.venue,
   score: m.home_goals === null || m.away_goals === null ? null : `${m.home_goals} – ${m.away_goals}`,
   home: m.home_name, away: m.away_name, clubHome: m.home_is_club,
   outcome: m.home_is_club ? outcomeOf(m.home_goals, m.away_goals) : m.away_is_club ? outcomeOf(m.away_goals, m.home_goals) : null,

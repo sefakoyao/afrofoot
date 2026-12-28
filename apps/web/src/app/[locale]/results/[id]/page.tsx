@@ -12,7 +12,7 @@ import { getPublicClient } from '@/lib/supabase';
 export const revalidate = 60;
 
 type Game = {
-  external_id: string; competition: string; category: string | null; season: number | null; kickoff_at: string | null; home_name: string; away_name: string;
+  external_id: string; competition: string; category: string | null; kind: string | null; season: number | null; kickoff_at: string | null; home_name: string; away_name: string;
   home_goals: number | null; away_goals: number | null; venue: string | null; status: string; home_is_club: boolean; away_is_club: boolean;
   ht_home: number | null; ht_away: number | null; attendance: number | null; home_logo: string | null; away_logo: string | null; has_details: boolean;
 };
@@ -25,7 +25,7 @@ async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: 
   const db = getPublicClient();
   if (!db || !ID.test(id)) return null;
   const [{ data: g }, { data: ev }, { data: st }, { data: lv }, { data: rec }, { data: ts }] = await Promise.all([
-    db.from('public_league_fixtures').select('external_id, competition, category, season, kickoff_at, home_name, away_name, home_goals, away_goals, venue, status, home_is_club, away_is_club, ht_home, ht_away, attendance, home_logo, away_logo, has_details').eq('external_id', id).maybeSingle(),
+    db.from('public_league_fixtures').select('external_id, competition, category, kind, season, kickoff_at, home_name, away_name, home_goals, away_goals, venue, status, home_is_club, away_is_club, ht_home, ht_away, attendance, home_logo, away_logo, has_details').eq('external_id', id).maybeSingle(),
     db.from('public_league_match_events').select('seq, kind, minute, side, is_club, player_name, score_home, score_away').eq('match_external_id', id).order('seq'),
     // the club's Veo stream of this game (migration 0104); none before that migration
     db.from('public_match_streams').select('url').eq('match_external_id', id).maybeSingle().then((r) => (r.error ? { data: null } : r)),
@@ -79,9 +79,9 @@ export default async function GamePage({ params }: { params: Promise<{ locale: s
   const yt = !x.stream && channel && club && !Number.isNaN(ko) && now >= ko - 7 * 86400000 && now <= ko + 2 * 86400000 ? channel : null;
   // the link from Taso, mostly the opponent's stream: with no video of our own; at home our channel comes first
   const taso = x.taso && !x.stream && !x.videos.length && (!yt || !g.home_is_club) ? x.taso : null;
-  const tasoPhase = !taso || Number.isNaN(ko) ? 'watch' : now < ko - 30 * 60000 ? 'soon' : now <= ko + 150 * 60000 ? 'live' : 'watch';
+  const tasoPhase = !taso || Number.isNaN(ko) ? 'watch' : now < ko - 30 * 60000 ? 'soon' : now <= ko + (g.kind === 'cup' ? 190 : 150) * 60000 ? 'live' : 'watch';
   const stream = x.stream ?? (yt ? `https://www.youtube.com/channel/${yt}` : null);
-  const phase = !stream ? null : Number.isNaN(ko) ? 'watch' : now < ko - 30 * 60000 ? 'soon' : now <= ko + 150 * 60000 ? 'live' : 'watch';
+  const phase = !stream ? null : Number.isNaN(ko) ? 'watch' : now < ko - 30 * 60000 ? 'soon' : now <= ko + (g.kind === 'cup' ? 190 : 150) * 60000 ? 'live' : 'watch';
   const live = phase === 'live' && !!stream;
   const videos = live || x.stream ? [] : x.videos;   // during the game the live player; a Veo link replaces both
   const embed = yt ? (phase === 'live' ? `https://www.youtube.com/embed/live_stream?channel=${yt}` : null)

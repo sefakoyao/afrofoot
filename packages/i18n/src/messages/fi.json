@@ -4539,7 +4539,9 @@
     "liveTag": "LIVE",
     "liveWhen": "Julkaistaan ottelun alkaessa, kun lähetys on käynnissä.",
     "liveNotPosted": "Ei julkaistu: ottelua ei striimattu, tai LIVE-päivitykset kytkettiin pois.",
-    "s_liveWaiting": "Lähetys ei ole vielä alkanut. Päivitys julkaistaan heti, kun se on käynnissä."
+    "s_liveWaiting": "Lähetys ei ole vielä alkanut. Päivitys julkaistaan heti, kun se on käynnissä.",
+    "livePicture": "Katso kuva",
+    "liveStory": "Lataa tarinoihin"
   },
   "announce": {
     "title": "Pelaajatiedote",

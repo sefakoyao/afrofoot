@@ -146,6 +146,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                   {p.status === 'cancelled' && p.match_external_id && p.error ? <p className="text-sm text-muted" data-error>{t('liveNotPosted')}</p> : null}
                   {p.status === 'failed' && p.error ? <p className="rounded-card bg-danger/10 p-2 text-sm text-danger" data-error>{t('why', { reason: p.error })}</p> : null}
                   <div className="flex flex-wrap gap-2">
+                    {p.match_external_id && !['cancelled', 'removed'].includes(p.status) ? (
+                      <><a href={`/api/social/image/${p.id}`} target="_blank" rel="noopener" className={btn} data-live-picture>{t('livePicture')} ↗</a>
+                        <a href={`/api/social/image/${p.id}?tall=1&download=1`} className={btn} data-live-story>{t('liveStory')}</a></>
+                    ) : null}
                     {p.external_url && p.status !== 'removed' ? <a href={p.external_url} target="_blank" rel="noreferrer" className={btn} data-view>{t('view')}</a> : null}
                     {canPost ? <form action={postNow}><input type="hidden" name="id" value={p.id} /><button className={btn} data-post-now>{t('postNow')}</button></form> : null}
                     {p.status === 'failed' ? <form action={retryPost}><input type="hidden" name="id" value={p.id} /><button className={btn} data-retry>{t('retry')}</button></form> : null}

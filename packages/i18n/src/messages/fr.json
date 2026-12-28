@@ -4539,7 +4539,9 @@
     "liveTag": "LIVE",
     "liveWhen": "Publié au coup d’envoi, une fois le direct lancé.",
     "liveNotPosted": "Non publié : le match n’a pas été diffusé, ou les publications LIVE ont été désactivées.",
-    "s_liveWaiting": "Le direct n’a pas encore commencé. La publication part dès qu’il est en ligne."
+    "s_liveWaiting": "Le direct n’a pas encore commencé. La publication part dès qu’il est en ligne.",
+    "livePicture": "Voir l’image",
+    "liveStory": "Télécharger pour les stories"
   },
   "announce": {
     "title": "Annonce joueur",
