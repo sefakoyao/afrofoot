@@ -38,6 +38,7 @@ export async function startMobilePay(fd: FormData): Promise<void> {
   const code: string | null = inv?.invoice_number ?? inv?.reference ?? null;
   if (!inv) return fail(code, 'error');
   if (inv.status === 'paid') return fail(code, 'paid');
+  if (inv.status === 'cancelled') return fail(null, 'error');
 
   const reference = newReference(code ?? 'invoice');
   const { data: amount, error } = await db.rpc('begin_online_payment', { p_payment: inv.id, p_reference: reference });

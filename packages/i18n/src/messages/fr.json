@@ -2410,7 +2410,21 @@
     "mps_expired": "Expiré",
     "mps_cancelled": "Annulé",
     "mps_failed": "Échoué",
-    "mps_refund_needed": "À rembourser"
+    "mps_refund_needed": "À rembourser",
+    "st_cancelled": "Annulée",
+    "cancelInvoice": "Annuler la facture",
+    "cancelLead": "Cette facture n’est plus due. Elle est conservée avec son numéro et vous pouvez la rouvrir. Le joueur ne reçoit aucun message.",
+    "cancelReason": "Motif (pour les archives du club)",
+    "cancelReasonEg": "Compte de démonstration",
+    "cancelStop": "Arrêter aussi les factures automatiques de ce joueur",
+    "reopen": "Rouvrir",
+    "r_cancelled": "Facture annulée.",
+    "r_cancelledStopped": "Facture annulée et factures automatiques arrêtées pour ce joueur.",
+    "r_reopened": "La facture est de nouveau ouverte.",
+    "r_cancelReason": "Indiquez un motif (3 à 200 caractères).",
+    "r_cancelPaid": "La facture n’a pas été annulée : un paiement y est enregistré. Confirmez que l’argent n’est jamais arrivé.",
+    "cancelNeverPaid": "Le paiement enregistré de {amount} n’a jamais été reçu (erreur ou test). Le supprimer aussi.",
+    "r_cancelMobilePay": "Cette facture a été payée avec MobilePay et ne peut pas être annulée ici. Remboursez d’abord dans MobilePay."
   },
   "conduct": {
     "title": "Code de conduite",

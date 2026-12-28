@@ -57,7 +57,7 @@ export async function loadPaperwork(db: SupabaseClient, members: { profileId: st
     for (const m of members) out.get(m.profileId)!.fees = { state: 'none', openCents: 0, overdueCents: 0 };
     for (const r of (payments.data ?? []) as { player_id: string; status: string; amount_cents: number; paid_cents?: number; due_on: string | null }[]) {
       const f = out.get(byPlayer.get(r.player_id) ?? '')?.fees;
-      if (!f || r.status === 'refunded') continue;
+      if (!f || r.status === 'refunded' || r.status === 'cancelled') continue;
       if (r.status === 'paid') { if (f.state === 'none') f.state = 'paid'; continue; }
       const open = Math.max(0, r.amount_cents - (r.paid_cents ?? 0));   // partly paid invoices (migration 0056)
       if (!open) continue;

@@ -2410,7 +2410,21 @@
     "mps_expired": "Expired",
     "mps_cancelled": "Cancelled",
     "mps_failed": "Failed",
-    "mps_refund_needed": "Refund needed"
+    "mps_refund_needed": "Refund needed",
+    "st_cancelled": "Cancelled",
+    "cancelInvoice": "Cancel invoice",
+    "cancelLead": "Nobody owes this invoice any more. It stays on record with its number, and you can open it again. The player gets no message.",
+    "cancelReason": "Reason (for the club’s records)",
+    "cancelReasonEg": "Demo account",
+    "cancelStop": "Also stop automatic invoices for this player",
+    "reopen": "Open again",
+    "r_cancelled": "Invoice cancelled.",
+    "r_cancelledStopped": "Invoice cancelled, and automatic invoices stopped for this player.",
+    "r_reopened": "The invoice is open again.",
+    "r_cancelReason": "Give a reason (3–200 characters).",
+    "r_cancelPaid": "This invoice was not cancelled: a payment is recorded on it. Confirm that the money never arrived.",
+    "cancelNeverPaid": "The recorded payment of {amount} never arrived (a mistake or a test). Remove it too.",
+    "r_cancelMobilePay": "This invoice was paid with MobilePay, so it cannot be cancelled here. Refund the money in MobilePay first."
   },
   "conduct": {
     "title": "Code of Conduct",
