@@ -23,7 +23,7 @@ export interface Store {
   /** A game's half-time score, attendance, goals and cards, and the club's line-up (replaces what was stored for it). */
   replaceMatchDetails(details: MatchDetails): Promise<void>;
 }
-export interface SyncResult { teams: number; competitions: number; standings: number; matches: number; players: number; details?: number }
+export interface SyncResult { teams: number; competitions: number; standings: number; matches: number; players: number; details?: number; /** what the next look needs to know: games that failed, line-ups without numbers */ note?: string }
 
 /** At most this many getMatch calls per run; the rest follow on the next runs. */
 export const DETAILS_PER_RUN = 40;
@@ -82,12 +82,18 @@ export async function runSync(api: Api, store: Store, teamIds: string[]): Promis
     // Game details (goals, cards, half-time score) for played games: missing ones first, recent ones again.
     const played = matches.filter((m) => m.status === 'played' || m.status === 'forfeited').map((m) => m.external_id);
     const want = played.length ? (await store.matchesNeedingDetails(played)).slice(0, DETAILS_PER_RUN) : [];
+    let failed = 0, why = '', lineups = 0, numbered = 0, fields: string[] = [];
     for (const matchId of want) {
       try {
         const details = mapMatchDetails(await ask(api, 'getMatch', { match_id: matchId }));
         if (details) { await store.replaceMatchDetails({ ...details, lineups: details.lineups.filter((l) => club.has(l.team_external_id)) }); result.details = (result.details ?? 0) + 1; }
-      } catch { /* one game the service cannot answer does not stop the run */ }
+        const own = details?.lineups.filter((l) => club.has(l.team_external_id)) ?? [];
+        if (own.length) { lineups += 1; if (own.some((l) => l.shirt_number !== null)) numbered += 1; else fields = details?.lineupFields ?? fields; }
+      } catch (e) { failed += 1; why ||= e instanceof Error ? e.message : 'unknown'; /* one game does not stop the run */ }
     }
+    const notes = [failed ? `${failed} of ${want.length} games not read (${why.slice(0, 120)})` : '',
+      lineups && !numbered ? `no shirt numbers in ${lineups} line-ups; fields: ${fields.join(', ')}` : ''].filter(Boolean);
+    if (notes.length) result.note = [result.note, ...notes].filter(Boolean).join(' · ').slice(0, 900);
     const players = mapTeamPlayers(team);
     await store.upsertPlayers(players);
     result.players += players.length;

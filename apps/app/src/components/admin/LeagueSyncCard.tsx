@@ -10,7 +10,7 @@ export async function LeagueSyncCard({ result }: { result: unknown }) {
   const tag = isLocale(raw) ? LOCALE_LABELS[raw].intl : 'en-GB';
   const when = new Intl.DateTimeFormat(tag, { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE });
   const [{ data: run }, { data: rows }] = supabase ? await Promise.all([
-    supabase.from('sync_runs').select('status, error, started_at, finished_at').eq('kind', 'federation').neq('status', 'running').order('started_at', { ascending: false }).limit(1).maybeSingle(),
+    supabase.from('sync_runs').select('*').eq('kind', 'federation').neq('status', 'running').order('started_at', { ascending: false }).limit(1).maybeSingle(),
     supabase.from('public_standings').select('competition_external_id, category, season, position, team_name, is_club, points, played').order('season', { ascending: false }).limit(200),
   ]) : [{ data: null }, { data: [] }];
   type Row = { competition_external_id: string; category: string | null; season: number | null; position: number; team_name: string; is_club: boolean; points: number; played: number };
@@ -29,6 +29,8 @@ export async function LeagueSyncCard({ result }: { result: unknown }) {
         {!run ? t('never') : run.status === 'ok' ? t('lastOk', { date: when.format(new Date(run.finished_at ?? run.started_at)) })
           : t('lastFailed', { date: when.format(new Date(run.started_at)), error: run.error ?? '?' })}
       </p>
+      {run && Date.parse(run.finished_at ?? run.started_at) < Date.now() - 30 * 3600000 ? <p role="alert" className="mt-2 rounded-control bg-gold px-3 py-2 text-sm font-semibold text-fg" data-sync-stale>{t('stale')}</p> : null}
+      {run?.status === 'ok' && run.note ? <details className="mt-2 text-sm text-muted" data-sync-note><summary className="cursor-pointer">{t('note')}</summary><p dir="ltr" className="mt-1 break-words font-mono text-xs">{run.note}</p></details> : null}
       <form action={syncLeagueNow} className="mt-4 flex flex-wrap items-center gap-3">
         <button className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-display font-bold text-on-accent hover:brightness-110" data-sync-now>{t('button')}</button>
         <a href="/admin/palloliitto" className="text-sm font-semibold text-pitch underline underline-offset-2">{t('linkPlayers')} →</a>

@@ -1,0 +1,34 @@
+-- 0153 The league table's own schedule. Vault and pg_net are stood in for here. Uses the t.* helpers of 10_rls.sql.
+begin;
+create or replace function t.service() returns void language plpgsql as $$ begin execute 'reset role'; perform set_config('request.jwt.claim.sub', '', true); end $$;
+create or replace function t.at(x text) returns timestamptz language sql as $$ select ('2027-06-14 ' || x || '+03')::timestamptz $$;
+delete from sync_runs; delete from federation_matches where kickoff_at between '2027-06-12' and '2027-06-16';
+insert into site_settings (key, value) values ('federation', '{"enabled": true, "team_ids": ["1"]}') on conflict (key) do update set value = excluded.value;
+select t.check('0153: without the secret nothing is asked', app.ping_league_sync(t.at('06:11')) is null);
+create schema if not exists vault; create table if not exists vault.decrypted_secrets (name text, decrypted_secret text);
+insert into vault.decrypted_secrets (name, decrypted_secret) values ('cron_secret', 'test-only');
+create schema if not exists net; create table t.calls (id bigserial, url text, headers jsonb);
+create function net.http_get(url text, params jsonb, headers jsonb, timeout_milliseconds int) returns bigint language sql as $$ insert into t.calls (url, headers) values (url, headers) returning id $$;
+select t.check('0153: not before six in the morning', app.ping_league_sync(t.at('05:11')) is null);
+select t.check('0153: asked in the morning, with the secret', app.ping_league_sync(t.at('06:11')) = 1);
+select t.check('0153: … at the right address', exists (select 1 from t.calls where url = 'https://app.afrofoot.club/api/league/sync' and headers ->> 'Authorization' = 'Bearer test-only'));
+insert into sync_runs (kind, status, started_at) values ('federation', 'failed', t.at('06:11'));
+select t.check('0153: a failed update is tried again an hour later, not at once', not app.league_sync_due(t.at('06:30')) and app.league_sync_due(t.at('07:11')));
+insert into sync_runs (kind, status, started_at) values ('federation', 'ok', t.at('07:11'));
+select t.check('0153: once a day is enough', not app.league_sync_due(t.at('08:11')) and not app.league_sync_due(t.at('23:11')) and not app.league_sync_due(t.at('05:11') + interval '1 day') and app.league_sync_due(t.at('06:11') + interval '1 day'));
+insert into federation_competitions (external_id, name, show_publicly) values ('la-c1', 'LA League', true);
+insert into federation_teams (external_id, name, is_club) values ('9530001', 'Afro Foot Club', true), ('9530002', 'Other FC', false);
+insert into federation_matches (external_id, competition_external_id, home_external_id, away_external_id, home_name, away_name, kickoff_at, status) values
+ ('9153001', 'la-c1', '9530002', '9530001', 'Other FC', 'Afro Foot Club', t.at('18:00'), 'fixture');
+select t.check('0153: after a game until the result is in', not app.league_sync_due(t.at('19:11')) and app.league_sync_due(t.at('20:11')) and not app.league_sync_due(t.at('02:11') + interval '1 day'));
+update federation_matches set status = 'played', home_goals = 0, away_goals = 1 where external_id = '9153001';
+select t.check('0153: the result is in: done', not app.league_sync_due(t.at('21:11')));
+update site_settings set value = '{"enabled": false}' where key = 'federation';
+select t.check('0153: switched off: never', app.ping_league_sync(t.at('06:11') + interval '1 day') is null);
+select t.anon();
+select t.check('0153: visitors cannot start it', t.raises($$select app.ping_league_sync()$$) and t.raises($$select app.league_sync_due()$$));
+select t.service();
+insert into federation_players (external_id, team_external_id, display_name, shirt_number) values ('9531', '9530001', 'La Player', 0);
+insert into federation_match_lineups (match_external_id, player_external_id, team_external_id, started) values ('9153001', '9531', '9530001', true);
+select t.check('0153: number 0 is no number', (select shirt_number is null from public_match_starters where match_external_id = '9153001'));
+rollback;
