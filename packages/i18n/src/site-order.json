@@ -897,8 +897,11 @@
         "site.cal_training",
         "site.cal_events",
         "site.ev_practice",
-        "site.route_g",
+        "site.cal_showMap",
+        "site.cal_mapNote",
+        "site.cal_directions",
         "site.cal_newTab",
+        "site.cal_add",
         "site.ev_game",
         "site.cal_postponed",
         "site.ev_friendly"

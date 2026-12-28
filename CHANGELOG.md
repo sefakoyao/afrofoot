@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – New calendar page (branch claude/calendar-design, release 0.169.0, migration 0154)
+- Calendar on the website: events on the left, the chosen event's place on the right (photo, map, directions, "Add to my calendar"); on a phone the place opens inside the event. A low green top instead of the large black one.
+- Admin → Places: a photo per place, used by every event there. Without a photo a drawn hall or pitch is shown.
+- The Google map loads only after "Show map"; the privacy policy says so.
+
 ## Unreleased – The league table updates by itself (branch claude/league-auto-update, release 0.168.0, migration 0153)
 - League table, results and line-ups from Palloliitto update every morning and after each of the club's games; a failed update is tried again an hour later. Admin home says when the updates have stopped for over a day.
 - Match page: the number worn in the game is found under other field names too; a player without a number shows a dash, not 0. If no numbers come, Admin home shows which fields did.
