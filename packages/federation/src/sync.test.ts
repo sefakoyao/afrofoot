@@ -35,7 +35,7 @@ function fakeMatch(id: string) {
       { code: 'other', team_id: '999', player_id: '7003', time_min: '50' },
     ],
     lineups: [
-      { player_id: '901', team_id: '35118195', first_name: 'Test', last_name: 'Striker', start: '1', position: 'hyokkaaja', birthyear: '1999' },
+      { player_id: '901', team_id: '35118195', first_name: 'Test', last_name: 'Striker', start: '1', shirt_number: '19', position: 'hyokkaaja', birthyear: '1999' },
       { player_id: '902', team_id: '35118195', first_name: 'Test', last_name: 'Keeper', start: '1', position: 'MV' },
       { player_id: '903', team_id: '35118195', start: '0', position: 'puolustaja' },
       { player_id: '7001', team_id: '999', start: '1', position: 'MV' },
@@ -230,6 +230,7 @@ test('line-ups: started and in goal per player, ids only, no names or birth year
   const d = mapMatchDetails(fakeMatch('5002'))!;
   assert.deepEqual(d.lineups.map((l) => `${l.player_external_id}:${l.team_external_id}:${l.started ? 'start' : 'bench'}:${l.goalkeeper ? 'gk' : '-'}`),
     ['901:35118195:start:-', '902:35118195:start:gk', '903:35118195:bench:-', '7001:999:start:gk']);
+  assert.deepEqual(d.lineups.map((l) => l.shirt_number), [19, null, null, null], 'the number worn in that game');
   const text = JSON.stringify(d.lineups);
   assert.ok(!text.includes('Test') && !text.includes('1999'), 'names and birth years are not kept');
   assert.deepEqual(mapLineups('1', null), []);

@@ -317,3 +317,6 @@ Release-log entry only (no schema change).
 
 ## 0151 Captions of the LIVE posts
 - `app.queue_live_posts` (0105) with captions without the red dot; Instagram's names `afrofoot.club/live`. Waiting posts are changed too. Test: `F41_live_captions`.
+
+## 0152 Starting line-up on the match page
+- `federation_match_lineups.shirt_number`: the number worn in that game. The website reads `public_match_starters`: the club's starters of public games with number, goals and cards; no bench, no other team, no player hidden from the website. The page shows it from seven names up. Test: `F42_match_starters`.
