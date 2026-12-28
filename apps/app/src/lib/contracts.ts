@@ -3,6 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { webUrl } from './env';
 
 /** Player contracts (migration 0030). Contract text is English, like the club's paper contracts and Code of Ethics. */
+/** Only one of these at a time for the same dates (the database checks it too). */
+export const LIVE_STATUSES = ['sent', 'player_signed', 'active'] as const;
 export const CONTRACT_STATUSES = ['draft', 'sent', 'player_signed', 'active', 'declined', 'cancelled', 'terminated'] as const;
 export type ContractStatus = (typeof CONTRACT_STATUSES)[number];
 export const LIVE: readonly ContractStatus[] = ['sent', 'player_signed', 'active'];

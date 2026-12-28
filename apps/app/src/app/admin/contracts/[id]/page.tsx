@@ -9,7 +9,7 @@ import { ContractSignatures } from '@/components/ContractSignatures';
 import { SignatureMark } from '@/components/SignatureMark';
 import { ResultBanner } from '@/components/ResultBanner';
 import { requireArea } from '@/lib/auth';
-import { contractColumns, readContracts, STATUS_BADGE, loadContractSettings, blanksIn, hasBlanks, shownStatus, type Contract } from '@/lib/contracts';
+import { contractColumns, readContracts, STATUS_BADGE, loadContractSettings, blanksIn, hasBlanks, shownStatus, type Contract, LIVE_STATUSES, type ContractStatus } from '@/lib/contracts';
 import { dateFormats } from '@/lib/format';
 import { contractReach, mergeHref } from '@/lib/contract-reach';
 import { getSupabase } from '@/lib/supabase/server';
@@ -41,6 +41,12 @@ export default async function ContractPage({ params, searchParams }: { params: P
   const under18 = !!c.is_minor || (minorNow && ['draft', 'sent'].includes(c.status));
   // 0.84.0: a contract the player cannot see (the account was never signed in to), and a same-name account to merge with
   const reach = ['draft', 'sent'].includes(c.status) ? (await contractReach(supabase, [c.player_id])).get(c.player_id) : undefined;
+  // another contract of this player for the same dates: a draft cannot be sent next to it, and sending again is not needed
+  const again = c.status === 'declined' || c.status === 'cancelled';
+  const { data: others } = c.status === 'draft' || again
+    ? await supabase.from('player_contracts').select('id, status').eq('player_id', c.player_id).neq('id', c.id).in('status', again ? [...LIVE_STATUSES, 'draft'] : [...LIVE_STATUSES])
+      .lte('starts_on', c.ends_on).gte('ends_on', c.starts_on).order('created_at', { ascending: false }) : { data: null };
+  const other = (others as { id: string; status: ContractStatus }[] | null)?.sort((a, b) => Number(a.status === 'draft') - Number(b.status === 'draft'))[0];
   const guardianMissing = c.status === 'player_signed' && !!c.is_minor && !c.guardian_signed_at;
   const d = (iso: string) => fmt.date.format(new Date(`${iso}T12:00:00Z`));
   const blanks = hasBlanks(c.body);
@@ -64,8 +70,18 @@ export default async function ContractPage({ params, searchParams }: { params: P
         </div>
         <span className={`rounded-full px-3 py-1 text-sm font-bold ${STATUS_BADGE[st]}`} data-status={st}>{t(`st_${st}`)}</span>
       </header>
-      <ResultBanner ns="contract" result={sp.result} />
+      {other && sp.result === 'r_overlap' ? null : <ResultBanner ns="contract" result={sp.result} />}
       <p className="rounded-card bg-surface p-4 text-sm" data-next-step>{t(`next_${st}`)}</p>
+      {other ? (
+        <div className="grid gap-2 rounded-card border-2 border-danger/40 bg-danger/5 p-4 text-sm" role="note" data-other-contract={other.status}>
+          <p className="font-semibold">{t('otherContract', { status: t(`st_${other.status}`) })}</p>
+          <p>{t(again ? 'otherAgain' : `other_${other.status as 'sent' | 'player_signed' | 'active'}`)}</p>
+          <Link href={`/admin/contracts/${other.id}`} className="inline-flex min-h-11 items-center justify-self-start rounded-full border-2 border-fg px-5 font-bold hover:bg-fg hover:text-raised">{t('otherOpen')}</Link>
+        </div>
+      ) : null}
+      {again && !other && c.ends_on >= helsinkiToday() ? (
+        <section className="rounded-card border-2 border-accent bg-raised p-6" data-send-again><Step op="again" label={t('sendAgain')} confirm={t('sendAgainNote')} /></section>
+      ) : null}
       {under18 ? (
         <p className="rounded-card bg-gold p-4 text-sm font-semibold text-ink-950" data-minor-flag>
           {c.is_minor && c.guardian_signed_at ? t('minorSignedBy', { name: c.guardian_signed_name ?? '', relation: relationLabel(trel, c.guardian_relation).toLowerCase() }) : t('minorAdmin')}
@@ -110,7 +126,7 @@ export default async function ContractPage({ params, searchParams }: { params: P
             <button className="min-h-11 rounded-full border-2 border-fg px-6 font-display font-bold hover:bg-fg hover:text-raised sm:justify-self-start">{t('saveDraft')}</button>
           </form>
           <div className="mt-5 flex flex-wrap items-end gap-3 border-t border-line pt-5">
-            {blanks ? null : <Step op="send" label={t('send')} confirm={t('sendNote')} />}
+            {blanks || other ? null : <Step op="send" label={t('send')} confirm={t('sendNote')} />}
             <Step op="refill" label={t('refill')} confirm={t('refillNote')} tone="secondary" />
             <Step op="delete" label={t('deleteDraft')} tone="danger" />
           </div>

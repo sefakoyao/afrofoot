@@ -302,3 +302,6 @@ Release-log entry only (no schema change).
 
 ## 0146 Players per side in an exercise
 - `app.valid_plan_parts` accepts two optional numbers in a part: `a` (our team, 1–11) and `b` (opponents, 0–11), both or neither. Limits per exercise: `sideLimits` in `apps/app/src/lib/drills.ts`.
+
+## 0147 Email when a contract waits for a signature
+- Trigger `tell_contract_sent` on `player_contracts` queues the email kind `contract_sent` (one per contract) when the status becomes `sent`; leaving `sent` drops an email that has not gone out. Nothing from the contract is in the email.
