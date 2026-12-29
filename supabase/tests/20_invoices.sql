@@ -40,6 +40,7 @@ select t.check('no IBAN: nothing issued', app.generate_due_invoices('2026-01-01'
 update site_settings set value = value || '{"iban":"FI00 1234 5600 0007 85","bic":"TESTFIHH","legal_name":"Test ry","payment_terms_days":14,"lead_days":14,"require_consents":false}' where key = 'billing';
 
 -- ---------- generation ----------
+update site_settings set value = value || '{"invoice_day":1,"due_day":10}' where key = 'billing';   -- this file tests days 1 and 10; 24 and 10 (0156) are in C3
 insert into inv_count select app.generate_due_invoices('2026-01-01');
 select t.check('4 invoices issued (monthly, yearly, quarterly, season)', (select n from inv_count) = 4);
 select t.check('skipped: not renewing, pending, not yet due, ended, one-off', (select count(*) from payments where membership_id in
