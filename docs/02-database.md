@@ -357,3 +357,6 @@ Release-log entry only (no schema change).
 
 ## 0163 Girls' page: titles and picture buttons
 - Only the release row.
+
+## 0164 Girls' page: shorter opening
+- Only the release row.

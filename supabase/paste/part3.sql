@@ -10972,6 +10972,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.178.0','design','Girls'' page: new titles and picture buttons','Website: on the page /juniors/girls the texts for families and partners begin with a question and its answer, and the buttons have a football, a glove or a whistle that moves.','2026-12-29')
 on conflict (version) do nothing;
 
+-- ===== 20260101000164_girls_short_opening.sql =====
+-- 0164: release 0.179.0, a shorter opening on the girls' page. No change to the data.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.179.0','design','Girls'' page: shorter opening','Website: the page /juniors/girls opens with the headline and the girls only.','2026-12-29')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values

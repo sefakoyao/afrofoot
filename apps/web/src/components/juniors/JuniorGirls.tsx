@@ -45,16 +45,10 @@ export async function JuniorGirls({ locale, preview = false }: { locale: string;
 
       <JuniorTabs at="girls" />
 
-      {/* one team (release 0.176.0): the invitation goes above all to girls with an immigrant background; every girl is welcome */}
+      {/* one team (release 0.176.0): since 0.179.0 only the headline and the girls; every girl is welcome */}
       <section id="team" className="overflow-hidden pt-8 text-ink-950 md:pt-12">
-        <div className="mx-auto grid max-w-6xl gap-4 px-4 md:grid-cols-[1.25fr_1fr] md:items-end md:gap-12">
-          <h1 className="text-balance font-display text-[3.25rem] font-black leading-[1.02] tracking-tight text-pitch rtl:leading-tight md:text-7xl lg:text-[5.4rem]">{t('jr_gi_allH')}</h1>
-          <div className="md:pb-2">
-            <p className="text-lg md:text-xl">{range(t('jr_gi_all'))}</p>
-            <p className="mt-4 w-fit rounded-full bg-gold px-4 py-1.5 font-black">{t('jr_start')}</p>
-          </div>
-        </div>
-        <div className="relative mt-14 md:mt-10">
+        <h1 className="mx-auto max-w-6xl text-balance px-4 text-center font-display text-[3.25rem] font-black leading-[1.02] tracking-tight text-pitch rtl:leading-tight md:text-7xl lg:text-[5.4rem]">{t('jr_gi_allH')}</h1>
+        <div className="relative mt-16 md:mt-12">
           <svg aria-hidden="true" viewBox="0 0 1200 200" preserveAspectRatio="none" className="absolute bottom-0 block h-20 w-full text-accent sm:h-32 md:h-48"><path d="M0 90Q600 -50 1200 90V200H0z" fill="currentColor" /></svg>
           <div className="relative mx-auto max-w-[940px] px-2 pb-5 md:pb-10"><TeamHello /></div>
         </div>
