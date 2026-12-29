@@ -25,11 +25,11 @@ const BADGE: Record<string, string> = { paid: 'bg-accent/20 text-pitch', pending
 
 type MembershipRow = { id: string; player_id: string; status: string; auto_renew: boolean; next_due_on: string | null; players: { first_name: string; last_name: string }; membership_plans: { name: string; amount_cents: number; period: string } };
 
-/** 0060, as app.invoice_dates(): the invoice date and due date of the period starting in the month of `period`. */
+/** 0156, as app.invoice_dates(): due in the month of `period`; made in the month before when the invoice day is later than the due day (24 and 10). */
 function invoiceDates(period: string, invoiceDay: number, dueDay: number): { issue: string; due: string } {
   const [y, m] = period.split('-').map(Number) as [number, number];
   const iso = (yy: number, mm: number, dd: number) => new Date(Date.UTC(yy, mm - 1, dd)).toISOString().slice(0, 10);
-  return { issue: iso(y, m, invoiceDay), due: dueDay >= invoiceDay ? iso(y, m, dueDay) : iso(y, m + 1, dueDay) };
+  return { issue: iso(y, invoiceDay > dueDay ? m - 1 : m, invoiceDay), due: iso(y, m, dueDay) };
 }
 
 /** Admin → Invoices. The nightly job (pg_cron, migration 0027) issues the invoices; this page sets it up and follows it. */
@@ -96,7 +96,12 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const fromContracts = notStarted.filter((m) => contractMonth.has(m.player_id) && contractMonth.get(m.player_id) !== m.next_due_on).length;
   const monthName = new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const monthOf = (iso: string) => monthName.format(new Date(`${iso.slice(0, 7)}-01T12:00:00Z`));
-  const example = invoiceDates(today, billing.invoice_day, billing.due_day);
+  const days = { invoiceDay: billing.invoice_day, dueDay: billing.due_day, before: billing.invoice_day > billing.due_day ? 'yes' : 'no' };
+  // the next month that is not invoiced yet
+  const example = [0, 1, 2].map((n) => { const [y, m] = today.split('-').map(Number) as [number, number]; return invoiceDates(new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 10), billing.invoice_day, billing.due_day); }).find((x) => x.issue > today)!;
+  // 0156: who gets an invoice in the next run
+  const { data: readyRows } = await supabase.rpc('invoices_ready');
+  const nextRun = (readyRows ?? []) as { membership_id: string; player_name: string; plan_name: string; amount_cents: number; period_on: string; due_on: string }[];
   const firstOfNextMonth = (() => { const [y, m] = today.split('-').map(Number) as [number, number]; return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10); })();
   // the bulk tool suggests the month most upcoming contracts start in (e.g. January 2027), else next month
   const upcoming = [...contractMonth.values()].filter((m) => m >= today.slice(0, 7) + '-01');
@@ -123,8 +128,28 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       {/* 1. status */}
       <section className={`rounded-card border-2 p-6 ${ready ? 'border-line bg-raised' : 'border-danger/40 bg-danger/5'}`} aria-labelledby="auto-h">
         <h2 id="auto-h" className="font-display text-xl font-extrabold">{t('autoTitle')}</h2>
-        {ready ? <p className="mt-1">{t('autoReady', { invoiceDay: billing.invoice_day, dueDay: billing.due_day, issue: day(example.issue), due: day(example.due) })}</p>
+        {ready ? <p className="mt-1">{t('autoReady', { ...days, issue: day(example.issue), due: day(example.due) })}</p>
           : <p role="alert" className="mt-1 font-semibold text-danger">{t('autoNotReady')}</p>}
+        {ready ? (
+          <div className="mt-4 rounded-card border-2 border-accent/40 bg-accent/5 p-4" data-next-run={nextRun.length}>
+            <h3 className="font-display font-extrabold">{t('nextRunTitle', { count: nextRun.length })}</h3>
+            <p className="text-sm text-muted">{t(nextRun.length ? 'nextRunLead' : 'nextRunNone')}</p>
+            {nextRun.length ? (
+              <ul className="mt-2 divide-y divide-line">
+                {nextRun.map((r) => (
+                  <li key={r.membership_id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-sm" data-next-run-row>
+                    <span className="min-w-0 flex-1 basis-56"><bdi className="font-semibold">{r.player_name}</bdi><span className="block text-muted"><bdi>{r.plan_name}</bdi> · {monthOf(r.period_on)} · {t('nextRunDue', { due: day(r.due_on) })}</span></span>
+                    <span className="font-bold tabular-nums">{eur(r.amount_cents)}</span>
+                    <form action={setAutoRenew}>
+                      <input type="hidden" name="membership_id" value={r.membership_id} /><input type="hidden" name="auto" value="false" /><input type="hidden" name="back" value="/admin/invoices" />
+                      <button className="min-h-9 rounded-full border border-danger px-3 font-bold text-danger hover:bg-danger/10" aria-label={`${t('stopAuto')}: ${r.player_name}`}>{t('stopAuto')}</button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
         <form action={runInvoicingNow} className="mt-3">
           <button className={btn} disabled={!ready}>{t('runNow')}</button>
         </form>
@@ -347,7 +372,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         {/* 0060: from which month invoices start */}
         <div className="mt-4 rounded-card border-2 border-accent/40 bg-accent/5 p-4" data-invoice-start>
           <h3 className="font-display font-extrabold">{t('startTitle')}</h3>
-          <p className="mt-1 text-sm">{t('startLead', { invoiceDay: billing.invoice_day, dueDay: billing.due_day })}</p>
+          <p className="mt-1 text-sm">{t('startLead', days)}</p>
           <div className="mt-3 grid gap-3 lg:grid-cols-2">
             <form action={setInvoiceStart} className="grid content-between gap-2 rounded-card bg-raised p-3">
               <input type="hidden" name="back" value="/admin/invoices" /><input type="hidden" name="from" value="contracts" />

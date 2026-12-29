@@ -331,3 +331,7 @@ Release-log entry only (no schema change).
 - `quiz_months` (one row per player and month) and `quiz_attempts` (the questions as shown, the picks, the score), read and written only through functions. `start_month_quiz` draws 10 questions (up to 2 from the club's data, least seen first) and keeps an open quiz; `my_month_quiz` returns it without the right answers; `submit_month_quiz` marks it (70 % passes).
 - `quiz_month_results`, `quiz_month_hard`, `quiz_month_list`, `remind_month_quiz`: admins for everybody, coaches for their own players. Players under 10 are left out. First month: January 2027.
 - Job `afrofoot-month-quiz` (`app.quiz_month_job`, daily 06:21 UTC): adds the month's players until the 21st, sends `quiz_open` and, in the last week, `quiz_reminder`; deletes after 400 days. Test: `F45_month_quiz`.
+
+## 0156 Invoices sent earlier
+- `app.invoice_dates`: an invoice is due in the month it covers; when the invoice day is later than the due day (now 24 and 10) it is made in the month before. Replaces the rule of 0060.
+- `invoices_ready()` (admins): the invoices the next run makes, with the rules of `app.generate_due_invoices`.

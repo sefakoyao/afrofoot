@@ -17,6 +17,7 @@ insert into membership_plans (id, name, amount_cents, period) values ('f1300000-
 insert into memberships (id, player_id, plan_id, season_id, status, auto_renew, next_due_on) values
  ('f1400000-0000-0000-0000-000000000001', 'f1500000-0000-0000-0000-000000000002', 'f1300000-0000-0000-0000-000000000001', 'f1200000-0000-0000-0000-000000000001', 'active', true, '2026-12-01'),
  ('f1400000-0000-0000-0000-000000000002', 'f1500000-0000-0000-0000-000000000003', 'f1300000-0000-0000-0000-000000000001', 'f1200000-0000-0000-0000-000000000001', 'active', true, '2026-12-01');
+select t.check('0156: the club''s days are 24 and 10', (select value @> '{"invoice_day":24,"due_day":10}' from site_settings where key = 'billing'));
 update site_settings set value = ((value || '{"iban":"FI00 1234 5600 0007 85","legal_name":"Test ry","require_consents":true}'::jsonb) - 'invoice_day') - 'due_day' where key = 'billing';
 -- both players agreed to the Code of Conduct (if one is current); Kobby signed a contract from January 2027, Abena not yet
 insert into conduct_consents (profile_id, version_id) select pr, v.id from conduct_versions v, unnest(array['f1000000-0000-0000-0000-000000000002'::uuid, 'f1000000-0000-0000-0000-000000000003'::uuid]) pr where v.is_current;
@@ -29,7 +30,9 @@ select t.login('f1000000-0000-0000-0000-000000000002');
 select public.sign_contract('f1600000-0000-0000-0000-000000000001', 'Kobby One');
 select t.anon(); select set_config('request.jwt.claims', '', true); reset role;
 
-select t.check('defaults: dated the 1st, due the 10th', (select issue_on || '/' || due_on from app.invoice_dates('2027-01-01')) = '2027-01-01/2027-01-10');
+select t.check('0156: defaults: made on 24 December, due on 10 January', (select issue_on || '/' || due_on from app.invoice_dates('2027-01-01')) = '2026-12-24/2027-01-10');
+update site_settings set value = value || '{"invoice_day":1,"due_day":10}' where key = 'billing';
+select t.check('days 1 and 10: the same month', (select issue_on || '/' || due_on from app.invoice_dates('2027-01-01')) = '2027-01-01/2027-01-10');
 
 select t.login('f1000000-0000-0000-0000-000000000002');
 select t.check('a player cannot set the invoice start', t.raises($$select set_invoice_start('2027-01-01')$$));
@@ -69,7 +72,29 @@ update site_settings set value = value || '{"invoice_day":5,"due_day":20}' where
 select t.check('club days 5 / 20', (select issue_on || '/' || due_on from app.invoice_dates('2027-03-01')) = '2027-03-05/2027-03-20');
 select t.check('2 March: not yet (invoice day is the 5th)', app.generate_due_invoices('2027-03-02') = 0);
 update site_settings set value = value || '{"invoice_day":25,"due_day":5}' where key = 'billing';
-select t.check('due day before the invoice day: due next month', (select issue_on || '/' || due_on from app.invoice_dates('2027-03-01')) = '2027-03-25/2027-04-05');
+select t.check('0156: due day before the invoice day: made the month before', (select issue_on || '/' || due_on from app.invoice_dates('2027-03-01')) = '2027-02-25/2027-03-05');
+-- 0156: 24 and 10. March: made on 24 February; made on 5 March instead: due 7 days on
+update site_settings set value = value || '{"invoice_day":24,"due_day":10}' where key = 'billing';
+select t.check('0156: 23 February: nothing yet', app.generate_due_invoices('2027-02-23') = 0);
+truncate c3_n; insert into c3_n select app.generate_due_invoices('2027-02-24');
+select t.check('0156: 24 February: both March invoices, dated that day, due 10 March', (select n from c3_n) = 2
+  and (select count(*) from payments where due_on = '2027-03-10' and (invoice_sent_at at time zone 'Europe/Helsinki')::date = '2027-02-24' and player_id::text like 'f1500000%') = 2);
+truncate c3_n; insert into c3_n select app.generate_due_invoices('2027-03-29');
+select t.check('0156: made a few days late (29 March): still due 10 April', (select n from c3_n) = 2 and (select count(*) from payments where due_on = '2027-04-10' and player_id::text like 'f1500000%') = 2);
+truncate c3_n; insert into c3_n select app.generate_due_invoices('2027-05-05');
+select t.check('0156: made on 5 May: due 12 May', (select n from c3_n) = 2 and (select count(*) from payments where due_on = '2027-05-12' and player_id::text like 'f1500000%') = 2);
+-- the list of the next run equals what the run makes (today)
+create temp table c3_r (list int, own int);
+grant select, insert on c3_r to authenticated;
+update memberships set next_due_on = date_trunc('month', now())::date where id = 'f1400000-0000-0000-0000-000000000001';
+update site_settings set value = value || '{"require_consents":false}' where key = 'billing';
+select t.login('f1000000-0000-0000-0000-000000000002');
+select t.check('0156: a player cannot see the next run', t.raises($$select * from invoices_ready()$$));
+select t.login('f1000000-0000-0000-0000-000000000001');
+insert into c3_r select count(*), count(*) filter (where player_name = 'Kobby One' and amount_cents = 2000 and due_on >= current_date + 6) from invoices_ready();
+select t.anon(); select set_config('request.jwt.claims', '', true); reset role;
+truncate c3_n; insert into c3_n select app.generate_due_invoices();
+select t.check('0156: the next run makes exactly the listed invoices', (select list = n and own = 1 from c3_r, c3_n));
 -- one membership at a time; memberships with invoices are left alone by the "everyone" setting
 select t.login('f1000000-0000-0000-0000-000000000001');
 select t.check('"everyone" skips memberships that already have invoices', set_invoice_start('2027-06-01') = 0);

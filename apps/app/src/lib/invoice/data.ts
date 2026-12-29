@@ -13,7 +13,7 @@ export async function loadBilling(db: SupabaseClient): Promise<Billing & { invoi
   const day = (k: string, d: number) => Math.min(28, Math.max(1, Math.trunc(num(k, d)))); // 0060: as app.invoice_days()
   return { ...BILLING_DEFAULTS, legal_name: str('legal_name'), street: str('street'), postal_city: str('postal_city'), business_id: str('business_id'),
     iban: str('iban'), bic: str('bic'), bank: str('bank'), email: str('email'), phone: str('phone'), website: str('website'), contact_person: str('contact_person'),
-    payment_terms_days: num('payment_terms_days', 14), invoice_day: day('invoice_day', 1), due_day: day('due_day', 10), late_interest: str('late_interest') || '8.00',
+    payment_terms_days: num('payment_terms_days', 14), invoice_day: day('invoice_day', 24), due_day: day('due_day', 10), late_interest: str('late_interest') || '8.00',
     require_consents: v.require_consents !== false }; // 0036: on unless switched off
 }
 

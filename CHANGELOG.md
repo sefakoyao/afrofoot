@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Invoices sent earlier (branch claude/invoices-earlier, release 0.171.0, migration 0156)
+- Monthly invoices are made on the 24th of the month before (was the 1st) and due on the 10th.
+- Finance → Invoices lists who gets an invoice in the next run, with a button to stop automatic invoices for a player.
+
 ## Unreleased – Quiz of the month (branch claude/monthly-quiz, release 0.170.0, migration 0155)
 - Every player takes a quiz once a month from January 2027: 10 random questions, 70 % to pass, retakes with new questions. On the player's home page until passed; emails when it opens and in the last week.
 - Admin → Quiz → Results and Coach → Quiz: who has passed, scores, tries, hardest questions, reminders, earlier months.
