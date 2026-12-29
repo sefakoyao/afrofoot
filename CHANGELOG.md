@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Girls' page: titles and picture buttons (branch claude/girls-titles, release 0.178.0, migration 0163)
+- The texts for families and partners begin with a question and its answer on a yellow strip: trying is free, one season is EUR 280. The buttons have a large football, glove or whistle that moves.
+
 ## Unreleased – Girls' page: one opening (branch claude/girls-no-hero, release 0.177.0, migration 0162)
 - The yellow top of the girls' page is gone, because the part below it said the same. The page opens with "All girls, one team" and the five girls.
 
