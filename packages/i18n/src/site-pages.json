@@ -60,6 +60,7 @@
         "site.fifa_id",
         "site.ft_c",
         "site.mail_js",
+        "site.jr_gi_tag",
         "site.n_sp",
         "site.n_join",
         "site.n_mem",
@@ -279,6 +280,7 @@
         "site.jr_gl_fee1",
         "site.jr_gl_fee2",
         "site.jr_kitFee",
+        "site.jr_gi_card",
         "site.jr_f_lang_v"
       ]
     },
@@ -514,6 +516,8 @@
         "site.jr_w2",
         "site.jr_w3",
         "site.jr_w4",
+        "site.jr_w5",
+        "site.jr_w6",
         "site.jr_hm_hi",
         "site.jr_r1",
         "site.jr_r2",
@@ -547,6 +551,106 @@
       "title": null,
       "keys": [
         "site.seo_jr_parents"
+      ]
+    },
+    {
+      "path": "/juniors/girls",
+      "title": "site.jr_gi_h",
+      "keys": [
+        "site.jr_gi_h",
+        "site.jr_gi_lead",
+        "site.jr_gi_b1",
+        "site.jr_gi_b2"
+      ]
+    },
+    {
+      "path": "/juniors/girls",
+      "title": "site.jr_gi_whH",
+      "keys": [
+        "site.jr_gi_whH",
+        "site.jr_gi_whLead",
+        "site.jr_gi_whA",
+        "site.jr_gi_whB",
+        "site.jr_gi_whS",
+        "site.jr_gi_src"
+      ]
+    },
+    {
+      "path": "/juniors/girls",
+      "title": "site.jr_gi_roH",
+      "keys": [
+        "site.jr_gi_roH",
+        "site.jr_gi_roLead",
+        "site.jr_gi_r1",
+        "site.jr_gi_r1_v",
+        "site.jr_gi_r2",
+        "site.jr_gi_r2_v",
+        "site.jr_gi_r3",
+        "site.jr_gi_r3_v"
+      ]
+    },
+    {
+      "path": "/juniors/girls",
+      "title": "site.jr_gi_stH",
+      "keys": [
+        "site.jr_gi_stH",
+        "site.jr_gi_s1",
+        "site.jr_gi_s1_v",
+        "site.jr_gi_s2",
+        "site.jr_gi_s2_v",
+        "site.jr_gi_s3",
+        "site.jr_gi_s3_v",
+        "site.jr_gi_s4",
+        "site.jr_gi_s4_v"
+      ]
+    },
+    {
+      "path": "/juniors/girls",
+      "title": "site.jr_gi_prH",
+      "keys": [
+        "site.jr_gi_prH",
+        "site.jr_gi_prLead",
+        "site.jr_gi_p1",
+        "site.jr_gi_p1_v",
+        "site.jr_gi_p2",
+        "site.jr_gi_p2_v",
+        "site.jr_gi_group"
+      ]
+    },
+    {
+      "path": "/juniors/girls",
+      "title": "site.jr_gi_paH",
+      "keys": [
+        "site.jr_gi_paH",
+        "site.jr_gi_c1",
+        "site.jr_gi_c1_v",
+        "site.jr_gi_c2",
+        "site.jr_gi_c2_v",
+        "site.jr_gi_c3",
+        "site.jr_gi_c3_v",
+        "site.jr_gi_names",
+        "site.jr_gi_cta"
+      ]
+    },
+    {
+      "path": "/juniors/girls",
+      "title": "site.jr_gi_jH",
+      "keys": [
+        "site.jr_gi_jH",
+        "site.jr_gi_jLead",
+        "site.jr_gi_f1",
+        "site.jr_gi_f1_b",
+        "site.jr_gi_f2",
+        "site.jr_gi_f2_b"
+      ]
+    },
+    {
+      "path": "/juniors/girls",
+      "part": "search",
+      "title": null,
+      "keys": [
+        "site.jr_gi_tag",
+        "site.seo_jr_girls"
       ]
     }
   ],

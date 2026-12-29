@@ -339,3 +339,6 @@ Release-log entry only (no schema change).
 ## 0157 Invoice as soon as a player signs
 - `membership_plans.for_new_players` (at most one). Triggers `invoice_on_signing` (player_contracts) and `invoice_on_conduct` (conduct_consents) call `app.invoice_signed_player`: puts the player on that plan and invoices what is due. Not for under 18s, players free of fees, or anyone with a plan. A failure never blocks signing.
 - `players_without_plan()`, `add_to_plan(players, plan, month)`, `set_new_player_plan(plan)`: admins. `app.generate_due_invoices(date, player)` is the generator for one player. Test: `F46_invoice_on_signing`.
+
+## 0158 Girls in the game
+- Only the release row; the page /juniors/girls has no data of its own.

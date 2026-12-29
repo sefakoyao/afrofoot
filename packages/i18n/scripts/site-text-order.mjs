@@ -52,7 +52,7 @@ const db = createServer((q, r) => {
   r.writeHead(one && !rows.length ? 406 : 200, { 'content-type': 'application/json', 'content-range': `${from}-${from + rows.length}/${total}` }); r.end(JSON.stringify(one ? rows[0] ?? { code: 'PGRST116', message: '0 rows' } : rows));
 }).listen(DB);
 
-const PAGES = [['home', '/', '/en'], ['juniors', '/juniors'], ['juniors', '/juniors/parents'], ['membership', '/membership'], ['join', '/join'], ['team', '/team'], ['women', '/women'], ['calendar', '/calendar'],
+const PAGES = [['home', '/', '/en'], ['juniors', '/juniors'], ['juniors', '/juniors/parents'], ['juniors', '/juniors/girls'], ['membership', '/membership'], ['join', '/join'], ['team', '/team'], ['women', '/women'], ['calendar', '/calendar'],
   ['calendar', '/calendar/…', `/en/calendar/${id(22)}`], ['results', '/results/…', '/en/results/101'], ['news', '/news'], ['news', '/news/…', '/en/news/post-1'], ['sponsors', '/sponsors'], ['staff', '/staff'], ['staff', '/staff/…', `/en/staff/${id(52)}`],
   ['contact', '/contact'], ['privacy', '/privacy']];
 

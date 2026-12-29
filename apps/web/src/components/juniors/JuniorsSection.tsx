@@ -4,7 +4,7 @@ import { Check, H2, Section } from '@/components/Page';
 import { FORM_KEYS, JUNIOR_KEYS, pick } from '@/lib/labels';
 import { JuniorGlance } from './JuniorGlance';
 import { JuniorInterestForm } from './JuniorInterestForm';
-import { JuniorTabs, ParentsCard, PreviewBanner } from './JuniorPages';
+import { GirlsLink, JuniorTabs, ParentsCard, PreviewBanner } from './JuniorPages';
 import { JuniorSteps } from './JuniorSteps';
 import { JuniorTogether, JuniorWhy } from './JuniorTogether';
 import { LivelyPicture } from './LivelyPictures';
@@ -98,6 +98,7 @@ export async function JuniorsSection({ locale, preview = false }: { locale: stri
       </Section>
 
       <ParentsCard />
+      <GirlsLink />
     </>
   );
 }
