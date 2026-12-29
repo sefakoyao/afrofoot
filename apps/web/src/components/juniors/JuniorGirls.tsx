@@ -2,9 +2,8 @@ import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { GIRLS_WAYS, HELP_PARAM } from '@/lib/juniorHelp';
 import { JUNIOR_KEYS, pick } from '@/lib/labels';
-import { GirlsPlaying, GroupShirts, LivelyPart, TeamHello } from './JuniorGirlsPlay';
+import { GroupShirts, LivelyPart, TeamHello } from './JuniorGirlsPlay';
 import { JuniorTabs, PreviewBanner } from './JuniorPages';
-import { PitchBackdrop } from './JuniorsArt';
 import { JuniorSteps } from './JuniorSteps';
 import { LivelyPicture } from './LivelyPictures';
 import { SourceLink } from './SourceLink';
@@ -33,7 +32,7 @@ const Hill = ({ id, color, children }: { id: string; color: 'text-gold' | 'text-
 /**
  * "Girls in the game" (release 0.173.0): the side page of the juniors for partners, for women who invite, support and
  * coach, and for families. Since 0.175.0 in the look of the juniors page, with figures and icons that move
- * (JuniorGirlsPlay); since 0.176.0 "One team" and no boxes: the texts stand on the page and on hills in the club's colours. The partner and the women come to the contact page with their message started (lib/juniorHelp); a
+ * (JuniorGirlsPlay); since 0.176.0 "One team", which opens the page (0.177.0), and no boxes: the texts stand on the page and on hills in the club's colours. The partner and the women come to the contact page with their message started (lib/juniorHelp); a
  * girl is signed up on the juniors page.
  */
 export async function JuniorGirls({ locale, preview = false }: { locale: string; preview?: boolean }) {
@@ -47,29 +46,16 @@ export async function JuniorGirls({ locale, preview = false }: { locale: string;
     <div data-junior-girls>
       {preview ? <PreviewBanner locale={locale} path="/juniors/girls" /> : null}
 
-      <section className="relative isolate overflow-hidden bg-gold text-ink-950" data-girls-hero>
-        <PitchBackdrop />
-        <div className="relative mx-auto grid max-w-6xl gap-4 px-4 pt-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-x-10 md:pt-10">
-          <div className="grid content-start gap-4 md:pb-10">
-            <span className="w-fit rounded-full bg-accent px-3.5 py-1.5 text-sm font-black text-ink-950">{t('jr_gi_tag')}</span>
-            <h1 className="font-display text-5xl font-black leading-[1.02] tracking-tight rtl:leading-tight lg:text-6xl">{t('jr_gi_h')}</h1>
-            <p className="w-fit rounded-full bg-white px-3.5 py-1 text-sm font-black text-pitch shadow-sm">{t('jr_start')}</p>
-            <div className="mt-1 flex flex-wrap gap-3">
-              <SourceLink href="/juniors#register" className={DARK}>{t('jr_gi_b2')}</SourceLink>
-              <SourceLink href={PARTNER} className={WHITE}>{t('jr_gi_b1')}</SourceLink>
-            </div>
-          </div>
-          <div className="md:flex md:flex-col md:justify-end"><GirlsPlaying className="mx-auto mt-2 w-full max-w-[560px] md:mt-0" /></div>
-        </div>
-      </section>
-
       <JuniorTabs at="girls" />
 
       {/* one team (release 0.176.0): the invitation goes above all to girls with an immigrant background; every girl is welcome */}
       <section id="team" className="overflow-hidden pt-8 text-ink-950 md:pt-12">
         <div className="mx-auto grid max-w-6xl gap-4 px-4 md:grid-cols-[1.25fr_1fr] md:items-end md:gap-12">
-          <h2 className="text-balance font-display text-[3.25rem] font-black leading-[1.02] tracking-tight text-pitch rtl:leading-tight md:text-7xl lg:text-[5.4rem]">{t('jr_gi_allH')}</h2>
-          <p className="text-lg md:pb-2 md:text-xl">{range(t('jr_gi_all'))}</p>
+          <h1 className="text-balance font-display text-[3.25rem] font-black leading-[1.02] tracking-tight text-pitch rtl:leading-tight md:text-7xl lg:text-[5.4rem]">{t('jr_gi_allH')}</h1>
+          <div className="md:pb-2">
+            <p className="text-lg md:text-xl">{range(t('jr_gi_all'))}</p>
+            <p className="mt-4 w-fit rounded-full bg-gold px-4 py-1.5 font-black">{t('jr_start')}</p>
+          </div>
         </div>
         <div className="relative mt-14 md:mt-10">
           <svg aria-hidden="true" viewBox="0 0 1200 200" preserveAspectRatio="none" className="absolute bottom-0 block h-20 w-full text-accent sm:h-32 md:h-48"><path d="M0 90Q600 -50 1200 90V200H0z" fill="currentColor" /></svg>
@@ -78,7 +64,7 @@ export async function JuniorGirls({ locale, preview = false }: { locale: string;
         <div className="-mt-px bg-accent"><div className="mx-auto grid max-w-6xl gap-12 px-4 pb-14 pt-4 md:grid-cols-2 md:gap-20" data-girls-readers>
           {([['jr_gi_famH', 'jr_gi_fam', 'jr_gi_b2', '/juniors#register', DARK], ['jr_gi_supH', 'jr_gi_sup', 'jr_gi_b1', PARTNER, WHITE]] as const).map(([h, text, button, href, style]) => (
             <div key={h} className="flex flex-col items-start">
-              <h3 className={BIG}>{t(h)}</h3>
+              <h2 className={BIG}>{t(h)}</h2>
               <p className="mb-6 mt-3 text-lg">{t(text)}</p>
               <SourceLink href={href} className={`${style} mt-auto`}>{t(button)}</SourceLink>
             </div>

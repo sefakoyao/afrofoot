@@ -10960,6 +10960,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.176.0','design','Girls'' page: all girls, one team','Website: the page /juniors/girls says that girls with an immigrant background are especially invited and that every girl is welcome. New open design without boxes.','2026-12-29')
 on conflict (version) do nothing;
 
+-- ===== 20260101000162_girls_one_opening.sql =====
+-- 0162: release 0.177.0, the girls' page opens with "All girls, one team". No change to the data.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.177.0','design','Girls'' page: one opening','Website: the yellow top of the page /juniors/girls is gone; the page opens with "All girls, one team".','2026-12-29')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
