@@ -22,6 +22,17 @@ type Child = {
   shirt: Line; shorts: readonly [number, number, number]; arms: readonly [Line, Line]; arm: number; neck?: string; size: number; head: ReactNode;
 };
 
+const braided = (n: number, skin: string, hair: string): Child => ({
+    kit: 'home', n, skin, cx: 90, shadow: [90, 288, 58, 10], legs: [[70, 200, 55, 280], [110, 200, 135, 270]], leg: 16,
+    shirt: [52, 100, 76, 86], shorts: [174, 44, 68], arms: [[58, 116, 20, 150], [122, 116, 160, 90]], arm: 14, size: 27,
+    head: <><circle cx="90" cy="70" r="36" fill={skin} /><path d="M58 58 C 60 20 120 20 122 58 C 112 40 70 40 58 58 Z" fill={hair} /><path d="M60 60 C 40 80 40 110 50 130 M120 60 C 140 80 140 110 130 130" stroke={hair} strokeWidth="10" strokeLinecap="round" fill="none" />{EYES(78, 102, 72)}{SMILE(78, 102, 88)}</>,
+});
+const ponytail = (n: number, skin: string, hair: string): Child => ({
+    kit: 'home', n, skin, cx: 80, shadow: [80, 262, 52, 9], legs: [[64, 180, 58, 256], [96, 180, 104, 256]], leg: 15,
+    shirt: [44, 92, 72, 78], shorts: [158, 40, 64], arms: [[48, 106, 22, 138], [112, 106, 138, 138]], arm: 13, size: 25,
+    head: <><path d="M102 32C132 24 150 44 144 72C141 90 134 100 128 108C128 90 120 74 100 62Z" fill={hair} /><path d="M101 37L110 56" stroke={G} strokeWidth="7" strokeLinecap="round" /><circle cx="80" cy="62" r="32" fill={skin} /><path d="M48 60 C 46 20 114 20 112 56 C 100 44 70 40 48 60 Z" fill={hair} />{EYES(70, 90, 64)}{SMILE(68, 92, 78)}</>,
+});
+
 const CHILDREN = {
   // boy with an afro
   afro: {
@@ -29,12 +40,9 @@ const CHILDREN = {
     shirt: [38, 80, 64, 68], shorts: [136, 34, 56], arms: [[42, 94, 18, 70], [98, 94, 124, 112]], arm: 12, size: 21,
     head: <><circle cx="70" cy="50" r="28" fill="#8a5a3c" /><circle cx="70" cy="34" r="24" fill="#1d1d1d" /><circle cx="50" cy="44" r="14" fill="#1d1d1d" /><circle cx="90" cy="44" r="14" fill="#1d1d1d" />{EYES(62, 80, 56, 3.5)}{SMILE(60, 80, 68)}</>,
   },
-  // girl with braids
-  braids: {
-    kit: 'home', n: 7, skin: '#5b3a29', cx: 90, shadow: [90, 288, 58, 10], legs: [[70, 200, 55, 280], [110, 200, 135, 270]], leg: 16,
-    shirt: [52, 100, 76, 86], shorts: [174, 44, 68], arms: [[58, 116, 20, 150], [122, 116, 160, 90]], arm: 14, size: 27,
-    head: <><circle cx="90" cy="70" r="36" fill="#5b3a29" /><path d="M58 58 C 60 20 120 20 122 58 C 112 40 70 40 58 58 Z" fill="#1d1d1d" /><path d="M60 60 C 40 80 40 110 50 130 M120 60 C 140 80 140 110 130 130" stroke="#1d1d1d" strokeWidth="10" strokeLinecap="round" fill="none" />{EYES(78, 102, 72)}{SMILE(78, 102, 88)}</>,
-  },
+  // girls with braids and with a ponytail (release 0.176.0: two of each)
+  braids: braided(7, '#5b3a29', '#1d1d1d'),
+  blond: braided(8, '#f1c9a5', '#e0b040'),
   // girl in a headscarf, the goalkeeper
   scarf: {
     kit: 'keeper', n: 1, skin: '#c98a5e', cx: 90, shadow: [90, 306, 58, 10], legs: [[72, 210, 68, 298], [108, 210, 118, 298]], leg: 16,
@@ -47,12 +55,8 @@ const CHILDREN = {
     shirt: [44, 92, 72, 78], shorts: [158, 40, 64], arms: [[48, 106, 22, 138], [112, 106, 138, 138]], arm: 13, size: 25,
     head: <><circle cx="80" cy="62" r="32" fill="#f1c9a5" /><path d="M48 60 C 46 20 114 20 112 56 C 100 44 70 40 48 60 Z" fill="#d18a2b" />{EYES(70, 90, 64)}{SMILE(68, 92, 78)}</>,
   },
-  // girl with a ponytail (release 0.175.0)
-  pony: {
-    kit: 'home', n: 3, skin: '#f1c9a5', cx: 80, shadow: [80, 262, 52, 9], legs: [[64, 180, 58, 256], [96, 180, 104, 256]], leg: 15,
-    shirt: [44, 92, 72, 78], shorts: [158, 40, 64], arms: [[48, 106, 22, 138], [112, 106, 138, 138]], arm: 13, size: 25,
-    head: <><path d="M102 32C132 24 150 44 144 72C141 90 134 100 128 108C128 90 120 74 100 62Z" fill="#d18a2b" /><path d="M101 37L110 56" stroke={G} strokeWidth="7" strokeLinecap="round" /><circle cx="80" cy="62" r="32" fill="#f1c9a5" /><path d="M48 60 C 46 20 114 20 112 56 C 100 44 70 40 48 60 Z" fill="#d18a2b" />{EYES(70, 90, 64)}{SMILE(68, 92, 78)}</>,
-  },
+  pony: ponytail(3, '#f1c9a5', '#d18a2b'),
+  dark: ponytail(9, '#c98a5e', '#1d1d1d'),
 } as const satisfies Record<string, Child>;
 export type ChildName = keyof typeof CHILDREN;
 
@@ -98,7 +102,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 /** The part of a line between two shares of its length. */
 const part = ([x1, y1, x2, y2]: Line, a: number, b: number): Line => [r1(x1 + (x2 - x1) * a), r1(y1 + (y2 - y1) * a), r1(x1 + (x2 - x1) * b), r1(y1 + (y2 - y1) * b)];
 
-/** One of the four children, about 180 × 320 (the boy with the afro 140 × 240), feet at the bottom. */
+/** One of the children, about 180 × 320 (the boy with the afro 140 × 240), feet at the bottom. */
 export function Kid({ name }: { name: ChildName }) {
   // own ids for every drawing: a pattern inside a hidden drawing would not show in another one
   const id = `kid${useId().replace(/\W/g, '')}`;

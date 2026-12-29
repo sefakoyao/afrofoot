@@ -10,14 +10,15 @@ const SPOTS = [[16, 72], [38, 42], [60, 68], [76, 36]] as const;
 
 /**
  * "How it starts" (release 0.123.0, design "Follow the ball"): the ball is passed from step 1 to step 4 towards the goal.
+ * With `open` it stands on the page without a card, the text beside the pitch (the girls' page, release 0.176.0).
  * All four steps are in the page's HTML; only the one with the ball is shown.
  */
-export function JuniorSteps({ labels }: { labels: Labels }) {
+export function JuniorSteps({ labels, open }: { labels: Labels; open?: boolean }) {
   const [at, setAt] = useState(0);
   const [x, y] = SPOTS[at] ?? SPOTS[0];
   return (
-    <div className="mt-4 overflow-hidden rounded-[34px] bg-white text-ink-950 shadow-[0_6px_0_#d3dccd]" data-juniors-steps>
-      <div className="relative">
+    <div className={open ? 'mt-5 grid gap-4 text-ink-950 md:grid-cols-[1.5fr_1fr] md:items-center md:gap-10' : 'mt-4 overflow-hidden rounded-[34px] bg-white text-ink-950 shadow-[0_6px_0_#d3dccd]'} data-juniors-steps>
+      <div className={`relative ${open ? 'overflow-hidden rounded-[34px]' : ''}`}>
         <PassPitch />
         {SPOTS.map(([sx, sy], i) => (
           <button key={i} type="button" aria-pressed={at === i} onClick={() => setAt(i)} data-step={i + 1}
@@ -32,7 +33,7 @@ export function JuniorSteps({ labels }: { labels: Labels }) {
           <BallIcon />
         </span>
       </div>
-      <div className="grid gap-4 p-5">
+      <div className={`grid gap-4 ${open ? '' : 'p-5'}`}>
         <div aria-live="polite" className="min-h-[84px]">
           {SPOTS.map((_, i) => (
             <div key={i} hidden={at !== i} className="jr-pop"><b className="block font-display text-2xl font-black leading-tight">{labels[`jr_step${i + 1}`]}</b><span className="mt-1 block text-[17px]">{labels[`jr_step${i + 1}_v`]}</span></div>
