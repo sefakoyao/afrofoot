@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { deleteQuestion, saveQuestion } from '@/app/actions/quiz';
+import { QuizTabs } from '@/components/quiz/QuizResults';
 import { ResultBanner } from '@/components/ResultBanner';
 import { requireArea } from '@/lib/auth';
 import { QUIZ_LIMITS, QUIZ_LOCALES, QUIZ_MAX_OPTIONS, QUIZ_TOPICS } from '@/lib/quiz-form';
@@ -91,6 +92,7 @@ export default async function QuizAdminPage({ searchParams }: { searchParams: Pr
         <h1 className="font-display text-2xl font-extrabold">{t('title')}</h1>
         <p className="mt-1 max-w-3xl text-muted">{t('lead')}</p>
       </header>
+      <QuizTabs on="questions" />
       <ResultBanner ns="quizAdmin" result={sp.result} />
 
       <details className="rounded-card border-2 border-dashed border-accent bg-raised open:shadow-sm" data-quiz-new>

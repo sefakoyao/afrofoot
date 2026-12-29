@@ -47,6 +47,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     { href: '/coach/tasks', label: ta('navTasks'), group: tev, icon: 'tasks' },
     ...(perms.has('contracts') ? [{ href: '/coach/contracts', label: tperm('contractsTitle'), group: tev, icon: 'contract' } as NavItem] : []),
     ...(perms.has('fees') ? [{ href: '/coach/fees', label: tperm('feesTitle'), group: tev, icon: 'euro' } as NavItem] : []),
+    { href: '/coach/quiz', label: ta('navQuiz'), group: tev, icon: 'quiz' },
     { href: '/coach/shirts', label: ta('navShirts'), badge: shirtRequests, group: tev, icon: 'shirt' },
     { href: '/coach/profile', label: tn('navStaffProfile'), icon: 'user' },
     { href: '/coach/opponents', label: ta('navOpponents'), group: tev, icon: 'versus' },

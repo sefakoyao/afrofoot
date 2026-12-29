@@ -69,7 +69,7 @@ select t.check('greetings older than 400 days are deleted', not exists (select 1
 select t.check('release 0.152.0 present', exists (select 1 from app_releases where version = '0.152.0'));
 -- the live database has no app.is_minor (0068 was never installed there): the update must not need it
 alter function app.is_minor(uuid) rename to is_minor_away;
-delete from email_templates where kind = 'contract_sent';   -- 0147 came later: 0134 does not know this kind
+delete from email_templates where kind in ('contract_sent', 'quiz_open', 'quiz_reminder');   -- 0147 and 0155 came later: 0134 does not know these kinds
 \i migrations/20260101000134_birthdays.sql
 select t.check('works without migration 0068', (select count(*) from birthday_cards where app.birthday_card_on(player_id)) >= 0);
 select t.check('migration runs again, choices kept', (select hidden from birthday_cards where player_id = 'f3500000-0000-0000-0001-000000000001'));
