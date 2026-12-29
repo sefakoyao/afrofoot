@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Girls' page: all girls, one team (branch claude/girls-one-team, release 0.176.0, migration 0161)
+- The girls' page says that girls with an immigrant background are especially invited and that every girl is welcome in one multicultural team. Five girls greet in the site's languages. The page has no boxes any more: texts stand on the page and on hills in the club's colours, and the two shares of the LIITU report are one sentence.
+
 ## Unreleased – Girls' page with moving figures (branch claude/girls-lively, release 0.175.0, migration 0160)
 - The girls' page has the look of the juniors page: pitch, white cards, and girls and icons that move when they come into view or are tapped. The visitor invites a girl in from the sideline, passes the ball through the four steps, and sees the group as twelve shirts.
 

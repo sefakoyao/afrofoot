@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Ball } from '@afrofoot/ui/football';
 import { Kid } from './JuniorKids';
-import { BallIcon } from './JuniorsArt';
-import { BUTTON, PITCH, usePlay } from './JuniorTogether';
+import { usePlay } from './JuniorTogether';
 
 /** The moving parts of the girls' page (release 0.175.0), in the style of the juniors page (JuniorTogether). */
 
@@ -24,54 +23,35 @@ export function GirlsPlaying({ className = '' }: { className?: string }) {
   );
 }
 
-/** A card with a picture that moves once when it comes into view, and again when pointed at or tapped. */
-export function LivelyCard({ icon, wide = 'w-28', className = '', children }: { icon: ReactNode; wide?: string; className?: string; children: ReactNode }) {
+/** A text with a picture that moves once when it comes into view, and again when pointed at or tapped. */
+export function LivelyPart({ icon, wide = 'w-28', className = '', children }: { icon: ReactNode; wide?: string; className?: string; children: ReactNode }) {
   const { ref, n, bump } = usePlay<HTMLDivElement>();
   return (
-    <div ref={ref} onPointerEnter={bump} className={`flex flex-col items-start ${className}`} data-lively={n}>
+    <div ref={ref} onPointerEnter={bump} className={`${className}`} data-lively={n}>
       <span key={n} className={`mb-3 block ${wide} ${n ? 'jr-play' : ''}`}>{icon}</span>
       {children}
     </div>
   );
 }
 
-/** Two shares as footballs that roll along the pitch. */
-export function RollingBars({ bars }: { bars: { label: string; share: number; value: string; gold: boolean }[] }) {
-  const { ref, n, bump } = usePlay<HTMLDListElement>();
-  return (
-    <dl ref={ref} onPointerEnter={bump} data-girls-figures={n}>
-      {bars.map((b) => (
-        <div key={`${b.label}${n}`} className={`mt-4 ${n ? 'jr-play' : ''}`}>
-          <dt className="font-bold">{b.label}</dt>
-          <dd className="mt-1.5 h-14 rounded-full bg-[#dff3da]">
-            <span className={`jr-grow flex h-full items-center justify-end gap-1.5 overflow-hidden whitespace-nowrap rounded-full pe-1.5 font-display text-xl sm:gap-2.5 sm:text-2xl font-black ${b.gold ? 'bg-gold' : 'bg-accent'}`} style={{ width: `${b.share * 100}%` }}>
-              {b.value}<span aria-hidden className="jr-turn block size-10 shrink-0 sm:size-11 [&>svg]:size-full"><BallIcon /></span>
-            </span>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+const TEAM = [['braids', 30, 'Hei!'], ['pony', 60, 'Moi!'], ['scarf', 10, 'Salut !'], ['dark', 60, 'مرحبا'], ['blond', 30, 'Hello!']] as const;
 
-/** Two girls play and a third stands behind the sideline; the button brings her in, and everybody jumps. */
-export function InviteScene({ invite }: { invite: string }) {
-  const [calls, setCalls] = useState(0);
-  const inside = calls % 2 === 1;
-  const jump = inside ? 'jr-play' : '';
+/** One team: five girls on the hill who jump and greet in the site's languages. */
+export function TeamHello() {
+  const { ref, n, bump } = usePlay<HTMLDivElement>();
   return (
-    <div className={PITCH} data-girls-invite={inside ? 'in' : 'out'}>
-      <svg aria-hidden="true" viewBox="0 0 440 290" direction="ltr" className="block h-auto w-full max-w-80 overflow-visible md:max-w-md">
-        <path d="M318 6V284" stroke="#fff" strokeWidth="6" opacity=".9" />
-        <path d="M0 145H318" stroke="#fff" strokeWidth="4" opacity=".45" />
-        <g key={`a${calls}`} className={jump}>
-          <g transform="translate(-6 78) scale(.68)"><g className="jr-jump"><Kid name="braids" /></g></g>
-          <g transform="translate(98 66) scale(.68)"><g className="jr-jump" style={{ animationDelay: '.2s' }}><Kid name="scarf" /></g></g>
-        </g>
-        <g className={`jr-side ${inside ? 'jr-side-in' : ''}`}><g key={`b${calls}`} className={jump}><g className="jr-jump"><g transform="scale(.68)"><Kid name="pony" /></g></g></g></g>
-        <Ball x={112} y={272} r={16} />
+    <div ref={ref} onPointerEnter={bump} onClick={bump} data-girls-team={n}>
+      <svg key={n} aria-hidden="true" viewBox="-30 -110 1000 460" direction="ltr" className={`block h-auto w-full overflow-visible ${n ? 'jr-play' : ''}`}>
+        {TEAM.map(([name, y], i) => <g key={name} transform={`translate(${i * 190} ${y})`}><g className="jr-jump" style={{ animationDelay: `${i * 0.12}s` }}><Kid name={name} /></g></g>)}
+        <ellipse cx="547" cy="341" rx="30" ry="6" fill="#1f7a14" opacity=".35" />
+        <g transform="translate(545 312)"><g className="jr-roll"><Ball x={0} y={0} r={27} /></g></g>
+        {TEAM.map(([name, y, hello], i) => (
+          <g key={name} transform={`translate(${i * 190 + 62} ${y - 92}) rotate(${i % 2 ? 3 : -3})`}><g className="jr-hello"><g className="jr-puff" style={{ animationDelay: `${0.3 + i * 0.15}s` }}>
+            <path d="M14 0H100a14 14 0 0 1 14 14V38a14 14 0 0 1-14 14H42L28 68V52H14A14 14 0 0 1 0 38V14A14 14 0 0 1 14 0z" fill={i % 2 ? '#edf70f' : '#fff'} stroke="#101510" strokeWidth="4" strokeLinejoin="round" />
+            <text x="57" y="35" textAnchor="middle" fontWeight="900" fontSize="25" fill="#101510">{hello}</text>
+          </g></g></g>
+        ))}
       </svg>
-      <button type="button" onClick={() => setCalls(calls + 1)} className={BUTTON} data-invite>{invite}</button>
     </div>
   );
 }
@@ -83,7 +63,7 @@ export function GroupShirts({ girls, family }: { girls: number; family: number }
   const { ref, n, bump } = usePlay<HTMLDivElement>();
   return (
     <div ref={ref} aria-hidden="true" onPointerEnter={bump} data-group-shirts={n}>
-      <div key={n} className={`grid grid-cols-6 gap-x-2 gap-y-3 ${n ? 'jr-play' : ''}`}>
+      <div key={n} className={`grid grid-cols-6 gap-x-2 gap-y-3 md:gap-x-4 md:gap-y-5 ${n ? 'jr-play' : ''}`}>
         {Array.from({ length: girls }, (_, i) => (
           <svg key={i} viewBox="0 0 140 114" className="block w-full overflow-visible">
             <g className="jr-puff" style={{ animationDelay: `${i * 0.07}s` }}>
