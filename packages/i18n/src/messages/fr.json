@@ -1538,8 +1538,11 @@
     "cal_mapTitle": "Carte : {place}",
     "cal_photoAlt": "Photo de {place}",
     "jr_gi_tag": "Place aux filles",
-    "jr_gi_h": "Une équipe pour chaque fille",
-    "jr_gi_lead": "Des femmes issues de l’immigration invitent les filles à jouer au football. Les filles y gagnent des amies et une confiance qui les accompagne jusqu’à l’âge adulte.",
+    "jr_gi_h": "Offrez à une fille sa place dans l’équipe",
+    "jr_gi_famH": "Pour les familles",
+    "jr_gi_fam": "Dans une équipe, votre fille se fait des amies, prend plaisir à bouger et gagne une confiance pour la vie. Il y a aussi une entraîneuse. Venez essayer gratuitement !",
+    "jr_gi_supH": "Pour les partenaires",
+    "jr_gi_sup": "Avec 280 €, une fille joue toute la saison. Des femmes issues de l’immigration invitent les filles, et vous rendez leur place possible.",
     "jr_gi_b1": "Devenir partenaire",
     "jr_gi_b2": "Inscrire une fille",
     "jr_gi_whH": "Trop de filles restent sur la touche",
@@ -1587,10 +1590,10 @@
     "jr_gi_f1_b": "Manifester son intérêt",
     "jr_gi_f2": "Envie d’inviter des filles ou d’entraîner ?",
     "jr_gi_f2_b": "Parlez-nous de vous",
-    "jr_gi_card": "Une équipe pour chaque fille : comment les femmes, les familles et les partenaires y arrivent ensemble",
+    "jr_gi_card": "Offrez à une fille sa place dans l’équipe : comment les femmes, les familles et les partenaires y arrivent ensemble",
     "jr_w5": "soutenir le football des filles comme partenaire",
     "jr_w6": "inviter des filles dans l’équipe ou les entraîner",
-    "seo_jr_girls": "Place aux filles : des femmes issues de l’immigration invitent les filles de 6 à 9 ans au football à Helsinki. Découvrez comment un partenaire rend possible tout un groupe."
+    "seo_jr_girls": "Offrez à une fille sa place dans l’équipe : du football pour les filles de 6 à 9 ans à Helsinki. Venez essayer gratuitement ou devenez partenaire."
   },
   "admin": {
     "navOverview": "Vue d’ensemble",

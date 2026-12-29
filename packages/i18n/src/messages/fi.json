@@ -1538,8 +1538,11 @@
     "cal_mapTitle": "Kartta: {place}",
     "cal_photoAlt": "Kuva paikasta {place}",
     "jr_gi_tag": "Tytöt mukaan",
-    "jr_gi_h": "Jokaiselle tytölle oma joukkue",
-    "jr_gi_lead": "Maahanmuuttajataustaiset naiset kutsuvat tytöt mukaan jalkapalloon. Tytöt saavat ystäviä ja itseluottamusta, joka kulkee mukana aikuisuuteen.",
+    "jr_gi_h": "Anna tytölle paikka joukkueessa",
+    "jr_gi_famH": "Perheille",
+    "jr_gi_fam": "Joukkueessa tyttösi saa ystäviä, liikkumisen iloa ja rohkeutta, joka kantaa aikuisuuteen. Valmentajissa on myös nainen. Tule kokeilemaan maksutta!",
+    "jr_gi_supH": "Kumppaneille",
+    "jr_gi_sup": "280 eurolla tyttö pelaa koko kauden. Maahanmuuttajataustaiset naiset kutsuvat tytöt mukaan, ja sinä teet paikan mahdolliseksi.",
     "jr_gi_b1": "Lähde kumppaniksi",
     "jr_gi_b2": "Ilmoita tyttö mukaan",
     "jr_gi_whH": "Liian moni tyttö jää kentän laidalle",
@@ -1587,10 +1590,10 @@
     "jr_gi_f1_b": "Ilmoita kiinnostuksesta",
     "jr_gi_f2": "Haluatko kutsujaksi tai valmentajaksi?",
     "jr_gi_f2_b": "Kerro itsestäsi",
-    "jr_gi_card": "Jokaiselle tytölle oma joukkue: näin naiset, perheet ja kumppanit tekevät sen yhdessä",
+    "jr_gi_card": "Anna tytölle paikka joukkueessa: näin naiset, perheet ja kumppanit tekevät sen yhdessä",
     "jr_w5": "tukea tyttöjen jalkapalloa kumppanina",
     "jr_w6": "kutsua tyttöjä joukkueeseen tai valmentaa heitä",
-    "seo_jr_girls": "Tytöt mukaan: maahanmuuttajataustaiset naiset kutsuvat 6–9-vuotiaat tytöt jalkapalloon Helsingissä. Katso, miten kumppani mahdollistaa kokonaisen ryhmän."
+    "seo_jr_girls": "Anna tytölle paikka joukkueessa: 6–9-vuotiaiden tyttöjen jalkapalloa Helsingissä. Tule kokeilemaan maksutta tai lähde kumppaniksi."
   },
   "admin": {
     "navOverview": "Yleiskatsaus",

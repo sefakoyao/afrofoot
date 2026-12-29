@@ -342,3 +342,6 @@ Release-log entry only (no schema change).
 
 ## 0158 Girls in the game
 - Only the release row; the page /juniors/girls has no data of its own.
+
+## 0159 Give a girl a place in the team
+- Only the release row.

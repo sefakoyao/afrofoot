@@ -502,9 +502,12 @@
       "title": "site.jr_gi_h",
       "keys": [
         "site.jr_gi_h",
-        "site.jr_gi_lead",
-        "site.jr_gi_b1",
-        "site.jr_gi_b2"
+        "site.jr_gi_famH",
+        "site.jr_gi_fam",
+        "site.jr_gi_b2",
+        "site.jr_gi_supH",
+        "site.jr_gi_sup",
+        "site.jr_gi_b1"
       ]
     },
     {

@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Give a girl a place in the team (branch claude/girls-message, release 0.174.0, migration 0159)
+- The girls' page opens with a new message, "Give a girl a place in the team", with one text and button for families and one for partners.
+
 ## Unreleased – Girls in the game (branch claude/girls-page, release 0.173.0, migration 0158)
 - Website: new side page /juniors/girls for partners, for women who invite, support and coach, and for families, in four languages.
 - Its buttons open the contact page with the message started, or the juniors' form. The juniors page is unchanged but for one line at the end that leads to the new page; the footer has a link too.

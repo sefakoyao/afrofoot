@@ -10942,6 +10942,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.173.0','feature','Girls in the game','Website: a side page of the juniors, /juniors/girls, for partners, for women who invite, support and coach, and for families. The juniors page stays as it was, with one line that leads to it.','2026-12-29')
 on conflict (version) do nothing;
 
+-- ===== 20260101000159_girls_message.sql =====
+-- 0159: release 0.174.0, a new message on the girls' page. No change to the data.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.174.0','content','Give a girl a place in the team','Website: the page /juniors/girls opens with a new message, with one text for families and one for partners.','2026-12-29')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
