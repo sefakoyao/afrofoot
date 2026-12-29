@@ -114,3 +114,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F42_match_starters.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F43_league_auto_update.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F44_place_photos.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F45_month_quiz.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F46_invoice_on_signing.sql

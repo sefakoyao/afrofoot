@@ -1,5 +1,6 @@
 -- 0036 Invoices only after the contract is signed and the Code of Conduct agreed. Uses the t.* helpers of 10_rls.sql.
 begin;
+alter table player_contracts disable trigger invoice_on_signing; alter table conduct_consents disable trigger invoice_on_conduct;   -- this file tests the nightly run; invoicing at the signature (0157) is in F46
 insert into auth.users (id, email, raw_user_meta_data) values
  ('a6000000-0000-0000-0000-000000000001', 'ic-admin@example.test', '{"first_name":"Ic","last_name":"Admin"}'),
  ('a6000000-0000-0000-0000-000000000002', 'ic-player@example.test', '{"first_name":"Ic","last_name":"Player"}');

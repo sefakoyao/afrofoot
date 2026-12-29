@@ -2437,8 +2437,20 @@
     "r_cancelMobilePay": "Cette facture a été payée avec MobilePay et ne peut pas être annulée ici. Remboursez d’abord dans MobilePay.",
     "nextRunTitle": "{count, plural, =0 {Prochain traitement : aucune facture en attente} one {Prochain traitement : # facture} other {Prochain traitement : # factures}}",
     "nextRunLead": "Elles seront créées cette nuit, ou tout de suite avec le bouton ci-dessous. Chaque joueur reçoit un e-mail. Arrêtez les factures automatiques pour ceux qui ne doivent pas en recevoir.",
-    "nextRunNone": "Tout ce qui est dû à ce jour a été facturé.",
-    "nextRunDue": "échéance le {due}"
+    "nextRunNone": "Aucun joueur ayant une formule n’attend de facture.",
+    "nextRunDue": "échéance le {due}",
+    "withoutTitle": "{count, plural, one {# joueur ayant signé n’a pas de formule} other {# joueurs ayant signé n’ont pas de formule}}",
+    "withoutLead": "Ils ne reçoivent aucune facture tant qu’ils n’ont pas de formule. Décochez ceux qui ne doivent pas être facturés.",
+    "withoutUnder18": "Moins de 18 ans",
+    "withoutFree": "Exempté jusqu’au {date}",
+    "withoutHas": "A déjà une facture, échéance le {date}",
+    "withoutAdd": "Ajouter à la formule",
+    "withoutNote": "Rien n’est encore envoyé : vérifiez la liste du prochain traitement, puis envoyez. Si le contrat commence plus tard, la facturation débute à son premier mois.",
+    "newPlan": "Formule des nouveaux joueurs",
+    "newPlanHint": "Un joueur qui signe est ajouté à cette formule et facturé aussitôt. Les moins de 18 ans sont à ajouter vous-même.",
+    "newPlanNone": "Aucune : j’ajoute les joueurs moi-même",
+    "r_planned": "{count, plural, one {# joueur ajouté à la formule.} other {# joueurs ajoutés à la formule.}}",
+    "r_planNobody": "Cochez au moins un joueur."
   },
   "conduct": {
     "title": "Code de conduite",

@@ -335,3 +335,7 @@ Release-log entry only (no schema change).
 ## 0156 Invoices sent earlier
 - `app.invoice_dates`: an invoice is due in the month it covers; when the invoice day is later than the due day (now 24 and 10) it is made in the month before. Replaces the rule of 0060.
 - `invoices_ready()` (admins): the invoices the next run makes, with the rules of `app.generate_due_invoices`.
+
+## 0157 Invoice as soon as a player signs
+- `membership_plans.for_new_players` (at most one). Triggers `invoice_on_signing` (player_contracts) and `invoice_on_conduct` (conduct_consents) call `app.invoice_signed_player`: puts the player on that plan and invoices what is due. Not for under 18s, players free of fees, or anyone with a plan. A failure never blocks signing.
+- `players_without_plan()`, `add_to_plan(players, plan, month)`, `set_new_player_plan(plan)`: admins. `app.generate_due_invoices(date, player)` is the generator for one player. Test: `F46_invoice_on_signing`.

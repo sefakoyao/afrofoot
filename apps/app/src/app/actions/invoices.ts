@@ -124,6 +124,29 @@ export async function addMembership(fd: FormData): Promise<void> {
   done(fd, 'r_membershipAdded');
 }
 
+/** 0157: puts the ticked players (signed contract, no plan) on a plan; the database skips anyone who is on one already. */
+export async function addToPlan(fd: FormData): Promise<void> {
+  const players = z.array(uuid).min(1, 'r_planNobody').max(500).safeParse(fd.getAll('players').map(String));
+  if (!players.success) back(fd, 'r_planNobody');
+  const p = z.object({ plan_id: uuid, first_month: month }).safeParse({ plan_id: fd.get('plan_id'), first_month: fd.get('first_month') });
+  if (!p.success) back(fd, p.error.issues[0]?.message ?? 'r_invalid');
+  const { supabase } = await admin(fd);
+  const { data, error } = await supabase.rpc('add_to_plan', { p_players: players.data, p_plan: p.data.plan_id, p_month: p.data.first_month });
+  if (error?.code === '22023') back(fd, 'r_invalid');
+  if (error) fail(fd, 'add to plan', error);
+  done(fd, 'r_planned', { n: String(data ?? 0) });
+}
+
+/** 0157: the plan players are put on when they sign. */
+export async function setNewPlayerPlan(fd: FormData): Promise<void> {
+  const p = z.object({ plan_id: z.union([uuid, z.literal('')]) }).safeParse({ plan_id: fd.get('plan_id') });
+  if (!p.success) back(fd, 'r_invalid');
+  const { supabase } = await admin(fd);
+  const { error } = await supabase.rpc('set_new_player_plan', { p_plan: p.data.plan_id || null });
+  if (error) fail(fd, 'plan for new players', error);
+  done(fd, 'r_saved');
+}
+
 /**
  * 0060: from which month memberships are invoiced. With `membership_id`: that one; without: every membership of the
  * current season with automatic invoices and no invoice yet. `from` = 'contracts': each player's contract start month.

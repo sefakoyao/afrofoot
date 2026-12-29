@@ -1,6 +1,7 @@
 -- 0060 Monthly invoice schedule: dated the invoice day (1st), due the due day (10th); late invoices due 7 days on;
 -- admins set from which month memberships are invoiced; the contract rule (0036) still holds.
 begin;
+alter table player_contracts disable trigger invoice_on_signing; alter table conduct_consents disable trigger invoice_on_conduct;   -- this file tests the nightly run; invoicing at the signature (0157) is in F46
 insert into auth.users (id, email, raw_user_meta_data) values
  ('f1000000-0000-0000-0000-000000000001', 'is-admin@example.test', '{"first_name":"Is","last_name":"Admin"}'),
  ('f1000000-0000-0000-0000-000000000002', 'is-p1@example.test', '{"first_name":"Kobby","last_name":"One"}'),
