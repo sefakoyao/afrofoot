@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Girls' page: young women as role models (branch claude/girls-role-models, release 0.180.0, migration 0165)
+- The part about the women says that most of the coaches are young women who are role models for the girls, and begins with the coach. The text for families says the same.
+
 ## Unreleased – Girls' page: shorter opening (branch claude/girls-short-opening, release 0.179.0, migration 0164)
 - The page opens with the headline "All girls, one team" and the five girls. The text and the start month beside the headline are gone.
 

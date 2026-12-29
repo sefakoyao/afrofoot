@@ -517,7 +517,7 @@
       "keys": [
         "site.jr_gi_famQ",
         "site.jr_gi_famA",
-        "site.jr_gi_fam",
+        "site.jr_gi_famT",
         "site.jr_gi_b2"
       ]
     },
@@ -541,16 +541,16 @@
     },
     {
       "path": "/juniors/girls",
-      "title": "site.jr_gi_roH",
+      "title": "site.jr_gi_moH",
       "keys": [
-        "site.jr_gi_roH",
-        "site.jr_gi_roLead",
+        "site.jr_gi_moH",
+        "site.jr_gi_mo",
+        "site.jr_gi_r3",
+        "site.jr_gi_r3_v",
         "site.jr_gi_r1",
         "site.jr_gi_r1_v",
         "site.jr_gi_r2",
-        "site.jr_gi_r2_v",
-        "site.jr_gi_r3",
-        "site.jr_gi_r3_v"
+        "site.jr_gi_r2_v"
       ]
     },
     {
