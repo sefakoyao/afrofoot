@@ -2,7 +2,7 @@ import { PdfLangLinks } from '@/components/PdfLangLinks';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { CURRENCY, LOCALE_LABELS, isLocale } from '@afrofoot/i18n';
-import { addMembership, addPastDue, cancelInvoice, createBalanceInvoices, createPlan, deleteReceipt, markPaid, recordPartPayment, removePastDue, reopenInvoice, runInvoicingNow, saveBilling, setAutoRenew, setInvoiceStart, setPlanActive } from '@/app/actions/invoices';
+import { addMembership, addPastDue, addToPlan, cancelInvoice, createBalanceInvoices, createPlan, deleteReceipt, markPaid, recordPartPayment, removePastDue, reopenInvoice, runInvoicingNow, saveBilling, setAutoRenew, setInvoiceStart, setNewPlayerPlan, setPlanActive } from '@/app/actions/invoices';
 import { ResultBanner } from '@/components/ResultBanner';
 import { MobilePayPanel } from '@/components/admin/MobilePayPanel';
 import { requireArea } from '@/lib/auth';
@@ -50,7 +50,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
     loadBilling(supabase),
     listInvoices(supabase, filters, today),
     supabase.from('memberships').select('id, player_id, status, auto_renew, next_due_on, players!inner(first_name, last_name), membership_plans!inner(name, amount_cents, period), seasons!inner(is_current)').eq('seasons.is_current', true).order('next_due_on', { nullsFirst: false }),
-    supabase.from('membership_plans').select('id, name, amount_cents, period, active').order('active', { ascending: false }).order('name'),
+    supabase.from('membership_plans').select('id, name, amount_cents, period, active, for_new_players').order('active', { ascending: false }).order('name'),
     supabase.from('players').select('id, first_name, last_name').order('last_name'),
     supabase.from('seasons').select('name').eq('is_current', true).maybeSingle(),
   ]);
@@ -107,6 +107,12 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const upcoming = [...contractMonth.values()].filter((m) => m >= today.slice(0, 7) + '-01');
   const suggested = upcoming.sort((a, b) => upcoming.filter((x) => x === b).length - upcoming.filter((x) => x === a).length)[0] ?? firstOfNextMonth;
   const result = typeof sp.result === 'string' ? sp.result : '';
+  // 0157: signed players who are not on a plan; the month being invoiced now (January from 24 December on)
+  const { data: withoutRows } = await supabase.rpc('players_without_plan');
+  const without = (withoutRows ?? []) as { player_id: string; player_name: string; contract_from: string; under_18: boolean; free_until: string | null; last_due: string | null }[];
+  const planMonth = days.before === 'yes' && Number(today.slice(8)) >= billing.invoice_day ? firstOfNextMonth : `${today.slice(0, 7)}-01`;
+  const usable = (plans ?? []).filter((p) => p.active && p.amount_cents > 0 && p.period !== 'one_off');
+  const newPlan = usable.find((p) => p.for_new_players);
   const playerName = filters.player ? (players ?? []).find((p) => p.id === filters.player) : null;
   /** Address of the list with the current filters, changed by `over` (page resets unless given). */
   const listUrl = (over: Record<string, string | number> = {}) => {
@@ -123,13 +129,39 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         <h1 className="font-display text-2xl font-extrabold">{t('title')}</h1>
         <p className="mt-1 text-muted">{t('lead')}</p>
       </header>
-      {result === 'r_groupCreated' ? <p role="status" className="rounded-card bg-accent/15 p-3 font-semibold text-pitch" data-group-created>{t('grCreated', { count: Number(sp.n) || 0 })}</p> : result === 'r_ran' || result === 'r_startSet' ? <p role="status" className="rounded-card bg-accent/15 p-3 font-semibold text-pitch">{t(result, { count: Number(sp.n) || 0 })}</p> : <ResultBanner ns="inv" result={sp.result} />}
+      {result === 'r_groupCreated' ? <p role="status" className="rounded-card bg-accent/15 p-3 font-semibold text-pitch" data-group-created>{t('grCreated', { count: Number(sp.n) || 0 })}</p> : result === 'r_ran' || result === 'r_startSet' || result === 'r_planned' ? <p role="status" className="rounded-card bg-accent/15 p-3 font-semibold text-pitch">{t(result, { count: Number(sp.n) || 0 })}</p> : <ResultBanner ns="inv" result={sp.result} />}
 
       {/* 1. status */}
       <section className={`rounded-card border-2 p-6 ${ready ? 'border-line bg-raised' : 'border-danger/40 bg-danger/5'}`} aria-labelledby="auto-h">
         <h2 id="auto-h" className="font-display text-xl font-extrabold">{t('autoTitle')}</h2>
         {ready ? <p className="mt-1">{t('autoReady', { ...days, issue: day(example.issue), due: day(example.due) })}</p>
           : <p role="alert" className="mt-1 font-semibold text-danger">{t('autoNotReady')}</p>}
+        {without.length ? (
+          <form action={addToPlan} className="mt-4 rounded-card bg-gold p-4 text-black" data-without={without.length}>
+            <input type="hidden" name="back" value="/admin/invoices" />
+            <h3 className="font-display text-lg font-extrabold">{t('withoutTitle', { count: without.length })}</h3>
+            <p className="text-sm">{t('withoutLead')}</p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {without.map((p) => {
+                const has = !!p.last_due && p.last_due >= planMonth;
+                const note = [p.under_18 ? t('withoutUnder18') : '', p.free_until ? t('withoutFree', { date: day(p.free_until) }) : '', has ? t('withoutHas', { date: day(p.last_due) }) : ''].filter(Boolean).join(' · ');
+                return (
+                  <li key={p.player_id}><label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-control bg-white px-3 py-2" data-without-row>
+                    <input type="checkbox" name="players" value={p.player_id} defaultChecked={!note} className="size-5 shrink-0 accent-accent" />
+                    <span className="min-w-0"><bdi className="font-semibold">{p.player_name}</bdi><span className="block text-xs">{t('msContractFrom', { month: monthOf(p.contract_from) })}{note ? <b className="block">{note}</b> : null}</span></span></label></li>
+                );
+              })}
+            </ul>
+            <div className="mt-3 grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
+              <label className="grid gap-1 text-sm font-semibold">{t('plan')}
+                <select name="plan_id" required defaultValue={newPlan?.id ?? ''} className={input}><option value="" disabled>{t('choose')}</option>
+                  {usable.map((p) => <option key={p.id} value={p.id}>{p.name} · {eur(p.amount_cents)} / {t(`per_${p.period}` as 'per_month')}</option>)}</select></label>
+              <label className="grid gap-1 text-sm font-semibold">{t('firstInvoice')}<input name="first_month" type="month" required defaultValue={planMonth.slice(0, 7)} className={input} /></label>
+              <button className="min-h-11 rounded-full bg-black px-5 font-bold text-white hover:bg-black/80" data-add-to-plan>{t('withoutAdd')}</button>
+            </div>
+            <p className="mt-2 text-xs">{t('withoutNote')}</p>
+          </form>
+        ) : null}
         {ready ? (
           <div className="mt-4 rounded-card border-2 border-accent/40 bg-accent/5 p-4" data-next-run={nextRun.length}>
             <h3 className="font-display font-extrabold">{t('nextRunTitle', { count: nextRun.length })}</h3>
@@ -446,6 +478,13 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
             </li>
           ))}
         </ul>
+        <form action={setNewPlayerPlan} className="mt-4 flex flex-wrap items-end gap-3 rounded-card border-2 border-accent/40 bg-accent/5 p-4" data-new-plan={newPlan?.id ?? ''}>
+          <input type="hidden" name="back" value="/admin/invoices" />
+          <label className="grid min-w-0 flex-1 basis-64 gap-1 text-sm font-semibold">{t('newPlan')}<span className="font-normal text-muted">{t('newPlanHint')}</span>
+            <select name="plan_id" defaultValue={newPlan?.id ?? ''} className={input}><option value="">{t('newPlanNone')}</option>
+              {usable.map((p) => <option key={p.id} value={p.id}>{p.name} · {eur(p.amount_cents)} / {t(`per_${p.period}` as 'per_month')}</option>)}</select></label>
+          <button className={btn}>{t('save')}</button>
+        </form>
         <form action={createPlan} className="mt-4 grid gap-3 rounded-card bg-surface p-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
           <input type="hidden" name="back" value="/admin/invoices" />
           <label className="grid gap-1 text-sm font-semibold">{t('planName')}<input name="name" required minLength={2} maxLength={80} placeholder={t('planNameEg')} className={input} /></label>

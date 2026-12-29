@@ -2437,8 +2437,20 @@
     "r_cancelMobilePay": "This invoice was paid with MobilePay, so it cannot be cancelled here. Refund the money in MobilePay first.",
     "nextRunTitle": "{count, plural, =0 {Next run: no invoices waiting} one {Next run: # invoice} other {Next run: # invoices}}",
     "nextRunLead": "These are made tonight, or right away with the button below. Each player gets an email. Stop automatic invoices for anyone who should not get one.",
-    "nextRunNone": "Everything due so far has been invoiced.",
-    "nextRunDue": "due {due}"
+    "nextRunNone": "No player on a plan is waiting for an invoice.",
+    "nextRunDue": "due {due}",
+    "withoutTitle": "{count, plural, one {# signed player is not on a plan} other {# signed players are not on a plan}}",
+    "withoutLead": "They get no invoices until they are on a plan. Untick anyone who should not be invoiced.",
+    "withoutUnder18": "Under 18",
+    "withoutFree": "Free of fees until {date}",
+    "withoutHas": "Has an invoice due {date}",
+    "withoutAdd": "Add to plan",
+    "withoutNote": "Nothing is sent yet: check the list of the next run, then send. Whoever has a later contract is invoiced from its first month.",
+    "newPlan": "Plan for new players",
+    "newPlanHint": "A player who signs is put on this plan and invoiced at once. Under 18s are not: add them yourself.",
+    "newPlanNone": "None: I add players myself",
+    "r_planned": "{count, plural, one {# player added to the plan.} other {# players added to the plan.}}",
+    "r_planNobody": "Tick at least one player."
   },
   "conduct": {
     "title": "Code of Conduct",

@@ -2437,8 +2437,20 @@
     "r_cancelMobilePay": "Lasku on maksettu MobilePaylla, joten sitä ei voi mitätöidä täällä. Palauta raha ensin MobilePayssa.",
     "nextRunTitle": "{count, plural, =0 {Seuraava ajo: ei odottavia laskuja} one {Seuraava ajo: # lasku} other {Seuraava ajo: # laskua}}",
     "nextRunLead": "Nämä tehdään ensi yönä tai heti alla olevalla painikkeella. Jokainen pelaaja saa sähköpostin. Lopeta automaattiset laskut niiltä, joille laskua ei pidä lähettää.",
-    "nextRunNone": "Kaikki tähän asti laskutettava on laskutettu.",
-    "nextRunDue": "eräpäivä {due}"
+    "nextRunNone": "Kukaan maksusuunnitelmassa oleva pelaaja ei odota laskua.",
+    "nextRunDue": "eräpäivä {due}",
+    "withoutTitle": "{count, plural, one {# sopimuksen allekirjoittanut pelaaja ilman maksusuunnitelmaa} other {# sopimuksen allekirjoittanutta pelaajaa ilman maksusuunnitelmaa}}",
+    "withoutLead": "He eivät saa laskuja ennen kuin heillä on maksusuunnitelma. Poista valinta niiltä, joita ei laskuteta.",
+    "withoutUnder18": "Alle 18-vuotias",
+    "withoutFree": "Vapautettu maksuista {date} asti",
+    "withoutHas": "On jo lasku, eräpäivä {date}",
+    "withoutAdd": "Lisää suunnitelmaan",
+    "withoutNote": "Mitään ei vielä lähetetä: tarkista seuraavan ajon lista ja lähetä sitten. Myöhemmin alkavan sopimuksen lasku alkaa sen ensimmäisestä kuusta.",
+    "newPlan": "Uusien pelaajien maksusuunnitelma",
+    "newPlanHint": "Sopimuksen allekirjoittanut pelaaja lisätään tähän ja laskutetaan heti. Alle 18-vuotiaat lisäät itse.",
+    "newPlanNone": "Ei mitään: lisään pelaajat itse",
+    "r_planned": "{count, plural, one {# pelaaja lisätty suunnitelmaan.} other {# pelaajaa lisätty suunnitelmaan.}}",
+    "r_planNobody": "Valitse vähintään yksi pelaaja."
   },
   "conduct": {
     "title": "Toimintaohjeet",
