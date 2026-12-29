@@ -49,4 +49,14 @@ body[data-surface='public'] {
 @keyframes jr-flame { 50% { transform: scale(.8, 1.2); } }
 @keyframes jr-spin { to { transform: rotate(360deg); } }
 @keyframes jr-roll { from { transform: translateX(-64px) rotate(-400deg); } }
-@media (prefers-reduced-motion: reduce) { .jr-play * { animation: none !important; } .jr-pass { transition: none; } }
+/* the girls' page (release 0.175.0): bars that grow, and the girl who comes in from the sideline */
+.jr-rise { transform-box: fill-box; transform-origin: 50% 100%; }
+.jr-play .jr-rise { animation: jr-rise .6s ease-out backwards; }
+.jr-play .jr-grow { animation: jr-grow 1.3s ease-out; }
+.jr-play .jr-turn { animation: jr-turn 1.3s ease-out; }
+.jr-side { transform: translate(322px, 112px); transition: transform .8s ease-in-out; }
+.jr-side-in { transform: translate(206px, 112px); }
+@keyframes jr-rise { from { transform: scaleY(.05); } }
+@keyframes jr-grow { from { width: 3.5rem; } }
+@keyframes jr-turn { from { transform: rotate(-540deg); } }
+@media (prefers-reduced-motion: reduce) { .jr-play * { animation: none !important; } .jr-pass, .jr-side { transition: none; } }

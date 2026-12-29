@@ -6,11 +6,11 @@ import { Ball } from '@afrofoot/ui/football';
 import { Globe } from './LivelyPictures';
 
 const CARD = 'mt-4 overflow-hidden rounded-[36px] bg-white text-ink-950 shadow-[0_6px_0_#d3dccd] md:grid';
-const PITCH = 'grid content-center justify-items-center gap-3 bg-[repeating-linear-gradient(90deg,#7fd06f_0_25%,#8fd983_25%_50%)] p-5';
-const BUTTON = 'min-h-12 rounded-full bg-white px-5 py-2.5 font-display text-[15px] font-black outline-none transition-colors hover:bg-gold focus-visible:ring-4 focus-visible:ring-[#25791a] motion-reduce:transition-none lg:px-6 lg:text-lg';
+export const PITCH = 'grid content-center justify-items-center gap-3 bg-[repeating-linear-gradient(90deg,#7fd06f_0_25%,#8fd983_25%_50%)] p-5';
+export const BUTTON = 'min-h-12 rounded-full bg-white px-5 py-2.5 font-display text-[15px] font-black outline-none transition-colors hover:bg-gold focus-visible:ring-4 focus-visible:ring-[#25791a] motion-reduce:transition-none lg:px-6 lg:text-lg';
 
 /** Counts up when the element first comes into view, and at every bump; a new number as the key plays the movement again. */
-function usePlay<T extends Element>() {
+export function usePlay<T extends Element>() {
   const ref = useRef<T>(null);
   const [n, setN] = useState(0);
   useEffect(() => {

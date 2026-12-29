@@ -47,6 +47,12 @@ const CHILDREN = {
     shirt: [44, 92, 72, 78], shorts: [158, 40, 64], arms: [[48, 106, 22, 138], [112, 106, 138, 138]], arm: 13, size: 25,
     head: <><circle cx="80" cy="62" r="32" fill="#f1c9a5" /><path d="M48 60 C 46 20 114 20 112 56 C 100 44 70 40 48 60 Z" fill="#d18a2b" />{EYES(70, 90, 64)}{SMILE(68, 92, 78)}</>,
   },
+  // girl with a ponytail (release 0.175.0)
+  pony: {
+    kit: 'home', n: 3, skin: '#f1c9a5', cx: 80, shadow: [80, 262, 52, 9], legs: [[64, 180, 58, 256], [96, 180, 104, 256]], leg: 15,
+    shirt: [44, 92, 72, 78], shorts: [158, 40, 64], arms: [[48, 106, 22, 138], [112, 106, 138, 138]], arm: 13, size: 25,
+    head: <><path d="M102 32C132 24 150 44 144 72C141 90 134 100 128 108C128 90 120 74 100 62Z" fill="#d18a2b" /><path d="M101 37L110 56" stroke={G} strokeWidth="7" strokeLinecap="round" /><circle cx="80" cy="62" r="32" fill="#f1c9a5" /><path d="M48 60 C 46 20 114 20 112 56 C 100 44 70 40 48 60 Z" fill="#d18a2b" />{EYES(70, 90, 64)}{SMILE(68, 92, 78)}</>,
+  },
 } as const satisfies Record<string, Child>;
 export type ChildName = keyof typeof CHILDREN;
 
