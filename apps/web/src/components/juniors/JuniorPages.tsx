@@ -55,3 +55,15 @@ export async function ParentsCard() {
     </Section>
   );
 }
+
+/** One line at the very end of the juniors page (release 0.173.0): the way to the page about bringing girls in. */
+export async function GirlsLink() {
+  const t = await getTranslations('site');
+  return (
+    <div className="mx-auto max-w-6xl px-4 pb-8" data-girls-link>
+      <SourceLink href="/juniors/girls" className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-gold px-5 py-3 font-display text-lg font-extrabold leading-tight text-ink-950 hover:brightness-95">
+        <span>{t('jr_gi_card')}</span><span aria-hidden className="rtl:-scale-x-100">→</span>
+      </SourceLink>
+    </div>
+  );
+}

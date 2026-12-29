@@ -3,6 +3,11 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Girls in the game (branch claude/girls-page, release 0.173.0, migration 0158)
+- Website: new side page /juniors/girls for partners, for women who invite, support and coach, and for families, in four languages.
+- Its buttons open the contact page with the message started, or the juniors' form. The juniors page is unchanged but for one line at the end that leads to the new page; the footer has a link too.
+- Admin → Website → Page texts lists the new page's texts under Juniors.
+
 ## Unreleased – Invoice as soon as a player signs (branch claude/invoice-on-signing, release 0.172.0, migration 0157)
 - A player who signs their contract is put on the plan for new players (EUR 20 a month) and invoiced at once.
 - Finance → Invoices lists signed players who are not on a plan, to add them all in one go.

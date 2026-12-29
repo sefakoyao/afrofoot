@@ -9,7 +9,7 @@ import { Link } from '@/i18n/routing';
 import { SOCIAL_LINKS, socialName } from '@/lib/seo';
 
 // The footer lists every page, so nothing is more than one click away even though the header groups them.
-const LINKS = [['/team', 'au_m'], ['/women', 'au_w'], ['/juniors', 'au_j'], ['/calendar', 'n_cal'], ['/news', 'n_news'], ['/sponsors', 'n_sp'], ['/join', 'n_join'], ['/membership', 'n_mem'], ['/contact', 'n_contact']] as const;
+const LINKS = [['/team', 'au_m'], ['/women', 'au_w'], ['/juniors', 'au_j'], ['/juniors/girls', 'jr_gi_tag'], ['/calendar', 'n_cal'], ['/news', 'n_news'], ['/sponsors', 'n_sp'], ['/join', 'n_join'], ['/membership', 'n_mem'], ['/contact', 'n_contact']] as const;
 
 export async function Footer() {
   const t = await getTranslations('site');
