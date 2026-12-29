@@ -53,7 +53,7 @@ export async function JuniorGirls({ locale, preview = false }: { locale: string;
           <div className="relative mx-auto max-w-[940px] px-2 pb-5 md:pb-10"><TeamHello /></div>
         </div>
         <div className="-mt-px bg-accent"><div className="mx-auto grid max-w-6xl gap-12 px-4 pb-14 pt-4 md:grid-cols-2 md:gap-20" data-girls-readers>
-          {([['jr_gi_famQ', 'jr_gi_famA', 'jr_gi_fam', 'jr_gi_b2', '/juniors#register', 'ball'], ['jr_gi_supQ', 'jr_gi_supA', 'jr_gi_supT', 'jr_gi_b1', PARTNER, 'glove']] as const).map(([question, answer, text, button, href, picture]) => (
+          {([['jr_gi_famQ', 'jr_gi_famA', 'jr_gi_famT', 'jr_gi_b2', '/juniors#register', 'ball'], ['jr_gi_supQ', 'jr_gi_supA', 'jr_gi_supT', 'jr_gi_b1', PARTNER, 'glove']] as const).map(([question, answer, text, button, href, picture]) => (
             <div key={question} className="flex flex-col items-start">
               <h2 className="font-display text-[1.9rem] font-black leading-[1.2] tracking-tight rtl:leading-snug lg:text-[2.6rem]">
                 <span className="block">{t(question)}</span>{' '}
@@ -68,12 +68,12 @@ export async function JuniorGirls({ locale, preview = false }: { locale: string;
       <p className="mx-auto max-w-6xl px-4 pt-7 text-muted"><span className="block max-w-3xl">{range(t('jr_gi_fact'))} <a href={REPORT} target="_blank" rel="noopener" className="font-semibold text-pitch underline underline-offset-2">{t('jr_gi_src')}</a></span></p>
 
       <section id="women" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-16 text-ink-950">
-        <h2 className={`${BIG} text-pitch`}>{t('jr_gi_roH')}</h2>
-        <p className="mt-3 max-w-2xl text-lg">{t('jr_gi_roLead')}</p>
+        <h2 className={`${BIG} text-pitch`}>{t('jr_gi_moH')}</h2>
+        <p className="mt-3 max-w-2xl text-lg">{t('jr_gi_mo')}</p>
         <div className="mt-8 grid gap-10 md:grid-cols-3 md:gap-12">
-          {(['invite', 'support', 'womancoach'] as const).map((art, i) => (
+          {([['womancoach', 'jr_gi_r3', 'jr_gi_r3_v'], ['invite', 'jr_gi_r1', 'jr_gi_r1_v'], ['support', 'jr_gi_r2', 'jr_gi_r2_v']] as const).map(([art, title, text]) => (
             <LivelyPart key={art} icon={<LivelyPicture name={art} />} wide="w-44 md:w-52">
-              <h3 className={TITLE}>{t(`jr_gi_r${i + 1}` as never)}</h3><p className="mt-1 text-lg">{t(`jr_gi_r${i + 1}_v` as never)}</p>
+              <h3 className={TITLE}>{t(title)}</h3><p className="mt-1 text-lg">{t(text)}</p>
             </LivelyPart>
           ))}
         </div>
