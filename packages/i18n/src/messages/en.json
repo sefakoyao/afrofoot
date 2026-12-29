@@ -1538,8 +1538,11 @@
     "cal_mapTitle": "Map: {place}",
     "cal_photoAlt": "Photo of {place}",
     "jr_gi_tag": "Girls in the game",
-    "jr_gi_h": "A team for every girl",
-    "jr_gi_lead": "Women with an immigrant background invite girls into football. The girls gain friends and confidence they carry into adult life.",
+    "jr_gi_h": "Give a girl a place in the team",
+    "jr_gi_famH": "For families",
+    "jr_gi_fam": "In a team your daughter gains friends, the joy of moving and courage that lasts into adult life. The coaches include a woman. Come and try for free!",
+    "jr_gi_supH": "For partners",
+    "jr_gi_sup": "With €280, a girl plays the whole season. Women with an immigrant background invite the girls, and you make the place possible.",
     "jr_gi_b1": "Become a partner",
     "jr_gi_b2": "Sign up a girl",
     "jr_gi_whH": "Too many girls are left on the sideline",
@@ -1587,10 +1590,10 @@
     "jr_gi_f1_b": "Register interest",
     "jr_gi_f2": "Would you like to invite girls or coach?",
     "jr_gi_f2_b": "Tell us about yourself",
-    "jr_gi_card": "A team for every girl: how women, families and partners make it happen",
+    "jr_gi_card": "Give a girl a place in the team: how women, families and partners make it happen",
     "jr_w5": "support girls’ football as a partner",
     "jr_w6": "invite girls to the team or coach them",
-    "seo_jr_girls": "Girls in the game: women with an immigrant background invite girls aged 6–9 into football in Helsinki. See how a partner makes a whole group possible."
+    "seo_jr_girls": "Give a girl a place in the team: football for girls aged 6–9 in Helsinki. Come and try for free, or become a partner."
   },
   "admin": {
     "navOverview": "Overview",

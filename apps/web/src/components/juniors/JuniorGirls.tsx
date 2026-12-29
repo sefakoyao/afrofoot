@@ -39,14 +39,19 @@ export async function JuniorGirls({ locale, preview = false }: { locale: string;
       {preview ? <PreviewBanner locale={locale} path="/juniors/girls" /> : null}
 
       <section className="overflow-hidden bg-gold text-ink-950">
-        <div className={`${WRAP} grid gap-6 pt-10 md:grid-cols-[1.15fr_1fr] md:items-end md:pt-12`}>
-          <div className="grid gap-4 md:pb-12">
+        <div className={`${WRAP} grid gap-6 pt-10 lg:grid-cols-[1.45fr_1fr] lg:items-end lg:pt-12`}>
+          <div className="grid gap-4 lg:pb-12">
             <SourceLink href="/juniors" className="w-fit rounded-full bg-accent px-3.5 py-1.5 text-sm font-black text-ink-950 hover:bg-white">{t('jr_tag')}</SourceLink>
-            <h1 className="font-display text-5xl font-black leading-[1.02] tracking-tight lg:text-6xl">{t('jr_gi_h')}</h1>
-            <p className="max-w-xl text-lg font-semibold lg:text-xl">{t('jr_gi_lead')}</p>
-            <div className="flex flex-wrap gap-3">
-              <SourceLink href={PARTNER} className={DARK}>{t('jr_gi_b1')}</SourceLink>
-              <SourceLink href="/juniors#register" className={WHITE}>{t('jr_gi_b2')}</SourceLink>
+            <h1 className="font-display text-5xl font-black leading-[1.02] tracking-tight rtl:leading-tight lg:text-6xl">{t('jr_gi_h')}</h1>
+            {/* one message, two readers (release 0.174.0): the family that brings a girl, the partner that makes a place possible */}
+            <div className="mt-1 grid gap-4 sm:grid-cols-2" data-girls-readers>
+              {([['jr_gi_famH', 'jr_gi_fam', 'jr_gi_b2', '/juniors#register', DARK], ['jr_gi_supH', 'jr_gi_sup', 'jr_gi_b1', PARTNER, WHITE]] as const).map(([h, text, button, href, style]) => (
+                <div key={h} className="flex flex-col items-start rounded-[24px] bg-white p-5">
+                  <h2 className="font-display text-xl font-extrabold">{t(h)}</h2>
+                  <p className="mb-4 mt-1">{t(text)}</p>
+                  <SourceLink href={href} className={`${style} mt-auto`}>{t(button)}</SourceLink>
+                </div>
+              ))}
             </div>
           </div>
           <svg aria-hidden="true" viewBox="0 0 440 320" className="mx-auto block h-auto w-full max-w-[520px] overflow-visible">
