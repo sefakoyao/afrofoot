@@ -351,3 +351,6 @@ Release-log entry only (no schema change).
 
 ## 0161 Girls' page: all girls, one team
 - Only the release row.
+
+## 0162 Girls' page: one opening
+- Only the release row.

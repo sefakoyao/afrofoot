@@ -7,22 +7,6 @@ import { usePlay } from './JuniorTogether';
 
 /** The moving parts of the girls' page (release 0.175.0), in the style of the juniors page (JuniorTogether). */
 
-/** The hero's three girls: they jump when the page opens, and again when pointed at or tapped. */
-export function GirlsPlaying({ className = '' }: { className?: string }) {
-  const { ref, n, bump } = usePlay<HTMLDivElement>();
-  return (
-    <div ref={ref} onPointerEnter={bump} onClick={bump} className={className} data-girls-playing={n}>
-      <svg key={n} aria-hidden="true" viewBox="0 0 620 340" direction="ltr" className={`block h-auto w-full overflow-visible ${n ? 'jr-play' : ''}`}>
-        <g transform="translate(10 30)"><g className="jr-jump"><Kid name="braids" /></g></g>
-        <g transform="translate(230 10)"><g className="jr-jump" style={{ animationDelay: '.15s' }}><Kid name="scarf" /></g></g>
-        <g transform="translate(440 60)"><g className="jr-jump" style={{ animationDelay: '.3s' }}><Kid name="pony" /></g></g>
-        <ellipse cx="208" cy="329" rx="30" ry="6" fill="#1f7a14" opacity=".35" />
-        <g transform="translate(206 300)"><g className="jr-roll"><Ball x={0} y={0} r={27} /></g></g>
-      </svg>
-    </div>
-  );
-}
-
 /** A text with a picture that moves once when it comes into view, and again when pointed at or tapped. */
 export function LivelyPart({ icon, wide = 'w-28', className = '', children }: { icon: ReactNode; wide?: string; className?: string; children: ReactNode }) {
   const { ref, n, bump } = usePlay<HTMLDivElement>();

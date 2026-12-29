@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Girls' page: one opening (branch claude/girls-no-hero, release 0.177.0, migration 0162)
+- The yellow top of the girls' page is gone, because the part below it said the same. The page opens with "All girls, one team" and the five girls.
+
 ## Unreleased – Girls' page: all girls, one team (branch claude/girls-one-team, release 0.176.0, migration 0161)
 - The girls' page says that girls with an immigrant background are especially invited and that every girl is welcome in one multicultural team. Five girls greet in the site's languages. The page has no boxes any more: texts stand on the page and on hills in the club's colours, and the two shares of the LIITU report are one sentence.
 
