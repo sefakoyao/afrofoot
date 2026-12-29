@@ -2,11 +2,10 @@ import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { GIRLS_WAYS, HELP_PARAM } from '@/lib/juniorHelp';
 import { JUNIOR_KEYS, pick } from '@/lib/labels';
-import { GroupShirts, LivelyPart, TeamHello } from './JuniorGirlsPlay';
+import { GroupShirts, LivelyPart, PictureButton, TeamHello } from './JuniorGirlsPlay';
 import { JuniorTabs, PreviewBanner } from './JuniorPages';
 import { JuniorSteps } from './JuniorSteps';
 import { LivelyPicture } from './LivelyPictures';
-import { SourceLink } from './SourceLink';
 
 /** Girls in lower secondary school active in a sports club, 2024: LIITU trend report 2016–2024, page 143. */
 const REPORT = 'https://www.liikuntaneuvosto.fi/wp-content/uploads/2026/12/LIITU-trendiraportti-2016%E2%80%932024.pdf#page=143';
@@ -16,8 +15,6 @@ const FAMILY = 45, SEASON = 325, GIRLS = 12;
 /** Keeps an age range like 6–9 on one line. */
 const range = (text: string) => text.replace(/(\d)–(\d)-?/g, (m, a, b) => `${a}–\u2060${b}${m.endsWith('-') ? '\u2011' : ''}`);
 const PARTNER = `/contact?${HELP_PARAM}=${GIRLS_WAYS.partner}`, WOMEN = `/contact?${HELP_PARAM}=${GIRLS_WAYS.women}`;
-const BUTTON = 'inline-flex min-h-12 items-center rounded-full px-6 py-2.5 font-display font-black';
-const DARK = `${BUTTON} bg-ink-950 text-white hover:bg-pitch`, WHITE = `${BUTTON} border-2 border-ink-950 bg-white text-ink-950 hover:bg-[#e0f4db]`;
 const BIG = 'font-display text-4xl font-black leading-[1.05] tracking-tight rtl:leading-snug md:text-5xl';
 const TITLE = 'font-display text-2xl font-black leading-tight';
 
@@ -62,11 +59,14 @@ export async function JuniorGirls({ locale, preview = false }: { locale: string;
           <div className="relative mx-auto max-w-[940px] px-2 pb-5 md:pb-10"><TeamHello /></div>
         </div>
         <div className="-mt-px bg-accent"><div className="mx-auto grid max-w-6xl gap-12 px-4 pb-14 pt-4 md:grid-cols-2 md:gap-20" data-girls-readers>
-          {([['jr_gi_famH', 'jr_gi_fam', 'jr_gi_b2', '/juniors#register', DARK], ['jr_gi_supH', 'jr_gi_sup', 'jr_gi_b1', PARTNER, WHITE]] as const).map(([h, text, button, href, style]) => (
-            <div key={h} className="flex flex-col items-start">
-              <h2 className={BIG}>{t(h)}</h2>
-              <p className="mb-6 mt-3 text-lg">{t(text)}</p>
-              <SourceLink href={href} className={`${style} mt-auto`}>{t(button)}</SourceLink>
+          {([['jr_gi_famQ', 'jr_gi_famA', 'jr_gi_fam', 'jr_gi_b2', '/juniors#register', 'ball'], ['jr_gi_supQ', 'jr_gi_supA', 'jr_gi_supT', 'jr_gi_b1', PARTNER, 'glove']] as const).map(([question, answer, text, button, href, picture]) => (
+            <div key={question} className="flex flex-col items-start">
+              <h2 className="font-display text-[1.9rem] font-black leading-[1.2] tracking-tight rtl:leading-snug lg:text-[2.6rem]">
+                <span className="block">{t(question)}</span>{' '}
+                <span className="-ms-1.5 mt-1 inline-block -rotate-[1.5deg] bg-gold px-3.5 pb-1">{t(answer)}</span>
+              </h2>
+              <p className="mb-9 mt-4 text-lg">{t(text)}</p>
+              <PictureButton href={href} picture={picture} className="mt-auto">{t(button)}</PictureButton>
             </div>
           ))}
         </div></div>
@@ -109,8 +109,8 @@ export async function JuniorGirls({ locale, preview = false }: { locale: string;
       <section id="partners" className="mx-auto grid max-w-6xl scroll-mt-28 gap-x-16 gap-y-10 px-4 pt-16 text-ink-950 md:grid-cols-[1fr_1.2fr]">
         <div>
           <h2 className={`${BIG} text-pitch`}>{t('jr_gi_paH')}</h2>
-          <p className="mb-6 mt-4 text-lg">{t('jr_gi_names')}</p>
-          <SourceLink href={PARTNER} className={DARK}>{t('jr_gi_cta')}</SourceLink>
+          <p className="mb-9 mt-4 text-lg">{t('jr_gi_names')}</p>
+          <PictureButton href={PARTNER} picture="glove">{t('jr_gi_cta')}</PictureButton>
         </div>
         <div className="grid gap-9">
           {(['goal', 'diploma', 'report'] as const).map((art, i) => (
@@ -125,9 +125,9 @@ export async function JuniorGirls({ locale, preview = false }: { locale: string;
         <h2 className={BIG}>{t('jr_gi_jH')}</h2>
         <p className="mt-3 max-w-3xl text-lg">{range(t('jr_gi_jLead'))}</p>
         <div className="mt-9 grid gap-10 md:grid-cols-2 md:gap-20">
-          {([['jr_gi_f1', 'jr_gi_f1_b', '/juniors#register', DARK, 'girls'], ['jr_gi_f2', 'jr_gi_f2_b', WOMEN, WHITE, 'talk']] as const).map(([h, button, href, style, art]) => (
+          {([['jr_gi_f1', 'jr_gi_f1_b', '/juniors#register', 'ball', 'girls'], ['jr_gi_f2', 'jr_gi_f2_b', WOMEN, 'whistle', 'talk']] as const).map(([h, button, href, picture, art]) => (
             <LivelyPart key={h} icon={<LivelyPicture name={art} />} wide="w-36">
-              <h3 className={`${TITLE} mb-5`}>{t(h)}</h3><SourceLink href={href} className={style}>{t(button)}</SourceLink>
+              <h3 className={`${TITLE} mb-9`}>{t(h)}</h3><PictureButton href={href} picture={picture}>{t(button)}</PictureButton>
             </LivelyPart>
           ))}
         </div>

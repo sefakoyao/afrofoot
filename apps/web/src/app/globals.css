@@ -52,6 +52,12 @@ body[data-surface='public'] {
 /* the girls' page: bars that grow, and larger greetings on a phone */
 .jr-rise { transform-box: fill-box; transform-origin: 50% 100%; }
 .jr-play .jr-rise { animation: jr-rise .6s ease-out backwards; }
+/* the pictures on its buttons: the ball bounces and turns, the glove waves */
+.jr-kick, .jr-wave { transform-box: fill-box; transform-origin: 50% 50%; }
+.jr-wave { transform-origin: 50% 90%; }
+.jr-play .jr-kick { animation: jr-kick .8s ease-in-out; }
+.jr-play .jr-wave { animation: jr-wiggle .35s ease-in-out 3; }
+@keyframes jr-kick { 35% { transform: translateY(-14px) rotate(150deg); } 65% { transform: translateY(0) rotate(270deg); } 80% { transform: translateY(-5px) rotate(320deg); } to { transform: rotate(360deg); } }
 @keyframes jr-rise { from { transform: scaleY(.05); } }
 @media (max-width: 767px) { .jr-hello { transform: scale(1.45); transform-origin: 28px 68px; } }
 @media (prefers-reduced-motion: reduce) { .jr-play * { animation: none !important; } .jr-pass { transition: none; } }

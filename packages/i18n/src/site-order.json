@@ -514,19 +514,21 @@
     },
     {
       "path": "/juniors/girls",
-      "title": "site.jr_gi_famH",
+      "title": "site.jr_gi_famQ",
       "keys": [
-        "site.jr_gi_famH",
+        "site.jr_gi_famQ",
+        "site.jr_gi_famA",
         "site.jr_gi_fam",
         "site.jr_gi_b2"
       ]
     },
     {
       "path": "/juniors/girls",
-      "title": "site.jr_gi_supH",
+      "title": "site.jr_gi_supQ",
       "keys": [
-        "site.jr_gi_supH",
-        "site.jr_gi_sup",
+        "site.jr_gi_supQ",
+        "site.jr_gi_supA",
+        "site.jr_gi_supT",
         "site.jr_gi_b1"
       ]
     },
