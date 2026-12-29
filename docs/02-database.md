@@ -363,3 +363,6 @@ Release-log entry only (no schema change).
 
 ## 0165 Girls' page: young women as role models
 - Only the release row.
+
+## 0166 Girls' page: a Finnish woman among the role models
+- Only the release row.

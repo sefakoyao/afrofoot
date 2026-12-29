@@ -16,15 +16,16 @@ export const Globe = ({ r }: { r: number }) => (
   </g>
 );
 
-const Head = ({ x, y, skin, hair, shirt }: { x: number; y: number; skin: string; hair: 'afro' | 'pony' | 'scarf' | 'short' | 'braids'; shirt: string }) => (
+const Head = ({ x, y, skin, hair, shirt, tint = '#7a4a21' }: { x: number; y: number; skin: string; hair: 'afro' | 'pony' | 'bun' | 'scarf' | 'short' | 'braids'; shirt: string; tint?: string }) => (
   <g transform={`translate(${x} ${y})`}>
     <path d="M-17 40q0-24 17-24t17 24z" fill={shirt} {...line} />
-    {hair === 'pony' ? <path d="M8-12q18 0 14 24-10-4-12-14z" fill="#7a4a21" {...line} strokeWidth={2.5} /> : null}
+    {hair === 'bun' ? <circle cx="3" cy="-17" r="7.5" fill={tint} {...line} strokeWidth={2.5} /> : null}
+    {hair === 'pony' ? <path d="M8-12q18 0 14 24-10-4-12-14z" fill={tint} {...line} strokeWidth={2.5} /> : null}
     {hair === 'afro' ? <circle cy="-4" r="17" fill="#1d1d1d" /> : null}
     {hair === 'scarf' ? <path d="M-15 0q0-18 15-18T15 0v18h-30z" fill="#101510" /> : null}
     {hair === 'braids' ? <path d="M-10-4q-9 12-5 22M10-4q9 12 5 22" stroke="#1d1d1d" strokeWidth="6" strokeLinecap="round" fill="none" /> : null}
     <circle r={hair === 'scarf' ? 11 : 13} cy="1" fill={skin} {...line} strokeWidth={2.5} />
-    {hair === 'pony' ? <path d="M-13-1q0-14 13-14T13-1Q4-9-13-1z" fill="#7a4a21" /> : null}
+    {hair === 'pony' || hair === 'bun' ? <path d="M-13-1q0-14 13-14T13-1Q4-9-13-1z" fill={tint} /> : null}
     {hair === 'short' ? <path d="M-13-1q0-14 13-14T13-1Q0-8-13-1z" fill="#d18a2b" /> : null}
     {hair === 'braids' ? <path d="M-13-1q0-14 13-14T13-1Q0-9-13-1z" fill="#1d1d1d" /> : null}
     <circle cx="-4.5" cy="2" r="1.8" fill="#101510" /><circle cx="4.5" cy="2" r="1.8" fill="#101510" /><path d="M-4 7q4 3.5 8 0" fill="none" stroke="#101510" strokeWidth="2" strokeLinecap="round" />
@@ -80,8 +81,8 @@ const PICTURES = {
     <g className="jr-hop" style={wait(0.4)}><g transform="translate(94 62) scale(.68)"><Head x={0} y={0} skin="#5b3a29" hair="braids" shirt="#fff" /></g></g>
   </>,
   support: <>
-    <g transform="translate(36 40) scale(1.2)"><Head x={0} y={0} skin="#8a5a3c" hair="afro" shirt="#edf70f" /></g>
-    <g className="jr-hop" style={wait(0.2)}><g transform="translate(86 60) scale(.72)"><Head x={0} y={0} skin="#f1c9a5" hair="pony" shirt="#3daf2c" /></g></g>
+    <g transform="translate(36 40) scale(1.2)"><Head x={0} y={0} skin="#f1c9a5" hair="bun" tint="#e8bf52" shirt="#edf70f" /></g>
+    <g className="jr-hop" style={wait(0.2)}><g transform="translate(86 60) scale(.72)"><Head x={0} y={0} skin="#c98a5e" hair="pony" tint="#1d1d1d" shirt="#3daf2c" /></g></g>
     <path className="jr-puff" style={wait(0.4)} d="M86 32C74 23 74 14 80 13c4 0 5 2 6 5 1-3 2-5 6-5 6 1 6 10-6 19z" fill="#ff8a1f" {...line} strokeWidth={2.5} />
   </>,
   diploma: <>

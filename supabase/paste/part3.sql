@@ -10984,6 +10984,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.180.0','content','Girls'' page: young women as role models','Website: the page /juniors/girls says that most of the coaches are young women who are role models for the girls.','2026-12-29')
 on conflict (version) do nothing;
 
+-- ===== 20260101000166_girls_finnish_woman.sql =====
+-- 0166: release 0.180.1, a Finnish woman among the women on the girls' page. No change to the data.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.180.1','design','Girls'' page: a Finnish woman among the role models','Website: the support person in the pictures of the page /juniors/girls is a Finnish woman.','2026-12-29')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
