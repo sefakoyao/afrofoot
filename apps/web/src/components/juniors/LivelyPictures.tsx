@@ -73,6 +73,25 @@ const PICTURES = {
   girls: <>
     <g className="jr-hop"><Head x={26} y={36} skin="#c98a5e" hair="scarf" shirt="#3daf2c" /></g><g className="jr-hop" style={wait(0.3)}><Head x={94} y={36} skin="#f1c9a5" hair="pony" shirt="#3daf2c" /></g><g className="jr-hop" style={wait(0.15)}><Head x={60} y={44} skin="#5b3a29" hair="braids" shirt="#edf70f" /></g>
   </>,
+  // the girls' page (release 0.175.0)
+  invite: <>
+    <g transform="translate(34 42) scale(1.15)"><Head x={0} y={0} skin="#c98a5e" hair="scarf" shirt="#3daf2c" /></g>
+    <Bubble x={58} y={2} w={52} fill="#edf70f" text="Hei!" delay={0.1} />
+    <g className="jr-hop" style={wait(0.4)}><g transform="translate(94 62) scale(.68)"><Head x={0} y={0} skin="#5b3a29" hair="braids" shirt="#fff" /></g></g>
+  </>,
+  support: <>
+    <g transform="translate(36 40) scale(1.2)"><Head x={0} y={0} skin="#8a5a3c" hair="afro" shirt="#edf70f" /></g>
+    <g className="jr-hop" style={wait(0.2)}><g transform="translate(86 60) scale(.72)"><Head x={0} y={0} skin="#f1c9a5" hair="pony" shirt="#3daf2c" /></g></g>
+    <path className="jr-puff" style={wait(0.4)} d="M86 32C74 23 74 14 80 13c4 0 5 2 6 5 1-3 2-5 6-5 6 1 6 10-6 19z" fill="#ff8a1f" {...line} strokeWidth={2.5} />
+  </>,
+  diploma: <>
+    <rect x="16" y="14" width="88" height="56" rx="8" fill="#fff" {...line} /><path d="M30 30H90M30 42H72M30 54H60" {...line} stroke="#3daf2c" strokeWidth={4} />
+    <g className="jr-wiggle"><path d="M80 62l-6 22 11-6 11 6-6-22z" fill="#ff8a1f" {...line} strokeWidth={2.5} /><circle cx="85" cy="56" r="12" fill="#edf70f" {...line} strokeWidth={2.5} /><path d="M79 56l4 4 8-8" fill="none" {...line} /></g>
+  </>,
+  report: <>
+    <rect x="22" y="10" width="76" height="74" rx="8" fill="#fff" {...line} /><path d="M46 10V5H74V10" fill="#edf70f" {...line} /><path d="M32 74H88" {...line} strokeWidth={2.5} />
+    {[[36, 20, '#edf70f'], [54, 32, '#3daf2c'], [72, 44, '#3daf2c']].map(([x, h, c], i) => <rect key={x} className="jr-rise" style={wait(i * 0.2)} x={x} y={74 - Number(h)} width="13" height={h} rx="3" fill={String(c)} {...line} strokeWidth={2.5} />)}
+  </>,
 } satisfies Record<string, ReactNode>;
 
 export const LivelyPicture = ({ name }: { name: keyof typeof PICTURES }) => (

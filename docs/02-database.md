@@ -345,3 +345,6 @@ Release-log entry only (no schema change).
 
 ## 0159 Give a girl a place in the team
 - Only the release row.
+
+## 0160 Girls' page with moving figures
+- Only the release row.

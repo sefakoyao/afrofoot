@@ -280,7 +280,6 @@
         "site.jr_gl_fee1",
         "site.jr_gl_fee2",
         "site.jr_kitFee",
-        "site.jr_gi_card",
         "site.jr_f_lang_v"
       ]
     },
@@ -412,6 +411,13 @@
         "site.note",
         "site.jr_pv",
         "site.jr_pvExit"
+      ]
+    },
+    {
+      "path": "/juniors",
+      "title": "site.jr_gi_card",
+      "keys": [
+        "site.jr_gi_card"
       ]
     },
     {
@@ -557,13 +563,26 @@
       "path": "/juniors/girls",
       "title": "site.jr_gi_h",
       "keys": [
+        "site.jr_gi_tag",
         "site.jr_gi_h",
-        "site.jr_gi_famH",
-        "site.jr_gi_fam",
         "site.jr_gi_b2",
-        "site.jr_gi_supH",
-        "site.jr_gi_sup",
         "site.jr_gi_b1"
+      ]
+    },
+    {
+      "path": "/juniors/girls",
+      "title": "site.jr_gi_famH",
+      "keys": [
+        "site.jr_gi_famH",
+        "site.jr_gi_fam"
+      ]
+    },
+    {
+      "path": "/juniors/girls",
+      "title": "site.jr_gi_supH",
+      "keys": [
+        "site.jr_gi_supH",
+        "site.jr_gi_sup"
       ]
     },
     {
@@ -575,7 +594,8 @@
         "site.jr_gi_whA",
         "site.jr_gi_whB",
         "site.jr_gi_whS",
-        "site.jr_gi_src"
+        "site.jr_gi_src",
+        "site.jr_gi_inv"
       ]
     },
     {
@@ -598,12 +618,12 @@
       "keys": [
         "site.jr_gi_stH",
         "site.jr_gi_s1",
-        "site.jr_gi_s1_v",
         "site.jr_gi_s2",
-        "site.jr_gi_s2_v",
         "site.jr_gi_s3",
-        "site.jr_gi_s3_v",
         "site.jr_gi_s4",
+        "site.jr_gi_s1_v",
+        "site.jr_gi_s2_v",
+        "site.jr_gi_s3_v",
         "site.jr_gi_s4_v"
       ]
     },
@@ -613,11 +633,11 @@
       "keys": [
         "site.jr_gi_prH",
         "site.jr_gi_prLead",
+        "site.jr_gi_group",
         "site.jr_gi_p1",
         "site.jr_gi_p1_v",
         "site.jr_gi_p2",
-        "site.jr_gi_p2_v",
-        "site.jr_gi_group"
+        "site.jr_gi_p2_v"
       ]
     },
     {
@@ -652,7 +672,6 @@
       "part": "search",
       "title": null,
       "keys": [
-        "site.jr_gi_tag",
         "site.seo_jr_girls"
       ]
     }

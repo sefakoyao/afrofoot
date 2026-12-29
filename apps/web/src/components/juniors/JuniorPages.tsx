@@ -19,8 +19,8 @@ export async function PreviewBanner({ locale, path }: { locale: string; path: st
   );
 }
 
-/** The two junior pages (release 0.145.0): "The juniors" and "Info for parents", under the hero of both. */
-export async function JuniorTabs({ at }: { at: 'juniors' | 'parents' }) {
+/** The two junior pages (release 0.145.0): "The juniors" and "Info for parents", under the hero of both; also on the girls' page, where neither is the current one. */
+export async function JuniorTabs({ at }: { at: 'juniors' | 'parents' | 'girls' }) {
   const t = await getTranslations('site');
   return (
     <nav aria-label={t('jr_tag')} className="mx-auto max-w-6xl px-4 pt-6" data-junior-tabs>

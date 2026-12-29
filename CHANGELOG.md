@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Girls' page with moving figures (branch claude/girls-lively, release 0.175.0, migration 0160)
+- The girls' page has the look of the juniors page: pitch, white cards, and girls and icons that move when they come into view or are tapped. The visitor invites a girl in from the sideline, passes the ball through the four steps, and sees the group as twelve shirts.
+
 ## Unreleased – Give a girl a place in the team (branch claude/girls-message, release 0.174.0, migration 0159)
 - The girls' page opens with a new message, "Give a girl a place in the team", with one text and button for families and one for partners.
 
