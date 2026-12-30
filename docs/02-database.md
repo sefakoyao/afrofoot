@@ -375,3 +375,6 @@ Release-log entry only (no schema change).
 
 ## 0169 Junior pages: new pictures in link previews
 - Only the release row.
+
+## 0170 Girls' page: one title each for families and partners
+- Only the release row.

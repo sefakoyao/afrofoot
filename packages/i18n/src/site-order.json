@@ -516,9 +516,9 @@
       "title": "site.jr_gi_famQ",
       "keys": [
         "site.jr_gi_famQ",
-        "site.jr_gi_famA",
-        "site.jr_gi_famT",
-        "site.jr_gi_b2"
+        "site.jr_gi_famN",
+        "site.jr_gi_b2",
+        "site.jr_gi_famA"
       ]
     },
     {
@@ -526,9 +526,9 @@
       "title": "site.jr_gi_supQ",
       "keys": [
         "site.jr_gi_supQ",
-        "site.jr_gi_supA",
         "site.jr_gi_supT",
-        "site.jr_gi_b1"
+        "site.jr_gi_b1",
+        "site.jr_gi_supA"
       ]
     },
     {
