@@ -18,7 +18,8 @@ type Game = {
   ht_home: number | null; ht_away: number | null; attendance: number | null; home_logo: string | null; away_logo: string | null; has_details: boolean;
 };
 type Ev = { seq: number; kind: 'goal' | 'yellow' | 'red'; minute: number | null; side: 'home' | 'away'; is_club: boolean; player_name: string | null; score_home: number | null; score_away: number | null };
-type SquadPlayer = { player_name: string | null; started: boolean; shirt_number: number | null; goalkeeper: boolean; goals: number; yellow: number; red: number };
+type SquadPlayer = { player_name: string | null; started: boolean; shirt_number: number | null; goalkeeper: boolean };
+const lastName = (p: SquadPlayer) => (p.player_name ?? '').trim().split(/\s+/).at(-1)!.toLowerCase();
 
 const ID = /^\d{1,12}$/;
 
@@ -38,7 +39,7 @@ async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: 
     // a stream link a team added in Palloliitto's Taso (migration 0150)
     db.from('public_match_taso_streams').select('url').eq('match_external_id', id).maybeSingle().then((r) => (r.error ? { data: null } : r)),
     // the club's squad in this game, starters and substitutes; no name or number of hidden players (migration 0171)
-    db.from('public_match_squad').select('player_name, started, shirt_number, goalkeeper, goals, yellow, red').eq('match_external_id', id).then((r) => (r.error ? { data: null } : r)),
+    db.from('public_match_squad').select('player_name, started, shirt_number, goalkeeper').eq('match_external_id', id).then((r) => (r.error ? { data: null } : r)),
   ]);
   const ch = (lv?.value as { youtube_channel?: unknown } | null)?.youtube_channel;
   const channel = typeof ch === 'string' && /^UC[\w-]{22}$/.test(ch) ? ch : null;
@@ -49,7 +50,7 @@ async function getGame(id: string): Promise<{ game: Game; events: Ev[]; stream: 
   const own = !!link && ((!!channel && link.includes(channel)) || (label.startsWith('@') && link.toLowerCase().includes(`/${label}`)));
   const taso = own ? null : link;
   const videos = ((rec ?? []) as { youtube_id: string }[]).map((r) => r.youtube_id).filter((v) => /^[\w-]{11}$/.test(v));
-  const squad = ((lu ?? []) as SquadPlayer[]).sort((a, b) => Number(!a.player_name) - Number(!b.player_name) || Number(b.goalkeeper) - Number(a.goalkeeper) || (a.shirt_number ?? 999) - (b.shirt_number ?? 999) || (a.player_name ?? '').localeCompare(b.player_name ?? ''));
+  const squad = ((lu ?? []) as SquadPlayer[]).sort((a, b) => Number(b.goalkeeper) - Number(a.goalkeeper) || (a.shirt_number ?? 999) - (b.shirt_number ?? 999) || (a.player_name ?? '').localeCompare(b.player_name ?? ''));
   return g ? { game: g as Game, events: (ev ?? []) as Ev[], stream, channel, videos, taso, squad } : null;
 }
 
@@ -84,14 +85,18 @@ function scorersOf(events: Ev[], side: Ev['side'], hidden: string): Scorer[] {
 
 const HalfTime = ({ children }: { children: ReactNode }) => <p className="my-1.5 text-center"><span className="inline-block rounded-full bg-fg px-4 py-1 font-display text-sm font-bold text-white">{children}</span></p>;
 
-/** A small club shirt with the number worn in the game: yellow, white for the goalkeeper. */
-function NumberShirt({ number, keeper }: { number: number | null; keeper: boolean }) {
+/** One player of the squad like on a team sheet: the number, a green and yellow line, the last name in capitals. */
+function SquadRow({ p, first, keeper }: { p: SquadPlayer; first: string; keeper: string }) {
+  const words = (p.player_name ?? '').trim().split(/\s+/);
   return (
-    <svg aria-hidden={number === null ? true : undefined} role={number === null ? undefined : 'img'} aria-label={number === null ? undefined : String(number)} viewBox="0 0 52 48" className="h-11 w-12 shrink-0">
-      <path d="M17 3 4 10l5 12 5-2v25h24V20l5 2 5-12L35 3c-4 6-14 6-18 0Z" fill={number === null || keeper ? '#fff' : '#EDF70F'} stroke="#0b0b0b" strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M17 3c4 6 14 6 18 0" fill="none" stroke="#3DAF2C" strokeWidth="3.5" strokeLinecap="round" />
-      {number === null ? null : <text x="26" y="34" textAnchor="middle" className="font-display" fontSize={number > 99 ? 12 : 17} fontWeight="900" fill="#0b0b0b">{number}</text>}
-    </svg>
+    <li className="flex break-inside-avoid items-center gap-2 py-[3px] sm:gap-2.5" data-squad-player>
+      <span className={`w-[1.6em] shrink-0 text-end font-display text-[18px] font-black leading-none tabular-nums sm:text-[22px] md:text-[18px] xl:text-[22px] ${p.goalkeeper ? 'text-gold' : 'text-accent'}`}>{p.shirt_number ?? '–'}</span>
+      <span aria-hidden="true" className="h-[22px] w-[3px] shrink-0 rounded-full bg-gradient-to-b from-accent to-gold sm:h-6" />
+      <bdi className="min-w-0 break-words font-display text-[12px] font-extrabold uppercase leading-tight text-white min-[375px]:text-[13px] min-[375px]:tracking-wide sm:text-[16px] md:text-[13px] xl:text-[16px]">
+        {words.length > 1 ? <span className="sr-only">{words.slice(0, -1).join(' ')} </span> : null}{first ? `${first}. ` : ''}{words.at(-1)}
+      </bdi>
+      {p.goalkeeper ? <span className="sr-only">, {keeper}</span> : null}
+    </li>
   );
 }
 
@@ -138,6 +143,8 @@ export default async function GamePage({ params }: { params: Promise<{ locale: s
   const htAt = !ht || !events.length ? -1 : second < 0 ? events.length : second;
   // a squad with less than a team is not shown
   const squad = x.squad.length >= 7 ? x.squad : [];
+  // two players with the same last name get the first letter of their first name
+  const names = squad.filter((p) => p.player_name).map(lastName), twins = new Set(names.filter((n, i) => names.indexOf(n) !== i));
   const maps = g.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.venue)}` : null;
 
   return (
@@ -237,25 +244,22 @@ export default async function GamePage({ params }: { params: Promise<{ locale: s
           </section>
 
           {squad.length ? (
-            <section id="lu" className="scroll-mt-28 rounded-card border border-line bg-raised p-4 sm:p-6" aria-labelledby="lu-h" data-squad={squad.length}>
-              <h2 id="lu-h" className="font-display text-xl font-extrabold">{t('md_squad')}</h2>
-              {([true, false] as const).map((first) => {
-                const group = squad.filter((p) => p.started === first);
-                return group.length ? (
-                  <div key={String(first)} data-squad-group={first ? 'start' : 'subs'}>
-                    {first ? null : <h3 className="mt-7 font-display text-base font-extrabold">{t('md_subs')}</h3>}
-                    <ul className="mt-2 gap-x-8 sm:columns-2">
-                      {group.map((p, i) => (
-                        <li key={i} className="flex min-h-[60px] break-inside-avoid items-center gap-3 border-b border-line py-1.5" data-squad-player>
-                          <NumberShirt number={p.shirt_number} keeper={p.goalkeeper} />
-                          <span className={`min-w-0 flex-1 break-words leading-tight ${p.player_name ? 'font-bold' : 'text-muted'}`}><bdi>{p.player_name ?? t('md_clubPlayer')}</bdi>{p.goalkeeper ? <span className="block text-sm font-normal text-muted">{t('position_gk')}</span> : null}</span>
-                          {(['goal', 'yellow', 'red'] as const).flatMap((k) => Array.from({ length: Math.min(k === 'goal' ? p.goals : p[k], 9) }, (_, n) => <Mark key={k + n} kind={k} label={markLabel(k)} />))}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null;
-              })}
+            <section id="lu" className="scroll-mt-28 rounded-card bg-[radial-gradient(circle_at_100%_100%,#16240f,#0b0b0b_60%)] px-3 py-5 sm:p-6" aria-labelledby="lu-h" data-squad={squad.length}>
+              <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-x-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-6">
+                {([true, false] as const).map((start) => {
+                  const group = squad.filter((p) => p.started === start), named = group.filter((p) => p.player_name), more = group.length - named.length;
+                  return group.length ? (
+                    <div key={String(start)} className="min-w-0" data-squad-group={start ? 'start' : 'subs'}>
+                      {start ? <h2 id="lu-h" className="flex h-8 items-center font-display text-xl font-extrabold text-white">{t('md_squad')}</h2>
+                        : <h3 className="flex h-8 items-center font-display text-xs font-extrabold uppercase tracking-wider text-white/70 sm:text-sm rtl:tracking-normal">{t('md_subs')}</h3>}
+                      <ul className={`mt-2 ${start ? 'gap-x-4 lg:columns-2' : ''}`}>
+                        {named.map((p, i) => <SquadRow key={i} p={p} first={twins.has(lastName(p)) ? p.player_name!.trim().charAt(0) : ''} keeper={t('position_gk')} />)}
+                      </ul>
+                      {more ? <p className="mt-2 text-xs text-white/70 sm:text-sm" data-squad-more={more}>{t('md_more', { n: more })}</p> : null}
+                    </div>
+                  ) : null;
+                })}
+              </div>
             </section>
           ) : null}
           </div>

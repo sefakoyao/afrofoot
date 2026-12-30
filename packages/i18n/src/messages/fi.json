@@ -470,6 +470,7 @@
     "formation": "Pelijärjestelmä",
     "md_squad": "Kokoonpano",
     "md_subs": "Vaihtopelaajat",
+    "md_more": "{n, plural, one {+ # muu seuran pelaaja} other {+ # muuta seuran pelaajaa}}",
     "pool": "Valittavat pelaajat",
     "captain": "Kapteeni",
     "clear": "Tyhjennä",

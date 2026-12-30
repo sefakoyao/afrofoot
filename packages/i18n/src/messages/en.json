@@ -470,6 +470,7 @@
     "formation": "Formation",
     "md_squad": "Squad",
     "md_subs": "Substitutes",
+    "md_more": "{n, plural, one {+ # other club player} other {+ # other club players}}",
     "pool": "Available players",
     "captain": "Captain",
     "clear": "Clear lineup",

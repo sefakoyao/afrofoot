@@ -4,8 +4,8 @@ Format: [Semantic Versioning](https://semver.org). The same history lives in the
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
 ## Unreleased – Match page: the whole squad (branch claude/match-squad, release 0.182.0, migration 0171)
-- "Squad" instead of "Starting XI": the starters first, then the substitutes, with the numbers on club shirts (white for goalkeepers), goals and cards.
-- Players hidden from the website stand as "Club player" without a number, as in the match events.
+- "Squad" instead of "Starting XI": a small dark team sheet with numbers and last names, the starters and beside them the substitutes.
+- Players hidden from the website are only counted ("+ 2 other club players").
 
 ## Unreleased – Girls' page: one title each for families and partners (branch claude/girls-one-title, release 0.181.3, migration 0170)
 - The question is the only title. The free trial and the price of a season are small yellow tags beside the buttons, and the text for families no longer repeats the free trial.

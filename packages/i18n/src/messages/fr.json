@@ -470,6 +470,7 @@
     "formation": "Système de jeu",
     "md_squad": "Composition",
     "md_subs": "Remplaçants",
+    "md_more": "{n, plural, one {+ # autre joueur du club} other {+ # autres joueurs du club}}",
     "pool": "Joueurs disponibles",
     "captain": "Capitaine",
     "clear": "Vider",
