@@ -2,16 +2,19 @@ import { useId, type ReactNode } from 'react';
 
 /**
  * The four children of the juniors' drawings in the real junior kits (release 0.146.1, idea C): two in the home kit, one
- * in the away kit and a girl in a headscarf as the goalkeeper, with gloves. Faces, hair and poses are the ones from
+ * in the away kit and a girl in a headscarf as the goalkeeper, with gloves. Boots, socks and hands since 0.181.0 (option C). Faces, hair and poses are the ones from
  * 0.121.1. The crest is simplified so it stays readable when small. Decorative.
  */
 const G = '#3DAF2C', Y = '#EDF70F', K = '#0b0b0b', W = '#ffffff';
-/** base, pattern and trim, number, shorts, paw; `line` is an outline for the green kit on the green pitch */
+/** base, pattern and trim, number, shorts, paw, sock and its band; `line` is an outline for the green kit on the green pitch */
 const KITS = {
-  home: { base: Y, pat: G, num: K, shorts: Y, paw: K, line: false },
-  away: { base: G, pat: Y, num: W, shorts: G, paw: Y, line: true },
-  keeper: { base: W, pat: G, num: K, shorts: '#141414', paw: G, line: false },
+  home: { base: Y, pat: G, num: K, shorts: Y, paw: K, line: false, sock: Y, band: G },
+  away: { base: G, pat: Y, num: W, shorts: G, paw: Y, line: true, sock: G, band: Y },
+  keeper: { base: W, pat: G, num: K, shorts: '#141414', paw: G, line: false, sock: W, band: G },
 } as const;
+
+/** A boot's colour and its trim, by the shirt number, so that every child in a drawing has their own. */
+const BOOTS = [[W, G], [K, Y], ['#ff8a1f', W]] as const;
 
 const EYES = (x1: number, x2: number, y: number, r = 4) => <><circle cx={x1} cy={y} r={r} fill={K} /><circle cx={x2} cy={y} r={r} fill={K} /></>;
 const SMILE = (x1: number, x2: number, y: number) => <path d={`M${x1} ${y} Q${(x1 + x2) / 2} ${y + 10} ${x2} ${y}`} stroke={K} strokeWidth="4" fill="none" strokeLinecap="round" />;
@@ -99,10 +102,35 @@ const Glove = ({ x, y, turn, m }: { x: number; y: number; turn: number; m: 1 | -
 
 const d = ([x1, y1, x2, y2]: Line) => `M${x1} ${y1}L${x2} ${y2}`;
 const r1 = (v: number) => Math.round(v * 10) / 10;
+const r2 = (v: number) => Math.round(v * 100) / 100;
+/** How far a hand at the end of an arm turns from pointing up. */
+const turned = ([x1, y1, x2, y2]: Line) => r1((Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI + 90);
 /** The part of a line between two shares of its length. */
 const part = ([x1, y1, x2, y2]: Line, a: number, b: number): Line => [r1(x1 + (x2 - x1) * a), r1(y1 + (y2 - y1) * a), r1(x1 + (x2 - x1) * b), r1(y1 + (y2 - y1) * b)];
 
-/** One of the children, about 180 × 320 (the boy with the afro 140 × 240), feet at the bottom. */
+/** A long sock and a football boot at the end of a leg; the toe points to `m`, 1 for the right of the drawing. */
+const Foot = ({ leg, w, m, sock, band, boot: [main, trim] }: { leg: Line; w: number; m: 1 | -1; sock: string; band: string; boot: (typeof BOOTS)[number] }) => (
+  <>
+    <path d={d(part(leg, 0.42, 1))} stroke={K} strokeWidth={w + 7} /><path d={d(part(leg, 0.45, 1))} stroke={sock} strokeWidth={w + 3} />
+    <path d={d(part(leg, 0.51, 0.59))} stroke={band} strokeWidth={w + 3} />
+    <g transform={`translate(${leg[2]} ${leg[3]}) scale(${r2((m * w) / 16)} ${r2(w / 16)})`} strokeLinejoin="round" strokeLinecap="round" fill="none">
+      <path d="M-8 12V17M1 12V17M14 12V17M22 12V16" stroke={K} strokeWidth="4.6" />
+      <path d="M-11 -8Q0 -4 10 -8Q12 -1 20 1Q29 3 29 11Q29 13 26 13H-10Q-13 13 -13 9Q-13 0 -11 -8Z" fill={main} stroke={K} strokeWidth="3.4" />
+      <path d="M-12 10H27" stroke={trim} strokeWidth="2.8" /><path d="M-4 -3Q0 4 -5 8" stroke={trim} strokeWidth="3.6" />
+      <path d="M9 -3L5 1M13.5 0L9.5 4M18.5 1.5L15 6" stroke={main === K ? W : K} strokeWidth="2.2" />
+    </g>
+  </>
+);
+
+/** An open hand at the end of an arm; the thumb points to the head when the arm is up and to the body when it hangs. */
+const Hand = ({ arm, w, m, skin }: { arm: Line; w: number; m: 1 | -1; skin: string }) => (
+  <g transform={`translate(${arm[2]} ${arm[3]}) rotate(${turned(arm)}) scale(${r2(((arm[3] < arm[1] ? -m : m) * w) / 14)} ${r2(w / 14)})`} stroke={skin} strokeLinecap="round" fill="none">
+    <rect x="-9.5" y="-8" width="19" height="17" rx="7" fill={skin} stroke="none" />
+    <path d="M-6.5 -5L-10.5 -15M-2 -6L-3.5 -19M3 -6L4 -18.5M6.8 -4L10.5 -14" strokeWidth="5" /><path d="M6 4L16 -2" strokeWidth="5.6" />
+  </g>
+);
+
+/** One of the children, about 180 × 340 (the boy with the afro 140 × 250), feet at the bottom. */
 export function Kid({ name }: { name: ChildName }) {
   // own ids for every drawing: a pattern inside a hidden drawing would not show in another one
   const id = `kid${useId().replace(/\W/g, '')}`;
@@ -122,6 +150,7 @@ export function Kid({ name }: { name: ChildName }) {
       </defs>
       <ellipse cx={c.shadow[0]} cy={c.shadow[1]} rx={c.shadow[2]} ry={c.shadow[3]} fill="#1f7a14" opacity=".35" />
       <path d={c.legs.map(d).join('')} stroke={c.skin} strokeWidth={c.leg} strokeLinecap="round" />
+      {c.legs.map((leg, i) => <Foot key={i} leg={leg} w={c.leg} m={i ? 1 : -1} sock={kit.sock} band={kit.band} boot={BOOTS[c.n % 3]!} />)}
 
       {kit.line ? <path d={shorts} {...outline} /> : null}
       <g clipPath={`url(#${id}s)`}>
@@ -141,7 +170,7 @@ export function Kid({ name }: { name: ChildName }) {
         <g key={i} strokeWidth={sleeve}>
           <circle cx={a[0]} cy={a[1]} r={sleeve / 2} fill={`url(#${id}p)`} />
           <path d={d(part(a, 0, 0.4))} stroke={`url(#${id}p)`} /><path d={d(part(a, 0.33, 0.4))} stroke={kit.pat} /><path d={d(part(a, 0.39, 0.5))} stroke={K} />
-          {dark ? <Glove x={part(a, 0, 1.02)[2]} y={part(a, 0, 1.02)[3]} turn={r1((Math.atan2(a[3] - a[1], a[2] - a[0]) * 180) / Math.PI + 90)} m={i ? 1 : -1} /> : null}
+          {dark ? <Glove x={part(a, 0, 1.02)[2]} y={part(a, 0, 1.02)[3]} turn={turned(a)} m={i ? 1 : -1} /> : <Hand arm={a} w={c.arm} m={i ? 1 : -1} skin={c.skin} />}
         </g>
       ))}
 

@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Junior pages: boots, socks and hands (branch claude/kids-boots-hands, release 0.181.0, migration 0167)
+- The children in the drawings have football boots in different colours, long socks and hands with fingers. The goalkeeper keeps the gloves.
+
 ## Unreleased – Girls' page: a Finnish woman among the role models (branch claude/girls-finnish-woman, release 0.180.1, migration 0166)
 - The support person in the pictures is a Finnish woman with a blond bun; the girl beside her has dark hair.
 
