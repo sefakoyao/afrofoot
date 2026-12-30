@@ -10996,6 +10996,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.181.0','design','Junior pages: boots, socks and hands','Website: the children in the drawings on the junior pages have football boots, long socks and hands with fingers.','2026-12-30')
 on conflict (version) do nothing;
 
+-- ===== 20260101000168_girls_green_kit.sql =====
+-- 0168: release 0.181.1, the green kit on the girls' page. No change to the data.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.181.1','design','Girls'' page: yellow and green kits','Website: two of the five girls on the page /juniors/girls wear the green kit.','2026-12-30')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
