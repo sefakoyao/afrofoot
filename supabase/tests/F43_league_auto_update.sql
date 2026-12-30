@@ -30,5 +30,5 @@ select t.check('0153: visitors cannot start it', t.raises($$select app.ping_leag
 select t.service();
 insert into federation_players (external_id, team_external_id, display_name, shirt_number) values ('9531', '9530001', 'La Player', 0);
 insert into federation_match_lineups (match_external_id, player_external_id, team_external_id, started) values ('9153001', '9531', '9530001', true);
-select t.check('0153: number 0 is no number', (select shirt_number is null from public_match_starters where match_external_id = '9153001'));
+select t.check('0153: number 0 is no number', (select shirt_number is null from public_match_squad where match_external_id = '9153001'));
 rollback;
