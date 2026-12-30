@@ -369,3 +369,6 @@ Release-log entry only (no schema change).
 
 ## 0167 Junior pages: boots, socks and hands
 - Only the release row.
+
+## 0168 Girls' page: yellow and green kits
+- Only the release row.

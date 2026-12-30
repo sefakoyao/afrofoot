@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Girls' page: yellow and green kits (branch claude/girls-green-kit, release 0.181.1, migration 0168)
+- Two of the five girls wear the green kit, so the picture shows both of the club's junior kits.
+
 ## Unreleased – Junior pages: boots, socks and hands (branch claude/kids-boots-hands, release 0.181.0, migration 0167)
 - The children in the drawings have football boots in different colours, long socks and hands with fingers. The goalkeeper keeps the gloves.
 

@@ -31,7 +31,7 @@ const braided = (n: number, skin: string, hair: string): Child => ({
     head: <><circle cx="90" cy="70" r="36" fill={skin} /><path d="M58 58 C 60 20 120 20 122 58 C 112 40 70 40 58 58 Z" fill={hair} /><path d="M60 60 C 40 80 40 110 50 130 M120 60 C 140 80 140 110 130 130" stroke={hair} strokeWidth="10" strokeLinecap="round" fill="none" />{EYES(78, 102, 72)}{SMILE(78, 102, 88)}</>,
 });
 const ponytail = (n: number, skin: string, hair: string): Child => ({
-    kit: 'home', n, skin, cx: 80, shadow: [80, 262, 52, 9], legs: [[64, 180, 58, 256], [96, 180, 104, 256]], leg: 15,
+    kit: 'away', n, skin, cx: 80, shadow: [80, 262, 52, 9], legs: [[64, 180, 58, 256], [96, 180, 104, 256]], leg: 15,
     shirt: [44, 92, 72, 78], shorts: [158, 40, 64], arms: [[48, 106, 22, 138], [112, 106, 138, 138]], arm: 13, size: 25,
     head: <><path d="M102 32C132 24 150 44 144 72C141 90 134 100 128 108C128 90 120 74 100 62Z" fill={hair} /><path d="M101 37L110 56" stroke={G} strokeWidth="7" strokeLinecap="round" /><circle cx="80" cy="62" r="32" fill={skin} /><path d="M48 60 C 46 20 114 20 112 56 C 100 44 70 40 48 60 Z" fill={hair} />{EYES(70, 90, 64)}{SMILE(68, 92, 78)}</>,
 });
@@ -43,7 +43,7 @@ const CHILDREN = {
     shirt: [38, 80, 64, 68], shorts: [136, 34, 56], arms: [[42, 94, 18, 70], [98, 94, 124, 112]], arm: 12, size: 21,
     head: <><circle cx="70" cy="50" r="28" fill="#8a5a3c" /><circle cx="70" cy="34" r="24" fill="#1d1d1d" /><circle cx="50" cy="44" r="14" fill="#1d1d1d" /><circle cx="90" cy="44" r="14" fill="#1d1d1d" />{EYES(62, 80, 56, 3.5)}{SMILE(60, 80, 68)}</>,
   },
-  // girls with braids and with a ponytail (release 0.176.0: two of each)
+  // girls with braids in yellow and with a ponytail in green (release 0.176.0: two of each)
   braids: braided(7, '#5b3a29', '#1d1d1d'),
   blond: braided(8, '#f1c9a5', '#e0b040'),
   // girl in a headscarf, the goalkeeper
