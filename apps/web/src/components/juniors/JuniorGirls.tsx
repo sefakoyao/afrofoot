@@ -53,14 +53,15 @@ export async function JuniorGirls({ locale, preview = false }: { locale: string;
           <div className="relative mx-auto max-w-[940px] px-2 pb-5 md:pb-10"><TeamHello /></div>
         </div>
         <div className="-mt-px bg-accent"><div className="mx-auto grid max-w-6xl gap-12 px-4 pb-14 pt-4 md:grid-cols-2 md:gap-20" data-girls-readers>
-          {([['jr_gi_famQ', 'jr_gi_famA', 'jr_gi_famT', 'jr_gi_b2', '/juniors#register', 'ball'], ['jr_gi_supQ', 'jr_gi_supA', 'jr_gi_supT', 'jr_gi_b1', PARTNER, 'glove']] as const).map(([question, answer, text, button, href, picture]) => (
+          {([['jr_gi_famQ', 'jr_gi_famA', 'jr_gi_famN', 'jr_gi_b2', '/juniors#register', 'ball'], ['jr_gi_supQ', 'jr_gi_supA', 'jr_gi_supT', 'jr_gi_b1', PARTNER, 'glove']] as const).map(([question, answer, text, button, href, picture]) => (
             <div key={question} className="flex flex-col items-start">
-              <h2 className="font-display text-[1.9rem] font-black leading-[1.2] tracking-tight rtl:leading-snug lg:text-[2.6rem]">
-                <span className="block">{t(question)}</span>{' '}
-                <span className="-ms-1.5 mt-1 inline-block -rotate-[1.5deg] bg-gold px-3.5 pb-1">{t(answer)}</span>
-              </h2>
-              <p className="mb-9 mt-4 text-lg">{t(text)}</p>
-              <PictureButton href={href} picture={picture} className="mt-auto">{t(button)}</PictureButton>
+              <h2 className="font-display text-[1.9rem] font-black leading-[1.2] tracking-tight rtl:leading-snug lg:text-[2.3rem]">{t(question)}</h2>
+              <p className="mb-9 mt-3 text-pretty text-lg">{t(text)}</p>
+              {/* one title (release 0.181.3): the answer is a small tag beside the button */}
+              <div className="mt-auto flex flex-col items-start gap-5 min-[1150px]:flex-row min-[1150px]:items-center">
+                <PictureButton href={href} picture={picture}>{t(button)}</PictureButton>
+                <p className="-rotate-2 whitespace-nowrap bg-gold px-3 py-1 text-lg font-bold">{t(answer)}</p>
+              </div>
             </div>
           ))}
         </div></div>

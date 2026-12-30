@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Girls' page: one title each for families and partners (branch claude/girls-one-title, release 0.181.3, migration 0170)
+- The question is the only title. The free trial and the price of a season are small yellow tags beside the buttons, and the text for families no longer repeats the free trial.
+
 ## Unreleased – Junior pages: new pictures in link previews (branch claude/junior-link-pictures, release 0.181.2, migration 0169)
 - A shared link to the junior page or the parents' page shows the children with boots, socks and hands. The girls' page has its own picture with the five girls. New file names, because apps keep a preview by its address; the old file stays for links already shared.
 
