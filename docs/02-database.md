@@ -372,3 +372,6 @@ Release-log entry only (no schema change).
 
 ## 0168 Girls' page: yellow and green kits
 - Only the release row.
+
+## 0169 Junior pages: new pictures in link previews
+- Only the release row.

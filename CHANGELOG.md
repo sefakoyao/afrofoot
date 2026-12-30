@@ -3,6 +3,9 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Junior pages: new pictures in link previews (branch claude/junior-link-pictures, release 0.181.2, migration 0169)
+- A shared link to the junior page or the parents' page shows the children with boots, socks and hands. The girls' page has its own picture with the five girls. New file names, because apps keep a preview by its address; the old file stays for links already shared.
+
 ## Unreleased – Girls' page: yellow and green kits (branch claude/girls-green-kit, release 0.181.1, migration 0168)
 - Two of the five girls wear the green kit, so the picture shows both of the club's junior kits.
 
