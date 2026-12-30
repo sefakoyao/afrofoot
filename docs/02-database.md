@@ -366,3 +366,6 @@ Release-log entry only (no schema change).
 
 ## 0166 Girls' page: a Finnish woman among the role models
 - Only the release row.
+
+## 0167 Junior pages: boots, socks and hands
+- Only the release row.
