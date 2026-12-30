@@ -10,7 +10,8 @@ export const SITE_NAME = 'Afro Foot Club';
  * Apps keep a preview by its address: give a changed picture a new file name.
  */
 export const OG_IMAGE = { url: '/images/share-club.jpg', width: 1200, height: 630, alt: 'Afro Foot Club' };
-export const OG_JUNIORS = { ...OG_IMAGE, url: '/images/share-juniors.jpg' };
+export const OG_JUNIORS = { ...OG_IMAGE, url: '/images/share-juniors-2.jpg' };
+export const OG_GIRLS = { ...OG_IMAGE, url: '/images/share-girls.jpg' };
 
 const OG_LOCALE: Record<Locale, string> = { en: 'en_GB', fi: 'fi_FI', fr: 'fr_FR', ar: 'ar_AR' };
 
