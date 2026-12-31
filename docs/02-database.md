@@ -381,3 +381,6 @@ Release-log entry only (no schema change).
 
 ## 0171 Match page: the whole squad
 - `public_match_squad` takes the place of `public_match_starters`: starters and substitutes of the club in public games (`started`). Hidden players, and players not in `federation_players`, are rows without a name, number or position.
+
+## 0172 Player announcement: shirt number and picture upload
+- Only the release row.

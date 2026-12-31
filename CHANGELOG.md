@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Player announcement: shirt number and picture upload (branch claude/announce-number-photo, release 0.183.0, migration 0172)
+- New signing, contract extension and farewell: type the shirt number when the one on record is wrong (0 leaves it out). It is emptied when another player is chosen.
+- All kinds, tryout too: upload a picture beside the picture choices. It is put on the poster at once and saved in the media library for the chosen player. The tryout's separate upload under the preview is gone.
+
 ## Unreleased – Match page: the whole squad (branch claude/match-squad, release 0.182.0, migration 0171)
 - "Squad" instead of "Starting XI": a small dark team sheet with numbers and last names, the starters and beside them the substitutes.
 - Players hidden from the website are only counted ("+ 2 other club players").

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { removePosterPhoto, uploadPosterPhoto } from '@/app/actions/poster';
+import { PictureUpload, ShirtNumberInput } from '@/components/admin/AnnounceFields';
 import { PosterPreview } from '@/components/admin/PosterPreview';
 import { PublishPanel } from '@/components/admin/PublishPanel';
 import { publishPanel } from '@/lib/publish-ui';
 import { SCHEMES, TONES } from '@/app/api/content/announce/tryout';
 import { DEFAULT_SHADE, DEFAULT_STRENGTH, EFFECTS, effect, type Effect } from '@/lib/poster-art';
-import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, ANNOUNCE_ROLES, DEFAULT_MESSAGE, ROLE_KINDS, SAMPLE_STAFF, SPONSOR_NONE, STAT_SCOPES, type StatScope, STAFF_MESSAGE, announceableStaff, type AnnounceRole, TRYOUT_DEFAULTS, SAMPLE_PLAYER, announceSponsors, comingSeason, announceablePlayers, fillName, palloliittoOnlyPlayers, type AnnounceKind } from '@/lib/announce';
+import { ANNOUNCE_KINDS, ANNOUNCE_LIMITS, ANNOUNCE_ROLES, DEFAULT_MESSAGE, ROLE_KINDS, SAMPLE_STAFF, SPONSOR_NONE, STAT_SCOPES, type StatScope, STAFF_MESSAGE, announceableStaff, type AnnounceRole, TRYOUT_DEFAULTS, FED_PREFIX, SAMPLE_PLAYER, announceSponsors, comingSeason, announceablePlayers, fillName, loadAnnouncePlayer, loadPalloliittoPlayer, palloliittoOnlyPlayers, samplePlayer, type AnnounceKind } from '@/lib/announce';
 import { requireArea } from '@/lib/auth';
 import { MEDIA_KINDS, PLAYER_MEDIA_KINDS, mediaItems, type MediaKind } from '@/lib/media';
 import { focus } from '@/lib/photo-frame';
@@ -26,12 +26,12 @@ const SWATCH: Record<string, string> = { gold: 'linear-gradient(90deg,#0b0b0b 0 
 /**
  * Admin → Website → Player announcement: a "New signing", "Contract extension" or "Farewell" poster for one player, with
  * an editable message (empty = the default line), the previous club and contract end for a new signing (the new contract
- * end for an extension), a player photo from the Matchday poster's uploads and where it sits in its frame, and a live preview (/api/content/announce). Players hidden from the club website are not listed.
+ * end for an extension), the shirt number when the one on record is wrong, a photo from the media library or uploaded here and where it sits in its frame, and a live preview (/api/content/announce). Players hidden from the club website are not listed.
  */
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireArea('admin');
   const sp = await searchParams;
-  const [t, tp, supabase] = await Promise.all([getTranslations('announce'), getTranslations('poster'), getSupabase()]);
+  const [t, tp, tm, supabase] = await Promise.all([getTranslations('announce'), getTranslations('poster'), getTranslations('media'), getSupabase()]);
   if (!supabase) return null;
   const [players, fedOnly, sponsors, staffList] = await Promise.all([announceablePlayers(supabase), palloliittoOnlyPlayers(supabase), announceSponsors(supabase), announceableStaff(supabase)]);
   // the pictures come from the media library (Admin → Website → Media, 0097), each offered for the kinds it is marked for;
@@ -58,6 +58,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const player = one(sp.player) === SAMPLE_PLAYER || players.some((p) => p.id === one(sp.player)) || fedOnly.some((p) => p.id === one(sp.player)) ? one(sp.player) : SAMPLE_PLAYER;
   const format: PosterFormat = (Object.keys(POSTER_FORMATS) as PosterFormat[]).includes(one(sp.format) as PosterFormat) ? (one(sp.format) as PosterFormat) : 'portrait';
   const photo = photos.some((p) => `media:${p}` === one(sp.photo)) ? one(sp.photo) : '';
+  // the shirt number: the one on record, or typed here when that is wrong ("0" = no number)
+  const shirt = /^\d{1,2}$/.test(one(sp.shirt)) ? one(sp.shirt) : '';
+  const onRecord = (player === SAMPLE_PLAYER ? samplePlayer(kind) : player.startsWith(FED_PREFIX) ? await loadPalloliittoPlayer(supabase, player) : await loadAnnouncePlayer(supabase, player))?.shirt ?? null;
+  const uploadLabels = { button: t('upPicture'), busy: t('upBusy'), hint: t('upHint'), errors: Object.fromEntries((['m_error', 'm_invalid', 'm_notReady', 'm_noFile', 'm_type', 'm_size', 'm_storage'] as const).map((k) => [k, tm(k)])) };
   // where the photo sits in its frame: dragged on the preview (px, py: 0–100 %); empty = top centre (older links: pos)
   const focusPoint = (() => { const f = focus({ get: (k) => (sp[k] === undefined ? null : one(sp[k])) }); return sp.px === undefined && sp.py === undefined && !sp.pos ? { px: '', py: '' } : { px: String(f.fx), py: String(f.fy) }; })();
   // the sponsor under BACKED BY, on every poster: "" = automatic (main sponsor of the poster's year), "none", or a sponsor's id
@@ -99,7 +103,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   // the tryout's background photo: opacity (30–100 %) and its own colour boost (0 by default: the tone sets the look)
   const op = sp.op !== undefined ? String(Math.max(30, Math.min(100, Math.round(Number(one(sp.op)) || 100)))) : '100', tvivid = pct('tvivid', 0);
   const ball = one(sp.ball) === '0' ? '0' : '1';   // the football as the O of TRYOUTS
-  const result = one(sp.result);
   // Publish (0074): the article's title and text to start from, for the poster the page shows now
   const pub = await publishPanel(supabase);
   // who a new signing or an extension is about: a player, a goalkeeper or a staff member
@@ -121,7 +124,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       ? { title: name ? `Welcome to Afro Foot Club, ${name}!` : 'Welcome to Afro Foot Club!', text: [fillName(msg || defaultMsg('welcome'), firstName || 'our new signing'), from ? `${name || 'Our new signing'} joins from ${from}.` : ''].filter(Boolean).join(' ') }
       : { title: name ? `Thank you, ${name}` : 'Thank you', text: msg || DEFAULT_MESSAGE.farewell };
   const isSample = kind !== 'tryout' && (asStaff ? staffId === SAMPLE_STAFF : player === SAMPLE_PLAYER);
-  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball, ...(bg && focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(bg && zoom !== '100' ? { zoom } : {}), ...(bg && op !== '100' ? { op } : {}), ...(bg && tvivid !== '0' ? { tvivid } : {}) } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(sponsor ? { sponsor } : {}), ...(both && pscheme !== 'green' ? { pscheme } : {}),
+  const q = new URLSearchParams({ kind, player, format, ...(kind === 'tryout' ? { scheme, bg, tone, fx, strength, shade, ball, ...(bg && focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(bg && zoom !== '100' ? { zoom } : {}), ...(bg && op !== '100' ? { op } : {}), ...(bg && tvivid !== '0' ? { tvivid } : {}) } : { vivid, ...(focusPoint.px ? { px: focusPoint.px, py: focusPoint.py } : {}), ...(zoom !== '100' ? { zoom } : {}) }), ...(photo ? { photo } : {}), ...(shirt && !asStaff && kind !== 'tryout' ? { shirt } : {}), ...(msg ? { msg } : {}), ...(from ? { from } : {}), ...(until ? { until } : {}), ...(sponsor ? { sponsor } : {}), ...(both && pscheme !== 'green' ? { pscheme } : {}),
     ...(ROLE_KINDS.includes(kind) && role !== 'player' ? { role } : {}), ...(asStaff ? { staff: staffId } : {}), ...(both && dark !== '100' ? { dark } : {}), ...(kind === 'extension' && !asStaff && stats !== 'season' ? { stats } : {}),
     ...Object.fromEntries(Object.entries(tf).filter(([, v]) => v)), ...(kind === 'tryout' && tryoutEvent ? { event: tryoutEvent.id } : {}), ...(kind === 'tryout' ? { season } : {}), ...(kind === 'tryout' && pitch ? { loc: pitch.id } : {}) });
   const pick = (name: string, value: string, checked: boolean, inner: React.ReactNode) => (
@@ -161,6 +164,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               {fedOnly.length ? <optgroup label={t('groupFed')}>{fedOnly.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup> : null}
             </select>
             <span className="text-xs font-normal text-muted">{players.length || fedOnly.length ? t('publicNote') : t('noPlayers')}</span></label>
+          <label className="grid gap-1 text-sm font-semibold" data-only="welcome extension farewell" data-player-pick>{t('shirt')}
+            <ShirtNumberInput value={shirt} placeholder={onRecord === null ? t('shirtNone') : t('shirtAuto', { n: onRecord })} className={`${field} max-w-44`} />
+            <span className="text-xs font-normal text-muted">{t('shirtHint')}</span></label>
           <div className="grid gap-3" data-only="tryout" data-tryout-fields>
             <label className="grid gap-1 text-sm font-semibold">{t('tEvent')}
               <select name="event" defaultValue={tryoutEvent?.id ?? ''} className={field} data-tryout-event>
@@ -232,7 +238,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                 {pick('bg', '', !bg, <span className={`${tile} aspect-[4/5] items-end bg-[#145010]`}><span className="w-full bg-black/70 px-1 py-0.5 text-center text-[11px] font-bold text-white">{t('tPitch')}</span></span>)}
                 {bgPhotos.map((p) => pick('bg', `media:${p}`, `media:${p}` === bg, <span className={`${tile} aspect-[4/5]`} style={{ backgroundImage: `url(${url(p)})` }} />))}
               </div>
-              <span className="text-xs text-muted">{t('tUploadHint')} <a href="/admin/content/media?show=tryout" className="font-semibold text-pitch underline">{t('photoLink')}</a></span>
+              <PictureUpload field="bg" kinds={['tryout']} listed={bgPhotos} labels={uploadLabels} />
+              <span className="text-xs text-muted">{t('photoHint')} <a href="/admin/content/media?show=tryout" className="font-semibold text-pitch underline">{t('photoLink')}</a></span>
             </fieldset>
             <fieldset className="grid gap-2"><legend className="text-sm font-semibold">{t('tTone')}</legend>
               <div className="grid grid-cols-3 gap-2">{TONES.map((x) => pick('tone', x, x === tone, <span className={chip}>{t(`tone_${x}`)}</span>))}</div>
@@ -256,6 +263,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               {pick('photo', '', !photo, <span className={`${tile} aspect-[4/5] items-center justify-center bg-surface text-xs font-bold`}>{t('none')}</span>)}
               {photos.map((p) => <div key={p} className="contents" data-only={photoKinds.get(p)}>{pick('photo', `media:${p}`, `media:${p}` === photo, <span className={`${tile} aspect-[4/5]`} style={{ backgroundImage: `url(${url(p)})` }} />)}</div>)}
             </div>
+            <PictureUpload field="photo" kinds={[...PLAYER_MEDIA_KINDS]} listed={photos} labels={uploadLabels} />
             <span className="text-xs text-muted">{t('photoHint')} <a href="/admin/content/media" className="font-semibold text-pitch underline">{t('photoLink')}</a></span>
           </fieldset>
           <fieldset className="grid gap-2" data-announce-pos data-only="welcome extension farewell tryout"><legend className="text-sm font-semibold">{t('pos')}</legend>
@@ -283,26 +291,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <noscript><button className="min-h-11 justify-self-start rounded-full border-2 border-fg px-5 font-bold">{t('update')}</button></noscript>
         </form>
         <section className="grid justify-items-center gap-3 rounded-card border border-line bg-raised p-5" aria-label={t('preview')}>
-          {result ? <p role={result === 'p_uploaded' || result === 'p_removed' ? 'status' : 'alert'} className={`w-full rounded-card p-3 text-sm font-semibold ${result === 'p_uploaded' || result === 'p_removed' ? 'bg-accent/15 text-pitch' : 'bg-danger/10 text-danger'}`} data-upload-result>{tp(result as 'p_uploaded')}</p> : null}
           <PosterPreview formId="announce-form" initial={q.toString()} alt={t('previewAlt')} download={t('download')} loading={t('loading')} story={format === 'story'} endpoint="/api/content/announce"
             framing={{ kinds: ['welcome', 'extension', 'farewell', 'tryout'], mediaBase: base ? `${base}/storage/v1/object/public/public-media` : '', hint: t('dragHint'), label: t('pos') }} />
           <p className="max-w-xl rounded-card bg-gold p-2 text-center text-xs font-semibold text-ink-950" data-sample-note>{t('sampleNote')}</p>
           {pub.allowed ? <PublishPanel key={`${isSample}|${defaults.title}|${defaults.text}`} formId="announce-form" source="announce" defaults={defaults} platforms={pub.platforms} labels={pub.labels} siteUrl={pub.siteUrl} sample={isSample} /> : null}
-          {kind === 'tryout' ? (
-            <div className="grid w-full gap-2 border-t border-line pt-4" data-tryout-upload>
-              <h2 className="font-display text-lg font-extrabold">{t('tUploadTitle')}</h2>
-              <form action={uploadPosterPhoto} className="flex flex-wrap items-end gap-3">
-                <input type="hidden" name="keep" value={q.toString()} /><input type="hidden" name="page" value="announce" /><input type="hidden" name="kind" value="bg" />
-                <input type="file" name="photo" accept="image/jpeg,image/png" required className="min-w-0 text-sm" />
-                <button className="min-h-10 rounded-full border-2 border-fg px-4 font-bold">{tp('upload')}</button>
-              </form>
-              <p className="text-xs text-muted">{t('tUploadLead')}</p>
-              {bg && bg.startsWith('media:posters/bg/') ? (
-                <form action={removePosterPhoto}><input type="hidden" name="path" value={bg.slice(6)} /><input type="hidden" name="keep" value={q.toString()} /><input type="hidden" name="page" value="announce" />
-                  <button className="min-h-9 rounded-full border border-danger px-3 text-xs font-bold text-danger hover:bg-danger/10">{t('tRemovePhoto')}</button></form>
-              ) : null}
-            </div>
-          ) : null}
         </section>
       </div>
     </div>

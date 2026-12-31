@@ -5,8 +5,9 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import sharp from 'sharp';
 import { z } from 'zod';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { requireArea } from '@/lib/auth';
-import { MEDIA_KINDS, MEDIA_LIMITS } from '@/lib/media';
+import { MEDIA_KINDS, MEDIA_LIMITS, type MediaKind } from '@/lib/media';
 import { getSupabase } from '@/lib/supabase/server';
 
 /**
@@ -32,37 +33,60 @@ async function db() {
   return supabase;
 }
 
-/** Pictures shrunk in the browser, re-encoded here without metadata (JPEG, or PNG with transparency), longest side ≤ 2000 px. */
-export async function uploadMedia(fd: FormData): Promise<void> {
-  const supabase = await db();
-  const v = read(fd);
-  if (!v.success) go(v.error.issues[0]?.message.startsWith('m_') ? v.error.issues[0].message : 'm_invalid', fd);
-  const files = fd.getAll('files').filter((f): f is File => f instanceof File && f.size > 0);
-  if (!files.length) go('m_noFile', fd);
-  if (files.length > MEDIA_LIMITS.files) go('m_tooMany', fd);
-  let added = 0;
+/**
+ * Stores pictures (shrunk in the browser, re-encoded here without metadata: JPEG, or PNG with transparency, longest side
+ * ≤ 2000 px) and lists them in the library. Stops at the first one refused; `paths` holds those already added.
+ */
+async function store(supabase: SupabaseClient, files: File[], v: { title: string | null; kinds: MediaKind[]; player_id: string | null }): Promise<{ paths: string[]; error: string | null }> {
+  const paths: string[] = [];
   for (const f of files) {
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) go(added ? 'm_someAdded' : 'm_type', fd);
-    if (f.size > MEDIA_LIMITS.bytes) go(added ? 'm_someAdded' : 'm_size', fd);
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) return { paths, error: 'm_type' };
+    if (f.size > MEDIA_LIMITS.bytes) return { paths, error: 'm_size' };
     let out: Buffer, ext: 'jpg' | 'png';
     try {
       const img = sharp(Buffer.from(await f.arrayBuffer())).rotate().resize(2000, 2000, { fit: 'inside', withoutEnlargement: true });
       const alpha = (await sharp(Buffer.from(await f.arrayBuffer())).metadata()).hasAlpha;
       [out, ext] = alpha ? [await img.png({ compressionLevel: 9 }).toBuffer(), 'png'] : [await img.jpeg({ quality: 88, mozjpeg: true }).toBuffer(), 'jpg'];
-    } catch { go(added ? 'm_someAdded' : 'm_type', fd); }
-    const path = `media/${randomUUID()}.${ext!}`;
-    const up = await supabase.storage.from('public-media').upload(path, out!, { contentType: ext! === 'png' ? 'image/png' : 'image/jpeg', upsert: false });
-    if (up.error) { console.error('[media] upload refused', { message: up.error.message }); go(added ? 'm_someAdded' : 'm_storage', fd); }
-    const { error } = await supabase.from('media_items').insert({ path, ...v.data! });
+    } catch { return { paths, error: 'm_type' }; }
+    const path = `media/${randomUUID()}.${ext}`;
+    const up = await supabase.storage.from('public-media').upload(path, out, { contentType: ext === 'png' ? 'image/png' : 'image/jpeg', upsert: false });
+    if (up.error) { console.error('[media] upload refused', { message: up.error.message }); return { paths, error: 'm_storage' }; }
+    const { error } = await supabase.from('media_items').insert({ path, ...v });
     if (error) {
       console.error('[media] save refused', { code: error.code, message: error.message });
       await supabase.storage.from('public-media').remove([path]);
-      go(error.code === '42P01' || error.code === 'PGRST205' ? 'm_notReady' : added ? 'm_someAdded' : 'm_error', fd);
+      return { paths, error: error.code === '42P01' || error.code === 'PGRST205' ? 'm_notReady' : 'm_error' };
     }
-    added++;
+    paths.push(path);
   }
+  return { paths, error: null };
+}
+const filesOf = (fd: FormData) => fd.getAll('files').filter((f): f is File => f instanceof File && f.size > 0);
+
+export async function uploadMedia(fd: FormData): Promise<void> {
+  const supabase = await db();
+  const v = read(fd);
+  if (!v.success) go(v.error.issues[0]?.message.startsWith('m_') ? v.error.issues[0].message : 'm_invalid', fd);
+  const files = filesOf(fd);
+  if (!files.length) go('m_noFile', fd);
+  if (files.length > MEDIA_LIMITS.files) go('m_tooMany', fd);
+  const r = await store(supabase, files, v.data!);
+  if (r.error) go(r.paths.length && r.error !== 'm_notReady' ? 'm_someAdded' : r.error, fd);
   revalidatePath(PAGE);
-  go('m_added', fd, { n: String(added) });
+  go('m_added', fd, { n: String(r.paths.length) });
+}
+
+/** One picture uploaded on Player announcement itself: listed in the library for the poster's kinds and player, and its path returned so the page can choose it. */
+export async function uploadAnnouncePicture(fd: FormData): Promise<{ path: string } | { error: string }> {
+  const supabase = await db();
+  const v = read(fd);
+  if (!v.success || !v.data.kinds.length) return { error: 'm_invalid' };
+  const files = filesOf(fd);
+  if (files.length !== 1) return { error: 'm_noFile' };
+  const r = await store(supabase, files, v.data);
+  if (r.error || !r.paths[0]) return { error: r.error ?? 'm_error' };
+  revalidatePath(PAGE);
+  return { path: r.paths[0] };
 }
 
 export async function saveMedia(fd: FormData): Promise<void> {
