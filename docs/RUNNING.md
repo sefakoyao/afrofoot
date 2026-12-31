@@ -32,7 +32,7 @@ Prerequisites: Node 20+, pnpm 9+, Docker, Supabase CLI.
 5. Run section 2 step 5 against the production database.
 
 ## 3b. Member app sign-in (apps/app)
-- **Hook**: Supabase dashboard → Authentication → Hooks → *Customize Access Token* → Postgres function `public.custom_access_token_hook` (migration 0022). Locally it is enabled by `supabase/config.toml`. Without it, players with overdue fees can still sign in.
+- **Hook**: Supabase dashboard → Authentication → Hooks → *Customize Access Token* → Postgres function `public.custom_access_token_hook` (migration 0022). Locally it is enabled by `supabase/config.toml`. Since migration 0174 it lets everybody in, so it can stay on or be switched off.
 - **Redirect URLs**: Authentication → URL configuration must allow `https://app.afrofoot.club/auth/confirm` (and `http://localhost:3001/auth/confirm` for local work).
 - **Reset email (recommended)**: Authentication → Email templates → *Reset password*: set the link to
   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`.
@@ -47,7 +47,7 @@ Prerequisites: Node 20+, pnpm 9+, Docker, Supabase CLI.
 2. **Admin → Invoices → Club billing details:** legal name, address, business ID, **IBAN** (validated) and BIC, contact details, payment terms, how many days before a period the invoice goes out, late interest. No invoice is created while the IBAN is missing. These details are public (printed on invoices).
 3. **Plans:** add the membership plans (price and period: month, quarter, year, season; one-off plans are never invoiced automatically).
 4. **Memberships:** put each player on a plan with the date their first period starts, "Invoice automatically" ticked. The nightly job (04:15 UTC) issues each invoice `lead_days` before its period starts; "Create due invoices now" does the same on demand. An invoice covers one plan period: one line per month, one line for a season.
-5. **Payments:** when the money arrives, click **Mark paid**. Unpaid invoices past their due date count as overdue and, after the grace period, block the player's sign-in (migration 0022) — the public Membership page stays open for paying.
+5. **Payments:** when the money arrives, click **Mark paid**. Unpaid invoices past their due date count as overdue and, after the grace period, pause the player's sign-ups for trainings, games and events (migration 0174) — the public Membership page stays open for paying.
 6. **Players** open their invoices from the **Membership** tab of their page ("Invoice (PDF)"). The PDF's QR code and link point to `APP_URL` (or the app's address) + `/me/membership`; set `APP_URL` on Vercel to the final domain.
 7. Not yet: sending invoices by email (needs an email provider / custom SMTP).
 
@@ -109,7 +109,7 @@ The buttons appear on the sign-in page by themselves once a provider is switched
 **How it behaves:**
 - New accounts are pending players, as with email sign-up: an admin approves them and sets the role (Admin → Members). The name comes from the Google or Facebook account; the phone number (with country code) is still added in the profile.
 - Someone who already has an account with the same (verified) email is the same member: Supabase links the identities, so they can use either way to sign in.
-- The fee block (migration 0022) applies to every sign-in: players with overdue fees see the payment notice and the /pay page.
+- Overdue fees (migrations 0022, 0174) pause sign-ups for trainings, games, events and tasks; signing in always works. The /pay page needs no sign-in.
 - A Facebook account without an email address cannot be used (the club needs the email); the member sees a message and can use Google or email and password.
 - Instagram is not offered: it has no sign-in for personal accounts.
 

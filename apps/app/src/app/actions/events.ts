@@ -306,7 +306,7 @@ export async function removeSignup(fd: FormData): Promise<void> {
  * A member answers "I'm in" / "Can't make it" to a club event that is open for sign-up, in place (no reload). The
  * database checks the rest (guard_event_signup, 0099): the event is open, not full, not a tryout, and the member active.
  */
-export async function answerEvent(input: { event: string; answer: string }): Promise<{ ok: boolean; code?: 'full' | 'closed' | 'error' }> {
+export async function answerEvent(input: { event: string; answer: string }): Promise<{ ok: boolean; code?: 'full' | 'closed' | 'hold' | 'error' }> {
   const member = await requireMember();
   const p = z.object({ event: uuid, answer: z.enum(['yes', 'no']) }).safeParse(input);
   if (!p.success) return { ok: false, code: 'error' };
@@ -318,7 +318,7 @@ export async function answerEvent(input: { event: string; answer: string }): Pro
     : await supabase.from('event_signups').insert({ event_id: p.data.event, source: 'member', profile_id: member.id, answer: p.data.answer });
   if (error) {
     console.error('[events] sign-up refused', { code: error.code, message: error.message });
-    return { ok: false, code: /full/i.test(error.message) ? 'full' : error.code === '42501' || /closed|open/i.test(error.message) ? 'closed' : 'error' };
+    return { ok: false, code: /fees overdue/.test(error.message) ? 'hold' : /full/i.test(error.message) ? 'full' : error.code === '42501' || /closed|open/i.test(error.message) ? 'closed' : 'error' };
   }
   refresh();
   return { ok: true };

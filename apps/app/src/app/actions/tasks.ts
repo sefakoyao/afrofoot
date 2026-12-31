@@ -29,7 +29,7 @@ async function db(fd: FormData) {
 }
 function fail(fd: FormData, what: string, error: { code?: string; message?: string }): never {
   console.error(`[tasks] ${what} refused`, { code: error.code, message: error.message });
-  back(fd, error.code === '42501' ? 't_notAllowed' : error.code === '23505' ? 't_taken' : error.code === '23514' ? 't_notInTeam' : error.code === '22023' ? 't_started' : 't_error');
+  back(fd, /fees overdue/.test(error.message ?? '') ? 't_hold' : error.code === '42501' ? 't_notAllowed' : error.code === '23505' ? 't_taken' : error.code === '23514' ? 't_notInTeam' : error.code === '22023' ? 't_started' : 't_error');
 }
 const refresh = () => { revalidatePath('/me', 'layout'); revalidatePath('/coach', 'layout'); revalidatePath('/admin', 'layout'); };
 const eventRef = z.object({ kind: z.enum(['match', 'session']), event_id: uuid });

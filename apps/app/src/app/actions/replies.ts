@@ -34,6 +34,7 @@ export async function replyToEvent(_prev: ReplyState, fd: FormData): Promise<Rep
   const { data, error } = await q.select('id');
   if (error) {
     if (error.code === '23514') return { status: 'error', key: 'r_replyClosed' };
+    if (/fees overdue/.test(error.message)) return { status: 'error', key: 'r_replyHold' };
     console.error('[replies] refused', { code: error.code, message: error.message });
     return { status: 'error', key: 'r_replyError' };
   }

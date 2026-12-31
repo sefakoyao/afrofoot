@@ -13,6 +13,7 @@ import { STATUS_BADGE, myContracts, shownStatus } from '@/lib/contracts';
 import { loadBilling } from '@/lib/invoice/data';
 import { dateFormats } from '@/lib/format';
 import { getSupabase } from '@/lib/supabase/server';
+import { helsinkiToday } from '@/lib/time';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('me'))('tabMembership') };
@@ -71,6 +72,7 @@ export default async function MembershipTab({ searchParams }: { searchParams: Pr
   const today = new Date().toISOString().slice(0, 10);
   const exempt = s?.exempt_until && s.exempt_until >= today ? s.exempt_until : null;
   const blockDate = s?.policy_enabled && !exempt && s.sign_in_blocked_from ? s.sign_in_blocked_from : null;
+  const hold = !!blockDate && blockDate < helsinkiToday();   // 0174: signing up is paused (app.player_blocked)
   // How to pay: bank details for every open payment that has a reference number (the club's account is public, migration 0027).
   const billing = supabase && (s?.owed_cents ?? 0) > 0 ? await loadBilling(supabase) : null;
   const openItems = payments.filter((p) => p.reference && ['pending', 'overdue', 'failed'].includes(p.display_status))
@@ -106,7 +108,7 @@ export default async function MembershipTab({ searchParams }: { searchParams: Pr
             <p role="status" className="rounded-card bg-accent/15 p-3 font-semibold text-pitch">{t('upToDate')}</p>
           ) : (s?.overdue_cents ?? 0) > 0 ? (
             <p role="alert" className="rounded-card bg-danger/10 p-3 font-semibold text-danger">
-              {blockDate ? t('overdueWarn', { amount: eur(s!.overdue_cents), date: fmt.date.format(day(blockDate)) }) : t('overdueNoBlock', { amount: eur(s!.overdue_cents) })}
+              {hold ? t('holdText') : blockDate ? t('overdueWarn', { amount: eur(s!.overdue_cents), date: fmt.date.format(day(blockDate)) }) : t('overdueNoBlock', { amount: eur(s!.overdue_cents) })}
             </p>
           ) : (
             <p className="rounded-card bg-surface p-3 font-semibold">{t('owedNotice', { amount: eur(s!.owed_cents), date: s?.next_due_on ? fmt.date.format(day(s.next_due_on)) : '–' })}</p>

@@ -580,16 +580,16 @@ delete from payments where player_id = '50000000-0000-0000-0000-000000000001' an
 insert into payments (player_id, amount_cents, status, due_on, method) values
  ('50000000-0000-0000-0000-000000000001', 4000, 'pending', current_date - 20, 'bank_transfer'),
  ('50000000-0000-0000-0000-000000000001', 3000, 'pending', current_date + 5, 'bank_transfer');
-select t.check('overdue beyond grace blocks sign-in', app.player_blocked('00000000-0000-0000-0000-000000000011'));
-select t.check('auth hook rejects a blocked player with a clear error', public.custom_access_token_hook('{"user_id":"00000000-0000-0000-0000-000000000011","claims":{}}'::jsonb) -> 'error' ->> 'message' = 'membership_fees_overdue');
+select t.check('overdue beyond grace pauses sign-ups', app.player_blocked('00000000-0000-0000-0000-000000000011'));
+select t.check('0174: auth hook lets a player with overdue fees in', public.custom_access_token_hook('{"user_id":"00000000-0000-0000-0000-000000000011","claims":{}}'::jsonb) = '{"user_id":"00000000-0000-0000-0000-000000000011","claims":{}}'::jsonb);
 select t.check('auth hook lets paid-up players in', public.custom_access_token_hook('{"user_id":"00000000-0000-0000-0000-000000000013","claims":{}}'::jsonb) ? 'claims' and not (public.custom_access_token_hook('{"user_id":"00000000-0000-0000-0000-000000000013","claims":{}}'::jsonb) ? 'error'));
 select t.check('fees with no due date never block', not app.player_blocked('00000000-0000-0000-0000-000000000012'));
 select t.check('coaches and admins are never blocked', not app.player_blocked('00000000-0000-0000-0000-000000000003') and not app.player_blocked('00000000-0000-0000-0000-000000000002'));
 select t.check('hook cannot be called by the public', t.raises($$set local role authenticated; select public.custom_access_token_hook('{}'::jsonb)$$));
 select t.admin();
--- an already open session of the blocked player loses member reads but keeps its own payments
+-- 0174: a player with overdue fees keeps member reads
 select t.login('00000000-0000-0000-0000-000000000011');
-select t.check('blocked player has no member-level reads', (select count(*) from formations) = 0);
+select t.check('0174: a player with overdue fees reads as a member', (select count(*) from formations) > 0);
 select t.check('blocked player can still see own payments', (select count(*) from my_payments) = 3);
 select t.check('summary: paid 120, owed 70, overdue 40, team shown', (select paid_cents = 12000 and owed_cents = 7000 and overdue_cents = 4000 and team_name = 'Afro Foot A' and sign_in_blocked_from = current_date - 20 + 14 from my_payment_summary()));
 select t.check('display status marks overdue', (select count(*) from my_payments where display_status = 'overdue') = 1 and (select count(*) from my_payments where display_status = 'paid') = 1);
