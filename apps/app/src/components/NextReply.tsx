@@ -10,8 +10,8 @@ const IDLE: ReplyState = { status: 'idle' };
  * The one-tap answer on the "Next up" card of the player's home (Alternative A): I'm in / Maybe / Can't, on the black
  * card. Saves in place (replyToEvent, the same rules as the calendar: closes at the deadline); the chosen answer is filled.
  */
-export function NextReply({ eventId, kind, availability, labels }: {
-  eventId: string; kind: string; availability: Availability;
+export function NextReply({ eventId, kind, availability, labels, hold = false }: {
+  eventId: string; kind: string; availability: Availability; /** overdue fees (0174), as in ReplyForm */ hold?: boolean;
   labels: { yes: string; maybe: string; no: string; group: string; saved: string; error: string };
 }) {
   const [state, action, pending] = useActionState(replyToEvent, IDLE);
@@ -27,7 +27,7 @@ export function NextReply({ eventId, kind, availability, labels }: {
       <input type="hidden" name="event_id" value={eventId} /><input type="hidden" name="kind" value={kind} />
       <div className="flex gap-2" role="group" aria-label={labels.group}>
         {(['yes', 'maybe', 'no'] as const).map((k) => (
-          <button key={k} name="answer" value={k} aria-pressed={cur === k} disabled={pending} className={btn(k)} data-answer={k}>
+          <button key={k} name="answer" value={k} aria-pressed={cur === k} disabled={pending || (hold && k !== 'no' && cur !== 'yes' && cur !== k)} className={btn(k)} data-answer={k}>
             <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={icon[k]} /></svg>
             {labels[k]}
           </button>

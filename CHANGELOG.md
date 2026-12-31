@@ -3,6 +3,12 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Overdue fees pause sign-ups, not signing in (branch claude/fees-no-signin-block, release 0.185.0, migration 0174)
+- Players with overdue fees can sign in and use the app. Until the fees are paid (or an admin allows it) they cannot say "I'm in" or "Maybe" to trainings and games, sign up for club events or take tasks; a yellow notice on the home page says so with a button to pay.
+- "Can't come" always works, earlier answers stay, and coaches and admins can still answer for a player.
+- Invoice emails, the Membership tab, Sign-in help and the finance notes say the same in all four languages.
+- The player portal is called myAfroFoot in every language.
+
 ## Unreleased – Goalkeeper shirt numbers (branch claude/keeper-numbers, release 0.184.0, migration 0173)
 - Numbers 1 and 16 are yellow in the number grid. A player who is not a goalkeeper is told they are goalkeeper numbers when picking one, and cannot send the request (checked in the database too).
 - Coaches and admins see a flag on an open request for 1 or 16 from another position; they can still give any number.

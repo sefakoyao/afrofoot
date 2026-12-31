@@ -22,4 +22,4 @@ Remove it with `supabase/remove_staging_sample.sql`. **Never run the sample file
 3. **Deployments > Redeploy** the latest one.
 
 ## 4. Later (member area)
-Enable the sign-in block for overdue fees: Supabase > **Authentication > Hooks > Custom Access Token**, choose `public.custom_access_token_hook`.
+Not needed since migration 0174 (overdue fees no longer block signing in); harmless if already on: Supabase > **Authentication > Hooks > Custom Access Token**, choose `public.custom_access_token_hook`.

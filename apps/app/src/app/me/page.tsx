@@ -50,14 +50,17 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
   const from = helsinkiToIso(monthStart, '00:00'), to = helsinkiToIso(`${nextMonth}-01`, '00:00');
 
   // Two rounds of parallel reads (each Supabase call is a network round trip; in a row they made the tab feel slow).
-  const [{ data: monthData }, { data: nextData }, { data: me }] = supabase ? await Promise.all([
+  const [{ data: monthData }, { data: nextData }, { data: me }, { data: holdData }] = supabase ? await Promise.all([
     // cancelled events are left out of the player's list; postponed ones stay, marked, until they get a new date
     supabase.from('team_schedule').select('*').gte('starts_at', from).lt('starts_at', to).neq('status', 'cancelled').order('starts_at'),
     // the next four: the first is "Next up" (Alternative A home card), the others "Coming up"; and this week for the week strip
     supabase.from('team_schedule').select('*').gte('starts_at', new Date().toISOString()).not('status', 'in', '(cancelled,postponed)').order('starts_at').limit(12),
     // My replies (sign in / out): RLS returns only the player's own rows (migration 0008); rows exist for roster players.
     supabase.from('players').select('id').eq('profile_id', member.id).maybeSingle(),
-  ]) : [{ data: [] }, { data: [] }, { data: null }];
+    // 0174: overdue fees pause signing up (not signing in)
+    supabase.rpc('my_fee_hold'),
+  ]) : [{ data: [] }, { data: [] }, { data: null }, { data: null }];
+  const hold = holdData === true;
   // 0.118.2: the teams the player is in now. A team the player left (or an archived record, migration 0084) still shows
   // its past events, but no longer its coming ones: there is nothing to answer there.
   const { data: nowRows } = supabase && me ? await supabase.from('team_players').select('team_season_id').eq('player_id', me.id).is('left_on', null) : { data: [] };
@@ -182,7 +185,7 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
     ) : null;
     const label = <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${REPLY_STYLE[r.availability]}`} data-reply-state={r.availability}>{r.availability === 'pending' ? t('noReply') : tav(r.availability)}</span>;
     if (!open) return <>{deadline}{r.availability === 'pending' ? null : <p className="text-sm">{t('yourReply')}: {label}{r.note ? <span className="ms-2 text-muted">“{r.note}”</span> : null}</p>}</>;
-    return <>{deadline}<ReplyForm eventId={e.id} kind={e.event_type} availability={r.availability} note={r.note} eventLabel={title(e)} /></>;
+    return <>{deadline}<ReplyForm eventId={e.id} kind={e.event_type} availability={r.availability} note={r.note} eventLabel={title(e)} hold={hold} /></>;
   };
   const MatchDay = ({ e, open }: { e: Event; open: boolean }) => {
     const x = info.get(e.id);
@@ -248,7 +251,7 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
                   <span className="truncate text-sm font-bold">{taskName(tt, type)}</span>
                   <span className={`truncate text-xs ${mine ? 'font-semibold' : 'text-muted'}`}>{mine ? tt('you') : k.player_id ? <bdi>{doerName.get(k.player_id) ?? tt('teammate')}</bdi> : tt('openLabel')}</span>
                 </span>
-                {canAct && !k.player_id ? (
+                {canAct && !hold && !k.player_id ? (
                   <form action={claimTask}>{hidden}<input type="hidden" name="task_id" value={k.id} />
                     <button className="min-h-9 whitespace-nowrap rounded-full bg-accent px-3 text-sm font-bold text-on-accent hover:brightness-110" data-claim>{tt('claim')}</button></form>
                 ) : canAct && mine ? (
@@ -354,7 +357,7 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
           </p>
           {r ? (
             <div className="relative mt-4">
-              {open ? <NextReply eventId={e.id} kind={e.event_type} availability={r.availability}
+              {open ? <NextReply eventId={e.id} kind={e.event_type} availability={r.availability} hold={hold}
                 labels={{ yes: t('imIn'), maybe: tav('maybe'), no: t('cantCome'), group: `${t('yourReply')}: ${title(e)}`, saved: t('replySaved'), error: t('r_error') }} />
                 : <p className="text-sm font-semibold">{t('repliesClosed')}{r.availability !== 'pending' ? <> · {t('yourReply')}: {tav(r.availability)}</> : null}</p>}
             </div>
@@ -394,6 +397,12 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+      {hold ? (
+        <section aria-labelledby="hold-h" className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-gold p-4 text-black" data-fee-hold>
+          <div className="min-w-0 flex-1 basis-64"><h2 id="hold-h" className="font-display text-lg font-extrabold">{t('holdTitle')}</h2><p className="text-sm">{t('holdText')}</p></div>
+          <Link href="/me/membership" className="inline-flex min-h-11 items-center rounded-full bg-black px-5 font-display font-bold text-white hover:opacity-90">{t('holdPay')}</Link>
+        </section>
+      ) : null}
       <BirthdayCards />
       <EditWebsite />
       <div className="empty:hidden"><ResultBanner ns="tasks" result={sp.result} /></div>
@@ -439,7 +448,7 @@ export default async function CalendarTab({ searchParams }: { searchParams: Prom
                   <p className="text-sm text-muted">{dayTime.format(new Date(e.starts_at))}{e.locations?.name ? <> · <bdi>{e.locations.name}</bdi></> : null}</p>
                   {e.signup_closes_at ? <p className="text-xs text-muted">{tev('signupCloses', { when: dayTime.format(new Date(e.signup_closes_at)) })}</p> : null}
                 </div>
-                <EventSignup event={e.id} initial={myAnswers.get(e.id) ?? null} />
+                <EventSignup event={e.id} initial={myAnswers.get(e.id) ?? null} hold={hold} />
               </li>
             ))}
           </ul>

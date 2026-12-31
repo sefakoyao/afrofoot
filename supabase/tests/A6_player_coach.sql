@@ -64,7 +64,7 @@ select t.check('player-coach: reads both announcements', (select count(*) from a
 select t.admin();
 update fee_policy set enabled = true, grace_days = 14;
 insert into payments (player_id, amount_cents, status, due_on) values ('fa500000-0000-0000-0000-000000000002', 24000, 'pending', current_date - 30);
-select t.check('player-coach: overdue fees block sign-in like for players', app.player_blocked('fa000000-0000-0000-0000-000000000002'));
+select t.check('player-coach: overdue fees pause sign-ups like for players', app.player_blocked('fa000000-0000-0000-0000-000000000002'));
 
 -- ---------- nothing left that names the old roles ----------
 select t.check('no policy still names the coach or player role directly', not exists (select 1 from pg_policies

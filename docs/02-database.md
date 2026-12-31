@@ -106,7 +106,7 @@ Release-log entry only (no schema change).
 ## 0020–0022 notes
 - 0020/0021: release rows and insurance price rows (all `verified=false` until checked against Palloliitto).
 - 0022 – fee status and sign-in block: `fee_policy` (singleton: enabled, grace_days), `players.fee_exempt_until/reason`, `app.player_blocked()`, `app.is_active()` now false for blocked players, views/functions `my_payments`, `my_payment_summary()`, `fee_overview()`, `set_fee_exemption()`.
-- **Enable the sign-in block:** in Supabase Dashboard → Authentication → Hooks, enable "Custom Access Token" and point it to `public.custom_access_token_hook` (local: already in `supabase/config.toml`). A blocked player receives error `membership_fees_overdue` (403). Because blocked players cannot sign in, payment must stay possible from the public Membership page (MobilePay/Paytrail/invoice form).
+- **Sign-in block (no longer needed since 0174, the hook lets everybody in):** in Supabase Dashboard → Authentication → Hooks, enable "Custom Access Token" and point it to `public.custom_access_token_hook` (local: already in `supabase/config.toml`). A blocked player receives error `membership_fees_overdue` (403). Because blocked players cannot sign in, payment must stay possible from the public Membership page (MobilePay/Paytrail/invoice form).
 
 - 0023 – `lineup_templates`: saved formations with positions, bench, captain, arrows and private `coach_notes`; RLS: admins and the team's coaches only (players and anon have no access); audited. Player availability (late/injured/away) in the preview is sample data; in production it comes from `match_availability` and injury records.
 - 0024 – phone numbers must be international (`+` and 7–15 digits after removing spaces, dashes and brackets) on profiles, player_private, join_requests, tryout_requests, player_enrolments and invoice_requests. Constraints are `NOT VALID`: they apply to new and edited rows. After cleaning existing data run `alter table … validate constraint …_e164`.
@@ -387,3 +387,7 @@ Release-log entry only (no schema change).
 
 ## 0173 Goalkeeper shirt numbers
 - `app.keeper_numbers()` = 1 and 16. `request_shirt_number()` refuses them ("goalkeeper number") unless the player's position or second position is goalkeeper. Staff can still give any number.
+
+## 0174 Overdue fees pause sign-ups, not signing in
+- `app.player_blocked()` (rule, grace period and exemption unchanged) no longer affects `app.is_active()` or `custom_access_token_hook()`, which now lets everybody in. The hook can stay switched on in the dashboard.
+- Triggers `fee_hold` on `session_attendance`, `match_availability` and `event_signups`, and a check in `claim_event_task()`, refuse a player's own new "yes" or "maybe" with "fees overdue" (42501). "No" is always allowed. `my_fee_hold()` tells the player's own pages.
