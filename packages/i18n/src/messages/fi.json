@@ -3955,7 +3955,11 @@
     "paperContract": "Allekirjoita pelaajasopimuksesi",
     "paperContractHint": "(ei vielä sopimusta? Pyydä seuraa lähettämään se)",
     "paperConduct": "Hyväksy toimintaohjeet",
-    "r_paperwork": "Allekirjoita ensin sopimuksesi ja hyväksy toimintaohjeet, sitten pyydä pelinumeroa."
+    "r_paperwork": "Allekirjoita ensin sopimuksesi ja hyväksy toimintaohjeet, sitten pyydä pelinumeroa.",
+    "keeper": "Maalivahdin numero",
+    "keeperNotice": "Numerot 1 ja 16 ovat maalivahtien numeroita. Valitse toinen numero. Jos pelaat maalivahtina, pyydä seuraa tarkistamaan pelipaikka profiilistasi.",
+    "keeperFlag": "Maalivahdin numero, mutta pelaaja ei ole maalivahti",
+    "r_keeper": "Numerot 1 ja 16 ovat maalivahtien numeroita. Valitse toinen numero."
   },
   "opp": {
     "title": "Vastustajat",

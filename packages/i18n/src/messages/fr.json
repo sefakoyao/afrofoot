@@ -3955,7 +3955,11 @@
     "paperContract": "Signez votre contrat de joueur",
     "paperContractHint": "(pas encore de contrat ? Demandez au club de l'envoyer)",
     "paperConduct": "Acceptez le code de conduite",
-    "r_paperwork": "Signez d'abord votre contrat et acceptez le code de conduite, puis demandez un numéro de maillot."
+    "r_paperwork": "Signez d'abord votre contrat et acceptez le code de conduite, puis demandez un numéro de maillot.",
+    "keeper": "Numéro de gardien",
+    "keeperNotice": "Les numéros 1 et 16 sont réservés aux gardiens. Choisissez un autre numéro. Si vous jouez dans les buts, demandez au club de vérifier le poste indiqué dans votre profil.",
+    "keeperFlag": "Numéro de gardien, mais ce joueur n’est pas gardien",
+    "r_keeper": "Les numéros 1 et 16 sont réservés aux gardiens. Choisissez un autre numéro."
   },
   "opp": {
     "title": "Adversaires",

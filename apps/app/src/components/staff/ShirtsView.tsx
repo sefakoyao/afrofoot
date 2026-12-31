@@ -30,7 +30,7 @@ export async function ShirtsView({ sp, scope }: { sp: Record<string, string | st
   // 0059: the numbers the club has shirts for (all 1–99 until set)
   const { data: setRow } = await supabase.from('site_settings').select('value').eq('key', 'shirts').maybeSingle();
   const clubSet = Array.isArray((setRow?.value as { numbers?: unknown } | null)?.numbers) ? ((setRow!.value as { numbers: number[] }).numbers) : null;
-  const labels = { free: t('free'), taken: (name: string) => t('takenBy', { name }), yours: t('yours'), requested: (n: number) => t('requestedN', { count: n }), legendFree: t('legendFree'), legendTaken: t('legendTaken'), legendRequested: t('legendRequested'), notInSet: t('notInSet') };
+  const labels = { free: t('free'), taken: (name: string) => t('takenBy', { name }), yours: t('yours'), requested: (n: number) => t('requestedN', { count: n }), legendFree: t('legendFree'), legendTaken: t('legendTaken'), legendRequested: t('legendRequested'), keeper: t('keeper'), notInSet: t('notInSet') };
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">

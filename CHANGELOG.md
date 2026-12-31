@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – Goalkeeper shirt numbers (branch claude/keeper-numbers, release 0.184.0, migration 0173)
+- Numbers 1 and 16 are yellow in the number grid. A player who is not a goalkeeper is told they are goalkeeper numbers when picking one, and cannot send the request (checked in the database too).
+- Coaches and admins see a flag on an open request for 1 or 16 from another position; they can still give any number.
+
 ## Unreleased – Player announcement: shirt number and picture upload (branch claude/announce-number-photo, release 0.183.0, migration 0172)
 - New signing, contract extension and farewell: type the shirt number when the one on record is wrong (0 leaves it out). It is emptied when another player is chosen.
 - All kinds, tryout too: upload a picture beside the picture choices. It is put on the poster at once and saved in the media library for the chosen player. The tryout's separate upload under the preview is gone.

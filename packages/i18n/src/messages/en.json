@@ -3955,7 +3955,11 @@
     "paperContract": "Sign your player contract",
     "paperContractHint": "(no contract yet? Ask the club to send it)",
     "paperConduct": "Agree to the code of conduct",
-    "r_paperwork": "Sign your contract and agree to the code of conduct first, then ask for a shirt number."
+    "r_paperwork": "Sign your contract and agree to the code of conduct first, then ask for a shirt number.",
+    "keeper": "Goalkeeper number",
+    "keeperNotice": "Numbers 1 and 16 are goalkeeper numbers. Please choose another number. If you play in goal, ask the club to check the position on your profile.",
+    "keeperFlag": "Goalkeeper number, but this player is not a goalkeeper",
+    "r_keeper": "Numbers 1 and 16 are goalkeeper numbers. Choose another number."
   },
   "opp": {
     "title": "Opponents",
