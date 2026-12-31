@@ -3,6 +3,10 @@
 Format: [Semantic Versioning](https://semver.org). The same history lives in the database table `app_releases`
 (shown to admins in the app) and every edit of a website page or news post is kept in `content_revisions`.
 
+## Unreleased – New Year greeting 2027 (branch claude/new-year-2027, release 0.185.1, migration 0175)
+- News: "Happy New Year 2027 from Afro Foot Club" in all four languages, with a picture of the club's two kits numbered 20 and 27.
+- The New Year poster is queued for Facebook, Instagram, LinkedIn and X for midnight on 1 January, on the platforms that are switched on. It can be stopped in Admin → Website → Social media.
+
 ## Unreleased – Overdue fees pause sign-ups, not signing in (branch claude/fees-no-signin-block, release 0.185.0, migration 0174)
 - Players with overdue fees can sign in and use the app. Until the fees are paid (or an admin allows it) they cannot say "I'm in" or "Maybe" to trainings and games, sign up for club events or take tasks; a yellow notice on the home page says so with a button to pay.
 - "Can't come" always works, earlier answers stay, and coaches and admins can still answer for a player.

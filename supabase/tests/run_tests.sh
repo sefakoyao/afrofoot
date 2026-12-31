@@ -117,3 +117,4 @@ psql -v ON_ERROR_STOP=1 -d $DB -f tests/F45_month_quiz.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F46_invoice_on_signing.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F47_keeper_numbers.sql
 psql -v ON_ERROR_STOP=1 -d $DB -f tests/F48_fee_hold.sql
+psql -v ON_ERROR_STOP=1 -d $DB -f tests/F49_new_year.sql
