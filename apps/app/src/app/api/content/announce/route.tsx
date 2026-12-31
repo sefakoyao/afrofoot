@@ -20,7 +20,7 @@ import { extensionFrame, extensionPoster, untilYear } from './extension';
 /**
  * A player announcement poster as a PNG (Admin → Website → Player announcement): "New signing" (welcome), "Extended"
  * (extension: the player stays for another season) or "Thank you" (farewell) for one player, in the matchday poster's style (the club tab, the crest, the title in Nevera, the rest in
- * Figtree). Query: kind, player (id or "sample"), format, photo (media:posters/player/…), vivid (colour boost of the photo, 0–100), msg (the editable message;
+ * Figtree). Query: kind, player (id or "sample"), format, shirt (typed number, 0 = none; empty = the one on record), photo (media:…), vivid (colour boost of the photo, 0–100), msg (the editable message;
  * empty = the default line; "{name}" = the first name), from and until (new signing: previous club, contract end; extension:
  * new contract end), px/py (the photo's focus point, 0–100 %, set by dragging the photo on the preview; older links: pos), zoom (100–200 %), sponsor (empty = the main sponsor of the poster's year, a sponsor's id, or none), download=1. Admins only.
  * Players who removed themselves from the club website cannot be announced (lib/announce.ts).
@@ -119,7 +119,9 @@ export async function GET(req: NextRequest) {
   const found = staff ? (isSample ? sampleStaff() : supabase ? await loadAnnounceStaff(supabase, id) : null)
     : isSample ? samplePlayer(kind) : !supabase ? null : isFed ? await loadPalloliittoPlayer(supabase, id) : await loadAnnouncePlayer(supabase, id);
   if (!found) return new Response(staff ? 'Staff member not found' : 'Player not found or hidden from the website', { status: 404 });
-  const p = role === 'keeper' ? { ...found, position: 'goalkeeper' } : found;
+  // the shirt number typed by the admin replaces the one on record; "0" leaves it out
+  const typed = !staff && /^\d{1,2}$/.test(q.get('shirt') ?? '') ? Number(q.get('shirt')) : null;
+  const p = { ...found, ...(role === 'keeper' ? { position: 'goalkeeper' } : {}), ...(typed === null ? {} : { shirt: typed || null }) };
   const firstName = p.firstName.split(/\s+/)[0] ?? p.firstName;
   const message = fillName(clean(q.get('msg'), ANNOUNCE_LIMITS.message) || (staff ? STAFF_MESSAGE[kind as 'welcome' | 'extension'] : DEFAULT_MESSAGE[kind]), firstName);
   const { fx, fy } = focus(q);

@@ -4680,7 +4680,6 @@
     "tLinesHint": "Une ligne vide utilise l’exemple affiché ; tapez - pour retirer une ligne.",
     "tBackground": "Fond",
     "tPitch": "Terrain",
-    "tUploadHint": "Envoyez une photo sous l’aperçu, ou marquez des photos pour la détection dans la",
     "tTone": "Couleurs de la photo",
     "tone_natural": "Naturel",
     "tone_green": "Vert du club",
@@ -4688,9 +4687,6 @@
     "tBall": "Ballon dans le titre",
     "tBallOn": "Un ballon à la place du O",
     "tBallOff": "La lettre O",
-    "tUploadTitle": "Ajouter votre photo",
-    "tUploadLead": "JPG ou PNG, 8 Mo au maximum. Une photo d’équipe ou d’entraînement convient le mieux ; elle remplit la fenêtre inclinée à côté du titre.",
-    "tRemovePhoto": "Supprimer cette photo",
     "tScheme": "Couleurs",
     "scheme_gold": "Jaune",
     "scheme_green": "Vert",
@@ -4741,7 +4737,14 @@
     "tPitchManage": "Gérer les terrains",
     "tPosHint": "Faites glisser la photo sur l’aperçu pour la déplacer ; le curseur de taille zoome.",
     "tOpacity": "Opacité de la photo",
-    "tOpacityHint": "Plus bas, l’affiche sombre transparaît à travers la photo."
+    "tOpacityHint": "Plus bas, l’affiche sombre transparaît à travers la photo.",
+    "shirt": "Numéro de maillot",
+    "shirtAuto": "{n} (enregistré)",
+    "shirtNone": "Aucun numéro enregistré",
+    "shirtHint": "Laissez vide pour utiliser le numéro enregistré. S’il est faux, saisissez le bon ; 0 pour ne pas afficher de numéro. Seule l’affiche est modifiée.",
+    "upPicture": "Importer une photo",
+    "upBusy": "Envoi…",
+    "upHint": "JPG, PNG ou WebP. La photo apparaît directement sur l’affiche et est enregistrée dans la médiathèque."
   },
   "coachReply": {
     "title": "Serez-vous là ?",

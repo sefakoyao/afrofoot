@@ -4680,7 +4680,6 @@
     "tLinesHint": "Empty lines use the example shown; type - to leave a line out.",
     "tBackground": "Background",
     "tPitch": "Pitch",
-    "tUploadHint": "Upload a photo below the preview, or mark pictures for tryouts in the",
     "tTone": "Photo colours",
     "tone_natural": "Natural",
     "tone_green": "Club green",
@@ -4688,9 +4687,6 @@
     "tBall": "Football in the title",
     "tBallOn": "A football as the O",
     "tBallOff": "The letter O",
-    "tUploadTitle": "Add your own photo",
-    "tUploadLead": "JPG or PNG, at most 8 MB. A team or training photo works best; it fills the slanted window beside the title.",
-    "tRemovePhoto": "Remove this photo",
     "tScheme": "Colours",
     "scheme_gold": "Yellow",
     "scheme_green": "Green",
@@ -4741,7 +4737,14 @@
     "tPitchManage": "Manage pitches",
     "tPosHint": "Drag the photo on the preview to move it; the size slider zooms in.",
     "tOpacity": "Photo opacity",
-    "tOpacityHint": "Lower lets the dark poster show through the photo."
+    "tOpacityHint": "Lower lets the dark poster show through the photo.",
+    "shirt": "Shirt number",
+    "shirtAuto": "{n} (on record)",
+    "shirtNone": "None on record",
+    "shirtHint": "Leave empty to use the number on record. If it is wrong, type the right one; type 0 to leave the number out. This changes the poster only.",
+    "upPicture": "Upload a picture",
+    "upBusy": "Uploading…",
+    "upHint": "JPG, PNG or WebP. It goes straight onto the poster and is saved in the Media library."
   },
   "coachReply": {
     "title": "Will you be there?",

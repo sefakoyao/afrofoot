@@ -6,7 +6,7 @@ import { useState } from 'react';
  * Shrinks a picture in the browser for a small upload (eight fit in one request): longest side ≤ 1600 px, JPEG, or PNG
  * when it really has transparency (a cut-out player).
  */
-async function shrink(file: File): Promise<File> {
+export async function shrink(file: File): Promise<File> {
   const bmp = await createImageBitmap(file);
   const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas');

@@ -11038,6 +11038,12 @@ insert into app_releases (version, kind, title, notes, released_at) values
  ('0.182.0','feature','Match page: the whole squad','Website: a game''s page shows the club''s whole squad, starters and substitutes, as a team sheet with numbers and names. Players hidden from the website are only counted.','2026-12-30')
 on conflict (version) do nothing;
 
+-- ===== 20260101000172_announce_number_picture.sql =====
+-- 0172: release 0.183.0, shirt number and picture upload on Player announcement. No change to the data.
+insert into app_releases (version, kind, title, notes, released_at) values
+ ('0.183.0','feature','Player announcement: shirt number and picture upload','Admin: type the shirt number when the one on record is wrong, and upload a picture on the page itself; it goes straight onto the poster and is saved in the Media library.','2026-12-31')
+on conflict (version) do nothing;
+
 -- ===== seed.sql =====
 -- Reference data only (no fake people, no demo content).
 insert into evaluation_criteria (name, category, sort_order) values
