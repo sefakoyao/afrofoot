@@ -219,7 +219,7 @@ export default async function CoachTeamPage({ params, searchParams }: { params: 
         <div className="mt-3"><ShirtRequests requests={shirtReqs} back={`/coach/teams/${id}`} /></div>
         <p className="mt-3 text-sm" data-free-numbers><span className="font-semibold">{tsh('freeList', { count: shirtGrid.filter((n) => n.free).length })}</span> <span className="text-muted" dir="ltr">{ranges(shirtGrid.filter((n) => n.free).map((n) => n.number))}</span></p>
         <details className="mt-2"><summary className="cursor-pointer text-sm font-semibold text-pitch">{tsh('showGrid')}</summary>
-          <div className="mt-3"><ShirtGrid numbers={shirtGrid} labels={{ free: tsh('free'), taken: (name: string) => tsh('takenBy', { name }), yours: tsh('yours'), requested: (n: number) => tsh('requestedN', { count: n }), legendFree: tsh('legendFree'), legendTaken: tsh('legendTaken'), legendRequested: tsh('legendRequested') }} /></div>
+          <div className="mt-3"><ShirtGrid numbers={shirtGrid} labels={{ free: tsh('free'), taken: (name: string) => tsh('takenBy', { name }), yours: tsh('yours'), requested: (n: number) => tsh('requestedN', { count: n }), legendFree: tsh('legendFree'), legendTaken: tsh('legendTaken'), legendRequested: tsh('legendRequested'), keeper: tsh('keeper') }} /></div>
         </details>
       </section>
 

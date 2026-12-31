@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { decideShirt } from '@/app/actions/shirts';
 import { dateFormats, isolate } from '@/lib/format';
-import type { ShirtRequest } from '@/lib/shirts';
+import { isKeeper, KEEPER_NUMBERS, type ShirtRequest } from '@/lib/shirts';
 
 /** Open shirt number requests with Approve / Decline (coach team page and Admin → Shirt numbers). */
 export async function ShirtRequests({ requests, back, teamName }: { requests: ShirtRequest[]; back: string; teamName?: (id: string) => string }) {
@@ -16,6 +16,7 @@ export async function ShirtRequests({ requests, back, teamName }: { requests: Sh
           <div className="min-w-0 text-sm">
             <p className="font-semibold">{t('asks', { name: isolate(`${r.players?.first_name ?? ''} ${r.players?.last_name ?? ''}`.trim()), number: r.number })}</p>
             <p className="text-muted">{teamName ? `${teamName(r.team_season_id)} · ` : ''}{fmt.dateTime.format(new Date(r.created_at))}{r.note ? <> · <bdi>{r.note}</bdi></> : null}</p>
+            {KEEPER_NUMBERS.includes(r.number) && !isKeeper(r.players) ? <p className="mt-1 w-fit rounded-control bg-gold px-2 py-0.5 text-xs font-bold text-black" data-keeper-flag>{t('keeperFlag')}</p> : null}
           </div>
           <form action={decideShirt} className="col-span-2 flex flex-wrap items-center gap-2 sm:col-start-2 sm:col-span-1">
             <input type="hidden" name="request_id" value={r.id} /><input type="hidden" name="back" value={back} />

@@ -3,7 +3,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 /** Shirt numbers (migration 0057): the numbers 1–99 of a team and the requests for them. */
 export type ShirtNumber = { number: number; player_id: string | null; player_name: string | null; requests: number; mine_requested: boolean; free: boolean; /** 0059: one of the club's numbers */ in_set: boolean };
-export type ShirtRequest = { id: string; team_season_id: string; player_id: string; number: number; note: string | null; status: 'pending' | 'approved' | 'declined' | 'withdrawn'; decision_note: string | null; created_at: string; decided_at: string | null; players?: { first_name: string; last_name: string } | null };
+export type ShirtRequest = { id: string; team_season_id: string; player_id: string; number: number; note: string | null; status: 'pending' | 'approved' | 'declined' | 'withdrawn'; decision_note: string | null; created_at: string; decided_at: string | null; players?: { first_name: string; last_name: string; position?: string | null; secondary_position?: string | null } | null };
+
+/** Goalkeeper numbers (migration 0173, app.keeper_numbers()): only goalkeepers can ask for them. */
+export const KEEPER_NUMBERS: readonly number[] = [1, 16];
+export const isKeeper = (p: { position?: string | null; secondary_position?: string | null } | null | undefined) => p?.position === 'goalkeeper' || p?.secondary_position === 'goalkeeper';
 
 export async function shirtNumbers(db: SupabaseClient, teamSeasonId: string): Promise<ShirtNumber[]> {
   const { data } = await db.rpc('shirt_numbers', { p_ts: teamSeasonId });
@@ -13,7 +17,7 @@ export async function shirtNumbers(db: SupabaseClient, teamSeasonId: string): Pr
 /** Open requests of one or more teams, oldest first, with the player's name (staff and admins). */
 export async function openShirtRequests(db: SupabaseClient, teamSeasonIds: string[]): Promise<ShirtRequest[]> {
   if (!teamSeasonIds.length) return [];
-  const { data } = await db.from('jersey_requests').select('id, team_season_id, player_id, number, note, status, decision_note, created_at, decided_at, players(first_name, last_name)')
+  const { data } = await db.from('jersey_requests').select('id, team_season_id, player_id, number, note, status, decision_note, created_at, decided_at, players(first_name, last_name, position, secondary_position)')
     .in('team_season_id', teamSeasonIds).eq('status', 'pending').order('created_at');
   return (data ?? []) as unknown as ShirtRequest[];
 }

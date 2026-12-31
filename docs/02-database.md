@@ -384,3 +384,6 @@ Release-log entry only (no schema change).
 
 ## 0172 Player announcement: shirt number and picture upload
 - Only the release row.
+
+## 0173 Goalkeeper shirt numbers
+- `app.keeper_numbers()` = 1 and 16. `request_shirt_number()` refuses them ("goalkeeper number") unless the player's position or second position is goalkeeper. Staff can still give any number.
