@@ -391,3 +391,6 @@ Release-log entry only (no schema change).
 ## 0174 Overdue fees pause sign-ups, not signing in
 - `app.player_blocked()` (rule, grace period and exemption unchanged) no longer affects `app.is_active()` or `custom_access_token_hook()`, which now lets everybody in. The hook can stay switched on in the dashboard.
 - Triggers `fee_hold` on `session_attendance`, `match_availability` and `event_signups`, and a check in `claim_event_task()`, refuse a player's own new "yes" or "maybe" with "fees overdue" (42501). "No" is always allowed. `my_fee_hold()` tells the player's own pages.
+
+## 0175 New Year greeting 2027
+- Adds the published article `happy-new-year-2027` once and queues one post per platform for it, due at midnight Helsinki time on 1 January 2027 (none from 4 January). No schema change.
